@@ -1,0 +1,27 @@
+name: CI
+on: [pull_request, push]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: plateforme_dev
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: plateforme_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U plateforme_dev" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://plateforme_dev:ci_password@localhost:5432/plateforme_test
+      TEST_DATABASE_URL: postgresql+psycopg://plateforme_dev:ci_password@localhost:5432/plateforme_test
+    steps:
+      - uses: actions/checkout@v4  # vérifier les dernières versions des actions
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: ruff check . && ruff format --check .
+      - run: test "$(alembic heads | wc -l)" = "1"  # une seule tête Alembic
+      - run: pytest -q

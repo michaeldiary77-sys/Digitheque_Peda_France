@@ -1,0 +1,36 @@
+﻿Type;ID;Story;Titre;MoSCoW;Points;Heures;Responsable;Jour prévu;Dépend de;Note
+Story;US-S1-01;;Décisions de conception (ADR) et dictionnaire de données validé;Must;5;;;;B8 (levé : diagrammes v4);
+Story;US-S1-02;;Alembic configuré sur le fichier .env;Must;3;;;;B1, B4;
+Story;US-S1-03;;Table utilisateur, types énumérés et contraintes;Must;5;;;;US-S1-01, US-S1-02;
+Story;US-S1-04;;Tables de consentement RGPD et de consentement parental;Must;3;;;;US-S1-03;
+Story;US-S1-05;;Tables de session et de jeton de réinitialisation (empreinte du jeton);Must;3;;;;US-S1-03;
+Story;US-S1-06;;Tables de demande de droit RGPD et de journal d'audit;Must;3;;;;US-S1-03;
+Story;US-S1-07;;Tests d'intégration qui reconstruisent le schéma sur plateforme_test;Must;5;;;;US-S1-02, US-S1-03;
+Story;US-S1-08;;Jeu d'essai fictif;Should;2;;;;US-S1-06;
+Story;US-S1-09;;Intégration continue (ruff, migrations, tests);Should;3;;;;US-S1-07;
+Story;US-S1-10;;README et schéma relationnel;Could;2;;;;US-S1-06;
+Tâche;T-S1-01;US-S1-01;Atelier de conception : trancher les ADR-01 à ADR-10;Must;;5;P1 à P5 (1 h chacun);S1 mar 24/11;;
+Tâche;T-S1-02;US-S1-01;Rédiger les ADR dans docs/adr/;Must;;3;P2;H1 mer 25/11;;
+Tâche;T-S1-03;US-S1-01;Rédiger le dictionnaire de données v1 (7 tables);Must;;4;P5 (appui P1);S1 à H1;;
+Tâche;T-S1-04;US-S1-01;Revue et validation des ADR et du dictionnaire;Must;;1,5;P1 + chef de projet;S2 jeu 26/11;;
+Tâche;T-S1-05;US-S1-02;Alembic : init et env.py (binôme);Must;;4;P1 + P3 (2 h chacun);S1 mar 24/11;;"Init déjà fait au Sprint 0 sur le poste du chef de projet : le binôme sert à former P3 ; gain possible de 2 h à décider au Planning"
+Tâche;T-S1-06;US-S1-02;Scripts scripts/db.ps1;Must;;2;P3;H1 mer 25/11;;Version de départ fournie par init_sprint1.py
+Tâche;T-S1-07;US-S1-03;Modèles SQLAlchemy (base, enums, Utilisateur);Must;;4;P2;S2 jeu 26/11;;Version de départ fournie par init_sprint1.py (à relire)
+Tâche;T-S1-08;US-S1-03;Migration 0001 utilisateur;Must;;3;P1;S2 jeu 26/11;;"Brouillon fourni et testé ; à valider après T-S1-04"
+Tâche;T-S1-09;US-S1-07;Fixtures tests/conftest.py;Must;;3;P1;H1 mer 25/11;;Version de départ fournie par init_sprint1.py
+Tâche;T-S1-10;US-S1-03;Tests d'intégration de la table utilisateur;Must;;4;P4 (référent P2);H2 ven 27/11 à lun 30/11;;5 tests de départ fournis
+Tâche;T-S1-11;US-S1-04;Migration 0002 consentements;Must;;4;P3 (référent P1);H2;;
+Tâche;T-S1-12;US-S1-04;Tests des consentements;Must;;2;P3;H2 à S3;;
+Tâche;T-S1-13;US-S1-05;Migration 0003 session et jeton de réinitialisation;Must;;4;P4 (référent P2);H2;;
+Tâche;T-S1-14;US-S1-05;Tests de session et de jeton;Must;;2;P4;S3 mar 1/12;;
+Tâche;T-S1-15;US-S1-06;Migration 0004 droits RGPD et audit;Must;;4;P2;H2;;
+Tâche;T-S1-16;US-S1-06;Tests des droits RGPD et de l'audit;Must;;2;P5 (appui P2);S3;;
+Tâche;T-S1-17;US-S1-07;Tests « 7 tables existent » et « aucune colonne de secret en clair »;Must;;2;P4;S3;;
+Tâche;T-S1-18;US-S1-07;Test descendre puis monter;Must;;4;P1;S3 à H3;;
+Tâche;T-S1-19;US-S1-08;Script de jeu d'essai scripts/seed_dev.py;Should;;3;P3;S3;;
+Tâche;T-S1-20;US-S1-08;Tests du jeu d'essai;Should;;2;P5;H3 mer 2/12;;
+Tâche;T-S1-21;US-S1-09;Ruff : installation et configuration;Should;;2;P5 (appui P2);S3;;"pyproject.toml fourni ; lancer ruff check --fix . puis ruff format ."
+Tâche;T-S1-22;US-S1-09;Intégration continue .github/workflows/ci.yml;Should;;4;P2;S3 à H3;;ci.yml fourni (non testé sur GitHub)
+Tâche;T-S1-23;US-S1-10;Schéma relationnel (si temps);Could;;2;P5;H3 à S4;;
+Tâche;T-S1-24;US-S1-10;README et guide (si temps);Could;;2;P4;H3 à S4;;
+Tâche;T-S1-25;Toutes;Revues de code;;;4;P1, P2, P3, P4 (1 h chacun);Continu;;
