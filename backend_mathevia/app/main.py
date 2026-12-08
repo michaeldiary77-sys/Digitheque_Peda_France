@@ -1,0 +1,27 @@
+"""Point d'entrée de l'API AutoPed.
+
+C'est ce fichier que Uvicorn lance : ``uvicorn app.main:app --reload``.
+La documentation interactive est disponible sur ``/docs``.
+"""
+
+from fastapi import FastAPI
+
+from app.config import parametres
+from app.routers import sante
+
+app = FastAPI(
+    title=f"{parametres.nom_application} API",
+    description=(
+        "API de la plateforme pédagogique AutoPed. "
+        "Sprint 0 : endpoint de santé `GET /sante` et documentation `/docs`."
+    ),
+    version="0.1.0",
+)
+
+app.include_router(sante.routeur)
+
+
+@app.get("/", include_in_schema=False)
+def accueil() -> dict[str, str]:
+    """Petit message d'accueil ; la documentation reste sur /docs."""
+    return {"message": f"{parametres.nom_application} API — voir /docs"}

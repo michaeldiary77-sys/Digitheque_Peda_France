@@ -1,0 +1,14 @@
+# AutoPed — dépendances du Sprint 0 (Python 3.14)
+# Versions vérifiées compatibles Python 3.14 sur PyPI, novembre 2026.
+fastapi==0.163.2
+uvicorn==0.54.0
+pydantic==2.14.3
+SQLAlchemy==2.0.58
+alembic==1.20.1
+psycopg[binary]==3.3.9
+pytest==9.2.0
+httpx==0.28.1
+python-dotenv==1.2.4
+ruff==0.17.6
+
+# Pour le Sprint 2 (champs EmailStr) : email-validator (non nécessaire en S0/S1)

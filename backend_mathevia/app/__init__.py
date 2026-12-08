@@ -1,0 +1,1 @@
+"""AutoPed — application backend FastAPI."""
