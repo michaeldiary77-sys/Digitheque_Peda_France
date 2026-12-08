@@ -10,13 +10,13 @@ Fournir un schéma SQL **versionné, testé et reproductible** pour les comptes,
 
 | Livrable | Contenu |
 |---|---|
-| L1 | `docs/DICTIONNAIRE_DONNEES_V2.md` — 8 tables, 46 colonnes, 6 ENUM, 13 CHECK, 8 FK |
+| L1 | `docs/DICTIONNAIRE_DONNEES_V2.md` — 8 tables, 46 colonnes, 6 ENUM, 11 CHECK, 8 FK |
 | L1 | `docs/SCHEMA_RELATIONNEL.md` — diagramme Mermaid et règles `ON DELETE` |
-| L1 | `docs/adr/ADR-01` à `ADR-10` — décisions de conception |
+| L1 | `docs/adr/ADR-00` à `ADR-10` — plan de sprints et décisions de conception |
 | L2/L3 | Contraintes traduites en tests pytest (`tests/test_*.py`) |
 | L4 | `migrations/versions/0001` à `0004`, `scripts/db.ps1`, `scripts/seed_dev.py`, CI |
 
-Les **10 ADR** couvrent : table commune + profils 1-1, e-mail unique, ENUM/CHECK, TIMESTAMPTZ/UUID, SHA-256, Argon2id, préfixes de contraintes, migrations chaînées, e-mail minuscule, jeu d'essai fictif.
+Les **10 ADR** couvrent : table commune + profils 1-1, e-mail unique, ENUM/CHECK, TIMESTAMPTZ/UUID, SHA-256, Argon2id, préfixes de contraintes, migrations chaînées, e-mail minuscule, jeu d'essai fictif. L'**ADR-00** fixe le plan de sprints retenu : 17 sprints (S0 à S16), sans IA agentique ni RAG.
 
 ## Structure
 
@@ -36,6 +36,7 @@ backend_mathevia/
 ├── tests/                     # conftest.py + 7 modules de tests
 ├── scripts/
 │   ├── db.ps1                 # Create / Drop / Empty de plateforme_test
+│   ├── export_schema.py       # génère docs/SCHEMA_SQL_GENERE.md depuis la base
 │   └── seed_dev.py            # jeu d'essai fictif (.invalid)
 ├── docs/                      # dictionnaire, schéma, ADR, guides S0
 ├── pyproject.toml             # Ruff 0.17.6
@@ -76,7 +77,12 @@ $env:DATABASE_URL = "postgresql+psycopg://postgres:postgres@localhost:5432/plate
 .\.venv\Scripts\ruff.exe check .
 .\.venv\Scripts\ruff.exe format --check .
 .\.venv\Scripts\python.exe -m pytest
+
+# 5. Inventaire SQL du schéma réel (facultatif)
+.\.venv\Scripts\python.exe scripts\export_schema.py
 ```
+
+`scripts/export_schema.py` produit `docs/SCHEMA_SQL_GENERE.md` : colonnes, types, clés, contraintes et index réellement présents en base. Il permet de comparer le schéma appliqué au dictionnaire sans passer par pgAdmin.
 
 Vérification manuelle du cycle complet des migrations (base `plateforme_test_mig`, supprimée ensuite) : le test `tests/test_migrations.py` fait `upgrade head → downgrade base → upgrade head`.
 
