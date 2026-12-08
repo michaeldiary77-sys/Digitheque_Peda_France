@@ -1,15 +1,38 @@
 import os
+import sys
 from pathlib import Path
 
 import pytest
-from alembic import command
-from alembic.config import Config
-from dotenv import load_dotenv
+
+BACKEND = Path(__file__).resolve().parents[1]
+
+# Le dossier backend/alembic/ (migrations) porte le même nom que le paquet
+# installé "alembic". On retire temporairement le backend du chemin d'import
+# pour charger le paquet installé, puis on restaure le chemin pour `app.*`.
+_backend = str(BACKEND)
+_removed = []
+for _path in ("", ".", _backend):
+    while _path in sys.path:
+        sys.path.remove(_path)
+        _removed.append(_path)
+from alembic import command  # noqa: E402
+from alembic.config import Config  # noqa: E402
+
+for _path in reversed(_removed):
+    sys.path.insert(0, _path)
+if _backend not in sys.path:
+    sys.path.insert(0, _backend)
+
+try:
+    from dotenv import load_dotenv
+except ModuleNotFoundError:  # pragma: no cover - dépend de l'environnement local
+    def load_dotenv(*args, **kwargs):
+        return False
+
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
 load_dotenv()
-BACKEND = Path(__file__).resolve().parents[1]
 
 
 def _url_test() -> str:
