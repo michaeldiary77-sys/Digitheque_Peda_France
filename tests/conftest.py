@@ -26,8 +26,10 @@ if _backend not in sys.path:
 try:
     from dotenv import load_dotenv
 except ModuleNotFoundError:  # pragma: no cover - dépend de l'environnement local
+
     def load_dotenv(*args, **kwargs):
         return False
+
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url

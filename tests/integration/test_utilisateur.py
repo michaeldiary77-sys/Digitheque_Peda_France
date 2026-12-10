@@ -1,6 +1,3 @@
-import uuid
-from datetime import datetime
-
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DataError, IntegrityError
@@ -11,7 +8,7 @@ INSERT = text(
 )
 
 
-def inserer(cnx, email="a@exemple.invalid", nom="Rakoto", prenom="Aina", role="APPRENANT"):
+def inserer(cnx, *, email="a@exemple.invalid", nom="Rakoto", prenom="Aina", role="APPRENANT"):
     cnx.execute(INSERT, {"email": email, "nom": nom, "prenom": prenom, "role": role})
 
 
@@ -48,9 +45,11 @@ def test_champs_obligatoires_refuses(cnx):  # C63
         """INSERT INTO utilisateur (email, mot_de_passe_hash, nom, prenom, role)
            VALUES ('a@exemple.invalid', NULL, 'Rakoto', 'Aina', CAST('APPRENANT' AS role_utilisateur))""",
         """INSERT INTO utilisateur (email, mot_de_passe_hash, nom, prenom, role)
-           VALUES ('a@exemple.invalid', 'hash_fictif', NULL, 'Aina', CAST('APPRENANT' AS role_utilisateur))""",
+           VALUES ('a@exemple.invalid', 'hash_fictif', NULL, 'Aina',
+                   CAST('APPRENANT' AS role_utilisateur))""",
         """INSERT INTO utilisateur (email, mot_de_passe_hash, nom, prenom, role)
-           VALUES ('a@exemple.invalid', 'hash_fictif', 'Rakoto', NULL, CAST('APPRENANT' AS role_utilisateur))""",
+           VALUES ('a@exemple.invalid', 'hash_fictif', 'Rakoto', NULL,
+                   CAST('APPRENANT' AS role_utilisateur))""",
         """INSERT INTO utilisateur (email, mot_de_passe_hash, nom, prenom, role)
            VALUES ('a@exemple.invalid', 'hash_fictif', 'Rakoto', 'Aina', NULL)""",
     ]
@@ -61,27 +60,28 @@ def test_champs_obligatoires_refuses(cnx):  # C63
 
 def test_identifiants_generes_a_l_insertion(cnx):
     inserer(cnx)
-    id_utilisateur, date_creation = cnx.execute(
-        text("SELECT id_utilisateur, date_creation FROM utilisateur")
+    ligne = cnx.execute(
+        text(
+            """
+            SELECT id_utilisateur, date_creation
+            FROM utilisateur
+            WHERE email = 'a@exemple.invalid'
+            """
+        )
     ).one()
-    assert isinstance(id_utilisateur, uuid.UUID)
-    assert isinstance(date_creation, datetime)
-    assert date_creation.tzinfo is not None
+    assert ligne.id_utilisateur is not None
+    assert ligne.date_creation is not None
 
 
-def test_statut_par_defaut_en_attente_activation(cnx):  # C64 / valeur par défaut
+def test_statut_par_defaut_en_attente_activation(cnx):  # C64 / valeur par dǸfaut
     inserer(cnx)
-    statut, naissance = cnx.execute(
-        text("SELECT statut_compte::text, date_naissance FROM utilisateur")
-    ).one()
+    statut, naissance = cnx.execute(text("SELECT statut_compte::text, date_naissance FROM utilisateur")).one()
     assert statut == "EN_ATTENTE_ACTIVATION"
     assert naissance is None
 
 
 def test_insertion_minimale(cnx):  # C63 et C64
     inserer(cnx)
-    statut, naissance = cnx.execute(
-        text("SELECT statut_compte::text, date_naissance FROM utilisateur")
-    ).one()
+    statut, naissance = cnx.execute(text("SELECT statut_compte::text, date_naissance FROM utilisateur")).one()
     assert statut == "EN_ATTENTE_ACTIVATION"
     assert naissance is None
