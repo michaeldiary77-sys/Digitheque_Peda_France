@@ -54,10 +54,12 @@
 
 - **Run de référence du 08/12/2026** (commit `64e2258`, même code que `main`) :
   `47 passed, 2 warnings in 35.50s`.
-- **Ré-exécution du 10/12/2026** : bloquée par un incident Windows PostgreSQL
-  (`0xC0000142` puis `could not reserve shared memory region`, erreur 487), avant
-  toute assertion. Les erreurs observées sont des erreurs de connexion, pas des
-  échecs fonctionnels. Voir « Limite connue » plus bas.
+- **Ré-exécution du 10/12/2026 sur le service PostgreSQL local** (port `5432`,
+  `postgres:postgres`) : **`47 passed, 2 warnings in 64.72s`**.
+- Les échecs de connexion observés le 10/12/2026 venaient d'un cluster temporaire
+  instable (erreur Windows `0xC0000142` / `could not reserve shared memory region`,
+  erreur 487), pas du code ni du service. L'environnement a été réparé : voir
+  « Environnement local » plus bas.
 
 ## Détail par tâche
 
@@ -143,25 +145,37 @@ intervention dans l'onglet `backlog_sprint1_taches_4personnes` :
 Après ces écritures, l'export CSV du Sheet donne `T-S1-11` = `TRUE`,
 `T-S1-12` = `TRUE`, `T-S1-19` = `FALSE`, `T-S1-23` = `FALSE`, `T-S1-25` = `FALSE`.
 
-## Limite connue (environnement, hors code)
+## Environnement local (réparé le 10/12/2026)
 
-Le service PostgreSQL local est configuré sur le port **5317** (et non 5432) et son
-mot de passe n'est pas `postgres`. Surtout, **pgAdmin 4 écoute aussi sur le port 5317**
-(`python.exe` de `pgAdmin 4`), ce qui empêche PostgreSQL de démarrer tant que ce port
-est occupé. Il faut remettre PostgreSQL sur `5432` (ou déplacer pgAdmin) dans
-`postgresql.conf`.
+L'environnement PostgreSQL de la machine de développement a été remis en état :
 
-Le 10/12/2026, un cluster temporaire a par ailleurs échoué avec l'erreur Windows
-`0xC0000142` / `could not reserve shared memory region` (erreur 487), un incident connu
-lié à l'ASLR et à la mémoire partagée. Le run de référence du 08/12/2026 reste valable :
-le code n'a pas changé entre-temps.
+| Élément | Avant | Après |
+|---|---|---|
+| Service `postgresql-x64-18` | arrêté | **en marche** (démarrage automatique) |
+| Port | `5317` | **`5432`** |
+| Mot de passe `postgres` | inconnu | **`postgres`** |
+| `pg_hba.conf` | — | **`scram-sha-256`** |
+| Base `autoped_dev` | absente | **créée** |
+| Base `plateforme_test` | absente | **créée** |
+| Serveur enregistré dans pgAdmin | `localhost:5317` | **`localhost:5432`** |
 
-Pour rejouer les tests dès que PostgreSQL fonctionne :
+Le run de référence du 08/12/2026 et la ré-exécution du 10/12/2026 donnent le même
+résultat (`47 passed`). L'incident `0xC0000142` ne concernait que des clusters
+temporaires lancés hors service ; le service Windows réel démarre et fonctionne
+normalement.
+
+Pour rejouer les tests :
 
 ```powershell
 cd backend_mathevia
 .\.venv\Scripts\activate
-$env:DATABASE_URL="postgresql+psycopg://<user>:<mot_de_passe>@localhost:5317/autoped_dev"
-$env:TEST_DATABASE_URL="postgresql+psycopg://<user>:<mot_de_passe>@localhost:5317/plateforme_test"
+$env:DATABASE_URL="postgresql+psycopg://postgres:postgres@localhost:5432/autoped_dev"
+$env:TEST_DATABASE_URL="postgresql+psycopg://postgres:postgres@localhost:5432/plateforme_test"
 python -m pytest
 ```
+
+Sauvegardes créées lors de la réparation :
+
+- `C:\Program Files\PostgreSQL\18\data\postgresql.conf.bak_20261210_101316`
+- `C:\Program Files\PostgreSQL\18\data\pg_hba.conf.bak_20261210_101316`
+- `C:\Users\ANDRY\AppData\Roaming\pgAdmin\pgadmin4.db.bak_20261210_101452`
