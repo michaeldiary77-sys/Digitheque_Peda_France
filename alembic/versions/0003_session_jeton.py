@@ -1,4 +1,4 @@
-﻿"""0003 : session et jeton_reinitialisation (maillon 3)
+"""0003 : session et jeton_reinitialisation (maillon 3)
 
 Revision ID: 0003_session_jeton
 Revises: 0002_consentements

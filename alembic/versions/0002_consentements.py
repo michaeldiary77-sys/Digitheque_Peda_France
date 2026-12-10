@@ -1,4 +1,4 @@
-﻿"""0002 : consentement_rgpd, refus_consentement_rgpd, consentement_parental (maillon 2)
+"""0002 : consentement_rgpd, refus_consentement_rgpd, consentement_parental (maillon 2)
 
 Revision ID: 0002_consentements
 Revises: 0001_utilisateur
