@@ -122,10 +122,15 @@ les bascules suivantes sont à faire manuellement.
 ## Limite connue (environnement, hors code)
 
 Le service PostgreSQL local est configuré sur le port **5317** (et non 5432) et son
-mot de passe n'est pas `postgres`. Le 10/12/2026, un cluster temporaire a échoué avec
-l'erreur Windows `0xC0000142` / `could not reserve shared memory region` (erreur 487),
-un incident connu lié à l'ASLR et à la mémoire partagée. Le run de référence du
-08/12/2026 reste valable : le code n'a pas changé entre-temps.
+mot de passe n'est pas `postgres`. Surtout, **pgAdmin 4 écoute aussi sur le port 5317**
+(`python.exe` de `pgAdmin 4`), ce qui empêche PostgreSQL de démarrer tant que ce port
+est occupé. Il faut remettre PostgreSQL sur `5432` (ou déplacer pgAdmin) dans
+`postgresql.conf`.
+
+Le 10/12/2026, un cluster temporaire a par ailleurs échoué avec l'erreur Windows
+`0xC0000142` / `could not reserve shared memory region` (erreur 487), un incident connu
+lié à l'ASLR et à la mémoire partagée. Le run de référence du 08/12/2026 reste valable :
+le code n'a pas changé entre-temps.
 
 Pour rejouer les tests dès que PostgreSQL fonctionne :
 
