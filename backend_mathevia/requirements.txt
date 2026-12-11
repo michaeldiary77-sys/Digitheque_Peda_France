@@ -11,4 +11,6 @@ httpx==0.28.1
 python-dotenv==1.2.4
 ruff==0.17.6
 
-# Pour le Sprint 2 (champs EmailStr) : email-validator (non nécessaire en S0/S1)
+# Sprint 2 : hachage Argon2id (ADR-06) et validation des e-mails (EmailStr)
+argon2-cffi==25.1.0
+email-validator==2.4.0

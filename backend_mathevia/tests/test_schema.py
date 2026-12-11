@@ -1,7 +1,9 @@
-"""T-S1-17 — 8 tables présentes, aucun secret en clair, une seule tête Alembic."""
+"""T-S1-17 (mis à jour en S2) — 8 + 11 tables, aucun secret en clair, une seule tête Alembic."""
 
 from __future__ import annotations
 
+from alembic.autogenerate import compare_metadata
+from alembic.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import inspect
 
@@ -19,14 +21,39 @@ TABLES_ATTENDUES = {
     "evenement_audit",
 }
 
+# Sprint 2 : annexe A du livrable 1, migration 0005.
+TABLES_PROFIL = {
+    "etablissement",
+    "profil_apprenant",
+    "profil_parent",
+    "lien_parent_enfant",
+    "profil_enseignant_formateur",
+    "profil_tuteur",
+    "rattachement_tuteur_apprenant",
+    "profil_concepteur",
+    "profil_relecteur",
+    "profil_administrateur",
+    "profil_administrateur_etablissement",
+}
 
-def test_huit_tables_existent(moteur):
+
+def test_dix_neuf_tables_existent(moteur):
     tables = set(inspect(moteur).get_table_names()) - {"alembic_version"}
-    assert tables == TABLES_ATTENDUES
+    assert tables == TABLES_ATTENDUES | TABLES_PROFIL
 
 
-def test_quarante_six_colonnes_au_total():
-    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 46
+def test_colonnes_au_total():
+    # 46 colonnes du Sprint 1 + 77 colonnes de profil (annexe A).
+    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 123
+
+
+def test_modeles_conformes_aux_migrations(moteur):
+    """Aucun écart entre les modèles SQLAlchemy et le schéma créé par les migrations."""
+    with moteur.connect() as connexion:
+        ecarts = compare_metadata(
+            MigrationContext.configure(connexion, opts={"compare_type": True}), Base.metadata
+        )
+    assert ecarts == []
 
 
 def test_aucune_colonne_de_secret_en_clair():
@@ -41,4 +68,4 @@ def test_aucune_colonne_de_secret_en_clair():
 
 def test_une_seule_tete_alembic():
     tetes = ScriptDirectory.from_config(config_alembic()).get_heads()
-    assert tetes == ["0004_droits_audit"]
+    assert tetes == ["0005_profils"]
