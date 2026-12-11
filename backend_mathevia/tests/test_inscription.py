@@ -6,6 +6,8 @@ from uuid import uuid4
 
 from sqlalchemy import text
 
+MOT_DE_PASSE = "Motdepasse!42"
+
 
 def nouvel_email(prefixe: str = "visiteur") -> str:
     return f"{prefixe}-{uuid4().hex[:10]}@exemple.invalid"
@@ -14,7 +16,7 @@ def nouvel_email(prefixe: str = "visiteur") -> str:
 def inscription(email: str | None = None, **champs) -> dict:
     return {
         "email": email or nouvel_email(),
-        "mot_de_passe": "Motdepasse!42",
+        "mot_de_passe": MOT_DE_PASSE,
         "nom": "Rakoto",
         "prenom": "Aina",
         "role": "APPRENANT",

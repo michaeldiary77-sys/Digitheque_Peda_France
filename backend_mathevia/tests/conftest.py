@@ -104,3 +104,43 @@ def client(moteur):
     with TestClient(app) as client_test:
         yield client_test
     app.dependency_overrides.pop(obtenir_session, None)
+
+
+@pytest.fixture()
+def nouveau_client(client):
+    """Fabrique un client HTTP par utilisateur : chacun garde son propre cookie de session."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    clients = []
+
+    def fabriquer():
+        client_utilisateur = TestClient(app)
+        clients.append(client_utilisateur)
+        return client_utilisateur
+
+    yield fabriquer
+    for client_utilisateur in clients:
+        client_utilisateur.close()
+
+
+class BoiteCourriel:
+    """Remplace l'envoi d'e-mails : les messages sont gardés pour les tests."""
+
+    def __init__(self):
+        self.envoyes = []
+
+    def envoyer(self, courriel):
+        self.envoyes.append(courriel)
+
+
+@pytest.fixture()
+def boite_courriel():
+    from app.main import app
+    from app.services.courriel import envoi_courriel
+
+    boite = BoiteCourriel()
+    app.dependency_overrides[envoi_courriel] = lambda: boite
+    yield boite
+    app.dependency_overrides.pop(envoi_courriel, None)

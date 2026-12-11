@@ -20,7 +20,9 @@ puis complète le formulaire propre à son rôle.
 - Profil complété : `ACTIF`, **sauf** un apprenant de moins de 15 ans, qui reste
   `EN_ATTENTE_ACTIVATION` avec `consentement_parental_requis = true` (traité au Sprint 4).
 
-## Provisoire jusqu'au Sprint 3
+## Provisoire jusqu'au Sprint 3 (remplacé)
+
+> Depuis le Sprint 3, l'en-tête `X-Utilisateur-Id` est supprimé : voir `README_S3.md`.
 
 La connexion n'existe pas encore. Les routes `/profil` lisent l'utilisateur dans l'en-tête
 `X-Utilisateur-Id` (identifiant renvoyé par l'inscription), **refusé en production**.

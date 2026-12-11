@@ -5,7 +5,9 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from app.dependances import utilisateur_courant
 from app.main import app
+from app.models import RoleUtilisateur, StatutCompte, Utilisateur
 from app.routers.assistant import fournisseur_ia
 from app.services.ia import (
     FournisseurDesactive,
@@ -16,6 +18,26 @@ from app.services.ia import (
 )
 
 client = TestClient(app)
+
+
+def faux_utilisateur(role: RoleUtilisateur) -> Utilisateur:
+    return Utilisateur(
+        email="eleve@exemple.invalid",
+        nom="Nom",
+        prenom="Prenom",
+        role=role,
+        statut_compte=StatutCompte.ACTIF,
+    )
+
+
+@pytest.fixture(autouse=True)
+def apprenant_connecte():
+    """Ces tests portent sur l'IA : la connexion est testée dans test_connexion.py."""
+    app.dependency_overrides[utilisateur_courant] = lambda: faux_utilisateur(
+        RoleUtilisateur.APPRENANT
+    )
+    yield
+    app.dependency_overrides.pop(utilisateur_courant, None)
 
 
 @pytest.fixture()
@@ -77,6 +99,18 @@ def test_reponse_sans_source_interdite():
     # C15/C16 : la règle est portée par le service, quel que soit le fournisseur.
     with pytest.raises(ValueError):
         ReponseFournisseur(StatutQuestionIA.REPONDUE, "Réponse sans source")
+
+
+def test_question_reservee_aux_apprenants(ia_simulee):
+    app.dependency_overrides[utilisateur_courant] = lambda: faux_utilisateur(RoleUtilisateur.PARENT)
+    reponse = client.post("/assistant/questions", json={"question": "Théorème de Pythagore ?"})
+    assert reponse.status_code == 403
+
+
+def test_question_sans_connexion_401(ia_simulee):
+    app.dependency_overrides.pop(utilisateur_courant, None)
+    reponse = client.post("/assistant/questions", json={"question": "Théorème de Pythagore ?"})
+    assert reponse.status_code == 401  # aucun cookie : refus avant toute lecture en base
 
 
 def test_routes_documentees_dans_openapi():

@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import PROFIL_PAR_ROLE, RoleUtilisateur, StatutCompte, Utilisateur
+from app.schemas.comptes import EtapeSuivante, EtatCompte
 
 # C65 : seuls ces 4 rôles se choisissent à l'inscription ; les 4 autres sont attribués.
 ROLES_LIBRES = frozenset(
@@ -61,3 +62,30 @@ def statut_apres_profil(utilisateur: Utilisateur) -> StatutCompte:
 
 def trouver_par_email(session: Session, email: str) -> Utilisateur | None:
     return session.scalar(select(Utilisateur).where(Utilisateur.email == email.strip().lower()))
+
+
+def etat_du_compte(session: Session, utilisateur: Utilisateur) -> EtatCompte:
+    """État renvoyé à l'inscription, à la connexion et par GET /profil (C66, DS_04)."""
+    complet = profil_complet(session, utilisateur)
+    requis = (
+        utilisateur.role is RoleUtilisateur.APPRENANT
+        and utilisateur.date_naissance is not None
+        and consentement_parental_requis(utilisateur.date_naissance)
+    )
+    if not complet:
+        etape = EtapeSuivante.COMPLETER_PROFIL
+    elif requis and utilisateur.statut_compte is StatutCompte.EN_ATTENTE_ACTIVATION:
+        etape = EtapeSuivante.ATTENTE_CONSENTEMENT_PARENTAL
+    else:
+        etape = EtapeSuivante.ESPACE
+    return EtatCompte(
+        id_utilisateur=utilisateur.id_utilisateur,
+        email=utilisateur.email,
+        nom=utilisateur.nom,
+        prenom=utilisateur.prenom,
+        role=utilisateur.role,
+        statut_compte=utilisateur.statut_compte,
+        profil_complet=complet,
+        consentement_parental_requis=requis,
+        etape_suivante=etape,
+    )

@@ -7,12 +7,13 @@ complétés avec la gestion des comptes (Sprint 5) ; leurs tables existent déj�
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
-from app.dependances import SessionBD, UtilisateurCourant
+from app.dependances import SessionBD, UtilisateurCourant, exiger_roles
 from app.models import (
     LienParentEnfant,
     ProfilApprenant,
@@ -34,39 +35,17 @@ from app.services.comptes import (
     AGE_MAXIMUM,
     AGE_MINIMUM,
     calculer_age,
-    consentement_parental_requis,
-    profil_complet,
+    etat_du_compte,
     statut_apres_profil,
     trouver_par_email,
 )
 
 routeur = APIRouter(prefix="/profil", tags=["profil"])
 
-
-def etat(session: Session, utilisateur: Utilisateur) -> EtatCompte:
-    requis = (
-        utilisateur.role is RoleUtilisateur.APPRENANT
-        and utilisateur.date_naissance is not None
-        and consentement_parental_requis(utilisateur.date_naissance)
-    )
-    return EtatCompte(
-        id_utilisateur=utilisateur.id_utilisateur,
-        email=utilisateur.email,
-        nom=utilisateur.nom,
-        prenom=utilisateur.prenom,
-        role=utilisateur.role,
-        statut_compte=utilisateur.statut_compte,
-        profil_complet=profil_complet(session, utilisateur),
-        consentement_parental_requis=requis,
-    )
-
-
-def exiger_role(utilisateur: Utilisateur, role: RoleUtilisateur) -> None:
-    if utilisateur.role is not role:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Ce formulaire ne correspond pas au rôle du compte.",
-        )
+Apprenant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.APPRENANT))]
+Parent = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.PARENT))]
+Enseignant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.ENSEIGNANT_FORMATEUR))]
+Tuteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.TUTEUR))]
 
 
 def erreur_champ(message: str) -> HTTPException:
@@ -95,19 +74,18 @@ def enregistrer(session: Session, utilisateur: Utilisateur, profil: object) -> E
     utilisateur.statut_compte = statut_apres_profil(utilisateur)
     session.commit()
     session.refresh(utilisateur)
-    return etat(session, utilisateur)
+    return etat_du_compte(session, utilisateur)
 
 
 @routeur.get("", response_model=EtatCompte, summary="État du compte et du profil (C66)")
 def lire_etat(utilisateur: UtilisateurCourant, session: SessionBD) -> EtatCompte:
-    return etat(session, utilisateur)
+    return etat_du_compte(session, utilisateur)
 
 
 @routeur.put("/apprenant", response_model=EtatCompte, summary="Profil Apprenant")
 def completer_apprenant(
-    donnees: ProfilApprenantFormulaire, utilisateur: UtilisateurCourant, session: SessionBD
+    donnees: ProfilApprenantFormulaire, utilisateur: Apprenant, session: SessionBD
 ) -> EtatCompte:
-    exiger_role(utilisateur, RoleUtilisateur.APPRENANT)
     if donnees.date_naissance > date.today():
         raise erreur_champ("La date de naissance ne peut pas être dans le futur.")
     if not AGE_MINIMUM <= calculer_age(donnees.date_naissance) <= AGE_MAXIMUM:
@@ -129,9 +107,8 @@ def completer_apprenant(
 
 @routeur.put("/parent", response_model=EtatCompte, summary="Profil Parent et enfants rattachés")
 def completer_parent(
-    donnees: ProfilParentFormulaire, utilisateur: UtilisateurCourant, session: SessionBD
+    donnees: ProfilParentFormulaire, utilisateur: Parent, session: SessionBD
 ) -> EtatCompte:
-    exiger_role(utilisateur, RoleUtilisateur.PARENT)
     enfants = apprenants_existants(session, [e.email for e in donnees.enfants], utilisateur)
     maintenant = datetime.now(UTC)
 
@@ -156,9 +133,8 @@ def completer_parent(
 
 @routeur.put("/enseignant", response_model=EtatCompte, summary="Profil Enseignant / Formateur")
 def completer_enseignant(
-    donnees: ProfilEnseignantFormulaire, utilisateur: UtilisateurCourant, session: SessionBD
+    donnees: ProfilEnseignantFormulaire, utilisateur: Enseignant, session: SessionBD
 ) -> EtatCompte:
-    exiger_role(utilisateur, RoleUtilisateur.ENSEIGNANT_FORMATEUR)
     return enregistrer(
         session,
         utilisateur,
@@ -178,9 +154,8 @@ def completer_enseignant(
 
 @routeur.put("/tuteur", response_model=EtatCompte, summary="Profil Tuteur et apprenants rattachés")
 def completer_tuteur(
-    donnees: ProfilTuteurFormulaire, utilisateur: UtilisateurCourant, session: SessionBD
+    donnees: ProfilTuteurFormulaire, utilisateur: Tuteur, session: SessionBD
 ) -> EtatCompte:
-    exiger_role(utilisateur, RoleUtilisateur.TUTEUR)
     apprenants = apprenants_existants(session, donnees.apprenants, utilisateur)
 
     session.execute(
