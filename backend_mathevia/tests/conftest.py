@@ -1,0 +1,88 @@
+"""Fixtures pytest : base `plateforme_test` reconstruite depuis Alembic.
+
+La base de développement `autoped_dev` n'est jamais modifiée par les tests.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+RACINE = Path(__file__).resolve().parents[1]
+if str(RACINE) not in sys.path:
+    sys.path.insert(0, str(RACINE))
+
+from app.config import parametres  # noqa: E402
+
+
+def _url_avec_base(url: str, base: str) -> str:
+    return url.rsplit("/", 1)[0] + "/" + base
+
+
+TEST_URL = os.getenv("TEST_DATABASE_URL") or _url_avec_base(
+    parametres.url_base_donnees, "plateforme_test"
+)
+ADMIN_URL = _url_avec_base(parametres.url_base_donnees, "postgres")
+os.environ["DATABASE_URL"] = TEST_URL
+
+from alembic import command  # noqa: E402
+from alembic.config import Config  # noqa: E402
+from sqlalchemy import create_engine, text  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
+
+
+def config_alembic(url: str = TEST_URL) -> Config:
+    cfg = Config(str(RACINE / "alembic.ini"))
+    cfg.set_main_option("sqlalchemy.url", url)
+    return cfg
+
+
+def creer_base(nom: str) -> None:
+    """Supprime puis recrée une base (aucune connexion active ne reste)."""
+    moteur = create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
+    try:
+        with moteur.connect() as connexion:
+            connexion.execute(
+                text(
+                    "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                    f"WHERE datname = '{nom}' AND pid <> pg_backend_pid()"
+                )
+            )
+            connexion.execute(text(f"DROP DATABASE IF EXISTS {nom}"))
+            connexion.execute(text(f"CREATE DATABASE {nom}"))
+    finally:
+        moteur.dispose()
+
+
+def supprimer_base(nom: str) -> None:
+    moteur = create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
+    try:
+        with moteur.connect() as connexion:
+            connexion.execute(
+                text(
+                    "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                    f"WHERE datname = '{nom}' AND pid <> pg_backend_pid()"
+                )
+            )
+            connexion.execute(text(f"DROP DATABASE IF EXISTS {nom}"))
+    finally:
+        moteur.dispose()
+
+
+@pytest.fixture(scope="session")
+def moteur():
+    creer_base("plateforme_test")
+    command.upgrade(config_alembic(), "head")
+    moteur_test = create_engine(TEST_URL)
+    yield moteur_test
+    moteur_test.dispose()
+
+
+@pytest.fixture()
+def session(moteur):
+    with Session(moteur) as session_test:
+        yield session_test
+        session_test.rollback()

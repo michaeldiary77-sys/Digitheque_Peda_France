@@ -1,0 +1,16 @@
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+exclude = [".venv", "__pycache__", ".pytest_cache", "migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+# SQLAlchemy résout les annotations Mapped[...] à l'exécution : les guillemets
+# sont nécessaires aux références circulaires entre modèles. Les enum str/Enum
+# sont conservés tels quels pour la compatibilité avec les types PostgreSQL.
+[tool.ruff.lint.per-file-ignores]
+"app/models/*.py" = ["UP037", "UP042"]
+
+[tool.ruff.format]
+quote-style = "double"

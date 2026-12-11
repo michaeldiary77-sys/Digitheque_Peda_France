@@ -1,0 +1,23 @@
+# Python / environnement virtuel
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets et configuration locale
+.env
+*.local
+
+# Éditeurs et système
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Frontend (plus tard)
+node_modules/
+dist/

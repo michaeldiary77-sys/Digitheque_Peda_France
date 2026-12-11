@@ -1,0 +1,176 @@
+# Dictionnaire de données v2 — zone 1 (Sprint 1)
+
+Version alignée sur `Sprint1_Zone1_Livrables_1_a_4_v2.pdf` (24/11/2026). **8 tables, 46 colonnes.** Sources : diagrammes v5 (1/10, 1b/10, 1c/10, 6/10, 10/10), C1–C8, C63–C73, H1–H4, H26–H29, décisions PO du 24/11/2026, backlog CSV, ADR-01 à ADR-10.
+
+Conventions : `snake_case` sans accent ; préfixes `pk_`, `fk_`, `uq_`, `ck_`, `ix_` (ADR-07) ; ENUM natifs et CHECK entre colonnes (ADR-03), avec trois exceptions documentées (e-mail minuscule Q-01/ADR-09, nom et prénom non vides Q-13, `decision` vrai Q-08) ; empreintes SHA-256 seules (ADR-05/C68). `déduite` = colonne techniquement nécessaire mais absente des diagrammes.
+
+> Périmètre Sprint 1 : base et tests uniquement. Les 11 tables de profil de l'annexe A sont prévues au Sprint 2 (migration `0005`, Q-25).
+
+---
+
+## Types ENUM (PostgreSQL natifs)
+
+| Type | Valeurs | Source |
+|---|---|---|
+| `role_utilisateur` | `APPRENANT`, `PARENT`, `ENSEIGNANT_FORMATEUR`, `TUTEUR`, `CONCEPTEUR`, `RELECTEUR`, `ADMINISTRATEUR`, `ADMINISTRATEUR_ETABLISSEMENT` | Diagr. 1/10, C65 |
+| `statut_compte` | `EN_ATTENTE_ACTIVATION`, `ACTIF`, `SUSPENDU`, `ABONNEMENT_SUSPENDU` | Diagr. 1/10, C7 |
+| `statut_consentement_parental` | `EN_ATTENTE`, `CONFIRME`, `REFUSE` | Diagr. 1/10 v5, C8, Q-17 |
+| `type_droit` | `ACCES`, `RECTIFICATION`, `EFFACEMENT`, `AUTRE_DROIT_RGPD` | Diagr. 1/10, C4 |
+| `statut_demande_rgpd` | `ENREGISTREE`, `TRAITEE` | Diagr. 1/10 |
+| `type_evenement_audit` | `MODIFICATION_COMPTE`, `DROIT_RGPD`, `OFFRE`, `SOUSCRIPTION`, `PAIEMENT`, `ECHEC_PAIEMENT`, `RESILIATION`, `REMBOURSEMENT`, `CONNEXION_ECHOUEE` | Diagr. 6/10 v5, C35, H28 |
+
+`CONNEXION_ECHOUEE` est la 9ᵉ valeur confirmée (H28 ; la variante à 8 valeurs T-S1-30 est supprimée).
+
+---
+
+## 1. `utilisateur` — 9 colonnes
+
+| Colonne | Type | Null | Défaut | Contrainte | Source |
+|---|---|---|---|---|---|
+| `id_utilisateur` | `UUID` | Non | `gen_random_uuid()` | `pk_utilisateur` | Diagr. 1/10, Q-03/Q-04 |
+| `email` | `TEXT` | Non | — | `uq_utilisateur_email` ; `ck_utilisateur_email_minuscule` : `email = lower(email)` | C63, H3, C69, Q-01, ADR-09 |
+| `mot_de_passe_hash` | `TEXT` | Non | — | — | C63, Q-02, ADR-06 |
+| `nom` | `TEXT` | Non | — | `ck_utilisateur_nom_non_vide` : `length(btrim(nom)) > 0` | C63, H3, C69, Q-13 |
+| `prenom` | `TEXT` | Non | — | `ck_utilisateur_prenom_non_vide` : `length(btrim(prenom)) > 0` | C63, H3, C69, Q-13 |
+| `role` | `role_utilisateur` | Non | — | — | C63, C6, C65 |
+| `date_naissance` | `DATE` | Oui | `NULL` | `ck_utilisateur_naissance_apprenant` : `date_naissance IS NULL OR role = 'APPRENANT'` | C64, C69, Q-09 |
+| `statut_compte` | `statut_compte` | Non | `'EN_ATTENTE_ACTIVATION'` | — | C7, DS_01 v4 |
+| `date_creation` | `TIMESTAMPTZ` | Non | `now()` | — | Diagr. 1/10, Q-03 |
+
+**Les 4 CHECK** : `ck_utilisateur_email_minuscule`, `ck_utilisateur_nom_non_vide`, `ck_utilisateur_prenom_non_vide`, `ck_utilisateur_naissance_apprenant`.
+Les indicateurs « profil complet » et « consentement parental requis » ne sont **pas** stockés (C66).
+
+## 2. `consentement_rgpd` — 4 colonnes
+
+Acceptation horodatée rattachée au compte (C1, H27). **Historique** : plusieurs lignes par utilisateur, aucune unicité (Q-08). Un refus n'est jamais écrit ici.
+
+| Colonne | Type | Null | Défaut | Contrainte | Source |
+|---|---|---|---|---|---|
+| `id_consentement_rgpd` | `UUID` | Non | `gen_random_uuid()` | `pk_consentement_rgpd` | déduite |
+| `id_utilisateur` | `UUID` | Non | — | `fk_consentement_rgpd_utilisateur` → `utilisateur` **RESTRICT** | déduite, C1, H27 |
+| `decision` | `BOOLEAN` | Non | — | `ck_consentement_rgpd_decision_vraie` : `decision` (proposé, Q-08) | C1, Q-08 |
+| `date_heure` | `TIMESTAMPTZ` | Non | `now()` | — | C1, diagr. 1/10 |
+
+## 3. `refus_consentement_rgpd` — 2 colonnes
+
+Refus anonyme (H27). **Aucune autre colonne** : ni e-mail, ni IP, ni identifiant de navigateur, ni clé étrangère.
+
+| Colonne | Type | Null | Défaut | Contrainte | Source |
+|---|---|---|---|---|---|
+| `id_refus_consentement_rgpd` | `UUID` | Non | `gen_random_uuid()` | `pk_refus_consentement_rgpd` | déduite, H27 |
+| `date_heure` | `TIMESTAMPTZ` | Non | `now()` | — | H27, C1 |
+
+## 4. `consentement_parental` — 7 colonnes
+
+Décision d'un parent pour un apprenant de moins de 15 ans (C8, H4). Sans réponse ou refus → compte `EN_ATTENTE_ACTIVATION`.
+
+| Colonne | Type | Null | Défaut | Contrainte | Source |
+|---|---|---|---|---|---|
+| `id_consentement_parental` | `UUID` | Non | `gen_random_uuid()` | `pk_consentement_parental` | déduite |
+| `id_utilisateur` | `UUID` | Non | — | `fk_consentement_parental_utilisateur` → `utilisateur` **RESTRICT** | déduite, C8 |
+| `id_parent` | `UUID` | Oui | `NULL` | `fk_consentement_parental_parent` → `utilisateur` **RESTRICT** ; `ck_consentement_parental_parent_different` : `id_parent IS NULL OR id_parent <> id_utilisateur` | Q-12 |
+| `email_parent` | `TEXT` | Non | — | `ck_consentement_parental_email_minuscule` : `email_parent = lower(email_parent)` | Q-12, H4, ADR-09 |
+| `statut` | `statut_consentement_parental` | Non | `'EN_ATTENTE'` | — | C8, DS_03, Q-17 |
+| `date_decision` | `TIMESTAMPTZ` | Oui | `NULL` | `ck_consentement_parental_date_si_decision` : `statut = 'EN_ATTENTE' OR date_decision IS NOT NULL` | Diagr. 1/10 renommée, Q-17 |
+| `moyen_verification` | `TEXT` | Non | `'EMAIL_LIEN'` | — | C8, H4, DS_03 |
+
+`date_autorisation` est renommée `date_decision` car elle couvre aussi le refus. `moyen_verification` est du texte libre volontairement non contraint (H4 provisoire).
+
+## 5. `session` — 6 colonnes
+
+Session ouverte après validation de l'identité (C2). Seule l'empreinte SHA-256 est conservée (C68, ADR-05). Durée de vie 12 h, calculée par l'application (Q-10).
+
+| Colonne | Type | Null | Défaut | Contrainte | Source |
+|---|---|---|---|---|---|
+| `id_session` | `UUID` | Non | `gen_random_uuid()` | `pk_session` | Diagr. 1/10 |
+| `id_utilisateur` | `UUID` | Non | — | `fk_session_utilisateur` → `utilisateur` **CASCADE** | déduite, C2 |
+| `jeton_hash` | `VARCHAR(64)` | Non | — | `uq_session_jeton_hash` | C68, ADR-05 |
+| `date_ouverture` | `TIMESTAMPTZ` | Non | `now()` | — | Diagr. 1/10 |
+| `date_expiration` | `TIMESTAMPTZ` | Non | — | `ck_session_expiration_apres_ouverture` : `date_expiration > date_ouverture` | C68, Q-10 |
+| `date_fermeture` | `TIMESTAMPTZ` | Oui | `NULL` | `ck_session_fermeture_apres_ouverture` : `date_fermeture IS NULL OR date_fermeture >= date_ouverture` | Diagr. 1/10, C72 |
+
+## 6. `jeton_reinitialisation` — 5 colonnes
+
+Lien temporaire (C3). Empreinte SHA-256 seule (C68). Validité 30 min calculée par l'application (Q-11).
+
+| Colonne | Type | Null | Défaut | Contrainte | Source |
+|---|---|---|---|---|---|
+| `id_jeton_reinitialisation` | `UUID` | Non | `gen_random_uuid()` | `pk_jeton_reinitialisation` | déduite |
+| `id_utilisateur` | `UUID` | Non | — | `fk_jeton_reinitialisation_utilisateur` → `utilisateur` **CASCADE** | déduite, C3 |
+| `valeur_hash` | `VARCHAR(64)` | Non | — | `uq_jeton_reinitialisation_valeur_hash` | C68, ADR-05 |
+| `date_expiration` | `TIMESTAMPTZ` | Non | — | — | C3, Q-11 |
+| `utilise` | `BOOLEAN` | Non | `false` | — | Diagr. 1/10, C72 |
+
+Une nouvelle demande invalide les jetons précédents du même compte (`utilise = vrai`, C72). `estValide()` est calculée côté application.
+
+## 7. `demande_droit_rgpd` — 6 colonnes
+
+| Colonne | Type | Null | Défaut | Contrainte | Source |
+|---|---|---|---|---|---|
+| `id_demande_droit_rgpd` | `UUID` | Non | `gen_random_uuid()` | `pk_demande_droit_rgpd` | déduite |
+| `id_utilisateur` | `UUID` | Non | — | `fk_demande_droit_rgpd_utilisateur` → `utilisateur` **RESTRICT** | déduite, C4 |
+| `type_droit` | `type_droit` | Non | — | — | C4 |
+| `date_demande` | `TIMESTAMPTZ` | Non | `now()` | — | Diagr. 1/10 |
+| `statut` | `statut_demande_rgpd` | Non | `'ENREGISTREE'` | — | Diagr. 1/10 |
+| `date_traitement` | `TIMESTAMPTZ` | Oui | `NULL` | `ck_demande_droit_rgpd_traitement` : `(statut <> 'TRAITEE' OR date_traitement IS NOT NULL) AND (date_traitement IS NULL OR date_traitement >= date_demande)` | Diagr. 1/10, H2 |
+
+Le délai de 30 jours est une règle applicative (H2), pas une colonne d'échéance.
+
+## 8. `evenement_audit` — 7 colonnes
+
+| Colonne | Type | Null | Défaut | Contrainte | Source |
+|---|---|---|---|---|---|
+| `id_evenement_audit` | `UUID` | Non | `gen_random_uuid()` | `pk_evenement_audit` | déduite |
+| `id_utilisateur` | `UUID` | Oui | `NULL` | `fk_evenement_audit_utilisateur` → `utilisateur` **RESTRICT** | déduite, diagr. 1/10 et 6/10 |
+| `id_utilisateur_auteur` | `UUID` | Oui | `NULL` | `fk_evenement_audit_auteur` → `utilisateur` **RESTRICT** | Q-07, C73 |
+| `date_heure` | `TIMESTAMPTZ` | Non | `now()` | — | Diagr. 6/10 |
+| `type_evenement` | `type_evenement_audit` | Non | — | — | C35, H28 |
+| `action` | `TEXT` | Non | — | — | Diagr. 6/10, C36 |
+| `details` | `TEXT` | Oui | `NULL` | — | Diagr. 6/10 |
+
+Les deux FK sont nullable : un événement `CONNEXION_ECHOUEE` peut ne correspondre à aucun compte et un événement système n'a pas d'auteur. `details` ne contient jamais de mot de passe ni de jeton (ancien/nouveau rôle pour C71).
+
+---
+
+## Clés étrangères et ON DELETE
+
+| Contrainte | Table → table | ON DELETE | Justification |
+|---|---|---|---|
+| `fk_consentement_rgpd_utilisateur` | `consentement_rgpd` → `utilisateur` | RESTRICT | Preuve de conformité (Q-06, hypothèse) |
+| `fk_consentement_parental_utilisateur` | `consentement_parental` → `utilisateur` | RESTRICT | Preuve de la décision parentale (Q-06) |
+| `fk_consentement_parental_parent` | `consentement_parental` → `utilisateur` | RESTRICT | Le compte parent reste cité dans la décision |
+| `fk_session_utilisateur` | `session` → `utilisateur` | CASCADE | Donnée technique |
+| `fk_jeton_reinitialisation_utilisateur` | `jeton_reinitialisation` → `utilisateur` | CASCADE | Donnée temporaire |
+| `fk_demande_droit_rgpd_utilisateur` | `demande_droit_rgpd` → `utilisateur` | RESTRICT | La demande reste consultable (C4) |
+| `fk_evenement_audit_utilisateur` | `evenement_audit` → `utilisateur` | RESTRICT | Le journal ne perd pas d'entrées (H16) |
+| `fk_evenement_audit_auteur` | `evenement_audit` → `utilisateur` | RESTRICT | Même raison |
+
+Aucun ADR n'a été fourni sur `ON DELETE` : `RESTRICT` par défaut reste une **hypothèse Q-06** à valider.
+
+## Index
+
+`uq_utilisateur_email`, `uq_session_jeton_hash`, `uq_jeton_reinitialisation_valeur_hash` (créés par les UNIQUE) ; `ix_consentement_rgpd_id_utilisateur`, `ix_consentement_parental_id_utilisateur`, `ix_consentement_parental_id_parent`, `ix_session_id_utilisateur`, `ix_jeton_reinitialisation_id_utilisateur`, `ix_demande_droit_rgpd_id_utilisateur`, `ix_evenement_audit_date_heure`, `ix_evenement_audit_id_utilisateur`, `ix_evenement_audit_id_utilisateur_auteur`, `ix_evenement_audit_action` (C36, Q-08, C72).
+
+---
+
+## Annexe A — 11 tables de profil prévues au Sprint 2 (non créées maintenant)
+
+`etablissement`, `profil_apprenant`, `profil_parent`, `lien_parent_enfant`, `profil_enseignant_formateur`, `profil_tuteur`, `rattachement_tuteur_apprenant`, `profil_concepteur`, `profil_relecteur`, `profil_administrateur`, `profil_administrateur_etablissement`.
+
+Chaque table de profil a `id_utilisateur` pour PK et FK vers `utilisateur` (CASCADE, hypothèse). ENUMs prévus : `niveau_scolaire`, `objectif_apprentissage`, `statut_enseignant`, `type_etablissement`, `type_accompagnement`, `maitrise_latex`, `qualification_relecteur`, `perimetre_administration`, `fonction_etablissement`, `lien_parente`. Le cycle est dérivé du niveau et n'est pas stocké. Conformité rôle ↔ profil contrôlée par l'application (Q-16). Migration `0005` au Sprint 2 (Q-25).
+
+## Questions ouvertes (non bloquantes pour le Sprint 1)
+
+| Réf. | Point à valider | Décideur | Impact S1 |
+|---|---|---|---|
+| Q-06 | Suppression physique interdite (RESTRICT) et anonymisation partielle | PO + juriste | Règles ON DELETE (RESTRICT par défaut) |
+| Q-08 | CHECK `decision = vrai` (proposé) | Atelier de conception | 1 contrainte déjà écrite |
+| Q-18 | Capacité réelle 5 h/personne/jour | Chef de projet | Planning uniquement |
+| Q-19 | Modèles SQLAlchemy pour les 7 autres tables | Chef de projet + P2 | Modèles déjà fournis au S1 |
+| Q-20 | Interprétation des jours du CSV | Chef de projet | Planning uniquement |
+| Q-22 | Listes de valeurs des profils (H14) | PO | Sprint 2 uniquement |
+| Q-24 | Table `etablissement` au S1 ou S2 ? | PO + chef de projet | Reportée au S2 (recommandation) |
+| Q-25 | 11 tables de profil = migration `0005` au S2 ? | PO + chef de projet | Aucun impact S1 |
+| Q-26 | Durée du lien parental (7 jours) + version du texte d'information | PO | Aucune colonne ajoutée |
+| H16 | Immutabilité et durée du journal d'audit | PO | RESTRICT par défaut |
+| H2 / H4 / H29 | Durées provisoires 30 j / 7 j / 30 j, validation juriste | PO + juriste | Règles applicatives, pas de colonne |
