@@ -3,7 +3,13 @@ name: Sprint 1 — socle de données
 on:
   push:
     branches: [main, "sprint1/**"]
+    paths:
+      - "backend_mathevia/**"
+      - ".github/workflows/ci.yml"
   pull_request:
+    paths:
+      - "backend_mathevia/**"
+      - ".github/workflows/ci.yml"
 
 jobs:
   verifier:

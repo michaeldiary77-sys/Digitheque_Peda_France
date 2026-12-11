@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --c-paper: 246 248 253;
+  --c-surface: 255 255 255;
+  --c-ink: 15 27 61;
+  --c-muted: 74 88 120;
+  --c-line: 213 223 242;
+  --c-tint: 238 243 252;
+  --c-brand: 11 58 158; /* bleu du logo */
+  --c-brand-ink: 255 255 255;
+  --c-danger: 215 20 26; /* rouge du logo */
+  --c-danger-ink: 179 15 20;
+  --c-ok: 28 107 60;
+}
+body { @apply bg-surface font-sans leading-normal text-ink antialiased; }
+a { @apply text-brand; }
+a:hover { @apply text-danger; }
+:focus-visible { outline: 3px solid rgb(var(--c-danger)); outline-offset: 2px; }

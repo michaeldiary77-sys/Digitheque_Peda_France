@@ -10,7 +10,10 @@ Plateforme pédagogique de mathématiques. **Périmètre actuel : backend + fron
 | Dossier | Contenu | État |
 |---|---|---|
 | `backend_mathevia/` | API FastAPI, base PostgreSQL, tests | **Sprint 0 en cours** |
-| `frontend_mathevia/` | Interface React | À démarrer plus tard (hors S0) |
+| `frontend_mathevia/` | Interface React (Vite, TypeScript, mocks MSW) | Socle en place, voir [`frontend_mathevia/README.md`](frontend_mathevia/README.md) |
+
+Chaque partie a son propre CI, déclenché seulement quand son dossier change :
+`.github/workflows/ci.yml` (backend) et `.github/workflows/frontend-ci.yml` (frontend).
 
 ## Sprint 0
 

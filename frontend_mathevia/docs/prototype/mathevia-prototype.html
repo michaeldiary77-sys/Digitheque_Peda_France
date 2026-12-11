@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathévia · Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#0B3A9E;--red:#D7141A;--ink:#0F1B3D;--mu:#4A5878;--tint:#EEF3FC;--line:#D5DFF2;--bg:#F6F8FD}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.5}
+h1,h2,h3,p{margin:0}a{color:var(--blue)}a:hover{color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wm{font-weight:800;letter-spacing:-.02em;text-decoration:none}.wm b{color:var(--blue)}.wm i{color:var(--red);font-style:normal}
+.dk .wm b{color:#fff}.dk .wm i{color:#FF9A9A}
+.mu{color:var(--mu)}.bl{color:var(--blue)}.rd{color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:12px 20px;min-height:44px;font-weight:700;font-size:15px;font-family:inherit;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;text-decoration:none}
+.btn:hover{background:#082d7a;color:#fff}.btn.o{background:#fff;color:var(--blue)}.btn.o:hover{background:var(--tint);color:var(--blue)}.btn.sm{padding:8px 14px;font-size:14px;min-height:40px}
+.btn[disabled],.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.chip{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;background:var(--tint);color:var(--blue)}.chip.r{background:#FDECEC;color:#B30F14}
+.bar{height:10px;border-radius:99px;background:#E3EBF8;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}.bar i.r{background:var(--red)}
+.t{width:100%;padding:12px 14px;border:1.5px solid #8FA3CC;border-radius:10px;font-family:inherit;font-size:15px;background:#fff}
+label{font-weight:700;font-size:14px}.err{color:#B30F14;font-size:14px;font-weight:600;margin-top:4px}
+.fld{display:flex;flex-direction:column;gap:6px}
+header.top{display:flex;align-items:center;gap:20px;padding:0 40px;height:72px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
+header.top nav{display:flex;gap:24px;font-weight:600;flex:1}header.top nav a{text-decoration:none;color:var(--ink)}header.top nav a:hover{color:var(--red)}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 40px}
+.hero{display:flex;gap:48px;align-items:center;flex-wrap:wrap}.hero>div:first-child{flex:1;min-width:300px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:20px 0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:36px}
+.auth{display:flex;min-height:100vh}.auth aside{width:42%;max-width:560px;background:var(--blue);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between}
+.auth main{flex:1;display:flex;align-items:center;justify-content:center;padding:32px}.auth form{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}
+.app{display:flex;min-height:100vh}.side{width:240px;background:var(--blue);color:#fff;padding:28px 18px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh}
+.side a.n{display:block;padding:12px 14px;border-radius:10px;text-decoration:none;font-weight:700;color:#fff}.side a.n:hover{background:rgba(255,255,255,.15);color:#fff}.side a.n[aria-current=page]{background:#fff;color:var(--blue)}
+.main{flex:1;background:var(--bg);padding:32px 36px;min-width:0}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;margin-top:22px}.stack{display:flex;flex-direction:column;gap:20px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #E3EBF8;flex-wrap:wrap}.row b{flex:1;min-width:160px}
+.opt{display:flex;align-items:center;gap:14px;padding:16px 18px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:18px;font-weight:600;cursor:pointer}
+.opt:has(input:checked){border-color:var(--blue);background:var(--tint)}.opt input{width:20px;height:20px;accent-color:var(--blue)}
+.bub{padding:14px 18px;border-radius:16px;max-width:640px;font-size:17px}.bub.u{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}.bub.a{background:var(--tint);border-bottom-left-radius:4px}
+.warn{background:#FDECEC;border:1px solid #F3B9BB;border-radius:12px;padding:14px 16px;font-size:14px}
+.ok{background:#E8F5EC;border:1px solid #A9D6B8;border-radius:12px;padding:14px 16px;font-size:14px}
+#dev{position:fixed;left:16px;bottom:16px;z-index:50}#dev>button{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-family:inherit;cursor:pointer;min-height:44px}
+#devp{display:none;position:absolute;bottom:52px;left:0;width:290px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(15,27,61,.2);max-height:70vh;overflow:auto}#devp.on{display:block}
+#devp a{display:block;padding:7px 8px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600}#devp a:hover{background:var(--tint)}#devp h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:10px 8px 4px}
+.fs{border:0;padding:0;margin:0;min-width:0}.fs legend{font-weight:700;font-size:14px;margin-bottom:8px;padding:0}.chks{display:flex;flex-wrap:wrap;gap:8px}
+.ck{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;min-height:44px}.ck input{width:18px;height:18px;accent-color:var(--blue);flex:none}.ck:has(input:checked){border-color:var(--blue);background:var(--tint)}
+.note{background:var(--tint);border-radius:12px;padding:12px 16px;font-size:14px}
+@media(max-width:860px){.auth{flex-direction:column}.auth aside{width:100%;max-width:none;padding:28px}.app{flex-direction:column}.side{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 16px}.side nav{display:flex;flex-wrap:wrap;gap:4px}.side .who{display:none}.cols{grid-template-columns:1fr}.main{padding:20px 16px}header.top{padding:12px 16px;height:auto}.wrap{padding:24px 16px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="dev"><button type="button" aria-expanded="false" aria-controls="devp" onclick="A.dev()">Écrans du prototype</button>
+<div id="devp" role="region" aria-label="Liste des écrans">
+<h3>Public</h3><a href="#/">Accueil</a><a href="#/ressources">Ressources (visiteur)</a><a href="#/connexion">Connexion</a><a href="#/inscription">Inscription</a><a href="#/oubli">Mot de passe oublié</a><a href="#/offres">Offres</a>
+<h3>Formulaires de profil (8 rôles)</h3><a href="#/profil" onclick="A.demoRole(0)">1 · Apprenant</a><a href="#/profil" onclick="A.demoRole(1)">2 · Parent</a><a href="#/profil" onclick="A.demoRole(2)">3 · Enseignant / Formateur</a><a href="#/profil" onclick="A.demoRole(3)">4 · Tuteur</a><a href="#/profil" onclick="A.demoRole(4)">5 · Concepteur de contenu</a><a href="#/profil" onclick="A.demoRole(5)">6 · Relecteur</a><a href="#/profil" onclick="A.demoRole(6)">7 · Administrateur</a><a href="#/profil" onclick="A.demoRole(7)">8 · Administrateur d'établissement</a><a href="#/en-attente" onclick="A.demo(true)">Attente de l'accord parental</a>
+<h3>Espace apprenant (connexion automatique)</h3><a href="#/app" onclick="A.demo()">Accueil apprenant</a><a href="#/app/quiz" onclick="A.demo()">Mes quiz</a><a href="#/app/assistant" onclick="A.demo()">Assistant IA</a><a href="#/app/progression" onclick="A.demo()">Ma progression</a><a href="#/app/ressources" onclick="A.demo()">Ressources</a>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={user:null,profil:false,pending:false,quota:7,quiz:null,chat:[],report:null,progress:{'Fractions':72,'Équations':55,'Géométrie':38,'Statistiques':20}};
+const QS=[
+{q:'Résoudre 3x = 12',o:['x = 3','x = 4','x = 9','x = 36'],a:1,e:'On divise les deux côtés par 3 : x = 12 ÷ 3 = 4.'},
+{q:'Résoudre x + 7 = 15',o:['x = 7','x = 8','x = 22','x = 9'],a:1,e:'On soustrait 7 des deux côtés : x = 15 − 7 = 8.'},
+{q:'Résoudre 2x + 3 = 11',o:['x = 3','x = 4','x = 7','x = 14'],a:1,e:'On soustrait 3 : 2x = 8, puis on divise par 2 : x = 4.'},
+{q:'Résoudre 5x − 4 = 21',o:['x = 4','x = 5','x = 17','x = 25'],a:1,e:'On ajoute 4 : 5x = 25, puis on divise par 5 : x = 5.'},
+{q:'Résoudre x ÷ 2 = 6',o:['x = 3','x = 4','x = 8','x = 12'],a:3,e:'On multiplie les deux côtés par 2 : x = 6 × 2 = 12.'}];
+const RES=[
+{id:1,t:'Équations du 1er degré',n:'4e',ty:'Cours',pub:true,c:'Pour résoudre une équation du type ax + b = c, on isole x : on soustrait b des deux côtés, puis on divise par a. Exemple : 2x + 3 = 11 donne 2x = 8, donc x = 4.'},
+{id:2,t:'Théorème de Pythagore',n:'4e',ty:'Cours',pub:true,c:'Dans un triangle rectangle, le carré de l\'hypoténuse est égal à la somme des carrés des deux autres côtés : a² + b² = c².'},
+{id:3,t:'Fractions : opérations',n:'5e',ty:'Fiche',pub:false,c:''},
+{id:4,t:'Statistiques : moyenne et médiane',n:'3e',ty:'Cours',pub:false,c:''}];
+const wm=(z,dk)=>`<a class="wm" href="${S.user&&S.profil?'#/app':'#/'}" style="font-size:${z}px"><b>Mathé</b><i>via</i></a>`;
+const tag='Apprendre <span class="rd">&#8226;</span> Comprendre <span class="rd">&#8226;</span> Progresser';
+const ageOf=d=>{const t=new Date(),b=new Date(d);let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
+const prog=(n,v,r)=>`<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>${n}</span><span>${v} %</span></div><div class="bar" role="img" aria-label="${n} : ${v} %" style="margin-top:6px"><i class="${r?'r':''}" style="width:${v}%"></i></div></div>`;
+const live=()=>S.quiz&&!S.quiz.done;
+const evalOn=()=>live()&&S.quiz.mode==='eval';
+
+function pub(c){const li=S.user&&S.profil;return `<header class="top">${wm(28)}<nav><a href="#/ressources">Ressources</a><a href="#/offres">Offres</a></nav>${li?'<a class="btn sm" href="#/app">Mon espace</a>':'<a class="btn o sm" href="#/connexion">Se connecter</a><a class="btn sm" href="#/inscription">Créer un compte</a>'}</header>${c}`}
+function shell(act,c){const it=[['#/app','Accueil','home'],['#/app/quiz','Mes quiz','quiz'],['#/app/assistant','Assistant IA','assistant'],['#/app/progression','Ma progression','progression'],['#/app/ressources','Ressources','ressources']];
+return `<div class="app"><aside class="side dk">${wm(26)}<nav aria-label="Navigation de l'espace" style="display:flex;flex-direction:column;gap:6px">${it.map(i=>`<a class="n" href="${i[0]}"${i[2]===act?' aria-current="page"':''}>${i[1]}</a>`).join('')}</nav><div class="who" style="margin-top:auto;font-size:14px;color:#DCE6FA"><p>${esc(S.user.prenom)} · Apprenant</p><button class="btn o sm" style="margin-top:10px" onclick="A.logout()">Se déconnecter</button></div></aside><main class="main">${c}</main></div>`}
+function denied(msg,lbl,href){return `<div class="warn" role="status"><p>${msg}</p>${lbl?`<p style="margin-top:8px"><a class="btn o sm" href="${href}">${lbl}</a></p>`:''}</div>`}
+
+const roleOf=u=>(u&&u.role)||'Apprenant';
+const NIV=['CP','CE1','CE2','CM1','CM2','6e','5e','4e','3e','2nde','1re','Terminale','Post-bac'];
+const NOT=['Calcul numérique','Fractions','Proportionnalité','Calcul littéral','Équations','Géométrie plane','Théorème de Pythagore','Statistiques','Probabilités','Fonctions'];
+const PAYS=['Madagascar','France','Maurice','Comores','Belgique','Suisse','Canada','Autre'];
+const cycleOf=n=>['CP','CE1','CE2'].includes(n)?'Cycle 2':['CM1','CM2','6e'].includes(n)?'Cycle 3':['5e','4e','3e'].includes(n)?'Cycle 4':['2nde','1re','Terminale'].includes(n)?'Lycée':n?'Supérieur':'';
+const RE={mail:/^\S+@\S+\.\S+$/,tel:/^\+\d{6,15}$/};
+const TELH='Format international, par exemple +261340000000';
+/* Champs : [clé, libellé, type, obligatoire, options]. Source : « Formulaires de profil par rôle (H26) v2 ». */
+const F={
+'Apprenant':{note:'Moins de 15 ans : une demande d\'accord est envoyée au parent et le compte reste en attente jusqu\'à sa confirmation.',f:[
+['dn','Date de naissance','date',1],['nv','Niveau scolaire','select',1,{o:NIV}],['cy','Cycle (déduit du niveau)','cycle',0],
+['et','Établissement fréquenté','text',0,{min:2,max:120}],['ob','Objectif principal','select',0,{o:['Soutien scolaire','Révision d\'un examen','Approfondissement','Remise à niveau']}],
+['no','Notions à renforcer (10 au maximum)','multi',0,{o:NOT,max:10}],['pm','E-mail du parent ou responsable légal','pmail',0,{h:'Nous lui envoyons une demande d\'accord. Le compte sera activé après sa confirmation.'}]]},
+'Parent':{note:'Au moins un enfant est requis. Vous ne verrez que la progression des enfants rattachés. Prototype : un e-mail contenant « inconnu » simule un compte inexistant.',f:[
+['kids','Enfants rattachés','kids',1],['tel','Téléphone','tel',0,{h:TELH}]]},
+'Enseignant / Formateur':{note:'Vous ne suivez que les groupes que vous gérez.',f:[
+['st','Statut','select',1,{o:['Enseignant du primaire','Enseignant du collège','Enseignant du lycée','Enseignant du supérieur','Formateur','Autre']}],
+['nx','Niveaux enseignés','multi',1,{o:NIV}],['di','Discipline','ro',0,{v:'Mathématiques'}],['et','Établissement ou organisme','text',1,{min:2,max:120}],
+['ty','Type d\'établissement','select',1,{o:['Public','Privé sous contrat','Privé hors contrat','Organisme de formation','Autre']}],
+['vi','Ville','text',0,{min:2,max:80}],['pa','Pays','select',0,{o:PAYS}],['an','Années d\'expérience','number',0,{min:0,max:50}],
+['us','Usage prévu','multi',0,{o:['Suivre des classes','Assigner des quiz','Construire des parcours','Autre']}]]},
+'Tuteur':{note:'Vous ne voyez que les apprenants rattachés. Le périmètre exact des données visibles reste à confirmer. Prototype : un e-mail contenant « inconnu » simule un compte inexistant.',f:[
+['ta','Type d\'accompagnement','select',1,{o:['Soutien scolaire bénévole','Tuteur particulier','Association','Accompagnement familial','Autre']}],
+['sa','Structure ou association','text',0,{min:2,max:120}],['nx','Niveaux accompagnés','multi',1,{o:NIV}],
+['em','Apprenants accompagnés (e-mails)','emails',1,{h:'Un e-mail par ligne. Chaque compte doit exister.'}],
+['at','Attestation de légitimité','checkbox',1,{tx:'Je suis autorisé à accompagner ces apprenants (ou leurs responsables légaux l\'ont accepté).'}]]},
+'Concepteur de contenu':{attr:1,note:'Un contenu sans droits renseignés est exclu de la publication.',f:[
+['qu','Qualification ou fonction','text',1,{min:2,max:120,h:'Diplôme ou métier'}],['no','Domaines et notions maîtrisés (1 à 20)','multi',1,{o:NOT,max:20}],
+['nx','Niveaux visés','multi',1,{o:NIV}],['lx','Maîtrise de LaTeX','select',1,{o:['Débutant','Intermédiaire','Avancé']}],
+['or','Organisation d\'origine','text',0,{max:120}],['pr','Présentation','textarea',0,{max:500,h:'500 caractères au maximum'}],
+['dr','Engagement sur les droits d\'auteur','checkbox',1,{tx:'Je m\'engage à ne soumettre que des contenus originaux, sous licence ou issus du programme officiel.'}]]},
+'Relecteur':{attr:1,note:'Vous ne relisez que les contenus en attente de relecture ; un refus exige un motif.',f:[
+['qu','Qualification','select',1,{o:['Agrégation','CAPES','Doctorat','Master','Autre']}],['no','Domaines de relecture (1 à 20)','multi',1,{o:NOT,max:20}],
+['nx','Niveaux relus','multi',1,{o:NIV}],['an','Années d\'expérience','number',0,{min:0,max:50}],['di','Disponibilité (heures par semaine)','number',0,{min:1,max:40}],
+['ci','Déclaration d\'absence de conflit d\'intérêts','checkbox',1,{tx:'Je ne relirai pas mes propres contenus.'}],
+['ch','Engagement sur la charte de relecture','checkbox',1,{tx:'Je m\'engage à respecter la rigueur mathématique, la conformité au programme et les droits d\'auteur.'}]]},
+'Administrateur':{attr:1,note:'Toute action sensible est tracée dans le journal d\'audit.',f:[
+['fo','Fonction ou service','text',1,{min:2,max:120}],['pe','Périmètre d\'administration','multi',1,{o:['Comptes et rôles','Journal d\'audit','Droits RGPD','Offres et abonnements','Contenus et indexation']}],
+['tp','Téléphone professionnel','tel',0,{h:TELH}],
+['co','Engagement de confidentialité','checkbox',1,{tx:'Je consulte les données personnelles et celles de mineurs uniquement pour les besoins de ma fonction.'}],
+['ar','Authentification renforcée','checkbox',0,{tx:'Activer l\'authentification renforcée (recommandé).'}]]},
+'Administrateur d\'établissement':{attr:1,note:'Seul l\'administrateur d\'établissement souscrit et résilie un abonnement d\'établissement.',f:[
+['nm','Nom de l\'établissement','text',1,{min:2,max:120}],['ty','Type d\'établissement','select',1,{o:['École','Collège','Lycée','Établissement supérieur','Organisme de formation','Autre']}],
+['ad','Adresse','text',1,{min:5,max:200}],['cp','Code postal','text',0,{max:12}],['vi','Ville','text',1,{min:2,max:80}],['pa','Pays','select',1,{o:PAYS}],
+['id','Identifiant officiel','text',0,{max:40,h:'Code UAI ou équivalent selon le pays'}],
+['fo','Fonction dans l\'établissement','select',1,{o:['Chef d\'établissement','Directeur','Gestionnaire','Responsable numérique','Autre']}],
+['em','E-mail professionnel','email',0],['tl','Téléphone','tel',0,{h:TELH}],['na','Nombre d\'apprenants estimé','number',0,{min:1,max:100000}],
+['ha','Habilitation à engager l\'établissement','checkbox',1,{tx:'Je suis habilité à souscrire et résilier pour cet établissement.'}]]}
+};
+const ROLES8=Object.keys(F);
+const EE=(er,k)=>er[k]?`<p class="err" role="alert">${er[k]}</p>`:'';
+function kidsBlock(er){const K=S.kids||(S.kids=[{lien:'',email:'',att:false}]);return `<fieldset class="fs"><legend>Enfants rattachés</legend>${K.map((k,i)=>`<div class="card" style="margin-bottom:12px;padding:16px"><p style="font-weight:800;margin-bottom:10px">Enfant ${i+1}</p><div class="stack" style="gap:12px"><div class="fld"><label for="kl${i}">Lien avec l'enfant</label><select class="t" id="kl${i}"><option value="">Choisir</option>${['Mère','Père','Tuteur légal','Autre responsable légal'].map(o=>`<option${k.lien===o?' selected':''}>${o}</option>`).join('')}</select>${EE(er,'kl'+i)}</div><div class="fld"><label for="ke${i}">E-mail du compte de l'enfant</label><input class="t" id="ke${i}" type="email" value="${esc(k.email)}">${EE(er,'ke'+i)}</div><div class="fld"><label class="ck"><input type="checkbox" id="ka${i}"${k.att?' checked':''}> Je certifie être titulaire de l'autorité parentale sur cet enfant ou habilité à agir pour lui.</label>${EE(er,'ka'+i)}</div>${i>0?`<p><button type="button" class="btn o sm" onclick="A.delKid(${i})">Retirer cet enfant</button></p>`:''}</div></div>`).join('')}<button type="button" class="btn o sm" onclick="A.addKid()">Ajouter un autre enfant</button></fieldset>`}
+function fld(f,v,er){const [k,l,t,rq,x={}]=f,id='f_'+k,e=EE(er,k),h=x.h?`<p class="mu" style="font-size:14px">${x.h}</p>`:'',lab=l+(rq?'':' (facultatif)'),val=v[k]??'';
+if(t==='kids')return kidsBlock(er);
+if(t==='cycle')return `<p><b>${l} : </b><span id="cyc" class="chip">${cycleOf(v.nv)||'—'}</span></p>`;
+if(t==='ro')return `<p><b>${l} : </b>${x.v} <span class="mu" style="font-size:14px">(lecture seule)</span></p>`;
+if(t==='multi')return `<fieldset class="fs"><legend>${lab}</legend><div class="chks">${x.o.map(o=>`<label class="ck"><input type="checkbox" name="${id}" value="${esc(o)}"${(val||[]).includes(o)?' checked':''}> ${o}</label>`).join('')}</div>${h}${e}</fieldset>`;
+if(t==='checkbox')return `<div class="fld"><label class="ck" style="align-items:flex-start"><input type="checkbox" id="${id}"${val?' checked':''}><span>${x.tx}${rq?'':' (facultatif)'}</span></label>${e}</div>`;
+let c;
+if(t==='select')c=`<select class="t" id="${id}" onchange="A.chg()"><option value="">Choisir</option>${x.o.map(o=>`<option${val===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+else if(t==='textarea'||t==='emails')c=`<textarea class="t" id="${id}" rows="${t==='emails'?3:4}">${esc(val)}</textarea>`;
+else{const ty=t==='pmail'?'email':t,ex=t==='date'?` max="${new Date().toISOString().slice(0,10)}" onchange="A.chg()"`:t==='number'?' inputmode="numeric"':'';c=`<input class="t" id="${id}" type="${ty}" value="${esc(val)}"${ex}>`}
+const hid=t==='pmail'&&!(v.dn&&ageOf(v.dn)<15)?' hidden':'';
+return `<div class="fld"${t==='pmail'?' id="par"':''}${hid}><label for="${id}">${lab}</label>${c}${h}${e}</div>`}
+function collect(role){const v={};for(const [k,,t] of F[role].f){const id='f_'+k;if(['kids','cycle','ro'].includes(t))continue;if(t==='multi')v[k]=[...document.querySelectorAll(`input[name=${id}]:checked`)].map(i=>i.value);else if(t==='checkbox')v[k]=$('#'+id).checked;else v[k]=$('#'+id).value.trim()}if(role==='Parent')S.kids=readKids();return v}
+function readKids(){return (S.kids||[]).map((_,i)=>({lien:$('#kl'+i).value,email:$('#ke'+i).value.trim(),att:$('#ka'+i).checked}))}
+function vKids(){const er={},K=readKids(),seen=[];S.kids=K;K.forEach((k,i)=>{if(!k.lien)er['kl'+i]='Choisissez un lien';const m=k.email.toLowerCase();if(!k.email)er['ke'+i]='L\'e-mail de l\'enfant est obligatoire';else if(!RE.mail.test(k.email))er['ke'+i]='Adresse e-mail invalide';else if(/inconnu/i.test(m))er['ke'+i]='Aucun compte apprenant ne correspond à cette adresse';else if(seen.includes(m))er['ke'+i]='Cet enfant est déjà rattaché';seen.push(m);if(!k.att)er['ka'+i]='L\'attestation est obligatoire'});return er}
+function validate(role,v){const er={};
+for(const [k,,t,rq,x={}] of F[role].f){if(['kids','cycle','ro','pmail'].includes(t))continue;const val=v[k],empty=t==='multi'?!val.length:t==='checkbox'?!val:!val;
+if(empty){if(rq)er[k]=t==='checkbox'?'Cette case doit être cochée':t==='multi'?'Choisissez au moins une valeur':'Ce champ est obligatoire';continue}
+if(t==='checkbox')continue;
+if(t==='multi'){if(x.max&&val.length>x.max)er[k]=`${x.max} choix au maximum`;continue}
+if(t==='email'&&!RE.mail.test(val))er[k]='Adresse e-mail invalide';
+if(t==='tel'&&!RE.tel.test(val))er[k]='Format international attendu, par exemple +261340000000';
+if(t==='emails'){const L=val.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean),bad=L.find(s=>!RE.mail.test(s)),unk=L.find(s=>/inconnu/i.test(s));if(bad)er[k]=`Adresse invalide : ${bad}`;else if(unk)er[k]=`Aucun compte apprenant ne correspond à ${unk}`}
+if(t==='text'||t==='textarea'){if(x.min&&val.length<x.min||val.length>x.max)er[k]=x.min?`${x.min} à ${x.max} caractères`:`${x.max} caractères au maximum`}
+if(t==='number'){const n=Number(val);if(!Number.isInteger(n)||n<x.min||n>x.max)er[k]=`Entier de ${x.min} à ${x.max}`}}
+if(role==='Apprenant'&&v.dn){const a=ageOf(v.dn);if(new Date(v.dn)>new Date())er.dn='Date invalide : elle ne peut pas être dans le futur';else if(a<5||a>100)er.dn='L\'âge doit être compris entre 5 et 100 ans';else if(a<15){if(!v.pm)er.pm='L\'e-mail du parent est obligatoire avant 15 ans';else if(!RE.mail.test(v.pm))er.pm='Adresse e-mail invalide';else if(S.user.email&&v.pm.toLowerCase()===S.user.email.toLowerCase())er.pm='Doit être différent de votre e-mail'}}
+return er}
+const V={
+home(){return pub(`<div class="wrap"><section class="hero"><div><span class="chip" style="font-size:14px">${tag}</span><h1>Progressez en mathématiques avec une IA qui <span class="rd">explique et cite ses sources</span></h1><p class="mu" style="font-size:18px;max-width:520px">Des quiz corrigés, des ressources relues par des enseignants et un suivi clair de votre progression.</p><p style="display:flex;gap:14px;margin-top:26px;flex-wrap:wrap"><a class="btn" href="#/inscription">Créer un compte</a><a class="btn o" href="#/ressources">Explorer les ressources</a></p></div>
+<div class="card" style="width:min(100%,480px);padding:24px;box-shadow:0 18px 40px rgba(11,58,158,.14)"><p class="bub u" style="margin-left:auto">Comment résoudre 2x + 3 = 11 ?</p><div class="bub a" style="margin-top:14px"><p>On isole x : 2x = 8, donc <b>x = 4</b>.</p><p class="mu" style="font-size:13px;font-weight:700;margin-top:10px">Sources</p><p><span class="chip" style="background:#fff">Équations du 1er degré</span> <span class="chip" style="background:#fff">Fiche 4e</span></p></div></div></section>
+<section class="grid3"><div class="card"><h3>Quiz corrigés</h3><p class="mu">Entraînez-vous question par question, puis consultez une correction détaillée.</p></div><div class="card"><h3>Assistant IA sourcé</h3><p class="mu">Chaque réponse indique les ressources utilisées, pour pouvoir la vérifier.</p></div><div class="card"><h3>Suivi de progression</h3><p class="mu">Apprenants, parents et enseignants voient les notions acquises et à renforcer.</p></div></section></div>`)},
+login(e){return `<div class="auth"><aside class="dk">${wm(44)}<div><h2 style="font-size:32px;line-height:1.15;font-weight:800">Apprendre, comprendre, progresser.</h2><p style="margin-top:12px;color:#DCE6FA">Retrouvez vos quiz, votre assistant et votre progression.</p></div><p style="font-size:14px;color:#DCE6FA">Vos données sont traitées conformément au RGPD.</p></aside>
+<main><form onsubmit="return A.login(event)" novalidate><h1 style="font-size:32px;font-weight:800">Se connecter</h1><div class="fld"><label for="e">Adresse e-mail</label><input class="t" id="e" type="email" autocomplete="email"></div><div class="fld"><label for="p">Mot de passe</label><input class="t" id="p" type="password" autocomplete="current-password"></div>${e?`<p class="err" role="alert">${e}</p>`:''}<button class="btn" style="padding:14px">Se connecter</button><p style="font-size:14px"><a href="#/oubli">Mot de passe oublié</a> &#183; <a href="#/inscription">Créer un compte</a> &#183; <a href="#/">Retour à l'accueil</a></p><p class="mu" style="font-size:13px">Prototype : tout e-mail et mot de passe fonctionnent. Un e-mail contenant « suspendu » simule un compte suspendu ; « concepteur », « relecteur », « administrateur » ou « etablissement » simule un rôle attribué dont le profil est à compléter.</p></form></main></div>`},
+signup(e){e=e||{};const er=k=>e[k]?`<p class="err" role="alert">${e[k]}</p>`:'';return `<div class="auth"><aside class="dk">${wm(44)}<div><h2 style="font-size:32px;line-height:1.15;font-weight:800">Créez votre compte.</h2><p style="margin-top:12px;color:#DCE6FA">Cinq informations suffisent, le reste se complète dans votre profil.</p></div><p style="font-size:14px;color:#DCE6FA">${tag.replace(/<[^>]+>/g,'')}</p></aside>
+<main><form onsubmit="return A.signup(event)" novalidate><h1 style="font-size:32px;font-weight:800">Créer un compte</h1>
+<div class="fld"><label for="pr">Prénom</label><input class="t" id="pr" autocomplete="given-name">${er('pr')}</div><div class="fld"><label for="no">Nom</label><input class="t" id="no" autocomplete="family-name">${er('no')}</div>
+<div class="fld"><label for="e">Adresse e-mail</label><input class="t" id="e" type="email" autocomplete="email">${er('e')}</div><div class="fld"><label for="p">Mot de passe (10 caractères minimum)</label><input class="t" id="p" type="password" autocomplete="new-password">${er('p')}</div>
+<div class="fld"><label for="r">Je suis</label><select class="t" id="r"><option value="">Choisir un rôle</option><option>Apprenant</option><option>Parent</option><option>Enseignant / Formateur</option><option>Tuteur</option></select>${er('r')}</div>
+<label style="display:flex;gap:10px;font-weight:500"><input type="checkbox" id="c" style="width:20px;height:20px;accent-color:#0B3A9E;flex:none"> J'accepte le traitement de mes données personnelles (RGPD).</label>${er('c')}
+<button class="btn" style="padding:14px">Créer mon compte</button><p style="font-size:14px">Déjà inscrit ? <a href="#/connexion">Se connecter</a></p></form></main></div>`},
+forgot(sent){return pub(`<div class="wrap" style="max-width:520px"><h1 style="font-size:30px;font-weight:800;margin-bottom:16px">Réinitialiser le mot de passe</h1>${sent?'<div class="ok" role="status">Si un compte existe avec cette adresse, un lien de réinitialisation vient d\'être envoyé. Il est valable 30 minutes.</div><p style="margin-top:16px"><a href="#/connexion">Retour à la connexion</a></p>':'<form onsubmit="return A.forgot(event)" class="stack"><div class="fld"><label for="e">Adresse e-mail</label><input class="t" id="e" type="email"></div><button class="btn">Envoyer le lien</button></form>'}</div>`)},
+offers(){return pub(`<div class="wrap" style="max-width:640px"><h1 style="font-size:30px;font-weight:800">Offres</h1><div class="warn" style="margin-top:16px">Écran non prévu dans ce prototype : le périmètre de l'abonnement et du paiement n'est pas encore décidé.</div><p style="margin-top:16px"><a href="javascript:history.back()">Retour</a></p></div>`)},
+profil(er){er=er||{};const role=roleOf(S.user),C=F[role],v=S.draft||{};return pub(`<div class="wrap" style="max-width:660px"><span class="chip">${C.attr?'Première connexion':'Étape 2 sur 2'}</span><h1 style="font-size:30px;font-weight:800;margin:10px 0 12px">Votre profil : ${esc(role)}</h1><p class="note">${C.attr?'Rôle attribué par l\'Administrateur : ce formulaire s\'affiche à la première connexion. ':''}Aucune autre fonction n'est accessible avant l'envoi. ${C.note}</p><form onsubmit="return A.profil(event)" class="stack" style="margin-top:20px;gap:18px" novalidate>${C.f.map(f=>fld(f,v,er)).join('')}${Object.keys(er).length?'<p class="err" role="alert">Corrigez les champs signalés avant d\'enregistrer.</p>':''}<button class="btn" style="align-self:flex-start">Enregistrer mon profil</button></form></div>`)},
+wait(){return pub(`<div class="wrap" style="max-width:560px"><h1 style="font-size:30px;font-weight:800">Compte en attente</h1><div class="warn" style="margin-top:16px" role="status">Votre compte sera activé dès la confirmation de l'accord parental.</div><p style="margin-top:18px"><button class="btn" onclick="A.confirmParent()">Simuler la confirmation du parent</button></p></div>`)},
+soon(){return pub(`<div class="wrap" style="max-width:560px"><h1 style="font-size:30px;font-weight:800">Espace bientôt disponible</h1>${S.profil?'<div class="ok" style="margin-top:16px" role="status">Votre profil est enregistré.</div>':''}<div class="warn" style="margin-top:16px">Ce prototype ne couvre que l'espace Apprenant. L'espace de ce rôle reste à concevoir.</div><p style="margin-top:18px"><button class="btn o" onclick="A.logout()">Se déconnecter</button></p></div>`)},
+dash(){const q=live()?`<div class="card"><span class="chip">Quiz en cours</span><h2 style="font-size:22px;margin:12px 0 4px">Équations du premier degré</h2><p class="mu">Question ${S.quiz.i+1} sur ${QS.length}${S.quiz.mode==='eval'?' · évaluation':' · entraînement'}</p><div class="bar" role="img" aria-label="Avancement" style="margin:14px 0 18px"><i style="width:${S.quiz.i/QS.length*100}%"></i></div><a class="btn" href="#/app/quiz/jouer">Reprendre le quiz</a></div>`:`<div class="card"><span class="chip">Aucun quiz en cours</span><h2 style="font-size:22px;margin:12px 0 14px">Prêt pour un nouveau quiz ?</h2><a class="btn" href="#/app/quiz">Choisir un quiz</a></div>`;
+return shell('home',`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><h1 style="font-size:32px;font-weight:800">Bonjour ${esc(S.user.prenom)}</h1><span class="chip">4e · Cycle 4</span></div><div class="cols"><div class="stack">${q}<div class="card"><h2 style="font-size:20px;margin-bottom:8px">Quiz disponibles</h2><div class="row"><b>Équations du premier degré</b><span class="chip">4e</span><a class="btn o sm" href="#/app/quiz">Voir</a></div><div class="row"><b>Fractions et proportions</b><span class="chip">4e</span><a class="btn o sm" href="#/app/quiz">Voir</a></div></div></div><div class="stack"><div class="card"><h2 style="font-size:20px">Ma progression</h2>${Object.entries(S.progress).map(([k,v])=>prog(k,v,v<30)).join('')}<p style="margin-top:14px"><a href="#/app/progression">Voir le détail</a></p></div><div class="card"><h2 style="font-size:20px">Assistant IA</h2><p class="mu" style="margin:8px 0 14px">${S.quota} question${S.quota>1?'s':''} restante${S.quota>1?'s':''} aujourd'hui</p><a class="btn o" href="#/app/assistant">Poser une question</a></div></div></div>`)},
+quizlist(){const l=live();return shell('quiz',`<h1 style="font-size:32px;font-weight:800;margin-bottom:18px">Mes quiz</h1><div class="card"><div class="row" style="border-top:0"><b>Équations du premier degré<br><span class="mu" style="font-weight:500;font-size:14px">${QS.length} questions · 4e</span></b>${l?`<a class="btn sm" href="#/app/quiz/jouer">Reprendre</a><button class="btn o sm" onclick="A.start('train')">Recommencer</button>`:`<button class="btn o sm" onclick="A.start('train')">Entraînement</button><button class="btn sm" onclick="A.start('eval')">Évaluation</button>`}</div>
+<div class="row"><b>Fractions et proportions<br><span class="mu" style="font-weight:500;font-size:14px">4e</span></b><span class="mu" style="font-size:14px">Non inclus dans le prototype</span></div></div><p class="mu" style="margin-top:14px;max-width:640px">En entraînement, l'assistant IA reste disponible. En évaluation, il est désactivé et la correction n'apparaît qu'à la fin du quiz.</p>`)},
+play(){const Q=QS[S.quiz.i],ev=S.quiz.mode==='eval';return `<header class="top">${wm(26)}<b style="flex:1;font-size:17px">${ev?'Évaluation':'Entraînement'} · Équations du premier degré</b><a class="btn o sm" href="#/app/quiz">Quitter (reprise possible)</a></header><main class="main" style="display:flex;gap:28px;flex-wrap:wrap;min-height:calc(100vh - 72px)"><section class="card" style="flex:1;min-width:300px;padding:32px;align-self:flex-start"><p style="display:flex;gap:14px;align-items:center"><span class="chip">${ev?'Évaluation':'Entraînement'}</span><span class="mu" style="font-weight:600">Question ${S.quiz.i+1} sur ${QS.length}</span></p><div class="bar" role="img" aria-label="Avancement" style="margin:14px 0 26px"><i style="width:${S.quiz.i/QS.length*100}%"></i></div>
+<form onsubmit="return A.answer(event)"><fieldset style="border:0;padding:0;margin:0"><legend style="font-size:28px;font-weight:800;margin-bottom:22px">${Q.q}</legend><div class="stack" style="gap:12px">${Q.o.map((o,k)=>`<label class="opt"><input type="radio" name="r" value="${k}"${S.quiz.sel===k?' checked':''}><span class="bl">${'ABCD'[k]}.</span> ${o}</label>`).join('')}</div></fieldset>${S.quiz.err?'<p class="err" role="alert">Choisissez une réponse avant de valider.</p>':''}<p style="margin-top:26px"><button class="btn">${S.quiz.i===QS.length-1?'Terminer le quiz':'Valider ma réponse'}</button></p></form></section>
+<aside style="width:320px;flex:none" class="stack">${ev?`<div class="warn"><b>Mode évaluation :</b> l'assistant est désactivé pendant la tentative.</div>`:`<div class="card"><h2 style="font-size:19px">Besoin d'aide ?</h2><p class="mu" style="margin:8px 0 14px">L'assistant IA explique la méthode sans donner la réponse.</p><a class="btn o" href="#/app/assistant">Demander à l'assistant</a></div>`}</aside></main>`},
+result(){const n=S.quiz.ans.filter((a,i)=>a===QS[i].a).length,p=Math.round(n/QS.length*100);return shell('quiz',`<h1 style="font-size:32px;font-weight:800">Quiz terminé</h1><div class="card" style="margin-top:18px"><p style="font-size:22px;font-weight:800">Score : ${n} sur ${QS.length} <span class="mu" style="font-size:16px;font-weight:600">(${p} %)</span></p><div class="bar" role="img" aria-label="${p} %" style="margin-top:12px"><i class="${p<50?'r':''}" style="width:${p}%"></i></div></div><h2 style="font-size:22px;margin:24px 0 12px">Correction détaillée</h2><div class="stack">${QS.map((Q,i)=>{const g=S.quiz.ans[i]===Q.a;return `<div class="card"><p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${i+1}. ${Q.q}</b><span class="chip ${g?'':'r'}">${g?'Juste':'À revoir'}</span></p><p style="margin-top:8px">Votre réponse : ${S.quiz.ans[i]==null?'aucune':Q.o[S.quiz.ans[i]]}${g?'':` · Bonne réponse : <b>${Q.o[Q.a]}</b>`}</p><p class="mu" style="margin-top:6px">${Q.e}</p></div>`}).join('')}</div><p style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#/app/progression">Voir ma progression</a><a class="btn o" href="#/app/quiz">Retour aux quiz</a></p>`)},
+chat(){const b=evalOn();return shell('assistant',`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><h1 style="font-size:32px;font-weight:800;flex:1">Assistant IA</h1><span class="chip r">${S.quota} question${S.quota>1?'s':''} restante${S.quota>1?'s':''}</span></div>${b?`<div style="margin-top:20px">${denied('L\'assistant est désactivé pendant une évaluation. Terminez ou quittez l\'évaluation pour l\'utiliser.','Revenir à l\'évaluation','#/app/quiz/jouer')}</div>`:`<div class="card" style="margin-top:20px;display:flex;flex-direction:column;gap:16px;padding:24px"><div class="stack" style="gap:14px" aria-live="polite">${S.chat.length?S.chat.map((m,i)=>m.u?`<p class="bub u">${esc(m.u)}</p>`:`<div class="bub a"><p>${m.t}</p>${m.s.length?`<p class="mu" style="font-weight:700;font-size:13px;margin:12px 0 6px">Sources citées</p><p>${m.s.map(s=>`<span class="chip" style="background:#fff">${s}</span>`).join(' ')}</p>`:`<p class="mu" style="margin-top:8px;font-size:14px">Aucune source trouvée. <a href="#/app/ressources">Parcourir les ressources</a></p>`}<p style="margin-top:10px;font-size:14px">${S.report===i?`<span class="ok" style="padding:6px 10px;display:inline-block">Merci, votre signalement est envoyé.</span>`:`<a href="#/app/assistant" onclick="A.rep(${i});return false">Signaler cette réponse</a>`}</p></div>`).join(''):'<p class="mu">Posez une question de mathématiques. Essayez « Pourquoi on soustrait 3 dans 2x + 3 = 11 ? » ou « théorème de Pythagore ».</p>'}</div>${S.quota>0?`<form onsubmit="return A.ask(event)" style="display:flex;gap:12px;flex-wrap:wrap"><label for="q" style="position:absolute;left:-9999px">Votre question</label><input class="t" id="q" style="flex:1;min-width:200px" placeholder="Posez votre question de mathématiques"><button class="btn">Envoyer</button></form>`:denied('Vous avez utilisé toutes vos questions pour aujourd\'hui.','Voir les offres','#/offres')}</div>`}`)},
+report(i){return ''},
+progress(){return shell('progression',`<h1 style="font-size:32px;font-weight:800">Ma progression</h1><div class="cols"><div class="card"><h2 style="font-size:20px">Par notion</h2>${Object.entries(S.progress).map(([k,v])=>prog(k,v,v<30)).join('')}</div><div class="card"><h2 style="font-size:20px">À renforcer</h2><p style="margin-top:12px"><span class="chip r">Statistiques</span></p><p class="mu" style="margin-top:12px">Revoyez la ressource ou lancez un quiz sur cette notion.</p><p style="margin-top:14px"><a class="btn o sm" href="#/app/ressources">Voir les ressources</a></p></div></div><p class="mu" style="font-size:13px;margin-top:16px">Données d'exemple, mises à jour à la fin d'un quiz.</p>`)},
+res(li,niv,qt){niv=niv||'';qt=(qt||'').toLowerCase();const L=RES.filter(r=>(li||r.pub)&&(!niv||r.n===niv)&&(!qt||r.t.toLowerCase().includes(qt)));
+const body=`<h1 style="font-size:32px;font-weight:800;margin-bottom:16px">Ressources</h1><form class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end" onsubmit="return A.filter(event,${li})"><div class="fld" style="flex:1;min-width:180px"><label for="fq">Recherche</label><input class="t" id="fq" value="${esc(qt)}"></div><div class="fld"><label for="fn">Niveau</label><select class="t" id="fn"><option value="">Tous</option>${['5e','4e','3e'].map(n=>`<option${n===niv?' selected':''}>${n}</option>`).join('')}</select></div><button class="btn">Filtrer</button></form>
+<div class="card" style="margin-top:16px">${L.length?L.map(r=>`<div class="row"><b>${r.t}</b><span class="chip">${r.n}</span><span class="chip" style="background:${r.pub?'#E8F5EC':'#FDECEC'};color:${r.pub?'#1C6B3C':'#B30F14'}">${r.pub?'Gratuit':'Abonnés'}</span><a class="btn o sm" href="#/${li?'app/':''}ressource/${r.id}">Ouvrir</a></div>`).join(''):'<p class="mu">Aucun résultat. Essayez de changer les filtres.</p>'}</div>${li?'':'<p class="mu" style="margin-top:14px">Connectez-vous pour voir toutes les ressources. <a href="#/connexion">Se connecter</a></p>'}`;
+return li?shell('ressources',body):pub(`<div class="wrap">${body}</div>`)},
+one(id,li){const r=RES.find(x=>x.id==id);if(!r)return V.nf();const locked=!r.pub&&!(li&&false);const ok=r.pub;const b=`<p><a href="#/${li?'app/':''}ressources">&larr; Retour aux ressources</a></p><h1 style="font-size:32px;font-weight:800;margin:12px 0"> ${r.t}</h1><p><span class="chip">${r.n}</span> <span class="chip">${r.ty}</span></p><div style="margin-top:20px;max-width:680px">${ok?`<div class="card"><p style="font-size:18px;line-height:1.7">${r.c}</p></div>${li?`<p style="margin-top:16px"><a class="btn o" href="#/app/assistant">Poser une question à l'assistant</a></p>`:''}`:(li?denied('Cette ressource est réservée aux abonnés.','Voir les offres','#/offres'):denied('Connectez-vous pour consulter cette ressource.','Se connecter','#/connexion'))}</div>`;return li?shell('ressources',b):pub(`<div class="wrap">${b}</div>`)},
+nf(){return pub(`<div class="wrap"><h1 style="font-size:30px;font-weight:800">Page introuvable</h1><p style="margin-top:12px"><a href="#/">Retour à l'accueil</a></p></div>`)}
+};
+
+const A={
+dev(){const p=$('#devp'),on=p.classList.toggle('on');$('#dev>button').setAttribute('aria-expanded',on)},
+demo(noprof){S.user={prenom:'Camille',role:'Apprenant',email:'camille@test.fr'};S.profil=!noprof;S.pending=false;S.draft=null;$('#devp').classList.remove('on')},
+demoRole(i){S.user={prenom:'Camille',role:ROLES8[i],email:'camille@test.fr'};S.profil=false;S.pending=false;S.draft=null;S.kids=null;$('#devp').classList.remove('on')},
+logout(){S.user=null;S.profil=false;S.pending=false;S.quiz=null;S.chat=[];S.quota=7;go('#/')},
+login(ev){ev.preventDefault();const e=$('#e').value.trim(),p=$('#p').value;if(!e||!p)return mount(V.login('Saisissez votre e-mail et votre mot de passe.')),false;if(/suspendu/i.test(e))return mount(V.login('Ce compte est suspendu. Contactez l\'administrateur.')),false;const m=[['etablissement',"Administrateur d'établissement"],['administrateur','Administrateur'],['concepteur','Concepteur de contenu'],['relecteur','Relecteur']].find(x=>e.toLowerCase().includes(x[0]));S.user={prenom:'Camille',role:m?m[1]:'Apprenant',email:e};S.profil=!m;S.draft=null;S.kids=null;go(m?'#/profil':'#/app');return false},
+signup(ev){ev.preventDefault();const g=i=>$('#'+i).value.trim(),er={};if(!g('pr'))er.pr='Le prénom est obligatoire';if(!g('no'))er.no='Le nom est obligatoire';if(!/^\S+@\S+\.\S+$/.test(g('e')))er.e='Adresse e-mail invalide';if(g('p').length<10)er.p='Au moins 10 caractères';if(!g('r'))er.r='Choisissez un rôle';if(!$('#c').checked)er.c='Votre accord est nécessaire pour créer le compte';if(Object.keys(er).length)return mount(V.signup(er)),false;S.user={prenom:g('pr'),role:g('r'),email:g('e')};S.profil=false;S.draft=null;S.kids=null;go('#/profil');return false},
+forgot(ev){ev.preventDefault();mount(V.forgot(true));return false},
+chg(){const n=$('#f_nv'),c=$('#cyc');if(n&&c)c.textContent=cycleOf(n.value)||'—';const d=$('#f_dn'),q=$('#par');if(d&&q)q.hidden=!(d.value&&ageOf(d.value)<15)},
+addKid(){S.draft=collect('Parent');S.kids.push({lien:'',email:'',att:false});mount(V.profil(),true)},
+delKid(i){S.draft=collect('Parent');S.kids.splice(i,1);mount(V.profil(),true)},
+profil(ev){ev.preventDefault();const role=roleOf(S.user),v=collect(role),er=validate(role,v);if(role==='Parent')Object.assign(er,vKids());S.draft=v;if(Object.keys(er).length){mount(V.profil(er),true);setTimeout(()=>{const x=document.querySelector('.err');x&&x.scrollIntoView({block:'center'})},0);return false}S.profil=true;if(role==='Apprenant'&&ageOf(v.dn)<15){S.pending=true;go('#/en-attente')}else go(role==='Apprenant'?'#/app':'#/bientot');return false},
+confirmParent(){S.pending=false;go('#/app')},
+start(m){S.quiz={mode:m,i:0,ans:[],sel:null,err:false,done:false};go('#/app/quiz/jouer')},
+answer(ev){ev.preventDefault();const c=document.querySelector('input[name=r]:checked');if(!c){S.quiz.err=true;mount(V.play());return false}S.quiz.ans[S.quiz.i]=+c.value;S.quiz.sel=null;S.quiz.err=false;if(S.quiz.i===QS.length-1){S.quiz.done=true;const n=S.quiz.ans.filter((a,i)=>a===QS[i].a).length;S.progress['Équations']=Math.round((S.progress['Équations']+n/QS.length*100)/2);go('#/app/quiz/resultat')}else{S.quiz.i++;mount(V.play())}return false},
+ask(ev){ev.preventDefault();const q=$('#q').value.trim();if(!q||S.quota<1)return false;S.quota--;S.report=null;const l=q.toLowerCase();let r;if(/pythagor|hypot|triangle/.test(l))r={t:'Dans un triangle rectangle, le carré de l\'hypoténuse est égal à la somme des carrés des deux autres côtés : a² + b² = c².',s:['Théorème de Pythagore','Fiche méthode 4e']};else if(/équation|equation|2x|isol|soustrai|inconnue|x\s*=/.test(l))r={t:'Pour isoler x, on annule chaque opération par son inverse, des deux côtés, afin de garder l\'égalité. Ici : 2x + 3 = 11 donne 2x = 8, puis x = 4.',s:['Équations du 1er degré, p. 12','Fiche méthode 4e']};else r={t:'Je n\'ai pas trouvé cette information dans les ressources disponibles. Reformulez votre question ou consultez les ressources.',s:[]};S.chat.push({u:q},r);mount(V.chat());setTimeout(()=>$('#q')&&$('#q').focus(),0);return false},
+rep(i){S.report=i;mount(V.chat())},
+filter(ev,li){ev.preventDefault();go('#/'+(li?'app/':'')+'ressources?n='+encodeURIComponent($('#fn').value)+'&q='+encodeURIComponent($('#fq').value));return false}
+};
+
+function mount(h,keep){$('#app').innerHTML=h;if(!keep)window.scrollTo(0,0)}
+function go(h){if(location.hash===h)route();else location.hash=h}
+function route(){
+const raw=location.hash.slice(1)||'/',[path,qs]=raw.split('?'),P=new URLSearchParams(qs||'');
+const prot=path.startsWith('/app');
+if(prot){if(!S.user)return go('#/connexion');if(!S.profil)return go('#/profil');if(S.pending)return go('#/en-attente');if(roleOf(S.user)!=='Apprenant')return go('#/bientot')}
+if((path==='/profil'||path==='/en-attente'||path==='/bientot')&&!S.user)return go('#/connexion');
+if(path==='/profil'&&S.profil)return go(roleOf(S.user)==='Apprenant'?'#/app':'#/bientot');
+if(path==='/app/quiz/jouer'&&!live())return go('#/app/quiz');
+if(path==='/app/quiz/resultat'&&!(S.quiz&&S.quiz.done))return go('#/app/quiz');
+const m=path.match(/^\/(app\/)?ressource\/(\d+)$/);
+let h;
+if(m)h=V.one(m[2],!!m[1]);
+else h=({'/':V.home,'/connexion':()=>V.login(),'/inscription':()=>V.signup(),'/oubli':()=>V.forgot(),'/offres':V.offers,'/profil':()=>V.profil(),'/en-attente':V.wait,'/bientot':V.soon,'/ressources':()=>V.res(false,P.get('n'),P.get('q')),'/app':V.dash,'/app/quiz':V.quizlist,'/app/quiz/jouer':V.play,'/app/quiz/resultat':V.result,'/app/assistant':V.chat,'/app/progression':V.progress,'/app/ressources':()=>V.res(true,P.get('n'),P.get('q'))}[path]||V.nf)();
+mount(h);document.title='Mathévia · Prototype';
+}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
