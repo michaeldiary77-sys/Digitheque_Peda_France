@@ -1,0 +1,30 @@
+id_tache;story;tache;responsable;relecteur;heures;jour_debut;date_debut;jour_fin;date_fin;depend_de;test_associe;critere_de_fin;statut
+T-S1-01;US-S1-01;Atelier de conception : trancher ADR-01 à ADR-10;P1 à P5 (1 h chacun);Chef de projet;5;J1;24/11/2026;J1;24/11/2026;;Check-list ADR (T-S1-04);Chaque ADR a un statut décidé ou une date de décision;TRUE
+T-S1-05;US-S1-02;Alembic : init et env.py (binôme, formation de P3);P1 + P3 (2 h chacun);P2;4;J1;24/11/2026;J1;24/11/2026;;alembic upgrade head sur base vide (T-S1-18);alembic current fonctionne via le fichier .env;TRUE
+T-S1-03;US-S1-01;Rédiger le dictionnaire de données v2 (8 tables);P5 (appui P1);Chef de projet;4;J1;24/11/2026;J2;25/11/2026;T-S1-01;Revue T-S1-04 + test T-S1-17;8 tables, chaque colonne a une source;Terminé
+T-S1-02;US-S1-01;Rédiger les ADR dans docs/adr/;P2;P1;3;J2;25/11/2026;J2;25/11/2026;T-S1-01;Revue T-S1-04;10 fichiers ADR relus et validés;TRUE
+T-S1-06;US-S1-02;Scripts scripts/db.ps1 (créer et vider plateforme_test);P3;P4;2;J2;25/11/2026;J2;25/11/2026;T-S1-05;Exécution créer/supprimer plateforme_test;Les commandes créent et vident la base de test;Terminé
+T-S1-09;US-S1-07;Fixtures tests/conftest.py;P1;P3;3;J2;25/11/2026;J2;25/11/2026;"T-S1-05 ; T-S1-06";Premier test T-S1-10;Base reconstruite avant la session de tests;Terminé
+T-S1-04;US-S1-01;Revue et validation des ADR et du dictionnaire;P1 + chef de projet;PO (validation);1,5;J3;26/11/2026;J3;26/11/2026;"T-S1-02 ; T-S1-03";Check-list de revue;"Dictionnaire v2 validé ; questions Q-22 à Q-26 notées";Terminé
+T-S1-07;US-S1-03;Modèles SQLAlchemy (base, enums, Utilisateur avec ses CHECK);P2;P1;4;J3;26/11/2026;J3;26/11/2026;T-S1-04;Tests T-S1-10;Modèle conforme aux 9 colonnes et 4 CHECK du dictionnaire;TRUE
+T-S1-08;US-S1-03;Migration 0001 utilisateur (maillon 1 de la chaîne);P1;P2;3;J3;26/11/2026;J3;26/11/2026;"T-S1-04 ; T-S1-05 ; T-S1-07";Tests T-S1-10 et T-S1-18;"upgrade et downgrade OK ; ENUM role_utilisateur et statut_compte créés ; 4 CHECK présents";TRUE
+T-S1-10;US-S1-03;Tests d'intégration de la table utilisateur;P4 (référent P2);P2;5;J4;27/11/2026;J4;27/11/2026;"T-S1-08 ; T-S1-09";pytest;9 tests de départ + cas d'erreur verts;TRUE
+T-S1-11;US-S1-04;Migration 0002 consentements (consentement_rgpd, refus_consentement_rgpd, consentement_parental) (maillon 2);P3 (référent P1);P1;5;J4;27/11/2026;J4;27/11/2026;"T-S1-08 (mergée) ; T-S1-04";Tests T-S1-12;3 tables, CHECK date_decision, ENUM statut_consentement_parental à 3 valeurs;À faire
+T-S1-26;US-S1-04;Modèles SQLAlchemy ConsentementRGPD et ConsentementParental;P1;P3;2;J4;27/11/2026;J4;27/11/2026;"T-S1-04 ; T-S1-07";Tests T-S1-12;Modèles conformes au dictionnaire;À faire
+T-S1-29;US-S1-04;Modèle SQLAlchemy RefusConsentementRGPD (table anonyme);P2;P3;2;J4;27/11/2026;J4;27/11/2026;"T-S1-04 ; T-S1-07";Tests T-S1-12;Modèle sans clé étrangère ni donnée personnelle;TRUE
+T-S1-12;US-S1-04;Tests des consentements;P3;P4;3;J5;30/11/2026;J5;30/11/2026;"T-S1-11 ; T-S1-26 ; T-S1-29 ; T-S1-09";pytest;Tests verts, y compris les cas d'erreur;À faire
+T-S1-13;US-S1-05;Migration 0003 session et jeton_reinitialisation (maillon 3);P4 (référent P2);P2;4;J5;30/11/2026;J5;30/11/2026;T-S1-11 (mergée);Tests T-S1-14;"Empreintes uniques ; CHECK dates de session";TRUE
+T-S1-27;US-S1-05;Modèles SQLAlchemy Session et JetonReinitialisation;P3;P4;2;J5;30/11/2026;J5;30/11/2026;"T-S1-04 ; T-S1-07";Tests T-S1-14;Modèles conformes au dictionnaire;À faire
+T-S1-28;US-S1-06;Modèles SQLAlchemy DemandeDroitRGPD et EvenementAudit (avec auteur);P1;P2;2;J5;30/11/2026;J5;30/11/2026;"T-S1-04 ; T-S1-07";Tests T-S1-16;Modèles conformes au dictionnaire;TRUE
+T-S1-14;US-S1-05;Tests de session et de jeton;P4;P3;2;J6;01/12/2026;J6;01/12/2026;"T-S1-13 ; T-S1-27";pytest;Unicité des empreintes, CHECK dates, jeton utilisé;À faire
+T-S1-15;US-S1-06;Migration 0004 demande_droit_rgpd et evenement_audit (maillon 4);P2;P4;4;J6;01/12/2026;J6;01/12/2026;T-S1-13 (mergée);Tests T-S1-16;"Une seule tête Alembic ; ENUM type_evenement_audit à 9 valeurs";TRUE
+T-S1-21;US-S1-09;Ruff : installation et configuration;P1;P2;2;J6;01/12/2026;J6;01/12/2026;T-S1-10;ruff check . et ruff format --check .;Aucune erreur ruff;TRUE
+T-S1-16;US-S1-06;Tests des droits RGPD et de l'audit;P4 (référent P2);P1;2;J7;02/12/2026;J7;02/12/2026;"T-S1-15 ; T-S1-28";pytest;CHECK de traitement, FK, NULL autorisé en audit;À faire
+T-S1-17;US-S1-07;Tests « 8 tables existent » et « aucune colonne de secret en clair »;P4;P3;2;J7;02/12/2026;J7;02/12/2026;T-S1-15;pytest;Tests verts sur plateforme_test;À faire
+T-S1-18;US-S1-07;Test downgrade base puis upgrade head;P1;P4;4;J7;02/12/2026;J7;02/12/2026;T-S1-15;pytest;Le schéma se reconstruit sans erreur;À faire
+T-S1-19;US-S1-08;Script de jeu d'essai scripts/seed_dev.py (e-mails .invalid);P3;P4;3;J7;02/12/2026;J7;02/12/2026;T-S1-15;Tests T-S1-20;Données fictives chargées dans les 8 tables;À faire
+T-S1-22;US-S1-09;Intégration continue .github/workflows/ci.yml (ruff, migrations, tests);P2;P1;4;J7;02/12/2026;J8;03/12/2026;"T-S1-17 ; T-S1-18 ; T-S1-21";Exécution sur GitHub;Pipeline vert sur GitHub;TRUE
+T-S1-20;US-S1-08;Tests du jeu d'essai;P1;P3;2;J8;03/12/2026;J8;03/12/2026;T-S1-19;pytest;"Aucune adresse hors .invalid ; aucun mot de passe en clair";À faire
+T-S1-23;US-S1-10;Schéma relationnel (si temps);P3;P2;2;J8;03/12/2026;J8;03/12/2026;T-S1-15;Comparaison avec le dictionnaire;Schéma conforme aux 8 tables et aux FK;TRUE
+T-S1-24;US-S1-10;README et guide (si temps);P2;P3;2;J8;03/12/2026;J8;03/12/2026;T-S1-15;Un autre membre suit le guide;Un nouveau poste monte la base en suivant le guide;TRUE
+T-S1-25;Transverse;Revues de code (P1, P2, P3, P4 : 1 h chacun);P1, P2, P3, P4;;4;J3;26/11/2026;J8;03/12/2026;;;Toutes les demandes de fusion relues;TRUE
