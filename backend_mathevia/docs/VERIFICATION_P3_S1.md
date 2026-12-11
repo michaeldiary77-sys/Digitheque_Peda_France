@@ -1,8 +1,8 @@
 # Vérification P3 — Sprint 1 (zone 1)
 
-- **Branche** : `p3/sprint1-verification`, ouverte en PR vers `sprint1/socle-donnees`.
-- **Portée** : les 5 tâches dont P3 est responsable et qui étaient encore à `FALSE`
-  dans le Google Sheet : `T-S1-11`, `T-S1-12`, `T-S1-19`, `T-S1-23`, `T-S1-25`.
+- **Branche** : `p3/sprint1-cloture` (rapport mis à jour), PR vers `sprint1/socle-donnees`.
+- **Portée** : les 5 tâches P3 suivies au Sprint 1 : `T-S1-11`, `T-S1-12`,
+  `T-S1-19`, `T-S1-23`, `T-S1-25`.
 - **Principe** : aucune modification de `main`. Ce document sert de preuve pour la revue
   et pour la mise à jour du backlog.
 - **Règle de dépendance** : une tâche P3 n'est validée que si **toutes** ses tâches
@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | `T-S1-11` | Migration 0002 : 3 tables de consentement | `migrations/versions/0002_consentements.py` + 13 tests | `TRUE` | **Terminé** |
 | `T-S1-12` | Tests des consentements | `tests/test_consentements.py` (13 tests) | `TRUE` | **Terminé** |
-| `T-S1-19` | Script de jeu d'essai | `scripts/seed_dev.py` + `tests/test_seed.py` | `FALSE` | **En attente de `T-S1-15`** (P2) |
-| `T-S1-23` | Schéma relationnel | `docs/SCHEMA_RELATIONNEL.md` | `FALSE` | **En attente de `T-S1-15`** (P2) |
+| `T-S1-19` | Script de jeu d'essai | `scripts/seed_dev.py` + `tests/test_seed.py` | `TRUE` | **Terminé** |
+| `T-S1-23` | Schéma relationnel | `docs/SCHEMA_RELATIONNEL.md` | `TRUE` | **Terminé** |
 | `T-S1-25` | Revues de code (P1–P4, 1 h chacun) | 1 PR ouverte, aucune revue enregistrée | `FALSE` | **À faire (humain)** |
 
 ### Dépendances vérifiées (export du Sheet)
@@ -25,13 +25,13 @@
 |---|---|---|---|
 | `T-S1-11` | `T-S1-08`, `T-S1-04` | toutes `TRUE` | ✅ validée |
 | `T-S1-12` | `T-S1-11`, `T-S1-26`, `T-S1-29`, `T-S1-09` | toutes `TRUE` | ✅ validée |
-| `T-S1-19` | `T-S1-15` | `T-S1-15` = `FALSE` | ⛔ bloquée |
-| `T-S1-23` | `T-S1-15` | `T-S1-15` = `FALSE` | ⛔ bloquée |
+| `T-S1-19` | `T-S1-15` | `T-S1-15` = `TRUE` | ✅ validée |
+| `T-S1-23` | `T-S1-15` | `T-S1-15` = `TRUE` | ✅ validée |
 | `T-S1-25` | aucune (revues humaines) | — | ⛔ validation humaine |
 
-> `T-S1-15` (migration 0004 `demande_droit_rgpd` / `evenement_audit`) est sous la
-> responsabilité de **P2**. Dès qu'elle passera à `TRUE`, `T-S1-19` et `T-S1-23`
-> pourront être validées à leur tour.
+> `T-S1-15` (migration 0004 `demande_droit_rgpd` / `evenement_audit`, responsable **P2**)
+> est désormais `TRUE` dans le Sheet. Les tâches P3 `T-S1-19` et `T-S1-23` ont été
+> vérifiées puis validées.
 
 ## Environnement et preuves d'exécution
 
@@ -98,8 +98,11 @@ Fichier : `backend_mathevia/scripts/seed_dev.py`.
 - Aucun secret en clair : hash Argon2id factice et empreintes SHA-256.
 - Preuve : `tests/test_seed.py` vérifie 8 tables non vides, uniquement des adresses
   `.invalid` et l'absence de mot de passe en clair.
-- **Statut** : livrable prêt, mais la tâche dépend de `T-S1-15` (P2), encore `FALSE`
-  dans le Sheet. Elle **reste donc `FALSE`** jusqu'à la clôture de `T-S1-15`.
+- Exécution réelle (10/12/2026, `plateforme_test` sur PostgreSQL 5432) :
+  8 tables remplies (`utilisateur:2`, `consentement_rgpd:2`,
+  `refus_consentement_rgpd:1`, `consentement_parental:1`, `session:1`,
+  `jeton_reinitialisation:1`, `demande_droit_rgpd:1`, `evenement_audit:1`),
+  0 email hors `.invalid`, 0 secret en clair.
 
 ### T-S1-23 — Schéma relationnel
 
@@ -111,13 +114,10 @@ Fichier : `backend_mathevia/docs/SCHEMA_RELATIONNEL.md`.
   `CASCADE` pour les données techniques).
 - Types ENUM natifs listés.
 - Les 11 tables de profil de l'annexe A sont explicitement renvoyées au Sprint 2.
-- **Statut** : livrable prêt, mais la tâche dépend de `T-S1-15` (P2), encore `FALSE`
-  dans le Sheet. Elle **reste donc `FALSE`** jusqu'à la clôture de `T-S1-15`.
+- Preuve complémentaire : `tests/test_schema.py` (**4 passed**, 10/12/2026).
 
 ### T-S1-25 — Revues de code
 
-- Une seule PR est actuellement ouverte : **PR #1**
-  (`p1/adr00-et-schema`, correction du README S1).
 - Aucune trace de revue formelle (commentaire d'approbation, checklist signée) n'est
   disponible dans le dépôt.
 - Cette tâche ne peut donc **pas** être marquée terminée automatiquement : elle relève
@@ -131,19 +131,20 @@ Checklist proposée avant clôture :
 
 ## Mise à jour du Google Sheet
 
-Le Google Sheet reste la source de vérité. État vérifié par export CSV après
-intervention dans l'onglet `backlog_sprint1_taches_4personnes` :
+Le Google Sheet reste la source de vérité. État vérifié par export CSV (10/12/2026) :
 
-| `id_tache` | Avant | Après | Commentaire |
-|---|---|---|---|
-| `T-S1-11` | `FALSE` (identifiant vide en `A12`) | **`TRUE`** | identifiant `T-S1-11` restauré en `A12`, statut validé |
-| `T-S1-12` | `FALSE` | **`TRUE`** | dépendances toutes `TRUE` |
-| `T-S1-19` | `FALSE` | **`FALSE`** | ⛔ attend `T-S1-15` (P2) |
-| `T-S1-23` | `FALSE` | **`FALSE`** | ⛔ attend `T-S1-15` (P2) |
-| `T-S1-25` | `FALSE` | **`FALSE`** | revue humaine P1/P2/P3/P4 à faire |
+| `id_tache` | Statut Sheet | Commentaire |
+|---|---|---|
+| `T-S1-11` | **`TRUE`** | identifiant restauré en `A12`, dépendances OK |
+| `T-S1-12` | **`TRUE`** | dépendances OK |
+| `T-S1-15` | **`TRUE`** | migration 0004 (P2) validée |
+| `T-S1-19` | **`TRUE`** | dépendance `T-S1-15` levée ; seed exécuté et vérifié |
+| `T-S1-23` | **`TRUE`** | dépendance `T-S1-15` levée ; schéma + tests vérifiés |
+| `T-S1-24` | **`FALSE`** | responsabilité **P2** (non modifiée) |
+| `T-S1-25` | **`FALSE`** | revue humaine P1/P2/P3/P4 à faire |
 
-Après ces écritures, l'export CSV du Sheet donne `T-S1-11` = `TRUE`,
-`T-S1-12` = `TRUE`, `T-S1-19` = `FALSE`, `T-S1-23` = `FALSE`, `T-S1-25` = `FALSE`.
+Toutes les tâches techniques de **P3** sont `TRUE`. `T-S1-24` et `T-S1-25` restent
+ouvertes car elles relèvent respectivement de **P2** et d'une **revue humaine**.
 
 ## Environnement local (réparé le 10/12/2026)
 
