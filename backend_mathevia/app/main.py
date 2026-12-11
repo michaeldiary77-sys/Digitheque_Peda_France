@@ -7,7 +7,7 @@ La documentation interactive est disponible sur ``/docs``.
 from fastapi import FastAPI
 
 from app.config import parametres
-from app.routers import sante
+from app.routers import assistant, sante
 
 app = FastAPI(
     title=f"{parametres.nom_application} API",
@@ -19,6 +19,7 @@ app = FastAPI(
 )
 
 app.include_router(sante.routeur)
+app.include_router(assistant.routeur)
 
 
 @app.get("/", include_in_schema=False)

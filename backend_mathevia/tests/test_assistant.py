@@ -1,0 +1,85 @@
+"""ADR-11 — assistant IA désactivé par défaut, fournisseur remplaçable."""
+
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.routers.assistant import fournisseur_ia
+from app.services.ia import (
+    FournisseurDesactive,
+    FournisseurSimule,
+    ReponseFournisseur,
+    StatutQuestionIA,
+    creer_fournisseur,
+)
+
+client = TestClient(app)
+
+
+@pytest.fixture()
+def ia_simulee():
+    app.dependency_overrides[fournisseur_ia] = FournisseurSimule
+    yield
+    app.dependency_overrides.pop(fournisseur_ia, None)
+
+
+@pytest.fixture()
+def ia_desactivee():
+    app.dependency_overrides[fournisseur_ia] = FournisseurDesactive
+    yield
+    app.dependency_overrides.pop(fournisseur_ia, None)
+
+
+def test_par_defaut_aucun_fournisseur():
+    assert creer_fournisseur("aucun", "developpement").actif is False
+    assert creer_fournisseur("nom-inconnu", "developpement").actif is False
+
+
+def test_simulation_interdite_en_production():
+    assert creer_fournisseur("simule", "developpement").actif is True
+    assert creer_fournisseur("simule", "production").actif is False
+
+
+def test_statut_ia_desactivee(ia_desactivee):
+    corps = client.get("/assistant/statut").json()
+    assert corps["actif"] is False
+    assert corps["fournisseur"] == "aucun"
+    assert "ERREUR_MATHEMATIQUE" in corps["motifs_signalement"]
+
+
+def test_question_refusee_en_503_si_ia_desactivee(ia_desactivee):
+    reponse = client.post("/assistant/questions", json={"question": "Théorème de Pythagore ?"})
+    assert reponse.status_code == 503
+    assert reponse.json()["detail"]["code"] == "IA_DESACTIVEE"
+
+
+def test_reponse_simulee_cite_ses_sources(ia_simulee):
+    reponse = client.post("/assistant/questions", json={"question": "Théorème de Pythagore ?"})
+    assert reponse.status_code == 200
+    corps = reponse.json()
+    assert corps["statut"] == "REPONDUE"
+    assert corps["sources"]
+
+
+def test_information_absente_sans_source(ia_simulee):
+    corps = client.post("/assistant/questions", json={"question": "Quelle heure est-il ?"}).json()
+    assert corps["statut"] == "INFORMATION_ABSENTE"
+    assert corps["sources"] == []
+
+
+def test_question_trop_courte_refusee(ia_simulee):
+    assert client.post("/assistant/questions", json={"question": "?"}).status_code == 422
+
+
+def test_reponse_sans_source_interdite():
+    # C15/C16 : la règle est portée par le service, quel que soit le fournisseur.
+    with pytest.raises(ValueError):
+        ReponseFournisseur(StatutQuestionIA.REPONDUE, "Réponse sans source")
+
+
+def test_routes_documentees_dans_openapi():
+    chemins = client.get("/openapi.json").json()["paths"]
+    assert "/assistant/statut" in chemins
+    assert "/assistant/questions" in chemins

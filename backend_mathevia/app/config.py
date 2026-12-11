@@ -27,6 +27,11 @@ class Parametres:
         "TEST_DATABASE_URL",
         "postgresql+psycopg://postgres:postgres@localhost:5432/plateforme_test",
     )
+    # Assistant IA (ADR-11, plan de sprints B8) : désactivé tant que l'IA n'est pas intégrée.
+    # IA_FOURNISSEUR : « aucun » (défaut) ou « simule » (réponses fictives, jamais en production).
+    ia_fournisseur: str = os.getenv("IA_FOURNISSEUR", "aucun").strip().lower()
+    # Valeur provisoire en attendant le quota par offre (S13, H8).
+    ia_quota_journalier: int = int(os.getenv("IA_QUOTA_JOURNALIER", "10"))
 
 
 parametres = Parametres()
