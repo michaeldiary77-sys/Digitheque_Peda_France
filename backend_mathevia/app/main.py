@@ -7,18 +7,21 @@ La documentation interactive est disponible sur ``/docs``.
 from fastapi import FastAPI
 
 from app.config import parametres
-from app.routers import assistant, sante
+from app.routers import assistant, auth, profil, sante
 
 app = FastAPI(
     title=f"{parametres.nom_application} API",
     description=(
         "API de la plateforme pédagogique AutoPed. "
-        "Sprint 0 : endpoint de santé `GET /sante` et documentation `/docs`."
+        "Sprint 2 : inscription (`/auth/inscription`) et profils par rôle (`/profil`). "
+        "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
 )
 
 app.include_router(sante.routeur)
+app.include_router(auth.routeur)
+app.include_router(profil.routeur)
 app.include_router(assistant.routeur)
 
 

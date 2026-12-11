@@ -30,7 +30,7 @@ class EvenementAudit(Base):
         ForeignKey("utilisateur.id_utilisateur", ondelete="RESTRICT"), nullable=True, index=True
     )
     date_heure: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now(), index=True
     )
     type_evenement: Mapped[TypeEvenementAudit] = mapped_column(
         Enum(TypeEvenementAudit, name="type_evenement_audit", create_type=False), nullable=False

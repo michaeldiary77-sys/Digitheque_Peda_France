@@ -51,3 +51,92 @@ class TypeEvenementAudit(str, Enum):
     RESILIATION = "RESILIATION"
     REMBOURSEMENT = "REMBOURSEMENT"
     CONNEXION_ECHOUEE = "CONNEXION_ECHOUEE"
+
+
+# ---- Profils par rôle (Sprint 2, annexe A du livrable 1). Listes provisoires (Q-22, H14).
+
+
+class NiveauScolaire(str, Enum):
+    CP = "CP"
+    CE1 = "CE1"
+    CE2 = "CE2"
+    CM1 = "CM1"
+    CM2 = "CM2"
+    SIXIEME = "6E"
+    CINQUIEME = "5E"
+    QUATRIEME = "4E"
+    TROISIEME = "3E"
+    SECONDE = "2NDE"
+    PREMIERE = "1RE"
+    TERMINALE = "TERMINALE"
+    POST_BAC = "POST_BAC"
+
+
+class ObjectifApprentissage(str, Enum):
+    SOUTIEN = "SOUTIEN"
+    REVISION_EXAMEN = "REVISION_EXAMEN"
+    APPROFONDISSEMENT = "APPROFONDISSEMENT"
+    REMISE_A_NIVEAU = "REMISE_A_NIVEAU"
+
+
+class StatutEnseignant(str, Enum):
+    PRIMAIRE = "PRIMAIRE"
+    COLLEGE = "COLLEGE"
+    LYCEE = "LYCEE"
+    SUPERIEUR = "SUPERIEUR"
+    FORMATEUR = "FORMATEUR"
+    AUTRE = "AUTRE"
+
+
+class TypeEtablissement(str, Enum):
+    ECOLE = "ECOLE"
+    COLLEGE = "COLLEGE"
+    LYCEE = "LYCEE"
+    SUPERIEUR = "SUPERIEUR"
+    ORGANISME_FORMATION = "ORGANISME_FORMATION"
+    AUTRE = "AUTRE"
+
+
+class TypeAccompagnement(str, Enum):
+    SOUTIEN_BENEVOLE = "SOUTIEN_BENEVOLE"
+    TUTEUR_PARTICULIER = "TUTEUR_PARTICULIER"
+    ASSOCIATION = "ASSOCIATION"
+    ACCOMPAGNEMENT_FAMILIAL = "ACCOMPAGNEMENT_FAMILIAL"
+    AUTRE = "AUTRE"
+
+
+class MaitriseLatex(str, Enum):
+    DEBUTANT = "DEBUTANT"
+    INTERMEDIAIRE = "INTERMEDIAIRE"
+    AVANCE = "AVANCE"
+
+
+class QualificationRelecteur(str, Enum):
+    AGREGATION = "AGREGATION"
+    CAPES = "CAPES"
+    DOCTORAT = "DOCTORAT"
+    MASTER = "MASTER"
+    AUTRE = "AUTRE"
+
+
+class PerimetreAdministration(str, Enum):
+    COMPTES_ROLES = "COMPTES_ROLES"
+    JOURNAL_AUDIT = "JOURNAL_AUDIT"
+    DROITS_RGPD = "DROITS_RGPD"
+    OFFRES_ABONNEMENTS = "OFFRES_ABONNEMENTS"
+    CONTENUS_INDEXATION = "CONTENUS_INDEXATION"
+
+
+class FonctionEtablissement(str, Enum):
+    CHEF_ETABLISSEMENT = "CHEF_ETABLISSEMENT"
+    DIRECTEUR = "DIRECTEUR"
+    GESTIONNAIRE = "GESTIONNAIRE"
+    RESPONSABLE_NUMERIQUE = "RESPONSABLE_NUMERIQUE"
+    AUTRE = "AUTRE"
+
+
+class LienParente(str, Enum):
+    MERE = "MERE"
+    PERE = "PERE"
+    TUTEUR_LEGAL = "TUTEUR_LEGAL"
+    AUTRE_RESPONSABLE = "AUTRE_RESPONSABLE"

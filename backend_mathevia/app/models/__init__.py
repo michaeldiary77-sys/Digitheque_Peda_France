@@ -1,34 +1,80 @@
-"""Tables SQLAlchemy de la zone 1 (8 tables du Sprint 1)."""
+"""Tables SQLAlchemy de la zone 1 (8 tables du Sprint 1, 11 tables de profil du Sprint 2)."""
 
 from .audit import EvenementAudit
 from .base import Base
 from .consentement import ConsentementParental, ConsentementRGPD, RefusConsentementRGPD
 from .enums import (
+    FonctionEtablissement,
+    LienParente,
+    MaitriseLatex,
+    NiveauScolaire,
+    ObjectifApprentissage,
+    PerimetreAdministration,
+    QualificationRelecteur,
     RoleUtilisateur,
     StatutCompte,
     StatutConsentementParental,
     StatutDemandeRGPD,
+    StatutEnseignant,
+    TypeAccompagnement,
     TypeDroit,
+    TypeEtablissement,
     TypeEvenementAudit,
+)
+from .profil import (
+    PROFIL_PAR_ROLE,
+    Etablissement,
+    LienParentEnfant,
+    ProfilAdministrateur,
+    ProfilAdministrateurEtablissement,
+    ProfilApprenant,
+    ProfilConcepteur,
+    ProfilEnseignantFormateur,
+    ProfilParent,
+    ProfilRelecteur,
+    ProfilTuteur,
+    RattachementTuteurApprenant,
 )
 from .rgpd import DemandeDroitRGPD
 from .session import JetonReinitialisation, SessionUtilisateur
 from .utilisateur import Utilisateur
 
 __all__ = [
+    "PROFIL_PAR_ROLE",
     "Base",
     "ConsentementParental",
     "ConsentementRGPD",
     "DemandeDroitRGPD",
+    "Etablissement",
     "EvenementAudit",
+    "FonctionEtablissement",
     "JetonReinitialisation",
+    "LienParentEnfant",
+    "LienParente",
+    "MaitriseLatex",
+    "NiveauScolaire",
+    "ObjectifApprentissage",
+    "PerimetreAdministration",
+    "ProfilAdministrateur",
+    "ProfilAdministrateurEtablissement",
+    "ProfilApprenant",
+    "ProfilConcepteur",
+    "ProfilEnseignantFormateur",
+    "ProfilParent",
+    "ProfilRelecteur",
+    "ProfilTuteur",
+    "QualificationRelecteur",
+    "RattachementTuteurApprenant",
     "RefusConsentementRGPD",
     "RoleUtilisateur",
     "SessionUtilisateur",
     "StatutCompte",
     "StatutConsentementParental",
     "StatutDemandeRGPD",
+    "StatutEnseignant",
+    "TypeAccompagnement",
     "TypeDroit",
+    "TypeEtablissement",
     "TypeEvenementAudit",
     "Utilisateur",
 ]

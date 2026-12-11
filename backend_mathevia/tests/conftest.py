@@ -86,3 +86,21 @@ def session(moteur):
     with Session(moteur) as session_test:
         yield session_test
         session_test.rollback()
+
+
+@pytest.fixture()
+def client(moteur):
+    """Client HTTP de l'API branché sur `plateforme_test` (jamais sur autoped_dev)."""
+    from fastapi.testclient import TestClient
+
+    from app.db import obtenir_session
+    from app.main import app
+
+    def session_de_test():
+        with Session(moteur) as session_api:
+            yield session_api
+
+    app.dependency_overrides[obtenir_session] = session_de_test
+    with TestClient(app) as client_test:
+        yield client_test
+    app.dependency_overrides.pop(obtenir_session, None)
