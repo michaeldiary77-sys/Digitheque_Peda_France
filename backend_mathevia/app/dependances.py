@@ -1,39 +1,70 @@
-"""Dépendances FastAPI partagées : session de base et utilisateur courant.
+"""Dépendances FastAPI partagées : base de données, session de connexion, rôles.
 
-PROVISOIRE (Sprint 2) : la connexion et les jetons de session n'arrivent qu'au Sprint 3.
-En attendant, l'utilisateur courant est désigné par l'en-tête `X-Utilisateur-Id`,
-accepté seulement hors production. Au Sprint 3, seule `utilisateur_courant` changera
-(lecture du jeton de session) : les routes qui l'utilisent resteront identiques.
+Sprint 3 (ADR-12) : l'utilisateur courant est lu dans le cookie de session HttpOnly posé
+par `POST /auth/connexion`. Absent, inconnu, fermé ou expiré => 401 ; compte suspendu ou
+rôle non autorisé => 403 (C2).
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Annotated
-from uuid import UUID
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Cookie, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.config import parametres
 from app.db import obtenir_session
-from app.models import Utilisateur
+from app.models import RoleUtilisateur, SessionUtilisateur, StatutCompte, Utilisateur
+from app.services.authentification import session_valide
 
 SessionBD = Annotated[Session, Depends(obtenir_session)]
 
+NON_CONNECTE = HTTPException(
+    status_code=status.HTTP_401_UNAUTHORIZED,
+    detail="Connexion requise.",
+    headers={"WWW-Authenticate": "Cookie"},
+)
 
-def utilisateur_courant(
+
+def session_courante(
     session: SessionBD,
-    x_utilisateur_id: Annotated[
-        UUID | None,
-        Header(description="Provisoire (S2, hors production) : remplacé par la session en S3."),
+    jeton: Annotated[
+        str | None, Cookie(alias=parametres.cookie_session, include_in_schema=False)
     ] = None,
-) -> Utilisateur:
-    if parametres.environnement == "production" or x_utilisateur_id is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Non connecté")
-    utilisateur = session.get(Utilisateur, x_utilisateur_id)
+) -> SessionUtilisateur:
+    if not jeton:
+        raise NON_CONNECTE
+    ouverte = session_valide(session, jeton)
+    if ouverte is None:
+        raise NON_CONNECTE
+    return ouverte
+
+
+SessionCourante = Annotated[SessionUtilisateur, Depends(session_courante)]
+
+
+def utilisateur_courant(session: SessionBD, ouverte: SessionCourante) -> Utilisateur:
+    utilisateur = session.get(Utilisateur, ouverte.id_utilisateur)
     if utilisateur is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Non connecté")
+        raise NON_CONNECTE
+    if utilisateur.statut_compte is StatutCompte.SUSPENDU:  # C70 : suspendu après connexion
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Compte suspendu.")
     return utilisateur
 
 
 UtilisateurCourant = Annotated[Utilisateur, Depends(utilisateur_courant)]
+
+
+def exiger_roles(*roles: RoleUtilisateur) -> Callable[[Utilisateur], Utilisateur]:
+    """Réserve une route à certains rôles : `Depends(exiger_roles(RoleUtilisateur.X))`."""
+
+    def verifier(utilisateur: UtilisateurCourant) -> Utilisateur:
+        if utilisateur.role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cette fonction n'est pas accessible avec votre rôle.",
+            )
+        return utilisateur
+
+    return verifier

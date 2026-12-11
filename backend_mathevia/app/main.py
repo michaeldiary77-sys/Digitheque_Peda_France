@@ -14,6 +14,8 @@ app = FastAPI(
     description=(
         "API de la plateforme pédagogique AutoPed. "
         "Sprint 2 : inscription (`/auth/inscription`) et profils par rôle (`/profil`). "
+        "Sprint 3 : connexion par cookie de session HttpOnly (`/auth/connexion`), "
+        "déconnexion et mot de passe oublié ; routes protégées (401/403, ADR-12). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",

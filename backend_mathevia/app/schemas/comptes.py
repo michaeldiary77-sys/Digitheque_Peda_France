@@ -78,6 +78,14 @@ class Inscription(Formulaire):
     role: RoleInscription
 
 
+class EtapeSuivante(StrEnum):
+    """DS_04 : où diriger l'utilisateur après la connexion (proposition H4, H26)."""
+
+    COMPLETER_PROFIL = "COMPLETER_PROFIL"
+    ATTENTE_CONSENTEMENT_PARENTAL = "ATTENTE_CONSENTEMENT_PARENTAL"
+    ESPACE = "ESPACE"
+
+
 class EtatCompte(BaseModel):
     id_utilisateur: UUID
     email: str
@@ -87,6 +95,21 @@ class EtatCompte(BaseModel):
     statut_compte: StatutCompte
     profil_complet: bool
     consentement_parental_requis: bool = False
+    etape_suivante: EtapeSuivante = EtapeSuivante.ESPACE
+
+
+class Connexion(Formulaire):
+    email: Email
+    mot_de_passe: str = Field(min_length=1, max_length=128)
+
+
+class DemandeReinitialisation(Formulaire):
+    email: Email
+
+
+class Reinitialisation(Formulaire):
+    jeton: str = Field(min_length=20, max_length=200)
+    nouveau_mot_de_passe: str = Field(min_length=10, max_length=128)
 
 
 class ProfilApprenantFormulaire(Formulaire):

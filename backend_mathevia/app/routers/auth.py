@@ -1,19 +1,64 @@
-"""Inscription (Sprint 2, DS_01). Connexion et déconnexion arrivent au Sprint 3."""
+"""Inscription (S2, DS_01), connexion, déconnexion et mot de passe oublié (S3, DS_04, DS_06).
+
+Session : cookie HttpOnly (ADR-12). Le jeton n'apparaît jamais dans le corps des réponses.
+Messages identiques quand l'e-mail ou le mot de passe est faux, et quand une adresse de
+réinitialisation existe ou non : on ne révèle pas quels comptes existent (C72).
+"""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from sqlalchemy.exc import IntegrityError
 
+from app.config import parametres
 from app.dependances import SessionBD
-from app.models import RoleUtilisateur, Utilisateur
-from app.schemas.comptes import EtatCompte, Inscription
+from app.models import RoleUtilisateur, StatutCompte, TypeEvenementAudit, Utilisateur
+from app.schemas.comptes import (
+    Connexion,
+    DemandeReinitialisation,
+    EtatCompte,
+    Inscription,
+    Reinitialisation,
+)
 from app.security import hacher_mot_de_passe
-from app.services.comptes import trouver_par_email
+from app.services.authentification import (
+    creer_jeton_reinitialisation,
+    fermer_sessions,
+    jeton_reinitialisation_valide,
+    journaliser,
+    journaliser_echec,
+    maintenant,
+    ouvrir_session,
+    session_valide,
+    verifier_identifiants,
+)
+from app.services.comptes import etat_du_compte, trouver_par_email
+from app.services.courriel import Courriel, EnvoiCourriel, envoi_courriel
 
 routeur = APIRouter(prefix="/auth", tags=["authentification"])
 
 COMPTE_EXISTANT = "Un compte existe déjà avec cette adresse e-mail."
+IDENTIFIANTS_REFUSES = "E-mail ou mot de passe incorrect."
+LIEN_INVALIDE = "Ce lien n'est plus valable. Faites une nouvelle demande de réinitialisation."
+
+Courrier = Annotated[EnvoiCourriel, Depends(envoi_courriel)]
+
+
+def poser_cookie(reponse: Response, jeton: str) -> None:
+    reponse.set_cookie(
+        parametres.cookie_session,
+        jeton,
+        max_age=parametres.session_duree_heures * 3600,
+        httponly=True,  # C68 : jamais lisible par JavaScript
+        secure=parametres.environnement == "production",
+        samesite="lax",
+        path="/",
+    )
+
+
+# ---- inscription (Sprint 2)
 
 
 @routeur.post(
@@ -48,12 +93,139 @@ def inscrire(donnees: Inscription, session: SessionBD) -> EtatCompte:
         ) from erreur
 
     session.refresh(utilisateur)
-    return EtatCompte(
-        id_utilisateur=utilisateur.id_utilisateur,
-        email=utilisateur.email,
-        nom=utilisateur.nom,
-        prenom=utilisateur.prenom,
-        role=utilisateur.role,
-        statut_compte=utilisateur.statut_compte,
-        profil_complet=False,
+    return etat_du_compte(session, utilisateur)
+
+
+# ---- connexion et déconnexion (Sprint 3)
+
+
+@routeur.post(
+    "/connexion",
+    response_model=EtatCompte,
+    summary="Se connecter (DS_04)",
+    responses={
+        401: {"description": "Identifiants refusés (message identique dans tous les cas)."},
+        403: {"description": "Compte suspendu (C70) : aucune session ouverte."},
+    },
+)
+def connecter(donnees: Connexion, reponse: Response, session: SessionBD) -> EtatCompte:
+    """Ouvre une session de 12 h et pose le cookie HttpOnly.
+
+    La réponse indique le rôle, le statut du compte et l'étape suivante : compléter le
+    profil, attendre l'accord parental, ou entrer dans l'espace du rôle (DS_04).
+    """
+    utilisateur = verifier_identifiants(session, donnees.email, donnees.mot_de_passe)
+    if utilisateur is None:
+        journaliser_echec(session, donnees.email)
+        session.commit()
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=IDENTIFIANTS_REFUSES)
+
+    if utilisateur.statut_compte is StatutCompte.SUSPENDU:  # C70, Q-14
+        journaliser_echec(session, donnees.email, "CONNEXION_REFUSEE_COMPTE_SUSPENDU")
+        session.commit()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Ce compte est suspendu. Contactez l'administrateur.",
+        )
+
+    jeton = ouvrir_session(session, utilisateur)
+    session.commit()
+    poser_cookie(reponse, jeton)
+    return etat_du_compte(session, utilisateur)
+
+
+@routeur.post(
+    "/deconnexion",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Se déconnecter (US-INS-11)",
+)
+def deconnecter(
+    reponse: Response,
+    session: SessionBD,
+    jeton: Annotated[
+        str | None, Cookie(alias=parametres.cookie_session, include_in_schema=False)
+    ] = None,
+) -> None:
+    """Ferme la session courante. Sans session valide, la demande est sans effet (neutre)."""
+    if jeton:
+        ouverte = session_valide(session, jeton)
+        if ouverte is not None:
+            ouverte.date_fermeture = max(maintenant(), ouverte.date_ouverture)
+            session.commit()
+    reponse.delete_cookie(parametres.cookie_session, path="/")
+
+
+# ---- mot de passe oublié (Sprint 3, C3, C72, US-INS-12)
+
+
+@routeur.post(
+    "/mot-de-passe/demande",
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Demander un lien de réinitialisation",
+)
+def demander_reinitialisation(
+    donnees: DemandeReinitialisation, session: SessionBD, courrier: Courrier
+) -> dict[str, str]:
+    """Réponse identique que le compte existe ou non. Lien valable 30 minutes ; une nouvelle
+    demande invalide les précédentes ; 5 demandes par heure au plus (hypothèse)."""
+    utilisateur = trouver_par_email(session, donnees.email)
+    if utilisateur is not None and utilisateur.statut_compte is not StatutCompte.SUSPENDU:
+        jeton = creer_jeton_reinitialisation(session, utilisateur)
+        session.commit()
+        if jeton is not None:
+            lien = f"{parametres.url_frontend}/reinitialiser/{jeton}"
+            courrier.envoyer(
+                Courriel(
+                    destinataire=utilisateur.email,
+                    sujet="AutoPed : réinitialisation de votre mot de passe",
+                    corps=(
+                        f"Bonjour {utilisateur.prenom},\n\n"
+                        f"Pour choisir un nouveau mot de passe, ouvrez ce lien dans les "
+                        f"{parametres.reinitialisation_duree_minutes} minutes :\n{lien}\n\n"
+                        "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message."
+                    ),
+                )
+            )
+    return {
+        "message": (
+            "Si un compte existe avec cette adresse, un lien de réinitialisation vient d'être "
+            f"envoyé. Il est valable {parametres.reinitialisation_duree_minutes} minutes."
+        )
+    }
+
+
+@routeur.post(
+    "/mot-de-passe/reinitialiser",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Choisir un nouveau mot de passe",
+    responses={400: {"description": "Lien inconnu, expiré ou déjà utilisé (C3)."}},
+)
+def reinitialiser(donnees: Reinitialisation, session: SessionBD, courrier: Courrier) -> None:
+    """Enregistre le nouveau mot de passe, marque le lien utilisé, ferme toutes les sessions
+    du compte, notifie par e-mail et trace l'action ; il faut se reconnecter (C72)."""
+    lien = jeton_reinitialisation_valide(session, donnees.jeton)
+    if lien is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=LIEN_INVALIDE)
+    utilisateur = session.get(Utilisateur, lien.id_utilisateur)
+
+    utilisateur.mot_de_passe_hash = hacher_mot_de_passe(donnees.nouveau_mot_de_passe)
+    lien.utilise = True
+    fermer_sessions(session, utilisateur)
+    journaliser(
+        session,
+        TypeEvenementAudit.MODIFICATION_COMPTE,
+        "REINITIALISATION_MOT_DE_PASSE",
+        utilisateur,
+    )
+    session.commit()
+    courrier.envoyer(
+        Courriel(
+            destinataire=utilisateur.email,
+            sujet="AutoPed : votre mot de passe a été modifié",
+            corps=(
+                f"Bonjour {utilisateur.prenom},\n\nLe mot de passe de votre compte vient d'être "
+                "modifié et vos sessions ont été fermées. Si vous n'êtes pas à l'origine de ce "
+                "changement, contactez l'administrateur."
+            ),
+        )
     )
