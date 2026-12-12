@@ -7,6 +7,9 @@
   (`ck_abonnement_titulaire_unique`). Le prix est figé à la souscription. Un titulaire n'a
   qu'un abonnement en cours (index unique partiel).
 - `acceptation_cgv` : version acceptée, date et compte, une par abonnement.
+- Sprint 14 (migration 0016, ADR-23) : `fin_periode` (fin de la période payée),
+  `date_fin_grace` (délai de grâce après un échec de renouvellement, statut ACTIF
+  seulement), `renouvellement_auto` et le moyen de paiement des renouvellements.
 - `place` : les places de l'abonnement (1 pour un particulier, attribuée au bénéficiaire ;
   N pour un établissement, attribuées au Sprint 15).
 """
@@ -130,6 +133,17 @@ class Abonnement(Base):
         ),
         CheckConstraint("nombre_places >= 1", name="nombre_places"),
         CheckConstraint("date_fin IS NULL OR date_debut IS NOT NULL", name="fin_apres_debut"),
+        CheckConstraint(
+            "statut <> 'ACTIF' OR (date_debut IS NOT NULL AND fin_periode IS NOT NULL)",
+            name="actif_avec_periode",
+        ),
+        CheckConstraint("date_fin_grace IS NULL OR statut = 'ACTIF'", name="grace_si_actif"),
+        ForeignKeyConstraint(
+            ["id_moyen_paiement"],
+            ["moyen_paiement.id_moyen_paiement"],
+            name="fk_abonnement_moyen_paiement",
+            ondelete="RESTRICT",
+        ),
         ForeignKeyConstraint(
             ["id_offre"], ["offre.id_offre"], name="fk_abonnement_offre", ondelete="RESTRICT"
         ),
@@ -190,6 +204,14 @@ class Abonnement(Base):
     )
     date_debut: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     date_fin: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    fin_periode: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    date_fin_grace: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    renouvellement_auto: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default="true"
+    )
+    id_moyen_paiement: Mapped[PyUUID | None] = mapped_column(
+        PGUUID(as_uuid=True), nullable=True, index=True
+    )
 
 
 class AcceptationCGV(Base):

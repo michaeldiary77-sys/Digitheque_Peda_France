@@ -1,6 +1,7 @@
 """Tables SQLAlchemy : comptes (S1–S5), ressources (S6), LaTeX (S7–S8), quiz (S9–S10),
 groupes et affectations (S11),
-parcours, liens vérifiés et orientations (S12), offres et abonnements (S13)."""
+parcours, liens vérifiés et orientations (S12), offres et abonnements (S13),
+paiements, moyens de paiement et factures (S14)."""
 
 from .abonnement import CGV, Abonnement, AcceptationCGV, Offre, Place
 from .audit import EvenementAudit
@@ -13,6 +14,7 @@ from .enums import (
     LienParente,
     MaitriseLatex,
     ModeQuiz,
+    MotifPaiement,
     MoyenVerificationLien,
     NatureDroits,
     NiveauAcces,
@@ -29,17 +31,20 @@ from .enums import (
     StatutDemandeRGPD,
     StatutEnseignant,
     StatutLien,
+    StatutPaiement,
     StatutRessource,
     StatutTentative,
     TypeAccompagnement,
     TypeDroit,
     TypeEtablissement,
     TypeEvenementAudit,
+    TypeMoyenPaiement,
     TypeQuestion,
     TypeRessource,
     TypeTitulaire,
 )
 from .groupe import Affectation, AppartenanceGroupe, Groupe
+from .paiement import Facture, MoyenPaiement, Paiement
 from .parcours import ElementParcours, Orientation, Parcours
 from .profil import (
     PROFIL_PAR_ROLE,
@@ -72,6 +77,12 @@ from .session import JetonReinitialisation, SessionUtilisateur
 from .utilisateur import Utilisateur
 
 __all__ = [
+    "Facture",
+    "MotifPaiement",
+    "MoyenPaiement",
+    "Paiement",
+    "StatutPaiement",
+    "TypeMoyenPaiement",
     "CGV",
     "Abonnement",
     "AcceptationCGV",

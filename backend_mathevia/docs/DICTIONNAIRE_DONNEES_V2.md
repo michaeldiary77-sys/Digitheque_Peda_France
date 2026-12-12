@@ -285,3 +285,15 @@ ENUM : `type_titulaire` (`PARTICULIER`, `ETABLISSEMENT`), `periodicite` (`MENSUE
 | `place` (5) | `id_place`, `id_abonnement`, `numero`, `id_utilisateur`, `date_attribution` | `uq_place_abonnement_numero`, `uq_place_abonnement_utilisateur`, `ck_place_attribution_datee` ; abonnement CASCADE, utilisateur RESTRICT |
 
 La table `etablissement` (annexe A, Sprint 2) est désormais remplie par `PUT /profil/etablissement`.
+
+## Annexe J — Sprint 14 : paiements, moyens de paiement, factures (migration `0016`, ADR-23, conditionnel)
+
+ENUM : `type_moyen_paiement` (`CARTE`), `motif_paiement` (`PREMIERE_PERIODE`, `RENOUVELLEMENT`, `REPRISE`), `statut_paiement` (`EN_COURS`, `REUSSI`, `REFUSE`, `NON_ABOUTI`). Montants en centimes (INTEGER).
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `moyen_paiement` (12) | `id_moyen_paiement`, `id_utilisateur`, `prestataire`, `jeton_prestataire`, `type_moyen`, `marque`, `derniers_chiffres` (CHAR(4)), `mois_expiration`, `annee_expiration`, `actif`, `date_creation`, `date_desactivation` | **aucun numéro de carte** : `ck_moyen_paiement_jeton_pas_un_numero`, `ck_moyen_paiement_derniers_chiffres` ; `uq_moyen_paiement_jeton`, `ck_moyen_paiement_desactivation_datee` ; utilisateur RESTRICT |
+| `paiement` (13) | `id_paiement`, `id_abonnement`, `id_moyen_paiement`, `reference`, `reference_prestataire`, `motif`, `statut` (défaut `EN_COURS`), `montant_ttc_centimes`, `periode_debut`, `periode_fin`, `code_refus`, `date_creation`, `date_reglement` | `uq_paiement_reference`, `uq_paiement_reference_prestataire`, `uq_paiement_un_en_cours` et `uq_paiement_periode_reussie` (uniques partiels : pas de double débit), `ck_paiement_reglement`, `ck_paiement_refus_motive`, `ck_paiement_periode` ; RESTRICT |
+| `facture` (16) | `id_facture`, `numero` (`F-AAAA-NNNNNN`), `annee`, `rang`, `id_paiement`, `id_abonnement`, `date_emission`, `emetteur`, `client`, `designation`, `quantite`, `montant_ht_centimes`, `taux_tva`, `montant_tva_centimes`, `montant_ttc_centimes`, `mentions` | `uq_facture_numero`, `uq_facture_annee_rang` (sans trou), `uq_facture_id_paiement`, `ck_facture_montants` (HT + TVA = TTC) ; **déclencheur `facture_immuable`** (ni UPDATE ni DELETE) ; RESTRICT |
+
+Colonnes ajoutées à `abonnement` (18 au total) : `fin_periode`, `date_fin_grace`, `renouvellement_auto` (défaut vrai), `id_moyen_paiement` (RESTRICT) ; contraintes `ck_abonnement_actif_avec_periode` et `ck_abonnement_grace_si_actif`.
