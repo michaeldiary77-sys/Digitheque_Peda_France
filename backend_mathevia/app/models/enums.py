@@ -231,3 +231,27 @@ class MoyenVerificationLien(str, Enum):
     ACCORD_PARENTAL = "ACCORD_PARENTAL"  # accord parental confirmé depuis l'adresse du parent
     CONFIRMATION_APPRENANT = "CONFIRMATION_APPRENANT"  # l'apprenant de 15 ans ou plus
     CONFIRMATION_PARENT = "CONFIRMATION_PARENT"  # le parent vérifié (tuteur d'un mineur)
+
+
+# ---- Sprint 13 : offres, CGV et souscription (ADR-22, conditionnel).
+
+
+class TypeTitulaire(str, Enum):
+    PARTICULIER = "PARTICULIER"  # un apprenant (lui-même s'il est majeur, ou par son parent)
+    ETABLISSEMENT = "ETABLISSEMENT"  # un établissement, par son administrateur
+
+
+class Periodicite(str, Enum):
+    MENSUELLE = "MENSUELLE"
+    ANNUELLE = "ANNUELLE"
+
+
+class StatutAbonnement(str, Enum):
+    """Sprint 13 : seul EN_ATTENTE_PAIEMENT (et ANNULE) est atteint ; le paiement (S14) mène
+    aux autres statuts."""
+
+    EN_ATTENTE_PAIEMENT = "EN_ATTENTE_PAIEMENT"
+    ACTIF = "ACTIF"
+    SUSPENDU = "SUSPENDU"
+    RESILIE = "RESILIE"
+    ANNULE = "ANNULE"

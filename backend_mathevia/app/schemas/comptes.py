@@ -20,6 +20,7 @@ from pydantic import (
 
 from app.config import parametres
 from app.models import (
+    FonctionEtablissement,
     LienParente,
     MaitriseLatex,
     NiveauScolaire,
@@ -285,3 +286,34 @@ class DemandeVueParParent(BaseModel):
     nom_enfant: str
     date_demande: datetime
     lien_valable_jusqu_au: datetime
+
+
+# ---- Sprint 13 : administrateur d'établissement (ADR-22)
+
+
+class EtablissementFormulaire(Formulaire):
+    nom: str = Field(min_length=2, max_length=200)
+    type_etablissement: TypeEtablissement
+    adresse: str = Field(min_length=3, max_length=300)
+    code_postal: str | None = Field(default=None, min_length=2, max_length=12)
+    ville: str = Field(min_length=2, max_length=120)
+    pays: Pays
+    identifiant_officiel: str | None = Field(default=None, min_length=2, max_length=40)
+    nombre_apprenants_estime: int | None = Field(default=None, ge=1, le=100000)
+
+
+class ProfilAdministrateurEtablissementFormulaire(Formulaire):
+    """Le rôle est attribué par un administrateur ; le profil décrit l'établissement."""
+
+    fonction: FonctionEtablissement
+    etablissement: EtablissementFormulaire
+    email_professionnel: Email | None = None
+    telephone: Telephone | None = None
+    attestation_habilitation: bool
+
+    @field_validator("attestation_habilitation")
+    @classmethod
+    def _habilitation(cls, valeur: bool) -> bool:
+        if not valeur:
+            raise ValueError("Attestez être habilité à engager l'établissement.")
+        return valeur

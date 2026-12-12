@@ -14,6 +14,8 @@ from sqlalchemy.orm import Session
 
 from app.dependances import Courrier, SessionBD, UtilisateurConnecte, exiger_roles
 from app.models import (
+    Etablissement,
+    ProfilAdministrateurEtablissement,
     ProfilApprenant,
     ProfilConcepteur,
     ProfilEnseignantFormateur,
@@ -27,6 +29,7 @@ from app.models import (
 from app.routers.consentements import preparer_demande_parentale
 from app.schemas.comptes import (
     EtatCompte,
+    ProfilAdministrateurEtablissementFormulaire,
     ProfilApprenantFormulaire,
     ProfilConcepteurFormulaire,
     ProfilEnseignantFormulaire,
@@ -58,6 +61,9 @@ Enseignant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.ENSEIGN
 Tuteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.TUTEUR))]
 Concepteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.CONCEPTEUR))]
 Relecteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.RELECTEUR))]
+AdminEtablissement = Annotated[
+    Utilisateur, Depends(exiger_roles(RoleUtilisateur.ADMINISTRATEUR_ETABLISSEMENT))
+]
 
 
 def erreur_champ(message: str) -> HTTPException:
@@ -242,5 +248,39 @@ def completer_relecteur(
             disponibilite_heures_semaine=donnees.disponibilite_heures_semaine,
             date_declaration_conflit_interets=maintenant,
             date_engagement_charte=actuel.date_engagement_charte if actuel else maintenant,
+        ),
+    )
+
+
+@routeur.put(
+    "/etablissement",
+    response_model=EtatCompte,
+    summary="Profil Administrateur d'établissement et établissement (Sprint 13)",
+)
+def completer_administrateur_etablissement(
+    donnees: ProfilAdministrateurEtablissementFormulaire,
+    utilisateur: AdminEtablissement,
+    session: SessionBD,
+) -> EtatCompte:
+    """Crée l'établissement à la première saisie, puis le met à jour (titulaire possible
+    d'un abonnement, ADR-22)."""
+    actuel = session.get(ProfilAdministrateurEtablissement, utilisateur.id_utilisateur)
+    etablissement = (
+        session.get(Etablissement, actuel.id_etablissement) if actuel else Etablissement()
+    )
+    for champ, valeur in donnees.etablissement.model_dump().items():
+        setattr(etablissement, champ, valeur)
+    session.add(etablissement)
+    session.flush()
+    return enregistrer(
+        session,
+        utilisateur,
+        ProfilAdministrateurEtablissement(
+            id_utilisateur=utilisateur.id_utilisateur,
+            id_etablissement=etablissement.id_etablissement,
+            fonction=donnees.fonction,
+            email_professionnel=donnees.email_professionnel,
+            telephone=donnees.telephone,
+            date_habilitation=actuel.date_habilitation if actuel else datetime.now(UTC),
         ),
     )
