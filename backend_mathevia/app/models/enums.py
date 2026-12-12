@@ -207,3 +207,11 @@ class TypeQuestion(str, Enum):
 class StatutTentative(str, Enum):
     EN_COURS = "EN_COURS"
     TERMINEE = "TERMINEE"
+
+
+class ModeQuiz(str, Enum):
+    """Sprint 10 : ENTRAINEMENT (retour après chaque réponse, auto-évaluation comptée) ou
+    EVALUATION (aucun retour avant la fin, auto-évaluation non comptée)."""
+
+    ENTRAINEMENT = "ENTRAINEMENT"
+    EVALUATION = "EVALUATION"

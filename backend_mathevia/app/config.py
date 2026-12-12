@@ -52,6 +52,9 @@ class Parametres:
     latex_delai_secondes: int = int(os.getenv("LATEX_DELAI_SECONDES", "20"))
     latex_memoire_mo: int = int(os.getenv("LATEX_MEMOIRE_MO", "1024"))
     latex_source_max_ko: int = int(os.getenv("LATEX_SOURCE_MAX_KO", "200"))
+    # Quiz (Sprint 10, ADR-19) : une tentative EN_COURS se reprend pendant ce délai, puis
+    # elle est terminée d'office (questions sans réponse : 0 point). Provisoire (H6).
+    quiz_reprise_jours: int = int(os.getenv("QUIZ_REPRISE_JOURS", "7"))
     # Assistant IA (ADR-11, plan de sprints B8) : désactivé tant que l'IA n'est pas intégrée.
     # IA_FOURNISSEUR : « aucun » (défaut) ou « simule » (réponses fictives, jamais en production).
     ia_fournisseur: str = os.getenv("IA_FOURNISSEUR", "aucun").strip().lower()

@@ -236,3 +236,15 @@ ENUM : `type_question` (`QCM`, `NUMERIQUE`, `TEXTE_LIBRE`), `statut_tentative` (
 | `reponse_apprenant` (9) | `id_reponse`, `id_tentative`, `id_question`, `choix` (SMALLINT[]), `valeur_numerique`, `texte`, `est_correcte` (NULL : texte libre), `points_obtenus`, `date_reponse` | `uq_reponse_apprenant_tentative_question`, `ck_reponse_apprenant_une_seule_forme` (`num_nonnulls(…) = 1`), `ck_reponse_apprenant_points_positifs` ; tentative et question CASCADE |
 
 `relecture.id_version_document` devient facultatif (NULL pour un quiz). `quiz.nombre_questions` est mis à jour à la vérification du quiz.
+
+## Annexe F — Sprint 10 : corrections, reprise, modes (migration `0012`, ADR-19)
+
+ENUM : `mode_quiz` (`ENTRAINEMENT`, `EVALUATION`).
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `correction` (7) | `id_correction`, `id_question`, `contenu_latex` (texte et formules `$…$`), `id_auteur`, `date_redaction`, `id_validateur`, `date_validation` | `uq_correction_id_question` (une par question), `ck_correction_contenu_non_vide`, `ck_correction_contenu_taille` (≤ 10 000), `ck_correction_validation_datee` (un validateur implique une date de validation) ; question CASCADE, auteur et validateur SET NULL |
+| `tentative_quiz` (+1) | `mode` (`mode_quiz`, défaut `ENTRAINEMENT`) | |
+| `reponse_apprenant` (+1) | `auto_evaluation` (booléen, NULL tant que l'apprenant ne s'est pas jugé) | `ck_reponse_apprenant_auto_evaluation_texte_libre` (réponse rédigée seulement) |
+
+Délai de reprise d'une tentative `EN_COURS` : `QUIZ_REPRISE_JOURS` (7 par défaut).

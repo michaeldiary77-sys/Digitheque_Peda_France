@@ -42,6 +42,8 @@ app = FastAPI(
         "(`/admin/ressources`), cycle C31 de la ressource (ADR-17). "
         "Sprint 9 : quiz (QCM, numérique avec tolérance, texte libre), conception "
         "(`/conception/quiz`), passation question par question et score (`/quiz`, ADR-18). "
+        "Sprint 10 : modes entraînement et évaluation, reprise d'une tentative, correction "
+        "détaillée après la fin et auto-évaluation du texte libre (`/quiz`, ADR-19). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
