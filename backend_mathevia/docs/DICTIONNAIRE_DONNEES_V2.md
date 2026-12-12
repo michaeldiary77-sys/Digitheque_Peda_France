@@ -248,3 +248,13 @@ ENUM : `mode_quiz` (`ENTRAINEMENT`, `EVALUATION`).
 | `reponse_apprenant` (+1) | `auto_evaluation` (booléen, NULL tant que l'apprenant ne s'est pas jugé) | `ck_reponse_apprenant_auto_evaluation_texte_libre` (réponse rédigée seulement) |
 
 Délai de reprise d'une tentative `EN_COURS` : `QUIZ_REPRISE_JOURS` (7 par défaut).
+
+## Annexe G — Sprint 11 : groupes et affectations (migration `0013`, ADR-20)
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `groupe` (5) | `id_groupe`, `id_enseignant`, `nom`, `niveau` (facultatif, `niveau_scolaire`), `date_creation` | `uq_groupe_enseignant_nom`, `ck_groupe_nom_non_vide`, `ck_groupe_nom_taille` (≤ 120) ; enseignant CASCADE, `fk_groupe_niveau` RESTRICT |
+| `appartenance_groupe` (3) | `id_groupe`, `id_apprenant`, `date_ajout` | `pk_appartenance_groupe` (groupe, apprenant) ; groupe et apprenant CASCADE. Mineur sans accord parental refusé par le service (C23) |
+| `affectation` (6) | `id_affectation`, `id_groupe`, `id_ressource` (quiz ou exercice publié), `consigne`, `date_affectation`, `date_echeance` (facultative) | `uq_affectation_groupe_ressource`, `ck_affectation_echeance_future` (échéance après l'affectation), `ck_affectation_consigne_taille` (≤ 2 000) ; groupe et ressource CASCADE |
+
+La progression n'est pas stockée : elle est calculée à partir de `tentative_quiz` (dernière tentative terminée par quiz) et de `ressource_notion`.

@@ -1,0 +1,132 @@
+"""Schémas des groupes, affectations et progression (Sprint 11, ADR-20)."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from decimal import Decimal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.models import NiveauScolaire, TypeRessource
+from app.schemas.comptes import Email
+from app.services.groupes import StatutAffectation
+
+
+class Formulaire(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+# ---- saisies de l'enseignant
+
+
+class NouveauGroupe(Formulaire):
+    nom: str = Field(min_length=1, max_length=120)
+    niveau: NiveauScolaire | None = None
+
+    @field_validator("nom")
+    @classmethod
+    def _nom(cls, valeur: str) -> str:
+        valeur = valeur.strip()
+        if not valeur:
+            raise ValueError("Le nom du groupe est vide.")
+        return valeur
+
+
+class AjoutApprenant(Formulaire):
+    email: Email
+
+
+class NouvelleAffectation(Formulaire):
+    id_ressource: UUID
+    date_echeance: datetime | None = None  # facultative (H11)
+    consigne: str | None = Field(default=None, min_length=1, max_length=2000)
+
+
+# ---- vues
+
+
+class GroupeResume(BaseModel):
+    id_groupe: UUID
+    nom: str
+    niveau: NiveauScolaire | None
+    date_creation: datetime
+    nombre_apprenants: int
+    nombre_affectations: int
+
+
+class MembreVue(BaseModel):
+    """Données minimales (nom, prénom) : l'adresse n'est pas renvoyée."""
+
+    id_apprenant: UUID
+    nom: str
+    prenom: str
+    date_ajout: datetime
+
+
+class AffectationVue(BaseModel):
+    id_affectation: UUID
+    id_ressource: UUID
+    titre: str
+    type_ressource: TypeRessource
+    consigne: str | None
+    date_affectation: datetime
+    date_echeance: datetime | None
+    faits: int | None  # None : exercice, non suivi
+    destinataires: int
+
+
+class GroupeDetail(GroupeResume):
+    apprenants: list[MembreVue]
+    affectations: list[AffectationVue]
+
+
+class NotionProgression(BaseModel):
+    """Aussi la forme attendue par le frontend (`notion`, `pourcentage`)."""
+
+    code: str
+    notion: str
+    pourcentage: int
+    score: Decimal
+    score_max: Decimal
+    quiz: int
+
+
+class NotionGroupe(NotionProgression):
+    apprenants: int  # apprenants ayant terminé au moins un quiz de la notion
+
+
+class EtatAffectation(BaseModel):
+    id_affectation: UUID
+    titre: str
+    statut: StatutAffectation
+
+
+class SuiviApprenant(BaseModel):
+    id_apprenant: UUID
+    nom: str
+    prenom: str
+    donnees_visibles: bool  # faux : compte inactif, consentement retiré ou accord manquant
+    quiz_termines: int | None = None
+    pourcentage: int | None = None
+    notions: list[NotionProgression] = []
+    affectations: list[EtatAffectation] = []
+
+
+class SuiviGroupe(BaseModel):
+    id_groupe: UUID
+    nom: str
+    apprenants: list[SuiviApprenant]
+    notions: list[NotionGroupe]
+
+
+class MonAffectation(BaseModel):
+    id_affectation: UUID
+    groupe: str
+    id_ressource: UUID
+    titre: str
+    type_ressource: TypeRessource
+    consigne: str | None
+    date_affectation: datetime
+    date_echeance: datetime | None
+    statut: StatutAffectation

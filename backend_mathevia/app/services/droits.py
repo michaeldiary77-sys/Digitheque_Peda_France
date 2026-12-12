@@ -22,16 +22,19 @@ from sqlalchemy.orm import Session
 from app.config import parametres
 from app.models import (
     PROFIL_PAR_ROLE,
+    AppartenanceGroupe,
     ConsentementParental,
     ConsentementRGPD,
     DemandeDroitRGPD,
     EvenementAudit,
+    Groupe,
     JetonReinitialisation,
     LienParentEnfant,
     RattachementTuteurApprenant,
     SessionUtilisateur,
     StatutCompte,
     StatutDemandeRGPD,
+    TentativeQuiz,
     TypeDroit,
     TypeEvenementAudit,
     Utilisateur,
@@ -144,6 +147,10 @@ def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, An
             exclues=frozenset({"jeton_hash"}),
         ),
         "demandes_droits_rgpd": lignes(DemandeDroitRGPD, DemandeDroitRGPD.id_utilisateur == uid),
+        # Sprint 11 : groupes (enseignant ou apprenant) et tentatives de quiz.
+        "groupes_geres": lignes(Groupe, Groupe.id_enseignant == uid),
+        "appartenances_groupe": lignes(AppartenanceGroupe, AppartenanceGroupe.id_apprenant == uid),
+        "tentatives_quiz": lignes(TentativeQuiz, TentativeQuiz.id_apprenant == uid),
         "journal_audit": lignes(EvenementAudit, EvenementAudit.id_utilisateur == uid),
     }
     return jsonable_encoder(export)
@@ -176,6 +183,12 @@ def anonymiser(session: Session, utilisateur: Utilisateur) -> None:
             )
         )
     )
+    # Sprint 11 (ADR-20) : l'apprenant quitte ses groupes et ses résultats sont effacés
+    # (les réponses suivent par ON DELETE CASCADE) ; les groupes d'un enseignant sont
+    # supprimés avec leurs appartenances et affectations.
+    session.execute(delete(AppartenanceGroupe).where(AppartenanceGroupe.id_apprenant == uid))
+    session.execute(delete(TentativeQuiz).where(TentativeQuiz.id_apprenant == uid))
+    session.execute(delete(Groupe).where(Groupe.id_enseignant == uid))
     session.execute(delete(SessionUtilisateur).where(SessionUtilisateur.id_utilisateur == uid))
     session.execute(
         delete(JetonReinitialisation).where(JetonReinitialisation.id_utilisateur == uid)
