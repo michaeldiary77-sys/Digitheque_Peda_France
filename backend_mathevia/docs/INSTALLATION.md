@@ -156,3 +156,76 @@ Ton identité Git est déjà configurée : `Fanomezantsoa-Dévellopeur <fanomeza
 
 Node 26.13.1 LTS (le Node 25.9.0 installé est EOL), React 19.3, Vite 8.3.8,
 Tailwind 4.3.5, Docker Desktop 4.99.0. Le PDF demande de n'introduire qu'un outil nouveau à la fois.
+
+---
+
+# Mise en production (Sprint 16, ADR-25)
+
+Les étapes ci-dessus installent un poste de développement. Ci-dessous, la liste de contrôle
+d'un serveur de recette ou de production (Linux, hébergement dans l'UE : voir
+[`VERIFICATION_RGPD_S16.md`](VERIFICATION_RGPD_S16.md)).
+
+## Configuration (`.env`, jamais committé)
+
+| Variable | Valeur en production |
+|---|---|
+| `ENVIRONNEMENT` | `production` : cookie `Secure`, HSTS, simulateur de paiement refusé, docs fermées |
+| `DATABASE_URL` | Compte PostgreSQL dédié, sans droit superutilisateur |
+| `LIMITATION_REQUETES` | `oui` |
+| `PROXY_DE_CONFIANCE` | `oui` **seulement** si nginx est devant et écrase `X-Forwarded-For` |
+| `DOCS_EN_PRODUCTION` | `non` (le contrat est dans `docs/openapi.json`) |
+| `ABONNEMENTS_OUVERTS`, `PAIEMENT_PRESTATAIRE` | Selon la décision d'ouverture (S13 à S15) |
+| `SAUVEGARDE_DOSSIER`, `SAUVEGARDE_CONSERVATION` | Dossier hors de l'application ; 14 |
+
+## Démarrage
+
+```bash
+python -m pip install -r requirements.txt
+alembic upgrade head
+python scripts/creer_admin.py EMAIL NOM PRENOM   # premier administrateur (mot de passe saisi, jamais affiché)
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2 --proxy-headers
+```
+
+Derrière nginx (TLS, limites doublées : compteurs de l'API par processus, voir
+[`REVUE_SECURITE_S16.md`](REVUE_SECURITE_S16.md), R1 et R2) :
+
+```nginx
+limit_req_zone $binary_remote_addr zone=auth:10m rate=10r/m;
+server {
+    listen 443 ssl;
+    client_max_body_size 1m;
+    location /auth/ { limit_req zone=auth burst=5; proxy_pass http://127.0.0.1:8000; proxy_set_header X-Forwarded-For $remote_addr; }
+    location /      { proxy_pass http://127.0.0.1:8000; proxy_set_header X-Forwarded-For $remote_addr; }
+}
+```
+
+## Tâches planifiées (cron de l'utilisateur de service)
+
+```cron
+# Échéances des abonnements (S14), purge (S16), sauvegarde (S16)
+15 2 * * *  cd /srv/autoped/backend_mathevia && .venv/bin/python -m scripts.echeances
+30 2 * * *  cd /srv/autoped/backend_mathevia && .venv/bin/python -m scripts.purge
+45 2 * * *  cd /srv/autoped/backend_mathevia && .venv/bin/python -m scripts.sauvegarde sauvegarder
+```
+
+## Sauvegarde et restauration
+
+```bash
+python -m scripts.sauvegarde sauvegarder                         # → sauvegardes/autoped-AAAAMMJJ-….dump
+python -m scripts.sauvegarde restaurer FICHIER.dump URL_CIBLE    # base cible vide ou à écraser
+python -m scripts.sauvegarde verifier URL_CIBLE                  # compare DATABASE_URL et la cible
+```
+
+- Le client PostgreSQL doit être de la même version majeure que le serveur, ou plus
+  récent (18). Si besoin, `PG_BIN=/usr/lib/postgresql/18/bin`.
+- **Essayer une restauration au moins une fois par mois** dans une base jetable, puis
+  lancer `verifier`.
+- Copier les sauvegardes chiffrées hors du serveur, dans l'UE (écart E5).
+
+## Vérifications après déploiement
+
+- [ ] `GET /sante` → `{"statut":"ok"}` ; `/docs` → 404
+- [ ] En-têtes présents : `curl -sI https://…/sante` montre `strict-transport-security`, `x-content-type-options`
+- [ ] 11 connexions erronées en une minute → 429
+- [ ] `python -m scripts.mesure_temps --url https://…` (limitation relâchée le temps de la mesure) : seuils respectés ([`MESURES_PERFORMANCES.md`](MESURES_PERFORMANCES.md))
+- [ ] Une sauvegarde produite par le cron, puis restaurée et vérifiée

@@ -30,6 +30,9 @@ from app.routers import (
     sante,
     tuteur,
 )
+from app.securite import EntetesSecurite, LimitationRequetes
+
+DOCS_FERMEES = parametres.environnement == "production" and not parametres.docs_en_production
 
 app = FastAPI(
     title=f"{parametres.nom_application} API",
@@ -67,10 +70,20 @@ app = FastAPI(
         "Sprint 15 (conditionnel) : résiliation, changement d'offre, rétractation, places "
         "par apprenant ou par groupe (`/etablissement`), remboursements, avoirs, litiges, "
         "tableau de bord (`/admin/tableau-de-bord`) et accès « abonnés » (ADR-24). "
+        "Sprint 16 : durcissement (limitation des requêtes, en-têtes de sécurité, verrou de "
+        "connexion), sauvegarde et recette (ADR-25). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
+    # Sprint 16 (ADR-25) : documentation interactive fermée en production par défaut.
+    docs_url=None if DOCS_FERMEES else "/docs",
+    redoc_url=None if DOCS_FERMEES else "/redoc",
+    openapi_url=None if DOCS_FERMEES else "/openapi.json",
 )
+# Le dernier ajouté s'exécute en premier : la limitation passe avant les routes, et les
+# en-têtes de sécurité habillent toutes les réponses, 429 et 413 compris.
+app.add_middleware(LimitationRequetes)
+app.add_middleware(EntetesSecurite)
 
 app.include_router(sante.routeur)
 app.include_router(auth.routeur)

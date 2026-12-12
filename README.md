@@ -9,13 +9,25 @@ Plateforme pédagogique de mathématiques. **Périmètre actuel : backend + fron
 
 | Dossier | Contenu | État |
 |---|---|---|
-| `backend_mathevia/` | API FastAPI, base PostgreSQL, tests | **Sprint 0 en cours** |
+| `backend_mathevia/` | API FastAPI, base PostgreSQL, tests | **Sprints 1 à 16 livrés** : recette en cours, voir [`PV_RECETTE_S16.md`](backend_mathevia/docs/PV_RECETTE_S16.md) |
 | `frontend_mathevia/` | Interface React (Vite, TypeScript, mocks MSW) | Socle en place, voir [`frontend_mathevia/README.md`](frontend_mathevia/README.md) |
 
 Chaque partie a son propre CI, déclenché seulement quand son dossier change :
 `.github/workflows/ci.yml` (backend) et `.github/workflows/frontend-ci.yml` (frontend).
 
-## Sprint 0
+## Backend : où lire quoi
+
+| Besoin | Document |
+|---|---|
+| Installer un poste, mettre en production | [`INSTALLATION.md`](backend_mathevia/docs/INSTALLATION.md) |
+| Utiliser l'API | [`API.md`](backend_mathevia/docs/API.md), [`API_ROUTES.md`](backend_mathevia/docs/API_ROUTES.md), [`openapi.json`](backend_mathevia/docs/openapi.json) |
+| Former un administrateur ou un développeur | [`GUIDE_FORMATION.md`](backend_mathevia/docs/GUIDE_FORMATION.md) |
+| Décisions d'architecture | [`docs/adr/`](backend_mathevia/docs/adr/) (ADR-00 à ADR-25) |
+| Ce que livre chaque sprint | `backend_mathevia/docs/README_S1.md` à [`README_S16.md`](backend_mathevia/docs/README_S16.md) |
+| Données | [`DICTIONNAIRE_DONNEES_V2.md`](backend_mathevia/docs/DICTIONNAIRE_DONNEES_V2.md), [`SCHEMA_RELATIONNEL.md`](backend_mathevia/docs/SCHEMA_RELATIONNEL.md) |
+| Recette | [`MATRICE_EXIGENCES.md`](backend_mathevia/docs/MATRICE_EXIGENCES.md), [`REVUE_SECURITE_S16.md`](backend_mathevia/docs/REVUE_SECURITE_S16.md), [`VERIFICATION_RGPD_S16.md`](backend_mathevia/docs/VERIFICATION_RGPD_S16.md), [`MESURES_PERFORMANCES.md`](backend_mathevia/docs/MESURES_PERFORMANCES.md), [`PV_RECETTE_S16.md`](backend_mathevia/docs/PV_RECETTE_S16.md) |
+
+## Sprint 0 (historique)
 
 Objectif : un poste prêt, un dépôt Git, une base vide et `GET /sante` qui répond « ok ».
 

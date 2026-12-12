@@ -1,0 +1,59 @@
+"""Purge des données techniques échues (Sprint 16, T-S16-07, ADR-25).
+
+À planifier une fois par jour, comme les échéances :
+
+    python -m scripts.purge
+
+Supprime les sessions expirées ou fermées depuis plus de `PURGE_SESSIONS_JOURS` jours (30 par
+défaut, le temps d'une enquête sur un incident) et les jetons de réinitialisation expirés.
+Le journal d'audit n'est pas concerné : il est immuable (ADR-14) et sa durée de conservation
+reste à décider (voir docs/VERIFICATION_RGPD_S16.md).
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import delete, or_
+from sqlalchemy.orm import Session
+
+from app.db import moteur
+from app.models import JetonReinitialisation, SessionUtilisateur
+
+SESSIONS_JOURS = int(os.getenv("PURGE_SESSIONS_JOURS", "30"))
+
+
+@dataclass(frozen=True)
+class Bilan:
+    sessions: int
+    jetons: int
+
+
+def purger(session: Session, maintenant: datetime | None = None, jours: int = SESSIONS_JOURS):
+    maintenant = maintenant or datetime.now(UTC)
+    limite = maintenant - timedelta(days=jours)
+    sessions = session.execute(
+        delete(SessionUtilisateur).where(
+            or_(
+                SessionUtilisateur.date_expiration < limite,
+                SessionUtilisateur.date_fermeture < limite,
+            )
+        )
+    ).rowcount
+    jetons = session.execute(
+        delete(JetonReinitialisation).where(JetonReinitialisation.date_expiration < maintenant)
+    ).rowcount
+    session.commit()
+    return Bilan(sessions, jetons)
+
+
+def main() -> None:
+    with Session(moteur()) as session:
+        bilan = purger(session)
+    print(f"Sessions supprimées : {bilan.sessions} ; jetons supprimés : {bilan.jetons}.")
+
+
+if __name__ == "__main__":
+    main()

@@ -21,3 +21,7 @@ desktop.ini
 # Frontend (plus tard)
 node_modules/
 dist/
+
+# Sauvegardes PostgreSQL (Sprint 16) : données personnelles, jamais dans Git
+sauvegardes/
+*.dump

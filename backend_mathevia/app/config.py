@@ -78,6 +78,36 @@ class Parametres:
     facture_tva_intracommunautaire: str = (
         os.getenv("FACTURE_TVA_INTRACOMMUNAUTAIRE") or "à compléter"
     )
+    # Sprint 16 (ADR-25) : durcissement. Limitation des requêtes par adresse IP (désactivée
+    # par les tests), verrou de connexion par compte, taille maximale d'une requête.
+    limitation_requetes: bool = os.getenv("LIMITATION_REQUETES", "oui").strip().lower() in {
+        "1",
+        "oui",
+        "true",
+        "vrai",
+    }
+    limite_authentification_par_minute: int = int(
+        os.getenv("LIMITE_AUTHENTIFICATION_PAR_MINUTE", "10")
+    )
+    limite_paiement_par_minute: int = int(os.getenv("LIMITE_PAIEMENT_PAR_MINUTE", "20"))
+    limite_generale_par_minute: int = int(os.getenv("LIMITE_GENERALE_PAR_MINUTE", "300"))
+    # Derrière un proxy (nginx) : l'adresse du client est lue dans X-Forwarded-For.
+    proxy_de_confiance: bool = os.getenv("PROXY_DE_CONFIANCE", "non").strip().lower() in {
+        "1",
+        "oui",
+        "true",
+        "vrai",
+    }
+    # Échecs de connexion sur un même compte en 15 minutes avant blocage temporaire (429).
+    connexion_max_echecs: int = int(os.getenv("CONNEXION_MAX_ECHECS", "10"))
+    taille_max_requete_ko: int = int(os.getenv("TAILLE_MAX_REQUETE_KO", "1024"))
+    # Documentation interactive (/docs) : fermée en production sauf demande explicite.
+    docs_en_production: bool = os.getenv("DOCS_EN_PRODUCTION", "non").strip().lower() in {
+        "1",
+        "oui",
+        "true",
+        "vrai",
+    }
     # Assistant IA (ADR-11, plan de sprints B8) : désactivé tant que l'IA n'est pas intégrée.
     # IA_FOURNISSEUR : « aucun » (défaut) ou « simule » (réponses fictives, jamais en production).
     ia_fournisseur: str = os.getenv("IA_FOURNISSEUR", "aucun").strip().lower()
