@@ -4,7 +4,8 @@
 - `appartenance_groupe` : un apprenant dans un groupe (une fois). Un apprenant de moins de
   15 ans n'y entre qu'avec l'accord parental confirmé (C23, contrôlé par le service).
 - `affectation` : un quiz ou un exercice publié donné à un groupe, échéance facultative
-  (H11) ; une ressource n'est affectée qu'une fois au même groupe.
+  (H11) ; une ressource n'est affectée qu'une fois au même groupe. Sprint 12 : ou un
+  parcours (C28), une fois par groupe.
 """
 
 from __future__ import annotations
@@ -104,13 +105,27 @@ class Affectation(Base):
             ondelete="CASCADE",
         ),
         UniqueConstraint("id_groupe", "id_ressource", name="uq_affectation_groupe_ressource"),
+        # Sprint 12 (migration 0014) : une ressource ou un parcours, jamais les deux.
+        CheckConstraint("num_nonnulls(id_ressource, id_parcours) = 1", name="une_cible"),
+        ForeignKeyConstraint(
+            ["id_parcours"],
+            ["parcours.id_parcours"],
+            name="fk_affectation_parcours",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("id_groupe", "id_parcours", name="uq_affectation_groupe_parcours"),
     )
 
     id_affectation: Mapped[PyUUID] = mapped_column(
         PGUUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid()
     )
     id_groupe: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
-    id_ressource: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
+    id_ressource: Mapped[PyUUID | None] = mapped_column(
+        PGUUID(as_uuid=True), nullable=True, index=True
+    )
+    id_parcours: Mapped[PyUUID | None] = mapped_column(
+        PGUUID(as_uuid=True), nullable=True, index=True
+    )
     consigne: Mapped[str | None] = mapped_column(Text, nullable=True)
     date_affectation: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

@@ -25,8 +25,10 @@ from sqlalchemy.orm import Session
 from app.models import (
     Affectation,
     AppartenanceGroupe,
+    ElementParcours,
     Groupe,
     Notion,
+    Parcours,
     Ressource,
     RessourceNotion,
     RoleUtilisateur,
@@ -124,37 +126,97 @@ def ajouter_apprenant(session: Session, groupe: Groupe, email: str) -> Utilisate
     return apprenant
 
 
-# ---- affectations
+# ---- affectations (Sprint 11 ; parcours au Sprint 12)
 
 
-def affecter(
-    session: Session,
-    groupe: Groupe,
-    id_ressource: UUID,
-    date_echeance: datetime | None,
-    consigne: str | None,
-) -> Affectation:
-    ressource = session.get(Ressource, id_ressource)
-    if ressource is None or ressource.statut is not StatutRessource.PUBLIE:
-        raise ErreurConception("Ressource publiée introuvable.", 404)
-    if ressource.type_ressource not in AFFECTABLES:
-        raise ErreurConception("Seuls un quiz ou un exercice peuvent être affectés.", 422)
+@dataclass(frozen=True)
+class Cible:
+    """Ce qu'une affectation donne à faire : une ressource ou un parcours (C28)."""
+
+    titre: str
+    type_ressource: TypeRessource | None  # None : parcours
+    id_ressource: UUID | None
+    id_parcours: UUID | None
+    quiz: tuple[UUID, ...]  # quiz à terminer ; vide : non suivi (exercice, fiche…)
+
+    @property
+    def suivie(self) -> bool:
+        return bool(self.quiz)
+
+
+def quiz_du_parcours(session: Session, id_parcours: UUID) -> tuple[UUID, ...]:
+    return tuple(
+        session.scalars(
+            select(ElementParcours.id_ressource)
+            .join(Ressource, Ressource.id_ressource == ElementParcours.id_ressource)
+            .where(
+                ElementParcours.id_parcours == id_parcours,
+                Ressource.type_ressource == TypeRessource.QUIZ,
+            )
+            .order_by(ElementParcours.ordre)
+        )
+    )
+
+
+def cible(session: Session, affectation: Affectation) -> Cible:
+    if affectation.id_parcours is not None:
+        parcours = session.get(Parcours, affectation.id_parcours)
+        return Cible(
+            parcours.titre,
+            None,
+            None,
+            parcours.id_parcours,
+            quiz_du_parcours(session, parcours.id_parcours),
+        )
+    ressource = session.get(Ressource, affectation.id_ressource)
+    quiz = (ressource.id_ressource,) if ressource.type_ressource is TypeRessource.QUIZ else ()
+    return Cible(ressource.titre, ressource.type_ressource, ressource.id_ressource, None, quiz)
+
+
+def verifier_affectation(session: Session, groupe: Groupe, date_echeance: datetime | None) -> None:
     if not membres(session, groupe):
         raise ErreurConception(
             "Le groupe n'a aucun apprenant : la ressource n'est pas affectée.", 409
         )
     if date_echeance is not None and date_echeance <= maintenant():
         raise ErreurConception("L'échéance doit être dans le futur.", 422)
-    existe = session.scalar(
+
+
+def affecter(
+    session: Session,
+    groupe: Groupe,
+    id_ressource: UUID | None,
+    date_echeance: datetime | None,
+    consigne: str | None,
+    id_parcours: UUID | None = None,
+) -> Affectation:
+    if id_parcours is not None:
+        parcours = session.get(Parcours, id_parcours)
+        if parcours is None or parcours.id_auteur != groupe.id_enseignant:
+            raise ErreurConception("Parcours introuvable parmi les vôtres.", 404)
+        if not session.scalar(
+            select(ElementParcours.id_element).where(ElementParcours.id_parcours == id_parcours)
+        ):
+            raise ErreurConception("Ce parcours est vide.", 409)
+        condition = Affectation.id_parcours == id_parcours
+    else:
+        ressource = session.get(Ressource, id_ressource)
+        if ressource is None or ressource.statut is not StatutRessource.PUBLIE:
+            raise ErreurConception("Ressource publiée introuvable.", 404)
+        if ressource.type_ressource not in AFFECTABLES:
+            raise ErreurConception("Seuls un quiz ou un exercice peuvent être affectés.", 422)
+        condition = Affectation.id_ressource == id_ressource
+    verifier_affectation(session, groupe, date_echeance)
+    if session.scalar(
         select(Affectation.id_affectation).where(
-            Affectation.id_groupe == groupe.id_groupe, Affectation.id_ressource == id_ressource
+            Affectation.id_groupe == groupe.id_groupe, condition
         )
-    )
-    if existe:
-        raise ErreurConception("Cette ressource est déjà affectée à ce groupe.", 409)
+    ):
+        raise ErreurConception("Déjà affecté à ce groupe.", 409)
     affectation = Affectation(
         id_groupe=groupe.id_groupe,
-        id_ressource=id_ressource,
+        id_ressource=id_ressource if id_parcours is None else None,
+        id_parcours=id_parcours,
         date_echeance=date_echeance,
         consigne=consigne,
     )
@@ -164,39 +226,53 @@ def affecter(
     return affectation
 
 
-def affectations(session: Session, groupe: Groupe) -> list[tuple[Affectation, Ressource]]:
-    return list(
-        session.execute(
-            select(Affectation, Ressource)
-            .join(Ressource, Ressource.id_ressource == Affectation.id_ressource)
-            .where(Affectation.id_groupe == groupe.id_groupe)
-            .order_by(Affectation.date_affectation, Ressource.titre)
-        ).tuples()
+def affectations(session: Session, groupe: Groupe) -> list[tuple[Affectation, Cible]]:
+    liste = session.scalars(
+        select(Affectation)
+        .where(Affectation.id_groupe == groupe.id_groupe)
+        .order_by(Affectation.date_affectation, Affectation.id_affectation)
     )
+    return [(a, cible(session, a)) for a in liste]
 
 
-def faits(session: Session, affectation: Affectation, ids_apprenants: list[UUID]) -> set[UUID]:
-    """Apprenants ayant terminé le quiz affecté depuis son affectation."""
-    if not ids_apprenants:
-        return set()
-    return set(
-        session.scalars(
-            select(TentativeQuiz.id_apprenant)
-            .where(
-                TentativeQuiz.id_ressource == affectation.id_ressource,
-                TentativeQuiz.id_apprenant.in_(ids_apprenants),
-                TentativeQuiz.statut == StatutTentative.TERMINEE,
-                TentativeQuiz.date_fin >= affectation.date_affectation,
-            )
-            .distinct()
+def quiz_termines_depuis(
+    session: Session, quiz: tuple[UUID, ...], depuis: datetime, ids_apprenants: list[UUID]
+) -> dict[UUID, set[UUID]]:
+    """{apprenant: quiz terminés depuis la date}, parmi les quiz donnés."""
+    resultat: dict[UUID, set[UUID]] = {}
+    if not quiz or not ids_apprenants:
+        return resultat
+    lignes = session.execute(
+        select(TentativeQuiz.id_apprenant, TentativeQuiz.id_ressource)
+        .where(
+            TentativeQuiz.id_ressource.in_(quiz),
+            TentativeQuiz.id_apprenant.in_(ids_apprenants),
+            TentativeQuiz.statut == StatutTentative.TERMINEE,
+            TentativeQuiz.date_fin >= depuis,
         )
+        .distinct()
     )
+    for uid, id_quiz in lignes:
+        resultat.setdefault(uid, set()).add(id_quiz)
+    return resultat
 
 
-def statut_affectation(
-    affectation: Affectation, ressource: Ressource, fait: bool
-) -> StatutAffectation:
-    if ressource.type_ressource is not TypeRessource.QUIZ:
+def faits(
+    session: Session,
+    affectation: Affectation,
+    ids_apprenants: list[UUID],
+    cible_: Cible | None = None,
+) -> set[UUID]:
+    """Apprenants ayant terminé, depuis l'affectation, tous les quiz de la cible."""
+    cible_ = cible_ or cible(session, affectation)
+    termines = quiz_termines_depuis(
+        session, cible_.quiz, affectation.date_affectation, ids_apprenants
+    )
+    return {uid for uid, quiz in termines.items() if len(quiz) == len(cible_.quiz)}
+
+
+def statut_affectation(affectation: Affectation, cible_: Cible, fait: bool) -> StatutAffectation:
+    if not cible_.suivie:
         return StatutAffectation.NON_SUIVI
     if fait:
         return StatutAffectation.FAIT
@@ -207,17 +283,15 @@ def statut_affectation(
 
 def affectations_de(
     session: Session, apprenant: Utilisateur
-) -> list[tuple[Affectation, Ressource, Groupe]]:
-    return list(
-        session.execute(
-            select(Affectation, Ressource, Groupe)
-            .join(Groupe, Groupe.id_groupe == Affectation.id_groupe)
-            .join(AppartenanceGroupe, AppartenanceGroupe.id_groupe == Groupe.id_groupe)
-            .join(Ressource, Ressource.id_ressource == Affectation.id_ressource)
-            .where(AppartenanceGroupe.id_apprenant == apprenant.id_utilisateur)
-            .order_by(Affectation.date_echeance.asc().nulls_last(), Ressource.titre)
-        ).tuples()
-    )
+) -> list[tuple[Affectation, Cible, Groupe]]:
+    lignes = session.execute(
+        select(Affectation, Groupe)
+        .join(Groupe, Groupe.id_groupe == Affectation.id_groupe)
+        .join(AppartenanceGroupe, AppartenanceGroupe.id_groupe == Groupe.id_groupe)
+        .where(AppartenanceGroupe.id_apprenant == apprenant.id_utilisateur)
+        .order_by(Affectation.date_echeance.asc().nulls_last(), Affectation.date_affectation)
+    ).all()
+    return [(a, cible(session, a), g) for a, g in lignes]
 
 
 # ---- progression (C22, T-S11-04)

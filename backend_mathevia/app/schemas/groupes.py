@@ -6,7 +6,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models import NiveauScolaire, TypeRessource
 from app.schemas.comptes import Email
@@ -38,9 +38,18 @@ class AjoutApprenant(Formulaire):
 
 
 class NouvelleAffectation(Formulaire):
-    id_ressource: UUID
+    """Une ressource (quiz ou exercice) ou, depuis le Sprint 12, un parcours."""
+
+    id_ressource: UUID | None = None
+    id_parcours: UUID | None = None
     date_echeance: datetime | None = None  # facultative (H11)
     consigne: str | None = Field(default=None, min_length=1, max_length=2000)
+
+    @model_validator(mode="after")
+    def _une_cible(self) -> NouvelleAffectation:
+        if (self.id_ressource is None) == (self.id_parcours is None):
+            raise ValueError("Indiquez une ressource ou un parcours (un seul).")
+        return self
 
 
 # ---- vues
@@ -66,13 +75,14 @@ class MembreVue(BaseModel):
 
 class AffectationVue(BaseModel):
     id_affectation: UUID
-    id_ressource: UUID
+    id_ressource: UUID | None
+    id_parcours: UUID | None = None  # Sprint 12
     titre: str
-    type_ressource: TypeRessource
+    type_ressource: TypeRessource | None  # None : parcours
     consigne: str | None
     date_affectation: datetime
     date_echeance: datetime | None
-    faits: int | None  # None : exercice, non suivi
+    faits: int | None  # None : non suivi (aucun quiz à terminer)
     destinataires: int
 
 
@@ -123,9 +133,10 @@ class SuiviGroupe(BaseModel):
 class MonAffectation(BaseModel):
     id_affectation: UUID
     groupe: str
-    id_ressource: UUID
+    id_ressource: UUID | None
+    id_parcours: UUID | None = None
     titre: str
-    type_ressource: TypeRessource
+    type_ressource: TypeRessource | None
     consigne: str | None
     date_affectation: datetime
     date_echeance: datetime | None

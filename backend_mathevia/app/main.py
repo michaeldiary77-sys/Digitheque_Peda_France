@@ -16,13 +16,16 @@ from app.routers import (
     consentements,
     contenus,
     droits,
+    famille,
     groupes,
+    parcours,
     profil,
     progression,
     quiz,
     relecture,
     ressources,
     sante,
+    tuteur,
 )
 
 app = FastAPI(
@@ -49,6 +52,9 @@ app = FastAPI(
         "Sprint 11 : groupes de l'enseignant, affectations avec échéance facultative et suivi "
         "de classe (`/groupes`), progression par notion (`/progression`, `/affectations`, "
         "ADR-20). "
+        "Sprint 12 : parcours ordonnés (`/parcours`), liens parent-enfant vérifiés et "
+        "progression d'un enfant (`/parent`, `/liens`), tuteur : suivi minimal et "
+        "orientations (`/tuteur`, `/orientations`, ADR-21). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
@@ -67,6 +73,11 @@ app.include_router(conception_quiz.routeur)
 app.include_router(quiz.routeur)
 app.include_router(groupes.routeur)
 app.include_router(progression.routeur)
+app.include_router(parcours.routeur)
+app.include_router(famille.routeur_parent)
+app.include_router(famille.routeur_liens)
+app.include_router(tuteur.routeur_tuteur)
+app.include_router(tuteur.routeur_orientations)
 app.include_router(contenus.routeur)
 app.include_router(assistant.routeur)
 

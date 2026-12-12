@@ -30,6 +30,8 @@ from app.models import (
     Groupe,
     JetonReinitialisation,
     LienParentEnfant,
+    Orientation,
+    Parcours,
     RattachementTuteurApprenant,
     SessionUtilisateur,
     StatutCompte,
@@ -151,6 +153,11 @@ def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, An
         "groupes_geres": lignes(Groupe, Groupe.id_enseignant == uid),
         "appartenances_groupe": lignes(AppartenanceGroupe, AppartenanceGroupe.id_apprenant == uid),
         "tentatives_quiz": lignes(TentativeQuiz, TentativeQuiz.id_apprenant == uid),
+        # Sprint 12 : parcours construits et orientations (données ou reçues).
+        "parcours": lignes(Parcours, Parcours.id_auteur == uid),
+        "orientations": lignes(
+            Orientation, or_(Orientation.id_tuteur == uid, Orientation.id_apprenant == uid)
+        ),
         "journal_audit": lignes(EvenementAudit, EvenementAudit.id_utilisateur == uid),
     }
     return jsonable_encoder(export)
@@ -189,6 +196,13 @@ def anonymiser(session: Session, utilisateur: Utilisateur) -> None:
     session.execute(delete(AppartenanceGroupe).where(AppartenanceGroupe.id_apprenant == uid))
     session.execute(delete(TentativeQuiz).where(TentativeQuiz.id_apprenant == uid))
     session.execute(delete(Groupe).where(Groupe.id_enseignant == uid))
+    # Sprint 12 (ADR-21) : parcours de l'enseignant, orientations données ou reçues.
+    session.execute(delete(Parcours).where(Parcours.id_auteur == uid))
+    session.execute(
+        delete(Orientation).where(
+            or_(Orientation.id_tuteur == uid, Orientation.id_apprenant == uid)
+        )
+    )
     session.execute(delete(SessionUtilisateur).where(SessionUtilisateur.id_utilisateur == uid))
     session.execute(
         delete(JetonReinitialisation).where(JetonReinitialisation.id_utilisateur == uid)

@@ -34,19 +34,22 @@ def ma_progression(moi: Apprenant, session: SessionBD) -> list[NotionProgression
 )
 def mes_affectations(moi: Apprenant, session: SessionBD) -> list[MonAffectation]:
     resultat = []
-    for affectation, ressource, groupe in service.affectations_de(session, moi):
-        fait = moi.id_utilisateur in service.faits(session, affectation, [moi.id_utilisateur])
+    for affectation, cible, groupe in service.affectations_de(session, moi):
+        fait = moi.id_utilisateur in service.faits(
+            session, affectation, [moi.id_utilisateur], cible
+        )
         resultat.append(
             MonAffectation(
                 id_affectation=affectation.id_affectation,
                 groupe=groupe.nom,
-                id_ressource=ressource.id_ressource,
-                titre=ressource.titre,
-                type_ressource=ressource.type_ressource,
+                id_ressource=cible.id_ressource,
+                id_parcours=cible.id_parcours,
+                titre=cible.titre,
+                type_ressource=cible.type_ressource,
                 consigne=affectation.consigne,
                 date_affectation=affectation.date_affectation,
                 date_echeance=affectation.date_echeance,
-                statut=service.statut_affectation(affectation, ressource, fait),
+                statut=service.statut_affectation(affectation, cible, fait),
             )
         )
     return resultat

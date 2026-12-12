@@ -258,3 +258,16 @@ Délai de reprise d'une tentative `EN_COURS` : `QUIZ_REPRISE_JOURS` (7 par défa
 | `affectation` (6) | `id_affectation`, `id_groupe`, `id_ressource` (quiz ou exercice publié), `consigne`, `date_affectation`, `date_echeance` (facultative) | `uq_affectation_groupe_ressource`, `ck_affectation_echeance_future` (échéance après l'affectation), `ck_affectation_consigne_taille` (≤ 2 000) ; groupe et ressource CASCADE |
 
 La progression n'est pas stockée : elle est calculée à partir de `tentative_quiz` (dernière tentative terminée par quiz) et de `ressource_notion`.
+
+## Annexe H — Sprint 12 : parcours, liens vérifiés, orientations (migration `0014`, ADR-21)
+
+ENUM : `statut_lien` (`EN_ATTENTE`, `VERIFIE`), `moyen_verification_lien` (`ACCORD_PARENTAL`, `CONFIRMATION_APPRENANT`, `CONFIRMATION_PARENT`).
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `lien_parent_enfant` (+3) | `statut` (défaut `EN_ATTENTE`), `moyen_verification`, `date_verification` | `ck_lien_parent_enfant_verification_complete` (VERIFIE ⇔ moyen et date renseignés) |
+| `rattachement_tuteur_apprenant` (+3) | idem | `ck_rattachement_tuteur_apprenant_verification_complete` |
+| `parcours` (5) | `id_parcours`, `id_auteur` (enseignant), `titre`, `description`, `date_creation` | `uq_parcours_auteur_titre`, `ck_parcours_titre_non_vide`, `ck_parcours_titre_taille` (≤ 200), `ck_parcours_description_taille` (≤ 2 000) ; auteur CASCADE |
+| `element_parcours` (4) | `id_element`, `id_parcours`, `id_ressource`, `ordre` | `uq_element_parcours_parcours_ordre` (DEFERRABLE INITIALLY DEFERRED), `uq_element_parcours_parcours_ressource`, `ck_element_parcours_ordre_positif` ; parcours et ressource CASCADE |
+| `affectation` (+1) | `id_parcours` ; `id_ressource` devient facultatif | `ck_affectation_une_cible` (`num_nonnulls(id_ressource, id_parcours) = 1`), `uq_affectation_groupe_parcours` ; parcours CASCADE |
+| `orientation` (7) | `id_orientation`, `id_tuteur`, `id_apprenant`, `message`, `id_ressource` (facultative), `date_orientation`, `date_lecture` | `ck_orientation_message_non_vide`, `ck_orientation_message_taille` (≤ 1 000), `ck_orientation_tuteur_different` ; tuteur et apprenant CASCADE, ressource SET NULL |

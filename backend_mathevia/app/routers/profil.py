@@ -10,19 +10,16 @@ from datetime import UTC, date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.dependances import Courrier, SessionBD, UtilisateurConnecte, exiger_roles
 from app.models import (
-    LienParentEnfant,
     ProfilApprenant,
     ProfilConcepteur,
     ProfilEnseignantFormateur,
     ProfilParent,
     ProfilRelecteur,
     ProfilTuteur,
-    RattachementTuteurApprenant,
     RoleUtilisateur,
     StatutConsentementParental,
     Utilisateur,
@@ -37,6 +34,7 @@ from app.schemas.comptes import (
     ProfilRelecteurFormulaire,
     ProfilTuteurFormulaire,
 )
+from app.services import liens
 from app.services.comptes import (
     AGE_MAXIMUM,
     AGE_MINIMUM,
@@ -146,20 +144,14 @@ def completer_apprenant(
 def completer_parent(
     donnees: ProfilParentFormulaire, utilisateur: Parent, session: SessionBD
 ) -> EtatCompte:
+    """Sprint 12 (ADR-21) : chaque lien déclaré reste EN_ATTENTE jusqu'à sa vérification
+    (accord parental donné depuis votre adresse, ou confirmation par l'enfant de 15 ans ou
+    plus) ; les liens déjà vérifiés sont conservés."""
     enfants = apprenants_existants(session, [e.email for e in donnees.enfants], utilisateur)
-    maintenant = datetime.now(UTC)
-
-    session.execute(
-        delete(LienParentEnfant).where(LienParentEnfant.id_parent == utilisateur.id_utilisateur)
-    )
-    session.add_all(
-        LienParentEnfant(
-            id_parent=utilisateur.id_utilisateur,
-            id_enfant=enfant.id_utilisateur,
-            lien_parente=saisie.lien_parente,
-            date_attestation_autorite=maintenant,
-        )
-        for enfant, saisie in zip(enfants, donnees.enfants, strict=True)
+    liens.declarer_enfants(
+        session,
+        utilisateur,
+        [(e, saisie.lien_parente) for e, saisie in zip(enfants, donnees.enfants, strict=True)],
     )
     return enregistrer(
         session,
@@ -193,19 +185,10 @@ def completer_enseignant(
 def completer_tuteur(
     donnees: ProfilTuteurFormulaire, utilisateur: Tuteur, session: SessionBD
 ) -> EtatCompte:
+    """Sprint 12 : chaque rattachement attend l'accord de l'apprenant (de son parent avant
+    15 ans) avant de donner accès à son suivi."""
     apprenants = apprenants_existants(session, donnees.apprenants, utilisateur)
-
-    session.execute(
-        delete(RattachementTuteurApprenant).where(
-            RattachementTuteurApprenant.id_tuteur == utilisateur.id_utilisateur
-        )
-    )
-    session.add_all(
-        RattachementTuteurApprenant(
-            id_tuteur=utilisateur.id_utilisateur, id_apprenant=apprenant.id_utilisateur
-        )
-        for apprenant in apprenants
-    )
+    liens.declarer_apprenants(session, utilisateur, apprenants)
     return enregistrer(
         session,
         utilisateur,

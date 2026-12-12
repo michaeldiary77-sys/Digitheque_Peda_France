@@ -15,6 +15,7 @@ from app.schemas.groupes import NouveauGroupe, NouvelleAffectation
 from app.services.authentification import maintenant
 from app.services.groupes import (
     Bilan,
+    Cible,
     LigneNotion,
     StatutAffectation,
     pourcentage,
@@ -85,8 +86,9 @@ def affectation(echeance_jours: int | None):
     return SimpleNamespace(date_echeance=echeance)
 
 
-QUIZ = SimpleNamespace(type_ressource=TypeRessource.QUIZ)
-EXERCICE = SimpleNamespace(type_ressource=TypeRessource.EXERCICE)
+QUIZ = Cible("Quiz", TypeRessource.QUIZ, uuid4(), None, (uuid4(),))
+EXERCICE = Cible("Exercice", TypeRessource.EXERCICE, uuid4(), None, ())
+PARCOURS_SANS_QUIZ = Cible("Parcours", None, None, uuid4(), ())
 
 
 @pytest.mark.parametrize(
@@ -98,6 +100,7 @@ EXERCICE = SimpleNamespace(type_ressource=TypeRessource.EXERCICE)
         (-1, QUIZ, True, StatutAffectation.FAIT),
         (None, EXERCICE, False, StatutAffectation.NON_SUIVI),
         (-1, EXERCICE, False, StatutAffectation.NON_SUIVI),
+        (-1, PARCOURS_SANS_QUIZ, False, StatutAffectation.NON_SUIVI),
     ],
 )
 def test_statut_affectation(echeance, ressource, fait, attendu):
@@ -114,7 +117,11 @@ def test_nom_de_groupe_nettoye_et_borne():
             NouveauGroupe(nom=nom)
 
 
-def test_affectation_echeance_facultative():
+def test_affectation_echeance_facultative_et_une_seule_cible():
     assert NouvelleAffectation(id_ressource=uuid4()).date_echeance is None
+    assert NouvelleAffectation(id_parcours=uuid4()).id_ressource is None
+    for cibles in ({}, {"id_ressource": uuid4(), "id_parcours": uuid4()}):
+        with pytest.raises(ValidationError):
+            NouvelleAffectation(**cibles)
     with pytest.raises(ValidationError):
         NouvelleAffectation(id_ressource=uuid4(), consigne="")
