@@ -22,6 +22,8 @@ from sqlalchemy.orm import Session
 from app.config import parametres
 from app.models import (
     PROFIL_PAR_ROLE,
+    Abonnement,
+    AcceptationCGV,
     AppartenanceGroupe,
     ConsentementParental,
     ConsentementRGPD,
@@ -155,6 +157,13 @@ def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, An
         "tentatives_quiz": lignes(TentativeQuiz, TentativeQuiz.id_apprenant == uid),
         # Sprint 12 : parcours construits et orientations (données ou reçues).
         "parcours": lignes(Parcours, Parcours.id_auteur == uid),
+        # Sprint 13 : abonnements souscrits ou reçus, acceptations des CGV (conservés à
+        # l'effacement : preuves du contrat, comme les consentements).
+        "abonnements": lignes(
+            Abonnement,
+            or_(Abonnement.id_souscripteur == uid, Abonnement.id_beneficiaire == uid),
+        ),
+        "acceptations_cgv": lignes(AcceptationCGV, AcceptationCGV.id_utilisateur == uid),
         "orientations": lignes(
             Orientation, or_(Orientation.id_tuteur == uid, Orientation.id_apprenant == uid)
         ),

@@ -55,6 +55,14 @@ class Parametres:
     # Quiz (Sprint 10, ADR-19) : une tentative EN_COURS se reprend pendant ce délai, puis
     # elle est terminée d'office (questions sans réponse : 0 point). Provisoire (H6).
     quiz_reprise_jours: int = int(os.getenv("QUIZ_REPRISE_JOURS", "7"))
+    # Sprint 13 (ADR-22, conditionnel : paiement en v1 ou v2, H17 à H25) : les offres et les
+    # CGV se consultent toujours ; la souscription n'est ouverte que si ce drapeau est vrai.
+    abonnements_ouverts: bool = os.getenv("ABONNEMENTS_OUVERTS", "non").strip().lower() in {
+        "1",
+        "oui",
+        "true",
+        "vrai",
+    }
     # Assistant IA (ADR-11, plan de sprints B8) : désactivé tant que l'IA n'est pas intégrée.
     # IA_FOURNISSEUR : « aucun » (défaut) ou « simule » (réponses fictives, jamais en production).
     ia_fournisseur: str = os.getenv("IA_FOURNISSEUR", "aucun").strip().lower()

@@ -271,3 +271,17 @@ ENUM : `statut_lien` (`EN_ATTENTE`, `VERIFIE`), `moyen_verification_lien` (`ACCO
 | `element_parcours` (4) | `id_element`, `id_parcours`, `id_ressource`, `ordre` | `uq_element_parcours_parcours_ordre` (DEFERRABLE INITIALLY DEFERRED), `uq_element_parcours_parcours_ressource`, `ck_element_parcours_ordre_positif` ; parcours et ressource CASCADE |
 | `affectation` (+1) | `id_parcours` ; `id_ressource` devient facultatif | `ck_affectation_une_cible` (`num_nonnulls(id_ressource, id_parcours) = 1`), `uq_affectation_groupe_parcours` ; parcours CASCADE |
 | `orientation` (7) | `id_orientation`, `id_tuteur`, `id_apprenant`, `message`, `id_ressource` (facultative), `date_orientation`, `date_lecture` | `ck_orientation_message_non_vide`, `ck_orientation_message_taille` (≤ 1 000), `ck_orientation_tuteur_different` ; tuteur et apprenant CASCADE, ressource SET NULL |
+
+## Annexe I — Sprint 13 : offres, CGV, abonnements (migration `0015`, ADR-22, conditionnel)
+
+ENUM : `type_titulaire` (`PARTICULIER`, `ETABLISSEMENT`), `periodicite` (`MENSUELLE`, `ANNUELLE`), `statut_abonnement` (`EN_ATTENTE_PAIEMENT`, `ACTIF`, `SUSPENDU`, `RESILIE`, `ANNULE`). Montants en centimes (INTEGER) ; taux de TVA NUMERIC(5,2).
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `offre` (12) | `id_offre`, `code`, `libelle`, `description`, `type_titulaire`, `periodicite`, `prix_ht_centimes`, `taux_tva`, `nombre_places` (défaut 1), `active`, `date_creation`, `date_modification` | `uq_offre_code`, `ck_offre_code_format`, `ck_offre_libelle_non_vide`, `ck_offre_prix_positif`, `ck_offre_taux_tva` (0 à 100), `ck_offre_nombre_places`, `ck_offre_particulier_une_place` |
+| `cgv` (7) | `id_cgv`, `version`, `contenu`, `juriste`, `date_validation_juridique`, `date_publication`, `id_publicateur` | `uq_cgv_version`, `ck_cgv_contenu_minimal` (≥ 100 caractères), `ck_cgv_juriste_non_vide`, `ck_cgv_publiee_apres` ; publicateur SET NULL |
+| `abonnement` (14) | `id_abonnement`, `id_offre`, `id_souscripteur`, `id_beneficiaire`, `id_etablissement`, `statut` (défaut `EN_ATTENTE_PAIEMENT`), `periodicite`, `prix_ht_centimes`, `taux_tva`, `prix_ttc_centimes` (figés), `nombre_places`, `date_souscription`, `date_debut`, `date_fin` | `ck_abonnement_titulaire_unique` (`num_nonnulls(id_beneficiaire, id_etablissement) = 1`), `ck_abonnement_prix`, `uq_abonnement_beneficiaire_en_cours` et `uq_abonnement_etablissement_en_cours` (uniques partiels : en attente, actif, suspendu) ; tout en RESTRICT |
+| `acceptation_cgv` (5) | `id_acceptation`, `id_abonnement`, `id_cgv`, `id_utilisateur`, `date_acceptation` | `uq_acceptation_cgv_id_abonnement` ; RESTRICT (preuve) |
+| `place` (5) | `id_place`, `id_abonnement`, `numero`, `id_utilisateur`, `date_attribution` | `uq_place_abonnement_numero`, `uq_place_abonnement_utilisateur`, `ck_place_attribution_datee` ; abonnement CASCADE, utilisateur RESTRICT |
+
+La table `etablissement` (annexe A, Sprint 2) est désormais remplie par `PUT /profil/etablissement`.

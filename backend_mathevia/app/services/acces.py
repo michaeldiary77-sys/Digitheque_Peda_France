@@ -6,7 +6,7 @@ Décision pure, sans base de données (testée par `tests/test_acces_unitaires.p
 |---|---|---|---|
 | `PUBLIC` | oui | oui | oui |
 | `CONNECTE` | 401 | 403 | oui |
-| `ABONNE` | 401 | 403 | 403 (abonnements : Sprint 13) |
+| `ABONNE` | 401 | 403 | 403 (souscription au Sprint 13 ; accès avec un abonnement payé, Sprints 14-15) |
 
 « Compte non actif » : profil incomplet ou accord parental attendu (C7, C8).
 """

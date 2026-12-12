@@ -8,6 +8,7 @@ from fastapi import FastAPI
 
 from app.config import parametres
 from app.routers import (
+    abonnements,
     administration,
     assistant,
     auth,
@@ -55,6 +56,9 @@ app = FastAPI(
         "Sprint 12 : parcours ordonnés (`/parcours`), liens parent-enfant vérifiés et "
         "progression d'un enfant (`/parent`, `/liens`), tuteur : suivi minimal et "
         "orientations (`/tuteur`, `/orientations`, ADR-21). "
+        "Sprint 13 (conditionnel) : offres aux prix TTC et CGV versionnées (`/offres`, "
+        "`/cgv`), souscription EN_ATTENTE_PAIEMENT (`/souscriptions`), administration "
+        "auditée (`/admin/offres`, `/admin/cgv`, ADR-22). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
@@ -78,6 +82,8 @@ app.include_router(famille.routeur_parent)
 app.include_router(famille.routeur_liens)
 app.include_router(tuteur.routeur_tuteur)
 app.include_router(tuteur.routeur_orientations)
+app.include_router(abonnements.routeur)
+app.include_router(abonnements.routeur_admin)
 app.include_router(contenus.routeur)
 app.include_router(assistant.routeur)
 
