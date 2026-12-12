@@ -74,7 +74,8 @@ class Relecture(Base):
         PGUUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid()
     )
     id_ressource: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
-    id_version_document: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    # NULL pour un quiz (Sprint 9) : ses questions ne sont pas versionnées.
+    id_version_document: Mapped[PyUUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
     date_soumission: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -87,7 +88,7 @@ class Relecture(Base):
     motif: Mapped[str | None] = mapped_column(Text, nullable=True)
     date_decision: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    version: Mapped[VersionDocument] = relationship()
+    version: Mapped[VersionDocument | None] = relationship()
 
 
 class DroitsAuteur(Base):

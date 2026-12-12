@@ -1,4 +1,4 @@
-"""Tables SQLAlchemy : comptes (S1–S5), référentiel et ressources (S6), LaTeX (S7, S8)."""
+"""Tables SQLAlchemy : comptes (S1–S5), ressources (S6), LaTeX (S7–S8), quiz (S9)."""
 
 from .audit import EvenementAudit
 from .base import Base
@@ -22,10 +22,12 @@ from .enums import (
     StatutDemandeRGPD,
     StatutEnseignant,
     StatutRessource,
+    StatutTentative,
     TypeAccompagnement,
     TypeDroit,
     TypeEtablissement,
     TypeEvenementAudit,
+    TypeQuestion,
     TypeRessource,
 )
 from .profil import (
@@ -42,6 +44,7 @@ from .profil import (
     ProfilTuteur,
     RattachementTuteurApprenant,
 )
+from .quiz import Question, ReponseApprenant, TentativeQuiz
 from .referentiel import Cycle, Discipline, Niveau, Notion, TypeRaisonnement
 from .relecture import DroitsAuteur, Relecture
 from .ressource import (
@@ -64,7 +67,12 @@ __all__ = [
     "DecisionRelecture",
     "DroitsAuteur",
     "NatureDroits",
+    "Question",
     "Relecture",
+    "ReponseApprenant",
+    "StatutTentative",
+    "TentativeQuiz",
+    "TypeQuestion",
     "Cycle",
     "Discipline",
     "Exercice",

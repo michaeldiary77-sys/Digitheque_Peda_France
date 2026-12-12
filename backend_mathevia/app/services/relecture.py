@@ -59,9 +59,10 @@ def historique(session: Session, ressource: Ressource) -> list[Relecture]:
 
 def soumettre(session: Session, ressource: Ressource) -> Relecture:
     appliquer(ressource, Evenement.SOUMISSION)  # 409 si la dernière version n'a pas compilé
-    version = conception.derniere_version(session, ressource)
+    version = conception.derniere_version(session, ressource)  # None pour un quiz
     relecture = Relecture(
-        id_ressource=ressource.id_ressource, id_version_document=version.id_version_document
+        id_ressource=ressource.id_ressource,
+        id_version_document=version.id_version_document if version else None,
     )
     session.add(relecture)
     session.flush()
@@ -124,7 +125,9 @@ def decider(
     relecture.decision = decision
     relecture.motif = motif.strip() if motif else None
     relecture.date_decision = maintenant()
-    details = f"ressource {ressource.id_ressource} ; version {relecture.version.numero}"
+    details = f"ressource {ressource.id_ressource}"
+    if relecture.version is not None:
+        details += f" ; version {relecture.version.numero}"
     if relecture.motif:
         details += f" ; motif : {relecture.motif}"
     journaliser(

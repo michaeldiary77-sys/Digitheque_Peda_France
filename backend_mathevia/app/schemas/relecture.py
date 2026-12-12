@@ -15,6 +15,7 @@ from app.models import (
     TypeRessource,
 )
 from app.schemas.conception import RelectureVue
+from app.schemas.quiz import QuestionConception
 from app.schemas.ressources import CodeLibelle, DetailFicheMethode, NiveauVue
 
 MOTIF_MIN = 10
@@ -43,7 +44,7 @@ class RessourceARelire(BaseModel):
     titre: str
     niveau: NiveauVue
     notions: list[CodeLibelle]
-    numero_version: int
+    numero_version: int | None  # None pour un quiz
     date_soumission: datetime
     dans_mes_niveaux: bool
 
@@ -54,7 +55,8 @@ class RessourceARelireDetail(RessourceARelire):
     licence: str
     source: str | None
     detail: DetailFicheMethode | None
-    contenu_latex: str
+    contenu_latex: str | None  # documents LaTeX
+    questions: list[QuestionConception] | None = None  # quiz (Sprint 9), avec les réponses
     url_pdf: str | None
     relectures: list[RelectureVue]
 

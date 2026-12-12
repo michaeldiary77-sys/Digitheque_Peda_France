@@ -24,9 +24,11 @@ from app.models import (
     RoleUtilisateur,
     StatutCompilation,
     StatutRessource,
+    TypeRessource,
     Utilisateur,
 )
 from app.routers.conception import http, reponse_pdf, vues_relectures
+from app.schemas.quiz import QuestionConception
 from app.schemas.relecture import (
     Decision,
     DecisionVue,
@@ -34,6 +36,7 @@ from app.schemas.relecture import (
     RessourceARelireDetail,
 )
 from app.schemas.ressources import CodeLibelle, DetailFicheMethode, NiveauVue
+from app.services import quiz
 from app.services import relecture as service
 from app.services.conception import ErreurConception
 
@@ -72,7 +75,7 @@ def champs(ressource: Ressource, attente: Relecture, niveaux: list) -> dict:
         "titre": ressource.titre,
         "niveau": NiveauVue.model_validate(ressource.niveau),
         "notions": [CodeLibelle.model_validate(n) for n in ressource.notions],
-        "numero_version": attente.version.numero,
+        "numero_version": attente.version.numero if attente.version else None,
         "date_soumission": attente.date_soumission,
         "dans_mes_niveaux": ressource.niveau.code in niveaux,
     }
@@ -115,7 +118,12 @@ def lire(id_ressource: UUID, moi: RelecteurActif, session: SessionBD) -> Ressour
         licence=ressource.licence,
         source=ressource.source,
         detail=fiche and DetailFicheMethode(objectif=fiche.objectif, etapes=list(fiche.etapes)),
-        contenu_latex=attente.version.contenu_latex,
+        contenu_latex=attente.version.contenu_latex if attente.version else None,
+        questions=(
+            [QuestionConception.model_validate(q) for q in quiz.questions(session, ressource)]
+            if ressource.type_ressource is TypeRessource.QUIZ
+            else None
+        ),
         url_pdf=f"/relecture/ressources/{ressource.id_ressource}/pdf" if pdf else None,
         relectures=vues_relectures(session, ressource),
     )

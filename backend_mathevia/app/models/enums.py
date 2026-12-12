@@ -193,3 +193,17 @@ class NatureDroits(str, Enum):
     CREATION_ORIGINALE = "CREATION_ORIGINALE"
     CESSION_DROITS = "CESSION_DROITS"
     LICENCE_LIBRE = "LICENCE_LIBRE"
+
+
+class TypeQuestion(str, Enum):
+    """Sprint 9 : QCM et NUMERIQUE sont corrigés automatiquement ; TEXTE_LIBRE ne l'est pas
+    (C61, correction au Sprint 10)."""
+
+    QCM = "QCM"
+    NUMERIQUE = "NUMERIQUE"
+    TEXTE_LIBRE = "TEXTE_LIBRE"
+
+
+class StatutTentative(str, Enum):
+    EN_COURS = "EN_COURS"
+    TERMINEE = "TERMINEE"

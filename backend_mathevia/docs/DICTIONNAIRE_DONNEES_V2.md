@@ -224,3 +224,15 @@ ENUM : `statut_ressource` suit C31 (`BROUILLON`, `COMPILE`, `EN_ATTENTE_RELECTUR
 | `droits_auteur` (7) | `id_ressource` (PK), `nature`, `titulaire`, `licence`, `justificatif`, `id_administrateur`, `date_verification` | `ck_droits_auteur_titulaire_non_vide`, `ck_droits_auteur_licence_non_vide` ; ressource CASCADE, administrateur SET NULL |
 
 La transition des statuts est contrôlée par l'application (`app/services/cycle_ressource.py`). La publication exige `statut = VALIDE` et une ligne `droits_auteur`.
+
+## Annexe E — Sprint 9 : quiz (migration `0011`, ADR-18)
+
+ENUM : `type_question` (`QCM`, `NUMERIQUE`, `TEXTE_LIBRE`), `statut_tentative` (`EN_COURS`, `TERMINEE`). Points : NUMERIC(5,2) ; valeurs numériques : NUMERIC(18,6).
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `question` (12) | `id_question`, `id_ressource` (quiz), `ordre`, `type_question`, `enonce`, `options` (TEXT[]), `bonnes_reponses` (SMALLINT[], à partir de 1), `valeur_attendue`, `tolerance`, `reponse_modele`, `explication`, `points` (défaut 1) | `uq_question_ressource_ordre` (DEFERRABLE INITIALLY DEFERRED), `ck_question_ordre_positif`, `ck_question_enonce_non_vide`, `ck_question_points_positifs`, `ck_question_qcm_complet`, `ck_question_numerique_complet` ; ressource CASCADE |
+| `tentative_quiz` (8) | `id_tentative`, `id_ressource`, `id_apprenant`, `statut` (défaut `EN_COURS`), `date_debut`, `date_fin`, `score`, `score_max` | `ck_tentative_quiz_fin_complete`, `ck_tentative_quiz_score` (0 ≤ score ≤ score_max), `uq_tentative_quiz_en_cours` (unique partiel) ; ressource et apprenant CASCADE |
+| `reponse_apprenant` (9) | `id_reponse`, `id_tentative`, `id_question`, `choix` (SMALLINT[]), `valeur_numerique`, `texte`, `est_correcte` (NULL : texte libre), `points_obtenus`, `date_reponse` | `uq_reponse_apprenant_tentative_question`, `ck_reponse_apprenant_une_seule_forme` (`num_nonnulls(…) = 1`), `ck_reponse_apprenant_points_positifs` ; tentative et question CASCADE |
+
+`relecture.id_version_document` devient facultatif (NULL pour un quiz). `quiz.nombre_questions` est mis à jour à la vérification du quiz.

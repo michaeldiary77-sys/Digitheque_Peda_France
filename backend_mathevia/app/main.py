@@ -12,10 +12,12 @@ from app.routers import (
     assistant,
     auth,
     conception,
+    conception_quiz,
     consentements,
     contenus,
     droits,
     profil,
+    quiz,
     relecture,
     ressources,
     sante,
@@ -38,6 +40,8 @@ app = FastAPI(
         "référentiel et compilation isolée en PDF (`/conception`, ADR-16). "
         "Sprint 8 : soumission, relecture (`/relecture`), droits d'auteur et publication "
         "(`/admin/ressources`), cycle C31 de la ressource (ADR-17). "
+        "Sprint 9 : quiz (QCM, numérique avec tolérance, texte libre), conception "
+        "(`/conception/quiz`), passation question par question et score (`/quiz`, ADR-18). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
@@ -52,6 +56,8 @@ app.include_router(administration.routeur)
 app.include_router(ressources.routeur)
 app.include_router(conception.routeur)
 app.include_router(relecture.routeur)
+app.include_router(conception_quiz.routeur)
+app.include_router(quiz.routeur)
 app.include_router(contenus.routeur)
 app.include_router(assistant.routeur)
 
