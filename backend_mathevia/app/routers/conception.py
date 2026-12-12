@@ -157,7 +157,7 @@ def vue_detail(session: Session, ressource: Ressource) -> BrouillonDetail:
 def vues_relectures(session: Session, ressource: Ressource) -> list[RelectureVue]:
     return [
         RelectureVue(
-            numero_version=r.version.numero,
+            numero_version=r.version.numero if r.version else None,
             date_soumission=r.date_soumission,
             decision=r.decision,
             motif=r.motif,

@@ -15,6 +15,7 @@ from app.models import (
     NiveauScolaire,
     StatutCompilation,
     StatutRessource,
+    TypeRessource,
 )
 from app.schemas.ressources import CodeLibelle, DetailFicheMethode, NiveauVue
 
@@ -93,7 +94,7 @@ class VersionDetail(VersionResume):
 
 class BrouillonResume(BaseModel):
     id_ressource: UUID
-    type_ressource: TypeConception
+    type_ressource: TypeRessource  # Sprint 9 : la liste inclut aussi les quiz
     titre: str
     statut: StatutRessource
     niveau: NiveauVue
@@ -103,9 +104,9 @@ class BrouillonResume(BaseModel):
 
 
 class RelectureVue(BaseModel):
-    """Sprint 8 : le relecteur n'est pas nommé au concepteur."""
+    """Sprint 8 : le relecteur n'est pas nommé au concepteur. Quiz : pas de version."""
 
-    numero_version: int
+    numero_version: int | None
     date_soumission: datetime
     decision: DecisionRelecture | None
     motif: str | None

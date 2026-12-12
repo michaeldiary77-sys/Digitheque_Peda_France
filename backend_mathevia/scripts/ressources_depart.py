@@ -4,6 +4,9 @@ Contenus **originaux** rédigés pour AutoPed, sous licence CC BY-SA 4.0 : aucun
 manuel d'éditeur. Le chargement est idempotent (une ressource déjà présente, même titre,
 n'est pas recréée).
 
+Sprint 9 : le quiz « Fractions : premiers pas » reçoit ses 5 questions (quiz de test,
+T-S9-07, réponses attendues à faire relire par un mathématicien de l'équipe).
+
 Sprint 8 : chaque ressource reçoit ses droits d'auteur (création originale de l'équipe) et
 le marqueur indexable si elle est publique, comme une ressource publiée par l'API.
 
@@ -20,6 +23,8 @@ RACINE = Path(__file__).resolve().parents[1]
 if str(RACINE) not in sys.path:
     sys.path.insert(0, str(RACINE))
 
+from decimal import Decimal  # noqa: E402
+
 from sqlalchemy import create_engine, select  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
@@ -35,9 +40,11 @@ from app.models import (  # noqa: E402
     NiveauAcces,
     NiveauScolaire,
     Notion,
+    Question,
     Quiz,
     Ressource,
     StatutRessource,
+    TypeQuestion,
     TypeRaisonnement,
     TypeRessource,
 )
@@ -178,6 +185,61 @@ def _par_code(session: Session, modele, code):
     return session.scalar(select(modele).where(modele.code == code))
 
 
+QUIZ_DE_TEST = "Fractions : premiers pas"
+QUESTIONS_DE_TEST = (
+    {
+        "type_question": TypeQuestion.QCM,
+        "enonce": "Une pizza est partagée en 8 parts égales. Léa en mange 3. "
+        "Quelle fraction de la pizza a-t-elle mangée ?",
+        "options": ["3/5", "3/8", "8/3", "5/8"],
+        "bonnes_reponses": [2],
+        "explication": "La pizza compte 8 parts égales (dénominateur), Léa en mange 3 "
+        "(numérateur) : 3/8.",
+    },
+    {
+        "type_question": TypeQuestion.NUMERIQUE,
+        "enonce": "Donne une valeur approchée de 2/3 au centième près.",
+        "valeur_attendue": Decimal("0.665"),
+        "tolerance": Decimal("0.005"),  # 0,66 et 0,67 sont acceptées
+        "explication": "2/3 = 0,666… ; au centième près : 0,66 (par défaut) ou 0,67 (arrondi).",
+    },
+    {
+        "type_question": TypeQuestion.QCM,
+        "enonce": "Quelles fractions sont égales à 1/2 ? (plusieurs réponses)",
+        "options": ["2/4", "3/6", "2/3", "5/10"],
+        "bonnes_reponses": [1, 2, 4],
+        "points": Decimal(2),
+        "explication": "2/4, 3/6 et 5/10 : le numérateur est la moitié du dénominateur. "
+        "2/3 n'est pas égale à 1/2.",
+    },
+    {
+        "type_question": TypeQuestion.NUMERIQUE,
+        "enonce": "Combien valent les 2/5 de 30 ?",
+        "valeur_attendue": Decimal(12),
+        "tolerance": Decimal(0),
+        "explication": "30 ÷ 5 = 6, puis 6 × 2 = 12.",
+    },
+    {
+        "type_question": TypeQuestion.TEXTE_LIBRE,
+        "enonce": "Explique avec tes mots pourquoi 2/3 est plus grand que 2/5.",
+        "reponse_modele": "Les deux fractions ont le même numérateur. Une unité partagée en "
+        "3 donne des parts plus grandes qu'une unité partagée en 5 : 2 parts sur 3 font donc "
+        "plus que 2 parts sur 5.",
+    },
+)
+
+
+def questions_de_test(session: Session) -> None:
+    """Idempotent : n'ajoute les questions que si le quiz n'en a aucune."""
+    ressource = session.scalar(select(Ressource).where(Ressource.titre == QUIZ_DE_TEST))
+    if ressource is None or session.scalar(
+        select(Question.id_question).where(Question.id_ressource == ressource.id_ressource)
+    ):
+        return
+    for ordre, donnees in enumerate(QUESTIONS_DE_TEST, start=1):
+        session.add(Question(id_ressource=ressource.id_ressource, ordre=ordre, **donnees))
+
+
 def droits_de_depart(id_ressource) -> DroitsAuteur:
     return DroitsAuteur(
         id_ressource=id_ressource,
@@ -237,6 +299,8 @@ def charger(session: Session) -> int:
             }[donnees["type"]]
             session.add(modele(id_ressource=ressource.id_ressource, **detail))
         ajoutees += 1
+    session.flush()
+    questions_de_test(session)
     return ajoutees
 
 
