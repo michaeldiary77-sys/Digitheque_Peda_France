@@ -36,11 +36,13 @@ from .enums import (
     FonctionEtablissement,
     LienParente,
     MaitriseLatex,
+    MoyenVerificationLien,
     NiveauScolaire,
     ObjectifApprentissage,
     PerimetreAdministration,
     QualificationRelecteur,
     StatutEnseignant,
+    StatutLien,
     TypeAccompagnement,
     TypeEtablissement,
 )
@@ -136,6 +138,12 @@ class LienParentEnfant(Base):
         fk_utilisateur("lien_parent_enfant", "id_enfant"),
         UniqueConstraint("id_parent", "id_enfant", name="uq_lien_parent_enfant_parent_enfant"),
         CheckConstraint("id_parent <> id_enfant", name="parent_different"),
+        # Sprint 12 (migration 0014, ADR-21) : vérification du lien.
+        CheckConstraint(
+            "(statut = 'VERIFIE') = (date_verification IS NOT NULL "
+            "AND moyen_verification IS NOT NULL)",
+            name="verification_complete",
+        ),
     )
 
     id_lien_parent_enfant: Mapped[PyUUID] = mapped_column(
@@ -151,6 +159,18 @@ class LienParentEnfant(Base):
     )
     date_attestation_autorite: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
+    )
+    statut: Mapped[StatutLien] = mapped_column(
+        type_enum(StatutLien, "statut_lien"),
+        nullable=False,
+        default=StatutLien.EN_ATTENTE,
+        server_default=StatutLien.EN_ATTENTE.value,
+    )
+    moyen_verification: Mapped[MoyenVerificationLien | None] = mapped_column(
+        type_enum(MoyenVerificationLien, "moyen_verification_lien"), nullable=True
+    )
+    date_verification: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
     )
 
 
@@ -209,6 +229,11 @@ class RattachementTuteurApprenant(Base):
             "id_tuteur", "id_apprenant", name="uq_rattachement_tuteur_apprenant_tuteur_apprenant"
         ),
         CheckConstraint("id_tuteur <> id_apprenant", name="tuteur_different"),
+        CheckConstraint(
+            "(statut = 'VERIFIE') = (date_verification IS NOT NULL "
+            "AND moyen_verification IS NOT NULL)",
+            name="verification_complete",
+        ),
     )
 
     id_rattachement: Mapped[PyUUID] = mapped_column(
@@ -218,6 +243,19 @@ class RattachementTuteurApprenant(Base):
     id_apprenant: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
     date_rattachement: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    # Sprint 12 (ADR-21) : accepté par l'apprenant, ou par son parent avant 15 ans.
+    statut: Mapped[StatutLien] = mapped_column(
+        type_enum(StatutLien, "statut_lien"),
+        nullable=False,
+        default=StatutLien.EN_ATTENTE,
+        server_default=StatutLien.EN_ATTENTE.value,
+    )
+    moyen_verification: Mapped[MoyenVerificationLien | None] = mapped_column(
+        type_enum(MoyenVerificationLien, "moyen_verification_lien"), nullable=True
+    )
+    date_verification: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
     )
 
 

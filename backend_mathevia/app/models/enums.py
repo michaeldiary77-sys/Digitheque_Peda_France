@@ -215,3 +215,19 @@ class ModeQuiz(str, Enum):
 
     ENTRAINEMENT = "ENTRAINEMENT"
     EVALUATION = "EVALUATION"
+
+
+# ---- Sprint 12 : liens parent-enfant et tuteur vérifiés (ADR-21).
+
+
+class StatutLien(str, Enum):
+    """Un lien déclaré ne donne accès à rien tant qu'il n'est pas vérifié (T-S12-05)."""
+
+    EN_ATTENTE = "EN_ATTENTE"
+    VERIFIE = "VERIFIE"
+
+
+class MoyenVerificationLien(str, Enum):
+    ACCORD_PARENTAL = "ACCORD_PARENTAL"  # accord parental confirmé depuis l'adresse du parent
+    CONFIRMATION_APPRENANT = "CONFIRMATION_APPRENANT"  # l'apprenant de 15 ans ou plus
+    CONFIRMATION_PARENT = "CONFIRMATION_PARENT"  # le parent vérifié (tuteur d'un mineur)

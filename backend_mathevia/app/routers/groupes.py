@@ -19,7 +19,6 @@ from app.models import (
     AppartenanceGroupe,
     Groupe,
     RoleUtilisateur,
-    TypeRessource,
     Utilisateur,
 )
 from app.schemas.groupes import (
@@ -89,18 +88,22 @@ def detail(session: Session, groupe: Groupe) -> GroupeDetail:
     )
     visibles = [m.id_utilisateur for m in liste if service.donnees_visibles(session, m)]
     vues = []
-    for affectation, ressource in service.affectations(session, groupe):
-        suivi = ressource.type_ressource is TypeRessource.QUIZ
+    for affectation, cible in service.affectations(session, groupe):
         vues.append(
             AffectationVue(
                 id_affectation=affectation.id_affectation,
-                id_ressource=ressource.id_ressource,
-                titre=ressource.titre,
-                type_ressource=ressource.type_ressource,
+                id_ressource=cible.id_ressource,
+                id_parcours=cible.id_parcours,
+                titre=cible.titre,
+                type_ressource=cible.type_ressource,
                 consigne=affectation.consigne,
                 date_affectation=affectation.date_affectation,
                 date_echeance=affectation.date_echeance,
-                faits=len(service.faits(session, affectation, visibles)) if suivi else None,
+                faits=(
+                    len(service.faits(session, affectation, visibles, cible))
+                    if cible.suivie
+                    else None
+                ),
                 destinataires=len(liste),
             )
         )
@@ -200,7 +203,7 @@ def retirer(id_groupe: UUID, id_apprenant: UUID, moi: Enseignant, session: Sessi
     "/{id_groupe}/affectations",
     response_model=GroupeDetail,
     status_code=status.HTTP_201_CREATED,
-    summary="Affecter un quiz ou un exercice publié (échéance facultative)",
+    summary="Affecter un quiz, un exercice publié ou un parcours (échéance facultative)",
 )
 def affecter(
     id_groupe: UUID, donnees: NouvelleAffectation, moi: Enseignant, session: SessionBD
@@ -209,7 +212,12 @@ def affecter(
     groupe = mon_groupe(session, id_groupe, moi)
     try:
         service.affecter(
-            session, groupe, donnees.id_ressource, donnees.date_echeance, donnees.consigne
+            session,
+            groupe,
+            donnees.id_ressource,
+            donnees.date_echeance,
+            donnees.consigne,
+            id_parcours=donnees.id_parcours,
         )
     except ErreurConception as erreur:
         session.rollback()
@@ -260,8 +268,8 @@ def suivi(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> SuiviGroupe:
     par_notion = service.progression_par_notion(session, visibles)
     bilans = service.bilans(session, visibles)
     travaux = [
-        (affectation, ressource, service.faits(session, affectation, visibles))
-        for affectation, ressource in service.affectations(session, groupe)
+        (affectation, cible, service.faits(session, affectation, visibles, cible))
+        for affectation, cible in service.affectations(session, groupe)
     ]
     apprenants = []
     for membre in liste:
@@ -279,10 +287,10 @@ def suivi(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> SuiviGroupe:
             ligne.affectations = [
                 EtatAffectation(
                     id_affectation=a.id_affectation,
-                    titre=r.titre,
-                    statut=service.statut_affectation(a, r, uid in faits),
+                    titre=c.titre,
+                    statut=service.statut_affectation(a, c, uid in faits),
                 )
-                for a, r, faits in travaux
+                for a, c, faits in travaux
             ]
         apprenants.append(ligne)
     return SuiviGroupe(

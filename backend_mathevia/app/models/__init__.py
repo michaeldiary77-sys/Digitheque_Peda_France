@@ -1,5 +1,6 @@
 """Tables SQLAlchemy : comptes (S1–S5), ressources (S6), LaTeX (S7–S8), quiz (S9–S10),
-groupes et affectations (S11)."""
+groupes et affectations (S11),
+parcours, liens vérifiés et orientations (S12)."""
 
 from .audit import EvenementAudit
 from .base import Base
@@ -11,6 +12,7 @@ from .enums import (
     LienParente,
     MaitriseLatex,
     ModeQuiz,
+    MoyenVerificationLien,
     NatureDroits,
     NiveauAcces,
     NiveauScolaire,
@@ -23,6 +25,7 @@ from .enums import (
     StatutConsentementParental,
     StatutDemandeRGPD,
     StatutEnseignant,
+    StatutLien,
     StatutRessource,
     StatutTentative,
     TypeAccompagnement,
@@ -33,6 +36,7 @@ from .enums import (
     TypeRessource,
 )
 from .groupe import Affectation, AppartenanceGroupe, Groupe
+from .parcours import ElementParcours, Orientation, Parcours
 from .profil import (
     PROFIL_PAR_ROLE,
     Etablissement,
@@ -64,6 +68,11 @@ from .session import JetonReinitialisation, SessionUtilisateur
 from .utilisateur import Utilisateur
 
 __all__ = [
+    "ElementParcours",
+    "MoyenVerificationLien",
+    "Orientation",
+    "Parcours",
+    "StatutLien",
     "Affectation",
     "AppartenanceGroupe",
     "Groupe",
