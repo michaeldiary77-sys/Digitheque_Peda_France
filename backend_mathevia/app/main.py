@@ -11,6 +11,7 @@ from app.routers import (
     administration,
     assistant,
     auth,
+    conception,
     consentements,
     droits,
     profil,
@@ -31,6 +32,8 @@ app = FastAPI(
         "d'audit non modifiable (`/admin`, ADR-14). "
         "Sprint 6 : référentiel pédagogique (`/referentiel`) et catalogue des ressources "
         "avec recherche plein texte (`/ressources`, ADR-15). "
+        "Sprint 7 : espace concepteur, brouillons LaTeX versionnés, alignement au "
+        "référentiel et compilation isolée en PDF (`/conception`, ADR-16). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
@@ -43,6 +46,7 @@ app.include_router(consentements.routeur)
 app.include_router(droits.routeur)
 app.include_router(administration.routeur)
 app.include_router(ressources.routeur)
+app.include_router(conception.routeur)
 app.include_router(assistant.routeur)
 
 

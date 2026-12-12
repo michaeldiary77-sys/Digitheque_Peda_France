@@ -168,3 +168,10 @@ class StatutRessource(str, Enum):
     VALIDE = "VALIDE"
     REFUSE = "REFUSE"
     PUBLIE = "PUBLIE"
+
+
+class StatutCompilation(str, Enum):
+    """Sprint 7 (T-S7-08) : la compilation est synchrone ; seul le résultat est enregistré."""
+
+    COMPILE = "COMPILE"
+    ERREUR = "ERREUR"

@@ -1,8 +1,9 @@
-"""Tables SQLAlchemy : zone 1 (Sprints 1 à 5), référentiel et ressources (Sprint 6)."""
+"""Tables SQLAlchemy : zone 1 (S1 à S5), référentiel et ressources (S6), documents LaTeX (S7)."""
 
 from .audit import EvenementAudit
 from .base import Base
 from .consentement import ConsentementParental, ConsentementRGPD, RefusConsentementRGPD
+from .document import Compilation, VersionDocument
 from .enums import (
     FonctionEtablissement,
     LienParente,
@@ -13,6 +14,7 @@ from .enums import (
     PerimetreAdministration,
     QualificationRelecteur,
     RoleUtilisateur,
+    StatutCompilation,
     StatutCompte,
     StatutConsentementParental,
     StatutDemandeRGPD,
@@ -55,6 +57,7 @@ from .utilisateur import Utilisateur
 __all__ = [
     "DETAIL_PAR_TYPE",
     "PROFIL_PAR_ROLE",
+    "Compilation",
     "Cycle",
     "Discipline",
     "Exercice",
@@ -66,9 +69,11 @@ __all__ = [
     "Quiz",
     "Ressource",
     "RessourceNotion",
+    "StatutCompilation",
     "StatutRessource",
     "TypeRaisonnement",
     "TypeRessource",
+    "VersionDocument",
     "Base",
     "ConsentementParental",
     "ConsentementRGPD",

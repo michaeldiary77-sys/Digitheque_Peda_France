@@ -52,6 +52,12 @@ class Ressource(Base):
         ForeignKeyConstraint(
             ["id_niveau"], ["niveau.id_niveau"], name="fk_ressource_niveau", ondelete="RESTRICT"
         ),
+        ForeignKeyConstraint(
+            ["id_auteur"],
+            ["utilisateur.id_utilisateur"],
+            name="fk_ressource_auteur",
+            ondelete="SET NULL",
+        ),
         Index("ix_ressource_recherche", "recherche", postgresql_using="gin"),
     )
 
@@ -81,6 +87,10 @@ class Ressource(Base):
     # T-S6-10 : licence obligatoire (contenu original ou sous licence, aucun manuel d'éditeur).
     licence: Mapped[str] = mapped_column(Text, nullable=False)
     source: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Sprint 7 (0009) : concepteur qui a créé le brouillon ; NULL pour le catalogue de départ.
+    id_auteur: Mapped[PyUUID | None] = mapped_column(
+        PGUUID(as_uuid=True), nullable=True, index=True
+    )
     date_creation: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
