@@ -21,6 +21,7 @@ from pydantic import (
 from app.config import parametres
 from app.models import (
     LienParente,
+    MaitriseLatex,
     NiveauScolaire,
     ObjectifApprentissage,
     RoleUtilisateur,
@@ -179,6 +180,28 @@ class ProfilTuteurFormulaire(Formulaire):
     def _attestation_cochee(cls, valeur: bool) -> bool:
         if not valeur:
             raise ValueError("L'attestation de légitimité est obligatoire.")
+        return valeur
+
+
+class ProfilConcepteurFormulaire(Formulaire):
+    """Sprint 7 : profil du concepteur (rôle attribué par un administrateur, annexe A).
+
+    L'engagement sur les droits d'auteur est obligatoire : le concepteur atteste que ses
+    contenus sont originaux ou sous une licence qui en permet la diffusion (T-S6-10)."""
+
+    qualification: str = Field(min_length=2, max_length=120)
+    notions_maitrisees: Notions = Field(min_length=1, max_length=30)
+    niveaux_vises: list[NiveauScolaire] = Field(min_length=1)
+    maitrise_latex: MaitriseLatex
+    organisation_origine: str | None = Field(default=None, min_length=2, max_length=120)
+    presentation: str | None = Field(default=None, max_length=500)
+    engagement_droits_auteur: bool
+
+    @field_validator("engagement_droits_auteur")
+    @classmethod
+    def _engagement_coche(cls, valeur: bool) -> bool:
+        if not valeur:
+            raise ValueError("L'engagement sur les droits d'auteur est obligatoire.")
         return valeur
 
 

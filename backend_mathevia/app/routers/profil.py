@@ -1,7 +1,7 @@
 """Profil par rôle (Sprint 2, C64, H26 v2) : une route par rôle à choix libre.
 
-Les profils des 4 rôles attribués (concepteur, relecteur, administrateurs) seront
-complétés avec la gestion des comptes (Sprint 5) ; leurs tables existent déjà.
+Sprint 7 : profil Concepteur (rôle attribué par un administrateur). Les profils du
+relecteur et des administrateurs restent à ouvrir avec leurs sprints.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from app.dependances import Courrier, SessionBD, UtilisateurConnecte, exiger_rol
 from app.models import (
     LienParentEnfant,
     ProfilApprenant,
+    ProfilConcepteur,
     ProfilEnseignantFormateur,
     ProfilParent,
     ProfilTuteur,
@@ -29,6 +30,7 @@ from app.routers.consentements import preparer_demande_parentale
 from app.schemas.comptes import (
     EtatCompte,
     ProfilApprenantFormulaire,
+    ProfilConcepteurFormulaire,
     ProfilEnseignantFormulaire,
     ProfilParentFormulaire,
     ProfilTuteurFormulaire,
@@ -54,6 +56,7 @@ Apprenant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.APPRENAN
 Parent = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.PARENT))]
 Enseignant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.ENSEIGNANT_FORMATEUR))]
 Tuteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.TUTEUR))]
+Concepteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.CONCEPTEUR))]
 
 
 def erreur_champ(message: str) -> HTTPException:
@@ -209,5 +212,27 @@ def completer_tuteur(
             structure=donnees.structure,
             niveaux_accompagnes=list(dict.fromkeys(donnees.niveaux_accompagnes)),
             date_attestation_legitimite=datetime.now(UTC),
+        ),
+    )
+
+
+@routeur.put("/concepteur", response_model=EtatCompte, summary="Profil Concepteur (Sprint 7)")
+def completer_concepteur(
+    donnees: ProfilConcepteurFormulaire, utilisateur: Concepteur, session: SessionBD
+) -> EtatCompte:
+    actuel = session.get(ProfilConcepteur, utilisateur.id_utilisateur)
+    engagement = actuel.date_engagement_droits_auteur if actuel else datetime.now(UTC)
+    return enregistrer(
+        session,
+        utilisateur,
+        ProfilConcepteur(
+            id_utilisateur=utilisateur.id_utilisateur,
+            qualification=donnees.qualification,
+            notions_maitrisees=list(dict.fromkeys(donnees.notions_maitrisees)),
+            niveaux_vises=list(dict.fromkeys(donnees.niveaux_vises)),
+            maitrise_latex=donnees.maitrise_latex,
+            organisation_origine=donnees.organisation_origine,
+            presentation=donnees.presentation,
+            date_engagement_droits_auteur=engagement,
         ),
     )

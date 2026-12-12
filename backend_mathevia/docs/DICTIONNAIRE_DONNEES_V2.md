@@ -200,3 +200,15 @@ ENUM : `type_ressource` (`LIVRE`, `FICHE_METHODE`, `QUIZ`, `EXERCICE`), `niveau_
 | `exercice` (5) | `id_ressource`, `enonce`, `difficulte`, `indication`, `id_type_raisonnement` | `ck_exercice_difficulte` (1–5), FK RESTRICT |
 
 Les tables de détail ont `id_ressource` pour clé primaire et clé étrangère (CASCADE). `profil_apprenant.niveau` → `niveau.code` (`fk_profil_apprenant_niveau`, RESTRICT) : le cycle de l'apprenant est dérivé de son niveau.
+
+## Annexe C — Sprint 7 : versions LaTeX et compilations (migration `0009`, ADR-16)
+
+ENUM : `statut_compilation` (`COMPILE`, `ERREUR`).
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `ressource` (+1) | `id_auteur` (UUID, nullable) : concepteur propriétaire | `fk_ressource_auteur` → `utilisateur` SET NULL, `ix_ressource_id_auteur` |
+| `version_document` (7) | `id_version_document`, `id_ressource`, `numero`, `contenu_latex`, `commentaire`, `id_auteur`, `date_creation` | `uq_version_document_ressource_numero`, `ck_version_document_numero_positif` (≥ 1), `ck_version_document_contenu_taille` (≤ 1 000 000 caractères), ressource CASCADE, auteur RESTRICT |
+| `compilation` (8) | `id_compilation`, `id_version_document`, `statut` (`statut_compilation`), `date_compilation`, `duree_ms`, `pdf` (BYTEA), `erreurs` (TEXT[], défaut `{}`), `journal` | `ck_compilation_pdf_si_compile`, `ck_compilation_erreurs_si_erreur`, `ck_compilation_pdf_taille` (≤ 20 Mo), `ck_compilation_duree_positive`, version CASCADE |
+
+`contenu_latex` est le **corps** du document ; le préambule vient du modèle (`app/latex/`). Aucune version n'est modifiée après création. L'alignement au référentiel reste `ressource.id_niveau` + `ressource_notion` (annexe B) : pas de table `alignement_referentiel`.

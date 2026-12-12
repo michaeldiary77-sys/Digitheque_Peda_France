@@ -43,6 +43,15 @@ class Parametres:
     cookie_session: str = os.getenv("COOKIE_SESSION", "autoped_session")
     # Adresse du frontend, pour construire le lien envoyé par e-mail.
     url_frontend: str = os.getenv("URL_FRONTEND", "http://localhost:5173").rstrip("/")
+    # Compilation LaTeX (Sprint 7, ADR-16). LATEX_COMPILATEUR : « aucun » (défaut, compilation
+    # refusée en 503) ou « local » (TeX Live sur le serveur, dans le bac à sable bubblewrap).
+    latex_compilateur: str = os.getenv("LATEX_COMPILATEUR", "aucun").strip().lower()
+    latex_commande: str = os.getenv("LATEX_COMMANDE", "pdflatex")
+    # « bwrap » (défaut) ; « aucun » seulement hors production, pour un poste sans bubblewrap.
+    latex_bac_a_sable: str = os.getenv("LATEX_BAC_A_SABLE", "bwrap").strip().lower()
+    latex_delai_secondes: int = int(os.getenv("LATEX_DELAI_SECONDES", "20"))
+    latex_memoire_mo: int = int(os.getenv("LATEX_MEMOIRE_MO", "1024"))
+    latex_source_max_ko: int = int(os.getenv("LATEX_SOURCE_MAX_KO", "200"))
     # Assistant IA (ADR-11, plan de sprints B8) : désactivé tant que l'IA n'est pas intégrée.
     # IA_FOURNISSEUR : « aucun » (défaut) ou « simule » (réponses fictives, jamais en production).
     ia_fournisseur: str = os.getenv("IA_FOURNISSEUR", "aucun").strip().lower()
