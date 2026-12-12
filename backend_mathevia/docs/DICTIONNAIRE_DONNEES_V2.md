@@ -42,13 +42,13 @@ Les indicateurs « profil complet » et « consentement parental requis » ne so
 
 ## 2. `consentement_rgpd` — 4 colonnes
 
-Acceptation horodatée rattachée au compte (C1, H27). **Historique** : plusieurs lignes par utilisateur, aucune unicité (Q-08). Un refus n'est jamais écrit ici.
+Décision horodatée rattachée au compte (C1, H27). **Historique** : plusieurs lignes par utilisateur, aucune unicité (Q-08). Depuis la migration `0006` (Sprint 4, ADR-13), un **retrait** s'écrit `decision = faux` ; la décision en vigueur est la plus récente. Un refus avant inscription n'est jamais écrit ici (table anonyme ci-dessous).
 
 | Colonne | Type | Null | Défaut | Contrainte | Source |
 |---|---|---|---|---|---|
 | `id_consentement_rgpd` | `UUID` | Non | `gen_random_uuid()` | `pk_consentement_rgpd` | déduite |
 | `id_utilisateur` | `UUID` | Non | — | `fk_consentement_rgpd_utilisateur` → `utilisateur` **RESTRICT** | déduite, C1, H27 |
-| `decision` | `BOOLEAN` | Non | — | `ck_consentement_rgpd_decision_vraie` : `decision` (proposé, Q-08) | C1, Q-08 |
+| `decision` | `BOOLEAN` | Non | — | vrai = acceptation, faux = retrait (CHECK `ck_consentement_rgpd_decision_vraie` supprimé en `0006`, ADR-13) | C1, Q-08 |
 | `date_heure` | `TIMESTAMPTZ` | Non | `now()` | — | C1, diagr. 1/10 |
 
 ## 3. `refus_consentement_rgpd` — 2 colonnes
@@ -60,7 +60,7 @@ Refus anonyme (H27). **Aucune autre colonne** : ni e-mail, ni IP, ni identifiant
 | `id_refus_consentement_rgpd` | `UUID` | Non | `gen_random_uuid()` | `pk_refus_consentement_rgpd` | déduite, H27 |
 | `date_heure` | `TIMESTAMPTZ` | Non | `now()` | — | H27, C1 |
 
-## 4. `consentement_parental` — 7 colonnes
+## 4. `consentement_parental` — 9 colonnes
 
 Décision d'un parent pour un apprenant de moins de 15 ans (C8, H4). Sans réponse ou refus → compte `EN_ATTENTE_ACTIVATION`.
 
@@ -73,6 +73,8 @@ Décision d'un parent pour un apprenant de moins de 15 ans (C8, H4). Sans répon
 | `statut` | `statut_consentement_parental` | Non | `'EN_ATTENTE'` | — | C8, DS_03, Q-17 |
 | `date_decision` | `TIMESTAMPTZ` | Oui | `NULL` | `ck_consentement_parental_date_si_decision` : `statut = 'EN_ATTENTE' OR date_decision IS NOT NULL` | Diagr. 1/10 renommée, Q-17 |
 | `moyen_verification` | `TEXT` | Non | `'EMAIL_LIEN'` | — | C8, H4, DS_03 |
+| `jeton_hash` | `VARCHAR(64)` | Oui | `NULL` | `uq_consentement_parental_jeton_hash` ; effacé après la décision ou un nouvel envoi | Migration `0006`, C68, ADR-05, ADR-13 |
+| `date_demande` | `TIMESTAMPTZ` | Non | `now()` | — ; le lien expire 7 jours après (Q-26, calculé par l'application) | Migration `0006`, ADR-13 |
 
 `date_autorisation` est renommée `date_decision` car elle couvre aussi le refus. `moyen_verification` est du texte libre volontairement non contraint (H4 provisoire).
 

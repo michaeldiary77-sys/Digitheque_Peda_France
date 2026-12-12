@@ -41,11 +41,11 @@ def test_rgpd_id_utilisateur_obligatoire(session):
         session.flush()
 
 
-def test_rgpd_decision_faux_interdit(session):
+def test_rgpd_retrait_enregistre_comme_decision_faux(session):
+    """ADR-13 (migration 0006) : le retrait est une ligne `decision = faux` de l'historique."""
     utilisateur = creer_utilisateur(session, "rgpd-faux@exemple.invalid")
     session.add(ConsentementRGPD(id_utilisateur=utilisateur.id_utilisateur, decision=False))
-    with pytest.raises(IntegrityError):
-        session.flush()
+    session.flush()
 
 
 def test_rgpd_historique_plusieurs_lignes_autorise(session):

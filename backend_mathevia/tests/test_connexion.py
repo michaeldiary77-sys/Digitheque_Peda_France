@@ -89,6 +89,7 @@ def test_mauvais_mot_de_passe_401_et_trace(nouveau_client, moteur):
     assert premier.json()["detail"] == "E-mail ou mot de passe incorrect."
     assert COOKIE not in http.cookies
     assert evenements(moteur, email) == [
+        ("CONSENTEMENT_RGPD_DONNE", None),  # Sprint 4 : accord tracé à l'inscription
         ("CONNEXION_ECHOUEE", "échec n° 1 sur 15 minutes"),
         ("CONNEXION_ECHOUEE", "échec n° 2 sur 15 minutes"),
     ]
@@ -127,7 +128,8 @@ def test_compte_suspendu_403_sans_session(nouveau_client, moteur):
 
 def test_mineur_en_attente_de_consentement(nouveau_client):
     compte = creer_compte(nouveau_client)
-    assert compte["http"].put("/profil/apprenant", json=profil_apprenant(age=13)).status_code == 200
+    profil = profil_apprenant(age=13, email_parent=nouvel_email("parent"))
+    assert compte["http"].put("/profil/apprenant", json=profil).status_code == 200
     autre = nouveau_client()
     etat = connecter(autre, compte["email"]).json()
     assert etat["etape_suivante"] == "ATTENTE_CONSENTEMENT_PARENTAL"

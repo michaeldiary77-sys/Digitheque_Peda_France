@@ -7,7 +7,7 @@ La documentation interactive est disponible sur ``/docs``.
 from fastapi import FastAPI
 
 from app.config import parametres
-from app.routers import assistant, auth, profil, sante
+from app.routers import assistant, auth, consentements, profil, sante
 
 app = FastAPI(
     title=f"{parametres.nom_application} API",
@@ -16,6 +16,8 @@ app = FastAPI(
         "Sprint 2 : inscription (`/auth/inscription`) et profils par rôle (`/profil`). "
         "Sprint 3 : connexion par cookie de session HttpOnly (`/auth/connexion`), "
         "déconnexion et mot de passe oublié ; routes protégées (401/403, ADR-12). "
+        "Sprint 4 : consentement RGPD à l'inscription, historique et retrait "
+        "(`/consentements`), accord parental par lien e-mail pour les moins de 15 ans (ADR-13). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
@@ -24,6 +26,7 @@ app = FastAPI(
 app.include_router(sante.routeur)
 app.include_router(auth.routeur)
 app.include_router(profil.routeur)
+app.include_router(consentements.routeur)
 app.include_router(assistant.routeur)
 
 

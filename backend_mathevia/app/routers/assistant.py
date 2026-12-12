@@ -30,7 +30,7 @@ def fournisseur_ia() -> FournisseurIA:
 
 
 Fournisseur = Annotated[FournisseurIA, Depends(fournisseur_ia)]
-Apprenant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.APPRENANT))]
+Apprenant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.APPRENANT, actif=True))]
 
 
 @routeur.get("/statut", response_model=StatutAssistant, summary="État de l'assistant IA")
@@ -54,7 +54,7 @@ def lire_statut(fournisseur: Fournisseur) -> StatutAssistant:
     summary="Poser une question à l'assistant IA",
     responses={
         401: {"description": "Connexion requise."},
-        403: {"description": "Réservé aux apprenants (C14)."},
+        403: {"description": "Réservé aux apprenants au compte actif (C14, C8)."},
         503: {"description": "Assistant IA non disponible (code IA_DESACTIVEE)."},
     },
 )

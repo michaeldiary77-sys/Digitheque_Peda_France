@@ -1,4 +1,4 @@
-"""Consentement RGPD, refus anonyme et consentement parental (dictionnaire v2)."""
+"""Consentement RGPD, refus anonyme et consentement parental (dictionnaire v2, ADR-13)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 from uuid import UUID as PyUUID
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Enum, ForeignKey, Text, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Enum, ForeignKey, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -18,9 +18,12 @@ if TYPE_CHECKING:
 
 
 class ConsentementRGPD(Base):
-    __tablename__ = "consentement_rgpd"
+    """Historique des décisions (ADR-13) : vrai = acceptation, faux = retrait.
 
-    __table_args__ = (CheckConstraint("decision", name="ck_consentement_rgpd_decision_vraie"),)
+    La décision en vigueur est la plus récente. Aucune ligne n'est modifiée ni supprimée.
+    """
+
+    __tablename__ = "consentement_rgpd"
 
     id_consentement_rgpd: Mapped[PyUUID] = mapped_column(
         PGUUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid()
@@ -90,6 +93,12 @@ class ConsentementParental(Base):
     date_decision: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     moyen_verification: Mapped[str] = mapped_column(
         Text, nullable=False, default="EMAIL_LIEN", server_default="EMAIL_LIEN"
+    )
+    # Sprint 4 (migration 0006) : empreinte SHA-256 du lien envoyé au parent (ADR-05), effacée
+    # après la décision ou quand une nouvelle demande remplace celle-ci.
+    jeton_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True)
+    date_demande: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
     apprenant: Mapped["Utilisateur"] = relationship(

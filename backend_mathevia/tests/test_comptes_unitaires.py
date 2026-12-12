@@ -72,6 +72,7 @@ def test_email_normalise_en_minuscules():
         nom=" Rakoto ",
         prenom="Aina",
         role="APPRENANT",
+        consentement_rgpd=True,
     )
     assert inscription.email == "aina.rakoto@exemple.invalid"
     assert inscription.nom == "Rakoto"

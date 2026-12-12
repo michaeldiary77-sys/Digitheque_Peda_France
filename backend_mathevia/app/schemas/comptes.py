@@ -1,8 +1,8 @@
-"""Formats de l'inscription et des profils (Sprint 2, formulaires H26 v2)."""
+"""Formats de l'inscription, des profils (Sprint 2, H26 v2) et des consentements (Sprint 4)."""
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
@@ -25,6 +25,7 @@ from app.models import (
     ObjectifApprentissage,
     RoleUtilisateur,
     StatutCompte,
+    StatutConsentementParental,
     StatutEnseignant,
     TypeAccompagnement,
     TypeEtablissement,
@@ -69,18 +70,24 @@ class Formulaire(BaseModel):
 
 
 class Inscription(Formulaire):
-    """C63 : 5 champs seulement."""
+    """C63 : 5 champs, plus la décision RGPD demandée avant la création (C1, DS_02).
+
+    `consentement_rgpd` doit être présent : faux enregistre un refus anonyme (H27) et
+    aucun compte n'est créé.
+    """
 
     email: Email
     mot_de_passe: str = Field(min_length=10, max_length=128)
     nom: TexteNonVide
     prenom: TexteNonVide
     role: RoleInscription
+    consentement_rgpd: bool
 
 
 class EtapeSuivante(StrEnum):
     """DS_04 : où diriger l'utilisateur après la connexion (proposition H4, H26)."""
 
+    CONSENTEMENT_RGPD = "CONSENTEMENT_RGPD"  # Sprint 4 : consentement retiré, à redonner
     COMPLETER_PROFIL = "COMPLETER_PROFIL"
     ATTENTE_CONSENTEMENT_PARENTAL = "ATTENTE_CONSENTEMENT_PARENTAL"
     ESPACE = "ESPACE"
@@ -94,7 +101,9 @@ class EtatCompte(BaseModel):
     role: RoleUtilisateur
     statut_compte: StatutCompte
     profil_complet: bool
+    consentement_rgpd: bool = True
     consentement_parental_requis: bool = False
+    consentement_parental: StatutConsentementParental | None = None
     etape_suivante: EtapeSuivante = EtapeSuivante.ESPACE
 
 
@@ -118,6 +127,8 @@ class ProfilApprenantFormulaire(Formulaire):
     etablissement_frequente: str | None = Field(default=None, min_length=2, max_length=120)
     objectif: ObjectifApprentissage | None = None
     notions_a_renforcer: Notions = Field(default_factory=list, max_length=10)
+    # S4-4 : obligatoire si l'apprenant a moins de 15 ans et que l'accord n'est pas déjà donné.
+    email_parent: Email | None = None
 
 
 class EnfantRattache(Formulaire):
@@ -169,3 +180,62 @@ class ProfilTuteurFormulaire(Formulaire):
         if not valeur:
             raise ValueError("L'attestation de légitimité est obligatoire.")
         return valeur
+
+
+# ---- consentements (Sprint 4)
+
+
+class DecisionRGPD(BaseModel):
+    decision: bool
+    date_heure: datetime
+
+
+class DemandeParentaleEtat(BaseModel):
+    """Vue de l'apprenant sur sa demande la plus récente."""
+
+    email_parent: str
+    statut: StatutConsentementParental
+    date_demande: datetime
+    date_decision: datetime | None
+    lien_valable_jusqu_au: datetime | None
+
+
+class EtatConsentements(BaseModel):
+    consentement_rgpd: bool
+    historique_rgpd: list[DecisionRGPD]
+    consentement_parental_requis: bool
+    demande_parentale: DemandeParentaleEtat | None = None
+
+
+class DemandeParentale(Formulaire):
+    email_parent: Email
+
+
+class LienParental(Formulaire):
+    jeton: str = Field(min_length=20, max_length=200)
+
+
+class ChoixParental(StrEnum):
+    CONFIRME = "CONFIRME"
+    REFUSE = "REFUSE"
+
+
+class DecisionParentale(LienParental):
+    decision: ChoixParental
+    attestation_autorite_parentale: bool
+
+    @field_validator("attestation_autorite_parentale")
+    @classmethod
+    def _attestation_cochee(cls, valeur: bool) -> bool:
+        if not valeur:
+            raise ValueError("L'attestation d'autorité parentale est obligatoire.")
+        return valeur
+
+
+class DemandeVueParParent(BaseModel):
+    """Ce que voit le parent qui ouvre le lien : le minimum pour décider."""
+
+    prenom_enfant: str
+    nom_enfant: str
+    date_demande: datetime
+    lien_valable_jusqu_au: datetime

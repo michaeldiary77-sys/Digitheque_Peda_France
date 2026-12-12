@@ -20,6 +20,7 @@ def inscription(email: str | None = None, **champs) -> dict:
         "nom": "Rakoto",
         "prenom": "Aina",
         "role": "APPRENANT",
+        "consentement_rgpd": True,
         **champs,
     }
 
