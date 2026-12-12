@@ -1,7 +1,7 @@
 """Profil par rôle (Sprint 2, C64, H26 v2) : une route par rôle à choix libre.
 
-Sprint 7 : profil Concepteur (rôle attribué par un administrateur). Les profils du
-relecteur et des administrateurs restent à ouvrir avec leurs sprints.
+Sprint 7 : profil Concepteur ; Sprint 8 : profil Relecteur (rôles attribués par un
+administrateur). Les profils des administrateurs se créent par script.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from app.models import (
     ProfilConcepteur,
     ProfilEnseignantFormateur,
     ProfilParent,
+    ProfilRelecteur,
     ProfilTuteur,
     RattachementTuteurApprenant,
     RoleUtilisateur,
@@ -33,6 +34,7 @@ from app.schemas.comptes import (
     ProfilConcepteurFormulaire,
     ProfilEnseignantFormulaire,
     ProfilParentFormulaire,
+    ProfilRelecteurFormulaire,
     ProfilTuteurFormulaire,
 )
 from app.services.comptes import (
@@ -57,6 +59,7 @@ Parent = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.PARENT))]
 Enseignant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.ENSEIGNANT_FORMATEUR))]
 Tuteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.TUTEUR))]
 Concepteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.CONCEPTEUR))]
+Relecteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.RELECTEUR))]
 
 
 def erreur_champ(message: str) -> HTTPException:
@@ -234,5 +237,27 @@ def completer_concepteur(
             organisation_origine=donnees.organisation_origine,
             presentation=donnees.presentation,
             date_engagement_droits_auteur=engagement,
+        ),
+    )
+
+
+@routeur.put("/relecteur", response_model=EtatCompte, summary="Profil Relecteur (Sprint 8)")
+def completer_relecteur(
+    donnees: ProfilRelecteurFormulaire, utilisateur: Relecteur, session: SessionBD
+) -> EtatCompte:
+    actuel = session.get(ProfilRelecteur, utilisateur.id_utilisateur)
+    maintenant = datetime.now(UTC)
+    return enregistrer(
+        session,
+        utilisateur,
+        ProfilRelecteur(
+            id_utilisateur=utilisateur.id_utilisateur,
+            qualification=donnees.qualification,
+            domaines_relecture=list(dict.fromkeys(donnees.domaines_relecture)),
+            niveaux_relus=list(dict.fromkeys(donnees.niveaux_relus)),
+            annees_experience=donnees.annees_experience,
+            disponibilite_heures_semaine=donnees.disponibilite_heures_semaine,
+            date_declaration_conflit_interets=maintenant,
+            date_engagement_charte=actuel.date_engagement_charte if actuel else maintenant,
         ),
     )

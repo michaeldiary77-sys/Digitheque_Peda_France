@@ -196,7 +196,7 @@ def test_version_refusee_hors_brouillon(concepteur, moteur):
     brouillon = creer(http)
     with moteur.begin() as connexion:
         connexion.execute(
-            text("UPDATE ressource SET statut = 'EN_RELECTURE' WHERE id_ressource = :id"),
+            text("UPDATE ressource SET statut = 'EN_ATTENTE_RELECTURE' WHERE id_ressource = :id"),
             {"id": brouillon["id_ressource"]},
         )
     base = f"/conception/ressources/{brouillon['id_ressource']}"

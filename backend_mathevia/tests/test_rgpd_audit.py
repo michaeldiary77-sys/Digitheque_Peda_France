@@ -115,7 +115,7 @@ def test_audit_type_hors_enum_refuse(session):
         )
 
 
-def test_type_evenement_audit_a_neuf_valeurs(session):
+def test_type_evenement_audit_a_dix_valeurs(session):
     valeurs = session.execute(text("SELECT unnest(enum_range(NULL::type_evenement_audit))::text"))
     assert {ligne[0] for ligne in valeurs} == {v.value for v in TypeEvenementAudit}
-    assert len(TypeEvenementAudit) == 9
+    assert len(TypeEvenementAudit) == 10  # + CONTENU (Sprint 8)

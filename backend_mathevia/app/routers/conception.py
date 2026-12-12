@@ -1,7 +1,8 @@
 """Espace concepteur : brouillons LaTeX, versions, alignement et compilation (Sprint 7).
 
-US-S7-02, T-S7-05 à T-S7-08, ADR-16. Réservé au rôle CONCEPTEUR, compte ACTIF (profil
-complété par `PUT /profil/concepteur`). Un concepteur ne voit que ses propres ressources.
+US-S7-02, T-S7-05 à T-S7-08, ADR-16 ; soumission à la relecture (Sprint 8, T-S8-05).
+Réservé au rôle CONCEPTEUR, compte ACTIF (profil complété par `PUT /profil/concepteur`).
+Un concepteur ne voit que ses propres ressources.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import parametres
-from app.dependances import SessionBD, exiger_roles
+from app.dependances import Courrier, SessionBD, exiger_roles
 from app.models import (
     Compilation,
     Discipline,
@@ -22,6 +23,7 @@ from app.models import (
     Livre,
     Ressource,
     RoleUtilisateur,
+    StatutCompilation,
     StatutRessource,
     TypeRessource,
     Utilisateur,
@@ -34,12 +36,14 @@ from app.schemas.conception import (
     CompilationVue,
     NouveauBrouillon,
     NouvelleVersion,
+    RelectureVue,
     VersionDetail,
     VersionResume,
 )
 from app.schemas.ressources import CodeLibelle, DetailFicheMethode, NiveauVue
-from app.services import conception
+from app.services import conception, relecture
 from app.services.conception import ErreurConception
+from app.services.cycle_ressource import Evenement, possible
 from app.services.latex import CompilateurDesactive, CompilateurLocal, compiler, creer_compilateur
 
 routeur = APIRouter(prefix="/conception", tags=["conception"])
@@ -90,9 +94,12 @@ def ma_version(
 # ---- vues
 
 
-def vue_compilation(compilation: Compilation, numero: int) -> CompilationVue:
+def vue_compilation(
+    compilation: Compilation, numero: int, statut_ressource: StatutRessource | None = None
+) -> CompilationVue:
     return CompilationVue(
         id_compilation=compilation.id_compilation,
+        statut_ressource=statut_ressource,
         numero_version=numero,
         statut=compilation.statut,
         date_compilation=compilation.date_compilation,
@@ -143,6 +150,33 @@ def vue_detail(session: Session, ressource: Ressource) -> BrouillonDetail:
         source=ressource.source,
         detail=fiche and DetailFicheMethode(objectif=fiche.objectif, etapes=list(fiche.etapes)),
         versions=[vue_version(v) for v in liste],
+        relectures=vues_relectures(session, ressource),
+    )
+
+
+def vues_relectures(session: Session, ressource: Ressource) -> list[RelectureVue]:
+    return [
+        RelectureVue(
+            numero_version=r.version.numero,
+            date_soumission=r.date_soumission,
+            decision=r.decision,
+            motif=r.motif,
+            date_decision=r.date_decision,
+        )
+        for r in relecture.historique(session, ressource)
+    ]
+
+
+def reponse_pdf(compilation: Compilation, ressource: Ressource) -> Response:
+    nom = f"autoped-{ressource.id_ressource}-v{compilation.version.numero}.pdf"
+    return Response(
+        content=compilation.pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{nom}"',
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
     )
 
 
@@ -261,11 +295,10 @@ def modifier_alignement(
 ) -> BrouillonDetail:
     ressource = ma_ressource(session, id_ressource, moi)
     try:
-        conception.verifier_modifiable(ressource)
         niveau, notions = conception.resoudre_alignement(session, donnees.niveau, donnees.notions)
+        conception.aligner(session, ressource, niveau, notions)
     except ErreurConception as erreur:
         raise http(erreur) from None
-    conception.aligner(session, ressource, niveau, notions)
     session.commit()
     return vue_detail(session, ressource)
 
@@ -305,8 +338,16 @@ def compiler_version(
         journal=resultat.journal,
     )
     session.add(compilation)
+    # C31 : seule une compilation réussie de la dernière version rend la ressource COMPILE.
+    derniere = conception.derniere_version(session, ressource)
+    if (
+        resultat.statut is StatutCompilation.COMPILE
+        and derniere.numero == trouvee.numero
+        and possible(ressource.statut, Evenement.COMPILATION_REUSSIE)
+    ):
+        conception.appliquer(ressource, Evenement.COMPILATION_REUSSIE)
     session.commit()
-    return vue_compilation(compilation, trouvee.numero)
+    return vue_compilation(compilation, trouvee.numero, ressource.statut)
 
 
 @routeur.get(
@@ -320,13 +361,24 @@ def telecharger_pdf(id_compilation: UUID, moi: Concepteur, session: SessionBD) -
     if compilation is None or compilation.pdf is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PDF introuvable.")
     ressource = ma_ressource(session, compilation.version.id_ressource, moi)
-    nom = f"autoped-{ressource.id_ressource}-v{compilation.version.numero}.pdf"
-    return Response(
-        content=compilation.pdf,
-        media_type="application/pdf",
-        headers={
-            "Content-Disposition": f'attachment; filename="{nom}"',
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "private, no-store",
-        },
-    )
+    return reponse_pdf(compilation, ressource)
+
+
+@routeur.post(
+    "/ressources/{id_ressource}/soumission",
+    response_model=BrouillonDetail,
+    summary="Soumettre à la relecture (dernière version compilée sans erreur)",
+)
+def soumettre(
+    id_ressource: UUID, moi: Concepteur, session: SessionBD, courrier: Courrier
+) -> BrouillonDetail:
+    ressource = ma_ressource(session, id_ressource, moi)
+    try:
+        relecture.soumettre(session, ressource)
+    except ErreurConception as erreur:
+        raise http(erreur) from None
+    destinataires = relecture.relecteurs_a_prevenir(session, ressource)
+    session.commit()
+    for relecteur in destinataires:
+        courrier.envoyer(relecture.courriel_soumission(relecteur, ressource))
+    return vue_detail(session, ressource)

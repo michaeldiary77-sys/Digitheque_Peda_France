@@ -1,13 +1,15 @@
-"""Tables SQLAlchemy : zone 1 (S1 à S5), référentiel et ressources (S6), documents LaTeX (S7)."""
+"""Tables SQLAlchemy : comptes (S1–S5), référentiel et ressources (S6), LaTeX (S7, S8)."""
 
 from .audit import EvenementAudit
 from .base import Base
 from .consentement import ConsentementParental, ConsentementRGPD, RefusConsentementRGPD
 from .document import Compilation, VersionDocument
 from .enums import (
+    DecisionRelecture,
     FonctionEtablissement,
     LienParente,
     MaitriseLatex,
+    NatureDroits,
     NiveauAcces,
     NiveauScolaire,
     ObjectifApprentissage,
@@ -41,6 +43,7 @@ from .profil import (
     RattachementTuteurApprenant,
 )
 from .referentiel import Cycle, Discipline, Niveau, Notion, TypeRaisonnement
+from .relecture import DroitsAuteur, Relecture
 from .ressource import (
     DETAIL_PAR_TYPE,
     Exercice,
@@ -58,6 +61,10 @@ __all__ = [
     "DETAIL_PAR_TYPE",
     "PROFIL_PAR_ROLE",
     "Compilation",
+    "DecisionRelecture",
+    "DroitsAuteur",
+    "NatureDroits",
+    "Relecture",
     "Cycle",
     "Discipline",
     "Exercice",

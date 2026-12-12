@@ -4,7 +4,7 @@ Règles :
 
 - un brouillon (statut BROUILLON) appartient au concepteur qui l'a créé (`id_auteur`) ;
 - chaque enregistrement crée une version numérotée (1, 2, …) ; aucune n'est modifiée ;
-- une nouvelle version n'est acceptée qu'en BROUILLON ou REFUSE (après relecture, S8) ;
+- les changements de statut suivent la machine à états C31 (`cycle_ressource`, S8) ;
 - l'alignement exige exactement 1 niveau et au moins 1 notion du référentiel (T-S7-06).
 """
 
@@ -19,12 +19,10 @@ from app.models import (
     Notion,
     Ressource,
     RessourceNotion,
-    StatutRessource,
     Utilisateur,
     VersionDocument,
 )
-
-STATUTS_MODIFIABLES = (StatutRessource.BROUILLON, StatutRessource.REFUSE)
+from app.services.cycle_ressource import Evenement, TransitionInterdite, suivant
 
 
 class ErreurConception(Exception):
@@ -59,6 +57,8 @@ def resoudre_alignement(
 
 
 def aligner(session: Session, ressource: Ressource, niveau: Niveau, notions: list[Notion]) -> None:
+    """Le niveau figure dans le PDF : un nouvel alignement demande de recompiler."""
+    appliquer(ressource, Evenement.ALIGNEMENT)
     ressource.id_niveau = niveau.id_niveau
     session.execute(
         delete(RessourceNotion).where(RessourceNotion.id_ressource == ressource.id_ressource)
@@ -71,13 +71,12 @@ def aligner(session: Session, ressource: Ressource, niveau: Niveau, notions: lis
     session.expire(ressource, ["notions", "niveau"])
 
 
-def verifier_modifiable(ressource: Ressource) -> None:
-    if ressource.statut not in STATUTS_MODIFIABLES:
-        raise ErreurConception(
-            f"La ressource est au statut {ressource.statut.value} : elle ne peut plus être "
-            "modifiée.",
-            409,
-        )
+def appliquer(ressource: Ressource, evenement: Evenement) -> None:
+    """Change le statut selon C31 ; 409 si la transition est interdite."""
+    try:
+        ressource.statut = suivant(ressource.statut, evenement)
+    except TransitionInterdite as erreur:
+        raise ErreurConception(erreur.message, 409) from None
 
 
 def ajouter_version(
@@ -88,7 +87,7 @@ def ajouter_version(
     auteur: Utilisateur,
 ) -> VersionDocument:
     """Nouvelle version n+1 ; la ligne de la ressource est verrouillée pour la numérotation."""
-    verifier_modifiable(ressource)
+    appliquer(ressource, Evenement.NOUVELLE_VERSION)
     session.execute(
         select(Ressource.id_ressource)
         .where(Ressource.id_ressource == ressource.id_ressource)
@@ -118,6 +117,15 @@ def versions(session: Session, ressource: Ressource) -> list[VersionDocument]:
             .where(VersionDocument.id_ressource == ressource.id_ressource)
             .order_by(VersionDocument.numero)
         )
+    )
+
+
+def derniere_version(session: Session, ressource: Ressource) -> VersionDocument | None:
+    return session.scalar(
+        select(VersionDocument)
+        .where(VersionDocument.id_ressource == ressource.id_ressource)
+        .order_by(VersionDocument.numero.desc())
+        .limit(1)
     )
 
 
