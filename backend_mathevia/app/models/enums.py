@@ -247,11 +247,30 @@ class Periodicite(str, Enum):
 
 
 class StatutAbonnement(str, Enum):
-    """Sprint 13 : seul EN_ATTENTE_PAIEMENT (et ANNULE) est atteint ; le paiement (S14) mène
-    aux autres statuts."""
+    """Transitions (Sprint 14, ADR-23) : `app.services.paiements.TRANSITIONS`."""
 
     EN_ATTENTE_PAIEMENT = "EN_ATTENTE_PAIEMENT"
     ACTIF = "ACTIF"
     SUSPENDU = "SUSPENDU"
     RESILIE = "RESILIE"
     ANNULE = "ANNULE"
+
+
+# ---- Paiement et facturation (Sprint 14, ADR-23, conditionnel)
+
+
+class TypeMoyenPaiement(str, Enum):
+    CARTE = "CARTE"
+
+
+class MotifPaiement(str, Enum):
+    PREMIERE_PERIODE = "PREMIERE_PERIODE"  # après la souscription
+    RENOUVELLEMENT = "RENOUVELLEMENT"  # échéance, ou régularisation pendant le délai de grâce
+    REPRISE = "REPRISE"  # abonnement suspendu : nouvelle période à partir du paiement
+
+
+class StatutPaiement(str, Enum):
+    EN_COURS = "EN_COURS"  # demandé au prestataire, réponse pas encore connue
+    REUSSI = "REUSSI"
+    REFUSE = "REFUSE"
+    NON_ABOUTI = "NON_ABOUTI"  # le prestataire confirme n'avoir rien débité

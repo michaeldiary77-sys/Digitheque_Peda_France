@@ -19,6 +19,7 @@ from app.routers import (
     droits,
     famille,
     groupes,
+    paiements,
     parcours,
     profil,
     progression,
@@ -59,6 +60,9 @@ app = FastAPI(
         "Sprint 13 (conditionnel) : offres aux prix TTC et CGV versionnées (`/offres`, "
         "`/cgv`), souscription EN_ATTENTE_PAIEMENT (`/souscriptions`), administration "
         "auditée (`/admin/offres`, `/admin/cgv`, ADR-22). "
+        "Sprint 14 (conditionnel) : paiement par jeton du prestataire (`/moyens-paiement`, "
+        "`/souscriptions/{id}/paiement`), sans double débit, délai de grâce, factures PDF "
+        "(`/factures`) et renouvellement (`/admin/echeances`, ADR-23). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
@@ -84,6 +88,8 @@ app.include_router(tuteur.routeur_tuteur)
 app.include_router(tuteur.routeur_orientations)
 app.include_router(abonnements.routeur)
 app.include_router(abonnements.routeur_admin)
+app.include_router(paiements.routeur)
+app.include_router(paiements.routeur_admin)
 app.include_router(contenus.routeur)
 app.include_router(assistant.routeur)
 

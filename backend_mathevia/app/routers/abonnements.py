@@ -113,6 +113,11 @@ def vue_abonnement(session: Session, abonnement: Abonnement) -> AbonnementVue:
         version_cgv=cgv.version,
         date_acceptation_cgv=acceptation.date_acceptation,
         date_souscription=abonnement.date_souscription,
+        date_debut=abonnement.date_debut,
+        fin_periode=abonnement.fin_periode,
+        date_fin_grace=abonnement.date_fin_grace,
+        date_fin=abonnement.date_fin,
+        renouvellement_auto=abonnement.renouvellement_auto,
     )
 
 

@@ -1,4 +1,4 @@
-"""T-S1-17 (mis à jour en S2, S6–S13) — 49 tables, aucun secret, une tête."""
+"""T-S1-17 (mis à jour en S2, S6–S14) — 52 tables, aucun secret, une tête."""
 
 from __future__ import annotations
 
@@ -72,8 +72,11 @@ TABLES_S12 = {"parcours", "element_parcours", "orientation"}
 # Sprint 13 : offres et abonnements, migration 0015.
 TABLES_S13 = {"offre", "cgv", "abonnement", "acceptation_cgv", "place"}
 
+# Sprint 14 : paiements et factures, migration 0016.
+TABLES_S14 = {"moyen_paiement", "paiement", "facture"}
 
-def test_quarante_neuf_tables_existent(moteur):
+
+def test_cinquante_deux_tables_existent(moteur):
     tables = set(inspect(moteur).get_table_names()) - {"alembic_version"}
     assert (
         tables
@@ -87,6 +90,7 @@ def test_quarante_neuf_tables_existent(moteur):
         | TABLES_S11
         | TABLES_S12
         | TABLES_S13
+        | TABLES_S14
     )
 
 
@@ -101,8 +105,10 @@ def test_colonnes_au_total():
     # + 23 du Sprint 12 (3 × 2 de vérification des liens, 5 de parcours, 4 d'element_parcours,
     #   affectation.id_parcours, 7 d'orientation, 0014)
     # + 43 du Sprint 13 (12 d'offre, 7 de cgv, 14 d'abonnement, 5 d'acceptation_cgv,
-    #   5 de place, 0015).
-    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 326
+    #   5 de place, 0015)
+    # + 45 du Sprint 14 (4 d'abonnement, 12 de moyen_paiement, 13 de paiement, 16 de facture,
+    #   0016).
+    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 371
 
 
 def test_modeles_conformes_aux_migrations(moteur):
@@ -126,4 +132,4 @@ def test_aucune_colonne_de_secret_en_clair():
 
 def test_une_seule_tete_alembic():
     tetes = ScriptDirectory.from_config(config_alembic()).get_heads()
-    assert tetes == ["0015_offres_abonnements"]
+    assert tetes == ["0016_paiements_factures"]

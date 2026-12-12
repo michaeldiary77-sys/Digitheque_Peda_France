@@ -142,3 +142,9 @@ class AbonnementVue(BaseModel):
     version_cgv: str
     date_acceptation_cgv: datetime
     date_souscription: datetime
+    # Sprint 14 : période payée, délai de grâce, renouvellement.
+    date_debut: datetime | None = None
+    fin_periode: datetime | None = None
+    date_fin_grace: datetime | None = None
+    date_fin: datetime | None = None
+    renouvellement_auto: bool = True

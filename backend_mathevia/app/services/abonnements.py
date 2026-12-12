@@ -11,8 +11,7 @@
   - offre ETABLISSEMENT : l'administrateur d'établissement au profil complet ;
   - compte actif, et un seul abonnement en cours par titulaire.
 - La souscription crée l'abonnement EN_ATTENTE_PAIEMENT, l'acceptation des CGV et les
-  places. Le paiement arrive au Sprint 14 : rien ne donne encore accès aux ressources
-  « abonnés ».
+  places. Le paiement (Sprint 14, `app.services.paiements`) le rend ACTIF.
 """
 
 from __future__ import annotations
@@ -32,12 +31,14 @@ from app.models import (
     Abonnement,
     AcceptationCGV,
     Offre,
+    Paiement,
     Periodicite,
     Place,
     ProfilAdministrateurEtablissement,
     RoleUtilisateur,
     StatutAbonnement,
     StatutCompte,
+    StatutPaiement,
     TypeEvenementAudit,
     TypeTitulaire,
     Utilisateur,
@@ -295,6 +296,14 @@ def annuler(session: Session, abonnement: Abonnement, utilisateur: Utilisateur) 
         raise ErreurConception("Seul le souscripteur peut annuler.", 403)
     if abonnement.statut is not StatutAbonnement.EN_ATTENTE_PAIEMENT:
         raise ErreurConception("Seule une souscription en attente de paiement s'annule.", 409)
+    en_suspens = select(Paiement.id_paiement).where(
+        Paiement.id_abonnement == abonnement.id_abonnement,
+        Paiement.statut == StatutPaiement.EN_COURS,
+    )
+    if session.scalar(en_suspens) is not None:  # Sprint 14 : réponse du prestataire attendue
+        raise ErreurConception(
+            "Un paiement est en cours de vérification : réessayez plus tard.", 409
+        )
     abonnement.statut = StatutAbonnement.ANNULE
     journaliser(
         session,

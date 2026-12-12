@@ -63,6 +63,19 @@ class Parametres:
         "true",
         "vrai",
     }
+    # Paiement (Sprint 14, ADR-23, conditionnel). PAIEMENT_PRESTATAIRE : « aucun » (défaut,
+    # paiement refusé en 503) ou « simulateur » (hors ligne, jamais en production). Le
+    # prestataire réel et son bac à sable s'ajoutent après l'atelier T-S14-01 (H22).
+    paiement_prestataire: str = os.getenv("PAIEMENT_PRESTATAIRE", "aucun").strip().lower()
+    # Après un renouvellement échoué, l'accès reste ouvert pendant ce délai (provisoire).
+    delai_grace_jours: int = int(os.getenv("DELAI_GRACE_JOURS", "7"))
+    # Mentions de l'émetteur sur les factures (à fixer en atelier T-S14-01).
+    facture_raison_sociale: str = os.getenv("FACTURE_RAISON_SOCIALE") or "AutoPed (à compléter)"
+    facture_adresse: str = os.getenv("FACTURE_ADRESSE") or "Adresse à compléter"
+    facture_siren: str = os.getenv("FACTURE_SIREN") or "à compléter"
+    facture_tva_intracommunautaire: str = (
+        os.getenv("FACTURE_TVA_INTRACOMMUNAUTAIRE") or "à compléter"
+    )
     # Assistant IA (ADR-11, plan de sprints B8) : désactivé tant que l'IA n'est pas intégrée.
     # IA_FOURNISSEUR : « aucun » (défaut) ou « simule » (réponses fictives, jamais en production).
     ia_fournisseur: str = os.getenv("IA_FOURNISSEUR", "aucun").strip().lower()

@@ -29,10 +29,13 @@ from app.models import (
     ConsentementRGPD,
     DemandeDroitRGPD,
     EvenementAudit,
+    Facture,
     Groupe,
     JetonReinitialisation,
     LienParentEnfant,
+    MoyenPaiement,
     Orientation,
+    Paiement,
     Parcours,
     RattachementTuteurApprenant,
     SessionUtilisateur,
@@ -124,6 +127,7 @@ def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, An
         return [_ligne(o, exclues) for o in session.scalars(select(modele).where(*conditions))]
 
     profil = session.get(PROFIL_PAR_ROLE[utilisateur.role.value], uid)
+    souscrits = select(Abonnement.id_abonnement).where(Abonnement.id_souscripteur == uid)
     export = {
         "genere_le": maintenant(),
         "compte": _ligne(utilisateur, frozenset({"mot_de_passe_hash"})),
@@ -164,6 +168,15 @@ def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, An
             or_(Abonnement.id_souscripteur == uid, Abonnement.id_beneficiaire == uid),
         ),
         "acceptations_cgv": lignes(AcceptationCGV, AcceptationCGV.id_utilisateur == uid),
+        # Sprint 14 : cartes (sans le jeton du prestataire), paiements et factures des
+        # abonnements souscrits.
+        "moyens_paiement": lignes(
+            MoyenPaiement,
+            MoyenPaiement.id_utilisateur == uid,
+            exclues=frozenset({"jeton_prestataire"}),
+        ),
+        "paiements": lignes(Paiement, Paiement.id_abonnement.in_(souscrits)),
+        "factures": lignes(Facture, Facture.id_abonnement.in_(souscrits)),
         "orientations": lignes(
             Orientation, or_(Orientation.id_tuteur == uid, Orientation.id_apprenant == uid)
         ),
@@ -211,6 +224,19 @@ def anonymiser(session: Session, utilisateur: Utilisateur) -> None:
         delete(Orientation).where(
             or_(Orientation.id_tuteur == uid, Orientation.id_apprenant == uid)
         )
+    )
+    # Sprint 14 (ADR-23) : plus aucun débit après l'effacement. Les cartes sont désactivées,
+    # les abonnements souscrits ne se renouvellent plus ; paiements et factures restent
+    # (obligation de conservation comptable de 10 ans).
+    session.execute(
+        update(MoyenPaiement)
+        .where(MoyenPaiement.id_utilisateur == uid, MoyenPaiement.actif.is_(True))
+        .values(actif=False, date_desactivation=maintenant())
+    )
+    session.execute(
+        update(Abonnement)
+        .where(Abonnement.id_souscripteur == uid)
+        .values(renouvellement_auto=False)
     )
     session.execute(delete(SessionUtilisateur).where(SessionUtilisateur.id_utilisateur == uid))
     session.execute(
