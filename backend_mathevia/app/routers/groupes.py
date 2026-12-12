@@ -36,6 +36,7 @@ from app.schemas.groupes import (
     SuiviGroupe,
 )
 from app.services import groupes as service
+from app.services import places
 from app.services.conception import ErreurConception
 
 routeur = APIRouter(prefix="/groupes", tags=["groupes"])
@@ -74,6 +75,7 @@ def resume(session: Session, groupe: Groupe) -> GroupeResume:
         date_creation=groupe.date_creation,
         nombre_apprenants=compter(AppartenanceGroupe),
         nombre_affectations=compter(Affectation),
+        rattache_abonnement=groupe.id_abonnement is not None,
     )
 
 
@@ -155,7 +157,9 @@ def lire(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> GroupeDetail:
 
 @routeur.delete("/{id_groupe}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer")
 def supprimer(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> Response:
-    session.delete(mon_groupe(session, id_groupe, moi))
+    groupe = mon_groupe(session, id_groupe, moi)
+    places.detacher_groupe(session, groupe)  # Sprint 15 : les places du groupe sont libérées
+    session.delete(groupe)
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -174,7 +178,8 @@ def ajouter(
     409 : compte non activé ou déjà membre."""
     groupe = mon_groupe(session, id_groupe, moi)
     try:
-        service.ajouter_apprenant(session, groupe, donnees.email)
+        apprenant = service.ajouter_apprenant(session, groupe, donnees.email)
+        places.apres_ajout_membre(session, groupe, apprenant)  # groupe rattaché (C24)
     except ErreurConception as erreur:
         session.rollback()
         raise http(erreur) from None
@@ -195,6 +200,7 @@ def retirer(id_groupe: UUID, id_apprenant: UUID, moi: Enseignant, session: Sessi
             status_code=status.HTTP_404_NOT_FOUND, detail="Cet apprenant n'est pas dans le groupe."
         )
     session.delete(appartenance)
+    places.apres_retrait_membre(session, groupe, id_apprenant)
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

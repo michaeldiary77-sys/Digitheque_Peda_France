@@ -118,6 +118,7 @@ def vue_abonnement(session: Session, abonnement: Abonnement) -> AbonnementVue:
         date_fin_grace=abonnement.date_fin_grace,
         date_fin=abonnement.date_fin,
         renouvellement_auto=abonnement.renouvellement_auto,
+        id_offre_suivante=abonnement.id_offre_suivante,
     )
 
 

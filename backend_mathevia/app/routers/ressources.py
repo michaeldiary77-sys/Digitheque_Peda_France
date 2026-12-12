@@ -45,7 +45,13 @@ from app.schemas.ressources import (
     RessourceResume,
     TypeRaisonnementVue,
 )
-from app.services.acces import Mention, mention, verifier_droits_acces
+from app.services.acces import (
+    EtatAbonnement,
+    Mention,
+    etat_abonnement,
+    mention,
+    verifier_droits_acces,
+)
 from app.services.catalogue import Filtres, rechercher, ressource_publiee
 
 routeur = APIRouter(tags=["référentiel et catalogue"])
@@ -103,7 +109,11 @@ def lire_referentiel(session: SessionBD) -> Referentiel:
 # ---- catalogue
 
 
-def resume(ressource: Ressource, utilisateur: Utilisateur | None) -> dict:
+def resume(
+    ressource: Ressource,
+    utilisateur: Utilisateur | None,
+    abonnement: EtatAbonnement = EtatAbonnement.AUCUN,
+) -> dict:
     return {
         "id_ressource": ressource.id_ressource,
         "type_ressource": ressource.type_ressource,
@@ -115,7 +125,7 @@ def resume(ressource: Ressource, utilisateur: Utilisateur | None) -> dict:
         "notions": [CodeLibelle.model_validate(n) for n in ressource.notions],
         "acces": ressource.acces,
         "mention": mention(ressource.acces),
-        "accessible": verifier_droits_acces(ressource.acces, utilisateur).autorise,
+        "accessible": verifier_droits_acces(ressource.acces, utilisateur, abonnement).autorise,
         "date_publication": ressource.date_publication,
     }
 
@@ -141,9 +151,10 @@ def lister_ressources(
     """Visiteur : ressources `PUBLIC` seulement. Sans résultat : liste vide et message."""
     filtres = Filtres(q, type_ressource, niveau, cycle, notion, discipline, mention_acces)
     total, ressources = rechercher(session, filtres, utilisateur is None, limite, decalage)
+    abonnement = etat_abonnement(session, utilisateur)
     return PageRessources(
         total=total,
-        ressources=[RessourceResume(**resume(r, utilisateur)) for r in ressources],
+        ressources=[RessourceResume(**resume(r, utilisateur, abonnement)) for r in ressources],
         message=AUCUN_RESULTAT if total == 0 else None,
     )
 
@@ -192,7 +203,8 @@ def consulter_ressource(
     ressource = ressource_publiee(session, id_ressource)
     if ressource is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=INTROUVABLE)
-    decision = verifier_droits_acces(ressource.acces, utilisateur)
+    abonnement = etat_abonnement(session, utilisateur)
+    decision = verifier_droits_acces(ressource.acces, utilisateur, abonnement)
     if not decision.autorise:
         raise HTTPException(
             status_code=decision.statut_http,
@@ -202,7 +214,7 @@ def consulter_ressource(
     if not ressource.indexable:
         reponse.headers["X-Robots-Tag"] = "noindex"
     return RessourceDetail(
-        **resume(ressource, utilisateur),
+        **resume(ressource, utilisateur, abonnement),
         indexable=ressource.indexable,
         licence=ressource.licence,
         source=ressource.source,

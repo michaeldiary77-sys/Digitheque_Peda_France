@@ -297,3 +297,18 @@ ENUM : `type_moyen_paiement` (`CARTE`), `motif_paiement` (`PREMIERE_PERIODE`, `R
 | `facture` (16) | `id_facture`, `numero` (`F-AAAA-NNNNNN`), `annee`, `rang`, `id_paiement`, `id_abonnement`, `date_emission`, `emetteur`, `client`, `designation`, `quantite`, `montant_ht_centimes`, `taux_tva`, `montant_tva_centimes`, `montant_ttc_centimes`, `mentions` | `uq_facture_numero`, `uq_facture_annee_rang` (sans trou), `uq_facture_id_paiement`, `ck_facture_montants` (HT + TVA = TTC) ; **déclencheur `facture_immuable`** (ni UPDATE ni DELETE) ; RESTRICT |
 
 Colonnes ajoutées à `abonnement` (18 au total) : `fin_periode`, `date_fin_grace`, `renouvellement_auto` (défaut vrai), `id_moyen_paiement` (RESTRICT) ; contraintes `ck_abonnement_actif_avec_periode` et `ck_abonnement_grace_si_actif`.
+
+## Annexe K — Sprint 15 : remboursements, avoirs, litiges, places par groupe (migration `0017`, ADR-24, conditionnel)
+
+ENUM : `motif_remboursement` (`RETRACTATION`, `GESTE_COMMERCIAL`, `ERREUR`, `LITIGE`), `statut_remboursement` (`EN_COURS`, `REUSSI`, `REFUSE`, `NON_ABOUTI`), `statut_litige` (`OUVERT`, `GAGNE`, `PERDU`).
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `remboursement` (12) | `id_remboursement`, `id_paiement`, `reference`, `reference_prestataire`, `motif`, `statut` (défaut `EN_COURS`), `montant_centimes`, `code_refus`, `commentaire`, `id_auteur`, `date_creation`, `date_reglement` | `uq_remboursement_reference`, `uq_remboursement_reference_prestataire`, `uq_remboursement_un_en_cours` (unique partiel), `ck_remboursement_reglement`, `ck_remboursement_refus_motive` ; paiement RESTRICT, auteur SET NULL. Total ≤ montant payé (vérifié sous verrou) |
+| `avoir` (15) | `id_avoir`, `numero` (`A-AAAA-NNNNNN`), `annee`, `rang`, `id_facture`, `id_remboursement`, `date_emission`, `emetteur`, `client`, `designation`, `montant_ht_centimes`, `taux_tva`, `montant_tva_centimes`, `montant_ttc_centimes`, `mentions` | `uq_avoir_numero`, `uq_avoir_annee_rang`, `uq_avoir_id_remboursement`, `ck_avoir_montants` ; **déclencheur `avoir_immuable`** ; la facture d'origine n'est jamais modifiée |
+| `litige` (9) | `id_litige`, `id_paiement`, `reference_prestataire`, `motif`, `montant_centimes`, `statut` (défaut `OUVERT`), `id_auteur`, `date_ouverture`, `date_cloture` | `uq_litige_reference_prestataire`, `ck_litige_cloture_datee` ; paiement RESTRICT |
+
+Colonnes ajoutées :
+- `abonnement.id_offre_suivante` (changement d'offre à l'échéance, RESTRICT) ;
+- `place.id_groupe` (SET NULL, avec `ck_place_groupe_attribuee`) ;
+- `groupe.id_abonnement` (SET NULL : groupe rattaché à l'abonnement d'un établissement, C24).

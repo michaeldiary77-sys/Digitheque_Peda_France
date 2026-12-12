@@ -47,7 +47,7 @@ from app.schemas.quiz import (
 )
 from app.schemas.ressources import NiveauVue
 from app.services import quiz as service
-from app.services.acces import mention, verifier_droits_acces
+from app.services.acces import etat_abonnement, mention, verifier_droits_acces
 from app.services.conception import ErreurConception
 
 routeur = APIRouter(prefix="/quiz", tags=["quiz"])
@@ -60,7 +60,7 @@ def accessible(session: Session, id_ressource: UUID, moi: Utilisateur) -> Ressou
     ressource = service.quiz_publie(session, id_ressource)
     if ressource is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=INTROUVABLE)
-    decision = verifier_droits_acces(ressource.acces, moi)
+    decision = verifier_droits_acces(ressource.acces, moi, etat_abonnement(session, moi))
     if not decision.autorise:
         raise HTTPException(
             status_code=decision.statut_http,
@@ -138,6 +138,7 @@ def lister(moi: Apprenant, session: SessionBD) -> list[QuizDisponible]:
         )
         .order_by(Ressource.titre)
     )
+    abonnement = etat_abonnement(session, moi)
     resultat = []
     for ressource in ressources:
         nombre = len(service.questions(session, ressource))
@@ -152,7 +153,7 @@ def lister(moi: Apprenant, session: SessionBD) -> list[QuizDisponible]:
                 nombre_questions=nombre,
                 duree_minutes=detail.duree_minutes if detail else None,
                 mention=mention(ressource.acces),
-                accessible=verifier_droits_acces(ressource.acces, moi).autorise,
+                accessible=verifier_droits_acces(ressource.acces, moi, abonnement).autorise,
             )
         )
     return resultat

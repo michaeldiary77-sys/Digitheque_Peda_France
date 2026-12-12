@@ -62,6 +62,8 @@ class GroupeResume(BaseModel):
     date_creation: datetime
     nombre_apprenants: int
     nombre_affectations: int
+    # Sprint 15 (C24) : rattaché à l'abonnement d'un établissement (places pour ses membres).
+    rattache_abonnement: bool = False
 
 
 class MembreVue(BaseModel):
