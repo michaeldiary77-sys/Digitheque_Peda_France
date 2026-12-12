@@ -274,3 +274,26 @@ class StatutPaiement(str, Enum):
     REUSSI = "REUSSI"
     REFUSE = "REFUSE"
     NON_ABOUTI = "NON_ABOUTI"  # le prestataire confirme n'avoir rien débité
+
+
+# ---- Gestion des abonnements (Sprint 15, ADR-24, conditionnel)
+
+
+class MotifRemboursement(str, Enum):
+    RETRACTATION = "RETRACTATION"  # demandée par l'abonné dans le délai légal
+    GESTE_COMMERCIAL = "GESTE_COMMERCIAL"
+    ERREUR = "ERREUR"
+    LITIGE = "LITIGE"  # contestation perdue auprès de la banque
+
+
+class StatutRemboursement(str, Enum):
+    EN_COURS = "EN_COURS"
+    REUSSI = "REUSSI"
+    REFUSE = "REFUSE"
+    NON_ABOUTI = "NON_ABOUTI"
+
+
+class StatutLitige(str, Enum):
+    OUVERT = "OUVERT"
+    GAGNE = "GAGNE"
+    PERDU = "PERDU"

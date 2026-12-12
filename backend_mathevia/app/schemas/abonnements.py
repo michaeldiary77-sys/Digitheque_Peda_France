@@ -148,3 +148,5 @@ class AbonnementVue(BaseModel):
     date_fin_grace: datetime | None = None
     date_fin: datetime | None = None
     renouvellement_auto: bool = True
+    # Sprint 15 : offre appliquée à la prochaine échéance.
+    id_offre_suivante: UUID | None = None

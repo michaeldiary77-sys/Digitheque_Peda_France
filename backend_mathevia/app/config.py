@@ -69,6 +69,8 @@ class Parametres:
     paiement_prestataire: str = os.getenv("PAIEMENT_PRESTATAIRE", "aucun").strip().lower()
     # Après un renouvellement échoué, l'accès reste ouvert pendant ce délai (provisoire).
     delai_grace_jours: int = int(os.getenv("DELAI_GRACE_JOURS", "7"))
+    # Sprint 15 (ADR-24) : rétractation d'un particulier, remboursée en entier (provisoire, H24).
+    delai_retractation_jours: int = int(os.getenv("DELAI_RETRACTATION_JOURS", "14"))
     # Mentions de l'émetteur sur les factures (à fixer en atelier T-S14-01).
     facture_raison_sociale: str = os.getenv("FACTURE_RAISON_SOCIALE") or "AutoPed (à compléter)"
     facture_adresse: str = os.getenv("FACTURE_ADRESSE") or "Adresse à compléter"

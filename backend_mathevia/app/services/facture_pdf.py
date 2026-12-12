@@ -10,7 +10,7 @@ from __future__ import annotations
 import textwrap
 from zoneinfo import ZoneInfo
 
-from app.models import Facture
+from app.models import Avoir, Facture
 from app.services.abonnements import euros
 
 PARIS = ZoneInfo("Europe/Paris")
@@ -49,9 +49,9 @@ class Page:
                 self.ligne(morceau, **options)
 
 
-def contenu(facture: Facture) -> bytes:
+def contenu(facture: Facture | Avoir, titre: str = "FACTURE") -> bytes:
     page = Page()
-    page.ligne(f"FACTURE {facture.numero}", taille=16, gras=True)
+    page.ligne(f"{titre} {facture.numero}", taille=16, gras=True)
     page.ligne(f"Date d'émission : {facture.date_emission.astimezone(PARIS):%d/%m/%Y}")
     page.ligne()
     haut = page.y
@@ -66,7 +66,8 @@ def contenu(facture: Facture) -> bytes:
     page.ligne()
     page.ligne("Désignation", gras=True)
     page.bloc(facture.designation)
-    page.ligne(f"Quantité : {facture.quantite}")
+    if getattr(facture, "quantite", None) is not None:
+        page.ligne(f"Quantité : {facture.quantite}")
     page.ligne()
     for libelle, montant, gras in (
         ("Total hors taxes", facture.montant_ht_centimes, False),
@@ -80,8 +81,9 @@ def contenu(facture: Facture) -> bytes:
     return b"\n".join(page.flux)
 
 
-def pdf_facture(facture: Facture) -> bytes:
-    flux = contenu(facture)
+def pdf_facture(facture: Facture | Avoir, titre: str = "FACTURE") -> bytes:
+    """Aussi pour les avoirs (Sprint 15) : `pdf_facture(avoir, "AVOIR")`."""
+    flux = contenu(facture, titre)
     objets = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -90,7 +92,7 @@ def pdf_facture(facture: Facture) -> bytes:
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
         b"<< /Length %d >>\nstream\n%s\nendstream" % (len(flux), flux),
-        b"<< /Title %s /Producer (AutoPed) >>" % _chaine(f"Facture {facture.numero}"),
+        b"<< /Title %s /Producer (AutoPed) >>" % _chaine(f"{titre.capitalize()} {facture.numero}"),
     ]
     sortie = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
     positions = []

@@ -11,7 +11,7 @@
   `date_fin_grace` (délai de grâce après un échec de renouvellement, statut ACTIF
   seulement), `renouvellement_auto` et le moyen de paiement des renouvellements.
 - `place` : les places de l'abonnement (1 pour un particulier, attribuée au bénéficiaire ;
-  N pour un établissement, attribuées au Sprint 15).
+  N pour un établissement, attribuées une à une ou par groupe, Sprint 15, C24).
 """
 
 from __future__ import annotations
@@ -139,6 +139,12 @@ class Abonnement(Base):
         ),
         CheckConstraint("date_fin_grace IS NULL OR statut = 'ACTIF'", name="grace_si_actif"),
         ForeignKeyConstraint(
+            ["id_offre_suivante"],
+            ["offre.id_offre"],
+            name="fk_abonnement_offre_suivante",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
             ["id_moyen_paiement"],
             ["moyen_paiement.id_moyen_paiement"],
             name="fk_abonnement_moyen_paiement",
@@ -212,6 +218,8 @@ class Abonnement(Base):
     id_moyen_paiement: Mapped[PyUUID | None] = mapped_column(
         PGUUID(as_uuid=True), nullable=True, index=True
     )
+    # Sprint 15 (ADR-24) : offre qui remplacera l'actuelle à la prochaine échéance.
+    id_offre_suivante: Mapped[PyUUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
 
 
 class AcceptationCGV(Base):
@@ -263,6 +271,10 @@ class Place(Base):
             name="fk_place_utilisateur",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["id_groupe"], ["groupe.id_groupe"], name="fk_place_groupe", ondelete="SET NULL"
+        ),
+        CheckConstraint("id_groupe IS NULL OR id_utilisateur IS NOT NULL", name="groupe_attribuee"),
         UniqueConstraint("id_abonnement", "numero", name="uq_place_abonnement_numero"),
         UniqueConstraint("id_abonnement", "id_utilisateur", name="uq_place_abonnement_utilisateur"),
     )
@@ -273,4 +285,8 @@ class Place(Base):
     id_utilisateur: Mapped[PyUUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
     date_attribution: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
+    )
+    # Sprint 15 (C24) : place attribuée par le rattachement d'un groupe.
+    id_groupe: Mapped[PyUUID | None] = mapped_column(
+        PGUUID(as_uuid=True), nullable=True, index=True
     )

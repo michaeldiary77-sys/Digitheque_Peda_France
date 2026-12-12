@@ -9,7 +9,8 @@ Transitions de l'abonnement (`TRANSITIONS`, fonction pure `etat_suivant`) :
 | SUSPENDU   | ACTIF  | SUSPENDU                | —            | RESILIE             |
 
 EN_ATTENTE : EN_ATTENTE_PAIEMENT, qui devient ANNULE par annulation. RESILIE et ANNULE
-sont terminaux.
+sont terminaux. Sprint 15 (ADR-24) : SUSPENDU → RESILIE par résiliation, ACTIF → RESILIE par
+rétractation, ACTIF → SUSPENDU par litige perdu.
 
 Pas de double débit (T-S14-05) :
 1. le paiement est enregistré EN_COURS **et validé en base** avant d'appeler le prestataire,
@@ -73,6 +74,10 @@ class Evenement(StrEnum):
     FIN_DE_GRACE = "FIN_DE_GRACE"
     ECHEANCE_SANS_RENOUVELLEMENT = "ECHEANCE_SANS_RENOUVELLEMENT"
     ANNULATION = "ANNULATION"
+    # Sprint 15 (ADR-24)
+    RESILIATION = "RESILIATION"  # demandée alors que l'abonnement est suspendu : immédiate
+    RETRACTATION = "RETRACTATION"  # remboursement intégral dans le délai légal
+    LITIGE_PERDU = "LITIGE_PERDU"  # la banque a rendu l'argent de la période en cours
 
 
 _E, _A, _S = (
@@ -91,6 +96,9 @@ TRANSITIONS: dict[tuple[StatutAbonnement, Evenement], StatutAbonnement] = {
     (_S, Evenement.PAIEMENT_REUSSI): _A,
     (_S, Evenement.PAIEMENT_ECHOUE): _S,
     (_S, Evenement.ECHEANCE_SANS_RENOUVELLEMENT): StatutAbonnement.RESILIE,
+    (_S, Evenement.RESILIATION): StatutAbonnement.RESILIE,
+    (_A, Evenement.RETRACTATION): StatutAbonnement.RESILIE,
+    (_A, Evenement.LITIGE_PERDU): _S,
 }
 
 
@@ -424,6 +432,9 @@ def echeance(
             None,
         )
         return "suspendus"
+    from app.services.gestion_abonnements import appliquer_changement_offre
+
+    appliquer_changement_offre(session, abonnement)  # Sprint 15 : effet à l'échéance
     moyen = (
         session.get(MoyenPaiement, abonnement.id_moyen_paiement)
         if abonnement.id_moyen_paiement

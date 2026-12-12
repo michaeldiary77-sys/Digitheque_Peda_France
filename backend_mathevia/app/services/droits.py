@@ -25,6 +25,7 @@ from app.models import (
     Abonnement,
     AcceptationCGV,
     AppartenanceGroupe,
+    Avoir,
     ConsentementParental,
     ConsentementRGPD,
     DemandeDroitRGPD,
@@ -37,7 +38,9 @@ from app.models import (
     Orientation,
     Paiement,
     Parcours,
+    Place,
     RattachementTuteurApprenant,
+    Remboursement,
     SessionUtilisateur,
     StatutCompte,
     StatutDemandeRGPD,
@@ -177,6 +180,20 @@ def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, An
         ),
         "paiements": lignes(Paiement, Paiement.id_abonnement.in_(souscrits)),
         "factures": lignes(Facture, Facture.id_abonnement.in_(souscrits)),
+        # Sprint 15 : remboursements et avoirs des abonnements souscrits, places tenues.
+        "remboursements": lignes(
+            Remboursement,
+            Remboursement.id_paiement.in_(
+                select(Paiement.id_paiement).where(Paiement.id_abonnement.in_(souscrits))
+            ),
+        ),
+        "avoirs": lignes(
+            Avoir,
+            Avoir.id_facture.in_(
+                select(Facture.id_facture).where(Facture.id_abonnement.in_(souscrits))
+            ),
+        ),
+        "places": lignes(Place, Place.id_utilisateur == uid),
         "orientations": lignes(
             Orientation, or_(Orientation.id_tuteur == uid, Orientation.id_apprenant == uid)
         ),
@@ -237,6 +254,12 @@ def anonymiser(session: Session, utilisateur: Utilisateur) -> None:
         update(Abonnement)
         .where(Abonnement.id_souscripteur == uid)
         .values(renouvellement_auto=False)
+    )
+    # Sprint 15 : les places tenues sont libérées.
+    session.execute(
+        update(Place)
+        .where(Place.id_utilisateur == uid)
+        .values(id_utilisateur=None, date_attribution=None, id_groupe=None)
     )
     session.execute(delete(SessionUtilisateur).where(SessionUtilisateur.id_utilisateur == uid))
     session.execute(

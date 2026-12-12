@@ -45,6 +45,12 @@ class Groupe(Base):
             ["niveau"], ["niveau.code"], name="fk_groupe_niveau", ondelete="RESTRICT"
         ),
         UniqueConstraint("id_enseignant", "nom", name="uq_groupe_enseignant_nom"),
+        ForeignKeyConstraint(
+            ["id_abonnement"],
+            ["abonnement.id_abonnement"],
+            name="fk_groupe_abonnement",
+            ondelete="SET NULL",
+        ),
     )
 
     id_groupe: Mapped[PyUUID] = mapped_column(
@@ -55,6 +61,11 @@ class Groupe(Base):
     niveau: Mapped[NiveauScolaire | None] = mapped_column(NIVEAU, nullable=True)
     date_creation: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    # Sprint 15 (C24) : groupe rattaché à l'abonnement d'un établissement ; ses membres
+    # reçoivent une place tant qu'il en reste.
+    id_abonnement: Mapped[PyUUID | None] = mapped_column(
+        PGUUID(as_uuid=True), nullable=True, index=True
     )
 
 

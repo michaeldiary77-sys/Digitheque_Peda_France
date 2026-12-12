@@ -13,6 +13,8 @@ Règles de l'interface :
 - `consulter` dit ce que le prestataire sait d'une référence (None : jamais reçue). C'est
   ainsi qu'on lève le doute après une réponse perdue ;
 - un prestataire injoignable lève `PrestataireInjoignable` : rien n'est supposé débité.
+- Sprint 15 : `rembourser` rend tout ou partie d'un débit réussi, idempotent par référence
+  lui aussi ; `consulter` répond aussi pour les références de remboursement.
 """
 
 from __future__ import annotations
@@ -66,6 +68,10 @@ class PrestatairePaiement(Protocol):
 
     def consulter(self, reference: str) -> ResultatDebit | None: ...
 
+    def rembourser(
+        self, reference: str, reference_debit: str, montant_centimes: int
+    ) -> ResultatDebit: ...
+
 
 class PrestataireAucun:
     """Défaut : aucun paiement possible, avec un message clair (503)."""
@@ -79,6 +85,11 @@ class PrestataireAucun:
         raise PaiementIndisponible
 
     def consulter(self, reference: str) -> ResultatDebit | None:
+        raise PaiementIndisponible
+
+    def rembourser(
+        self, reference: str, reference_debit: str, montant_centimes: int
+    ) -> ResultatDebit:
         raise PaiementIndisponible
 
 
@@ -103,6 +114,8 @@ class SimulateurHorsLigne:
         self.panne = False
         self.registre: dict[str, ResultatDebit] = {}
         self.debits: dict[str, int] = {}  # jeton → nombre de débits réellement effectués
+        self.montants: dict[str, int] = {}  # référence prestataire du débit → montant débité
+        self.rembourse: dict[str, int] = {}  # référence prestataire du débit → total rendu
 
     def _joignable(self) -> None:
         if self.panne:
@@ -134,6 +147,7 @@ class SimulateurHorsLigne:
         else:
             resultat = ResultatDebit(StatutDebit.REUSSI, f"sim-{reference}")
             self.debits[jeton] = self.debits.get(jeton, 0) + 1
+            self.montants[resultat.reference_prestataire] = montant_centimes
         self.registre[reference] = resultat
         if comportement == "perdu":
             raise PrestataireInjoignable  # débité, mais la réponse n'arrive pas
@@ -142,6 +156,23 @@ class SimulateurHorsLigne:
     def consulter(self, reference: str) -> ResultatDebit | None:
         self._joignable()
         return self.registre.get(reference)
+
+    def rembourser(
+        self, reference: str, reference_debit: str, montant_centimes: int
+    ) -> ResultatDebit:
+        self._joignable()
+        if reference in self.registre:  # idempotence : jamais deux remboursements
+            return self.registre[reference]
+        deja = self.rembourse.get(reference_debit, 0)
+        if reference_debit not in self.montants:
+            resultat = ResultatDebit(StatutDebit.REFUSE, f"simr-{reference}", "DEBIT_INCONNU")
+        elif deja + montant_centimes > self.montants[reference_debit]:
+            resultat = ResultatDebit(StatutDebit.REFUSE, f"simr-{reference}", "MONTANT_EXCESSIF")
+        else:
+            resultat = ResultatDebit(StatutDebit.REUSSI, f"simr-{reference}")
+            self.rembourse[reference_debit] = deja + montant_centimes
+        self.registre[reference] = resultat
+        return resultat
 
 
 # Une seule instance : le registre survit d'une requête à l'autre, comme chez un vrai
