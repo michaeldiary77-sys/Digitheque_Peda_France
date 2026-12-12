@@ -9,11 +9,11 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, HTTPException, Response, status
 from sqlalchemy.exc import IntegrityError
 
 from app.config import parametres
-from app.dependances import SessionBD
+from app.dependances import Courrier, SessionBD
 from app.models import RoleUtilisateur, StatutCompte, TypeEvenementAudit, Utilisateur
 from app.schemas.comptes import (
     Connexion,
@@ -35,15 +35,18 @@ from app.services.authentification import (
     verifier_identifiants,
 )
 from app.services.comptes import etat_du_compte, trouver_par_email
-from app.services.courriel import Courriel, EnvoiCourriel, envoi_courriel
+from app.services.consentements import enregistrer_decision_rgpd, enregistrer_refus_anonyme
+from app.services.courriel import Courriel
 
 routeur = APIRouter(prefix="/auth", tags=["authentification"])
 
 COMPTE_EXISTANT = "Un compte existe déjà avec cette adresse e-mail."
+ACCORD_RGPD_REQUIS = (
+    "Votre accord sur le traitement de vos données est nécessaire pour créer un compte. "
+    "Aucune donnée n'a été enregistrée."
+)
 IDENTIFIANTS_REFUSES = "E-mail ou mot de passe incorrect."
 LIEN_INVALIDE = "Ce lien n'est plus valable. Faites une nouvelle demande de réinitialisation."
-
-Courrier = Annotated[EnvoiCourriel, Depends(envoi_courriel)]
 
 
 def poser_cookie(reponse: Response, jeton: str) -> None:
@@ -66,13 +69,22 @@ def poser_cookie(reponse: Response, jeton: str) -> None:
     status_code=status.HTTP_201_CREATED,
     response_model=EtatCompte,
     summary="Créer un compte (5 champs, C63)",
-    responses={409: {"description": "Adresse e-mail déjà utilisée (H3)."}},
+    responses={
+        400: {"description": "Consentement RGPD refusé : refus anonyme, aucun compte (H27)."},
+        409: {"description": "Adresse e-mail déjà utilisée (H3)."},
+    },
 )
 def inscrire(donnees: Inscription, session: SessionBD) -> EtatCompte:
     """Crée le compte en EN_ATTENTE_ACTIVATION ; le profil du rôle reste à compléter (C64).
 
-    Le consentement RGPD (C1) sera branché avant la création au Sprint 4.
+    C1, DS_02 : sans accord RGPD, seul un refus anonyme et daté est enregistré. Avec accord,
+    le compte et l'acceptation datée sont enregistrés dans la même transaction.
     """
+    if not donnees.consentement_rgpd:
+        enregistrer_refus_anonyme(session)
+        session.commit()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=ACCORD_RGPD_REQUIS)
+
     if trouver_par_email(session, donnees.email) is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=COMPTE_EXISTANT)
 
@@ -85,6 +97,8 @@ def inscrire(donnees: Inscription, session: SessionBD) -> EtatCompte:
     )
     session.add(utilisateur)
     try:
+        session.flush()
+        enregistrer_decision_rgpd(session, utilisateur, True)
         session.commit()
     except IntegrityError as erreur:  # deux inscriptions simultanées avec le même e-mail
         session.rollback()

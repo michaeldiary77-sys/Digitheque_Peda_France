@@ -55,18 +55,28 @@ def verifier_identifiants(session: Session, email: str, mot_de_passe: str) -> Ut
     return utilisateur
 
 
+_MEME = object()  # l'auteur par défaut est le compte concerné
+
+
 def journaliser(
     session: Session,
     type_evenement: TypeEvenementAudit,
     action: str,
     utilisateur: Utilisateur | None = None,
     details: str | None = None,
+    *,
+    auteur: Utilisateur | None | object = _MEME,
 ) -> None:
-    """Ajoute un événement d'audit, sans mot de passe, jeton ni donnée superflue."""
+    """Ajoute un événement d'audit, sans mot de passe, jeton ni donnée superflue.
+
+    `auteur` : par défaut le compte concerné ; None quand l'action vient d'une personne sans
+    compte (parent qui répond par le lien e-mail, Sprint 4)."""
+    if auteur is _MEME:
+        auteur = utilisateur
     session.add(
         EvenementAudit(
             id_utilisateur=utilisateur.id_utilisateur if utilisateur else None,
-            id_utilisateur_auteur=utilisateur.id_utilisateur if utilisateur else None,
+            id_utilisateur_auteur=auteur.id_utilisateur if auteur else None,
             type_evenement=type_evenement,
             action=action,
             details=details,

@@ -3,6 +3,11 @@
 Sprint 3 (ADR-12) : l'utilisateur courant est lu dans le cookie de session HttpOnly posé
 par `POST /auth/connexion`. Absent, inconnu, fermé ou expiré => 401 ; compte suspendu ou
 rôle non autorisé => 403 (C2).
+
+Sprint 4 (ADR-13) : `UtilisateurConnecte` suffit pour lire son état et gérer ses
+consentements ; `UtilisateurCourant` exige en plus un consentement RGPD en vigueur (403 si
+retiré). `exiger_roles(..., actif=True)` réserve une route aux comptes ACTIF (accord
+parental obtenu pour les moins de 15 ans).
 """
 
 from __future__ import annotations
@@ -17,8 +22,11 @@ from app.config import parametres
 from app.db import obtenir_session
 from app.models import RoleUtilisateur, SessionUtilisateur, StatutCompte, Utilisateur
 from app.services.authentification import session_valide
+from app.services.consentements import consentement_rgpd_en_vigueur
+from app.services.courriel import EnvoiCourriel, envoi_courriel
 
 SessionBD = Annotated[Session, Depends(obtenir_session)]
+Courrier = Annotated[EnvoiCourriel, Depends(envoi_courriel)]
 
 NON_CONNECTE = HTTPException(
     status_code=status.HTTP_401_UNAUTHORIZED,
@@ -44,7 +52,7 @@ def session_courante(
 SessionCourante = Annotated[SessionUtilisateur, Depends(session_courante)]
 
 
-def utilisateur_courant(session: SessionBD, ouverte: SessionCourante) -> Utilisateur:
+def utilisateur_connecte(session: SessionBD, ouverte: SessionCourante) -> Utilisateur:
     utilisateur = session.get(Utilisateur, ouverte.id_utilisateur)
     if utilisateur is None:
         raise NON_CONNECTE
@@ -53,17 +61,39 @@ def utilisateur_courant(session: SessionBD, ouverte: SessionCourante) -> Utilisa
     return utilisateur
 
 
+UtilisateurConnecte = Annotated[Utilisateur, Depends(utilisateur_connecte)]
+
+
+def utilisateur_courant(session: SessionBD, utilisateur: UtilisateurConnecte) -> Utilisateur:
+    if not consentement_rgpd_en_vigueur(session, utilisateur):  # C1 : retrait => plus d'accès
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Consentement RGPD retiré : redonnez votre accord pour continuer.",
+        )
+    return utilisateur
+
+
 UtilisateurCourant = Annotated[Utilisateur, Depends(utilisateur_courant)]
 
 
-def exiger_roles(*roles: RoleUtilisateur) -> Callable[[Utilisateur], Utilisateur]:
-    """Réserve une route à certains rôles : `Depends(exiger_roles(RoleUtilisateur.X))`."""
+def exiger_roles(
+    *roles: RoleUtilisateur, actif: bool = False
+) -> Callable[[Utilisateur], Utilisateur]:
+    """Réserve une route à certains rôles : `Depends(exiger_roles(RoleUtilisateur.X))`.
+
+    `actif=True` exige en plus un compte ACTIF (profil complet, accord parental obtenu).
+    """
 
     def verifier(utilisateur: UtilisateurCourant) -> Utilisateur:
         if utilisateur.role not in roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Cette fonction n'est pas accessible avec votre rôle.",
+            )
+        if actif and utilisateur.statut_compte is not StatutCompte.ACTIF:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Votre compte n'est pas encore activé.",
             )
         return utilisateur
 

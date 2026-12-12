@@ -78,10 +78,12 @@ def test_apprenant_de_16_ans_active(nouveau_client):
 
 def test_apprenant_de_13_ans_reste_en_attente(nouveau_client):
     compte = creer_compte(nouveau_client)
-    etat = compte["http"].put("/profil/apprenant", json=profil_apprenant(13)).json()
+    profil = profil_apprenant(13, email_parent=nouvel_email("parent"))
+    etat = compte["http"].put("/profil/apprenant", json=profil).json()
     assert etat["profil_complet"] is True
     assert etat["statut_compte"] == "EN_ATTENTE_ACTIVATION"
     assert etat["consentement_parental_requis"] is True
+    assert etat["consentement_parental"] == "EN_ATTENTE"
 
 
 def test_apprenant_date_future_ou_age_hors_limites_422(nouveau_client):

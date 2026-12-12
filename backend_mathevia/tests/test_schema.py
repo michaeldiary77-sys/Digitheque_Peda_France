@@ -43,8 +43,8 @@ def test_dix_neuf_tables_existent(moteur):
 
 
 def test_colonnes_au_total():
-    # 46 colonnes du Sprint 1 + 77 colonnes de profil (annexe A).
-    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 123
+    # 46 colonnes du Sprint 1 + 77 colonnes de profil (annexe A) + 2 du Sprint 4 (0006).
+    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 125
 
 
 def test_modeles_conformes_aux_migrations(moteur):
@@ -68,4 +68,4 @@ def test_aucune_colonne_de_secret_en_clair():
 
 def test_une_seule_tete_alembic():
     tetes = ScriptDirectory.from_config(config_alembic()).get_heads()
-    assert tetes == ["0005_profils"]
+    assert tetes == ["0006_consentements_parcours"]

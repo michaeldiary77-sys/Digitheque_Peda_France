@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
-from app.dependances import SessionBD, UtilisateurCourant, exiger_roles
+from app.dependances import Courrier, SessionBD, UtilisateurConnecte, exiger_roles
 from app.models import (
     LienParentEnfant,
     ProfilApprenant,
@@ -22,8 +22,10 @@ from app.models import (
     ProfilTuteur,
     RattachementTuteurApprenant,
     RoleUtilisateur,
+    StatutConsentementParental,
     Utilisateur,
 )
+from app.routers.consentements import preparer_demande_parentale
 from app.schemas.comptes import (
     EtatCompte,
     ProfilApprenantFormulaire,
@@ -35,9 +37,15 @@ from app.services.comptes import (
     AGE_MAXIMUM,
     AGE_MINIMUM,
     calculer_age,
+    consentement_parental_requis,
     etat_du_compte,
     statut_apres_profil,
     trouver_par_email,
+)
+from app.services.consentements import (
+    courriel_au_parent,
+    demande_parentale_courante,
+    lien_en_cours,
 )
 
 routeur = APIRouter(prefix="/profil", tags=["profil"])
@@ -71,28 +79,48 @@ def apprenants_existants(
 
 def enregistrer(session: Session, utilisateur: Utilisateur, profil: object) -> EtatCompte:
     session.merge(profil)  # première saisie ou mise à jour du profil
-    utilisateur.statut_compte = statut_apres_profil(utilisateur)
+    session.flush()
+    utilisateur.statut_compte = statut_apres_profil(session, utilisateur)
     session.commit()
     session.refresh(utilisateur)
     return etat_du_compte(session, utilisateur)
 
 
 @routeur.get("", response_model=EtatCompte, summary="État du compte et du profil (C66)")
-def lire_etat(utilisateur: UtilisateurCourant, session: SessionBD) -> EtatCompte:
+def lire_etat(utilisateur: UtilisateurConnecte, session: SessionBD) -> EtatCompte:
+    """Accessible même après un retrait du consentement RGPD, pour connaître l'étape."""
     return etat_du_compte(session, utilisateur)
 
 
 @routeur.put("/apprenant", response_model=EtatCompte, summary="Profil Apprenant")
 def completer_apprenant(
-    donnees: ProfilApprenantFormulaire, utilisateur: Apprenant, session: SessionBD
+    donnees: ProfilApprenantFormulaire,
+    utilisateur: Apprenant,
+    session: SessionBD,
+    courrier: Courrier,
 ) -> EtatCompte:
+    """S4-4 : avant 15 ans, l'adresse d'un parent est demandée et le lien d'accord lui est
+    envoyé ; le compte reste EN_ATTENTE_ACTIVATION jusqu'à sa réponse (C8, DS_03)."""
     if donnees.date_naissance > date.today():
         raise erreur_champ("La date de naissance ne peut pas être dans le futur.")
     if not AGE_MINIMUM <= calculer_age(donnees.date_naissance) <= AGE_MAXIMUM:
         raise erreur_champ(f"L'âge doit être compris entre {AGE_MINIMUM} et {AGE_MAXIMUM} ans.")
 
+    jeton = None
+    actuelle = demande_parentale_courante(session, utilisateur)
+    deja_accorde = actuelle is not None and actuelle.statut is StatutConsentementParental.CONFIRME
+    if consentement_parental_requis(donnees.date_naissance) and not deja_accorde:
+        if donnees.email_parent is not None:
+            if not lien_en_cours(actuelle, donnees.email_parent):  # pas de renvoi inutile
+                jeton = preparer_demande_parentale(session, utilisateur, donnees.email_parent)
+        elif not lien_en_cours(actuelle):
+            raise erreur_champ(
+                "Vous avez moins de 15 ans : indiquez l'adresse e-mail d'un parent ou "
+                "responsable légal pour qu'il donne son accord."
+            )
+
     utilisateur.date_naissance = donnees.date_naissance  # C64 : colonne réservée à l'apprenant
-    return enregistrer(
+    etat = enregistrer(
         session,
         utilisateur,
         ProfilApprenant(
@@ -103,6 +131,9 @@ def completer_apprenant(
             notions_a_renforcer=donnees.notions_a_renforcer or None,
         ),
     )
+    if jeton is not None:
+        courrier.envoyer(courriel_au_parent(utilisateur, donnees.email_parent, jeton))
+    return etat
 
 
 @routeur.put("/parent", response_model=EtatCompte, summary="Profil Parent et enfants rattachés")
