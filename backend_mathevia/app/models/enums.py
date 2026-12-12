@@ -51,6 +51,7 @@ class TypeEvenementAudit(str, Enum):
     RESILIATION = "RESILIATION"
     REMBOURSEMENT = "REMBOURSEMENT"
     CONNEXION_ECHOUEE = "CONNEXION_ECHOUEE"
+    CONTENU = "CONTENU"  # Sprint 8 : relecture, droits d'auteur, publication
 
 
 # ---- Profils par rôle (Sprint 2, annexe A du livrable 1). Listes provisoires (Q-22, H14).
@@ -161,10 +162,12 @@ class NiveauAcces(str, Enum):
 
 
 class StatutRessource(str, Enum):
-    """Proposition : la machine à états (C31) est confirmée au Sprint 8."""
+    """Cycle C31 (Sprint 8, ADR-17) : BROUILLON → COMPILE → EN_ATTENTE_RELECTURE →
+    VALIDE | REFUSE → PUBLIE. Transitions : `app/services/cycle_ressource.py`."""
 
     BROUILLON = "BROUILLON"
-    EN_RELECTURE = "EN_RELECTURE"
+    COMPILE = "COMPILE"
+    EN_ATTENTE_RELECTURE = "EN_ATTENTE_RELECTURE"
     VALIDE = "VALIDE"
     REFUSE = "REFUSE"
     PUBLIE = "PUBLIE"
@@ -175,3 +178,18 @@ class StatutCompilation(str, Enum):
 
     COMPILE = "COMPILE"
     ERREUR = "ERREUR"
+
+
+class DecisionRelecture(str, Enum):
+    """Sprint 8 (C29) : un refus porte toujours un motif."""
+
+    VALIDE = "VALIDE"
+    REFUSE = "REFUSE"
+
+
+class NatureDroits(str, Enum):
+    """Sprint 8 (T-S8-07) : fondement de la diffusion, vérifié par un administrateur."""
+
+    CREATION_ORIGINALE = "CREATION_ORIGINALE"
+    CESSION_DROITS = "CESSION_DROITS"
+    LICENCE_LIBRE = "LICENCE_LIBRE"

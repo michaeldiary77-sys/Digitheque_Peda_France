@@ -9,7 +9,13 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from app.models import NiveauAcces, NiveauScolaire, StatutCompilation, StatutRessource
+from app.models import (
+    DecisionRelecture,
+    NiveauAcces,
+    NiveauScolaire,
+    StatutCompilation,
+    StatutRessource,
+)
 from app.schemas.ressources import CodeLibelle, DetailFicheMethode, NiveauVue
 
 LICENCE_PAR_DEFAUT = "CC BY-SA 4.0 — contenu original"
@@ -65,6 +71,7 @@ class CompilationVue(BaseModel):
     """Le journal brut de TeX n'est pas renvoyé : seules les erreurs utiles (ADR-16)."""
 
     id_compilation: UUID
+    statut_ressource: StatutRessource | None = None  # après la compilation (C31, S8)
     numero_version: int
     statut: StatutCompilation
     date_compilation: datetime
@@ -95,6 +102,16 @@ class BrouillonResume(BaseModel):
     date_creation: datetime
 
 
+class RelectureVue(BaseModel):
+    """Sprint 8 : le relecteur n'est pas nommé au concepteur."""
+
+    numero_version: int
+    date_soumission: datetime
+    decision: DecisionRelecture | None
+    motif: str | None
+    date_decision: datetime | None
+
+
 class BrouillonDetail(BrouillonResume):
     resume: str
     acces: NiveauAcces
@@ -102,3 +119,4 @@ class BrouillonDetail(BrouillonResume):
     source: str | None
     detail: DetailFicheMethode | None
     versions: list[VersionResume]
+    relectures: list[RelectureVue] = []

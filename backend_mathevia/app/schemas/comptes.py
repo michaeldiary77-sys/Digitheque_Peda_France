@@ -24,6 +24,7 @@ from app.models import (
     MaitriseLatex,
     NiveauScolaire,
     ObjectifApprentissage,
+    QualificationRelecteur,
     RoleUtilisateur,
     StatutCompte,
     StatutConsentementParental,
@@ -202,6 +203,28 @@ class ProfilConcepteurFormulaire(Formulaire):
     def _engagement_coche(cls, valeur: bool) -> bool:
         if not valeur:
             raise ValueError("L'engagement sur les droits d'auteur est obligatoire.")
+        return valeur
+
+
+class ProfilRelecteurFormulaire(Formulaire):
+    """Sprint 8 : profil du relecteur (rôle attribué par un administrateur, annexe A).
+
+    La déclaration d'absence de conflit d'intérêts et l'engagement à respecter la charte
+    de relecture sont obligatoires."""
+
+    qualification: QualificationRelecteur
+    domaines_relecture: Notions = Field(min_length=1, max_length=30)
+    niveaux_relus: list[NiveauScolaire] = Field(min_length=1)
+    annees_experience: int | None = Field(default=None, ge=0, le=50)
+    disponibilite_heures_semaine: int | None = Field(default=None, ge=1, le=40)
+    declaration_conflit_interets: bool
+    engagement_charte: bool
+
+    @field_validator("declaration_conflit_interets", "engagement_charte")
+    @classmethod
+    def _coche(cls, valeur: bool) -> bool:
+        if not valeur:
+            raise ValueError("Cette déclaration est obligatoire.")
         return valeur
 
 

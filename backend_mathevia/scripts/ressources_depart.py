@@ -4,6 +4,9 @@ Contenus **originaux** rédigés pour AutoPed, sous licence CC BY-SA 4.0 : aucun
 manuel d'éditeur. Le chargement est idempotent (une ressource déjà présente, même titre,
 n'est pas recréée).
 
+Sprint 8 : chaque ressource reçoit ses droits d'auteur (création originale de l'équipe) et
+le marqueur indexable si elle est publique, comme une ressource publiée par l'API.
+
 Usage, depuis backend_mathevia, après `alembic upgrade head` :
     python scripts/ressources_depart.py            # base DATABASE_URL (.env)
 """
@@ -23,9 +26,11 @@ from sqlalchemy.orm import Session  # noqa: E402
 from app.config import parametres  # noqa: E402
 from app.models import (  # noqa: E402
     Discipline,
+    DroitsAuteur,
     Exercice,
     FicheMethode,
     Livre,
+    NatureDroits,
     Niveau,
     NiveauAcces,
     NiveauScolaire,
@@ -39,6 +44,7 @@ from app.models import (  # noqa: E402
 from app.services.authentification import maintenant  # noqa: E402
 
 LICENCE = "CC BY-SA 4.0 — contenu original AutoPed"
+TITULAIRE = "Équipe AutoPed"
 SOURCE = "Rédigé par l'équipe AutoPed (aucun manuel d'éditeur)"
 
 RESSOURCES = (
@@ -172,14 +178,26 @@ def _par_code(session: Session, modele, code):
     return session.scalar(select(modele).where(modele.code == code))
 
 
+def droits_de_depart(id_ressource) -> DroitsAuteur:
+    return DroitsAuteur(
+        id_ressource=id_ressource,
+        nature=NatureDroits.CREATION_ORIGINALE,
+        titulaire=TITULAIRE,
+        licence=LICENCE,
+    )
+
+
 def charger(session: Session) -> int:
     """Ajoute les ressources absentes, publiées ; renvoie le nombre ajouté."""
     mathematiques = _par_code(session, Discipline, "MATHEMATIQUES")
     ajoutees = 0
     for donnees in RESSOURCES:
-        if session.scalar(
+        existante = session.scalar(
             select(Ressource.id_ressource).where(Ressource.titre == donnees["titre"])
-        ):
+        )
+        if existante:
+            if session.get(DroitsAuteur, existante) is None:  # base chargée avant le Sprint 8
+                session.add(droits_de_depart(existante))
             continue
         ressource = Ressource(
             type_ressource=donnees["type"],
@@ -192,10 +210,12 @@ def charger(session: Session) -> int:
             licence=LICENCE,
             source=SOURCE,
             date_publication=maintenant(),
+            indexable=donnees["acces"] is NiveauAcces.PUBLIC,
         )
         ressource.notions = [_par_code(session, Notion, code) for code in donnees["notions"]]
         session.add(ressource)
         session.flush()
+        session.add(droits_de_depart(ressource.id_ressource))
         detail = dict(donnees["detail"])
         if donnees["type"] is TypeRessource.EXERCICE:
             code = detail.pop("raisonnement")

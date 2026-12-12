@@ -212,3 +212,15 @@ ENUM : `statut_compilation` (`COMPILE`, `ERREUR`).
 | `compilation` (8) | `id_compilation`, `id_version_document`, `statut` (`statut_compilation`), `date_compilation`, `duree_ms`, `pdf` (BYTEA), `erreurs` (TEXT[], défaut `{}`), `journal` | `ck_compilation_pdf_si_compile`, `ck_compilation_erreurs_si_erreur`, `ck_compilation_pdf_taille` (≤ 20 Mo), `ck_compilation_duree_positive`, version CASCADE |
 
 `contenu_latex` est le **corps** du document ; le préambule vient du modèle (`app/latex/`). Aucune version n'est modifiée après création. L'alignement au référentiel reste `ressource.id_niveau` + `ressource_notion` (annexe B) : pas de table `alignement_referentiel`.
+
+## Annexe D — Sprint 8 : relecture, droits d'auteur, publication (migration `0010`, ADR-17)
+
+ENUM : `statut_ressource` suit C31 (`BROUILLON`, `COMPILE`, `EN_ATTENTE_RELECTURE`, `VALIDE`, `REFUSE`, `PUBLIE` ; `EN_RELECTURE` du S6 renommé). `type_evenement_audit` reçoit `CONTENU`. Nouveaux : `decision_relecture` (`VALIDE`, `REFUSE`), `nature_droits` (`CREATION_ORIGINALE`, `CESSION_DROITS`, `LICENCE_LIBRE`).
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `ressource` (+1) | `indexable` (BOOLEAN, défaut faux) : posé à la publication si `acces = PUBLIC` | — |
+| `relecture` (8) | `id_relecture`, `id_ressource`, `id_version_document`, `date_soumission`, `id_relecteur`, `decision`, `motif`, `date_decision` | `ck_relecture_decision_complete` (relecteur, décision et date ensemble), `ck_relecture_motif_si_refus` (≥ 10 caractères), `ck_relecture_motif_taille` (≤ 2000), `uq_relecture_en_attente` (unique partiel, `decision IS NULL`) ; ressource et version CASCADE, relecteur SET NULL |
+| `droits_auteur` (7) | `id_ressource` (PK), `nature`, `titulaire`, `licence`, `justificatif`, `id_administrateur`, `date_verification` | `ck_droits_auteur_titulaire_non_vide`, `ck_droits_auteur_licence_non_vide` ; ressource CASCADE, administrateur SET NULL |
+
+La transition des statuts est contrôlée par l'application (`app/services/cycle_ressource.py`). La publication exige `statut = VALIDE` et une ligne `droits_auteur`.

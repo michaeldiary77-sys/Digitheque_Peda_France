@@ -97,6 +97,7 @@ class DetailExercice(BaseModel):
 
 
 class RessourceDetail(RessourceResume):
+    indexable: bool = False  # Sprint 8 : marqueur posé à la publication
     licence: str
     source: str | None
     detail: DetailLivre | DetailFicheMethode | DetailQuiz | DetailExercice | None

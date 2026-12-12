@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -183,10 +183,12 @@ def detail_du_type(session: Session, ressource: Ressource):
     },
 )
 def consulter_ressource(
-    id_ressource: UUID, session: SessionBD, utilisateur: UtilisateurFacultatif
+    id_ressource: UUID, session: SessionBD, utilisateur: UtilisateurFacultatif, reponse: Response
 ) -> RessourceDetail:
     """Une ressource non publiée répond 404, comme une ressource inconnue : on ne révèle
-    pas les brouillons. Refus d'accès : 401 ou 403 avec un message clair (T-S6-07)."""
+    pas les brouillons. Refus d'accès : 401 ou 403 avec un message clair (T-S6-07).
+
+    Sprint 8 : une ressource non indexable porte `X-Robots-Tag: noindex`."""
     ressource = ressource_publiee(session, id_ressource)
     if ressource is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=INTROUVABLE)
@@ -197,8 +199,11 @@ def consulter_ressource(
             detail=decision.message,
             headers={"X-Code-Acces": decision.code.value},
         )
+    if not ressource.indexable:
+        reponse.headers["X-Robots-Tag"] = "noindex"
     return RessourceDetail(
         **resume(ressource, utilisateur),
+        indexable=ressource.indexable,
         licence=ressource.licence,
         source=ressource.source,
         detail=detail_du_type(session, ressource),

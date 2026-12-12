@@ -13,6 +13,7 @@ from datetime import datetime
 from uuid import UUID as PyUUID
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Computed,
     DateTime,
@@ -21,6 +22,7 @@ from sqlalchemy import (
     PrimaryKeyConstraint,
     SmallInteger,
     Text,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, TSVECTOR
@@ -87,6 +89,10 @@ class Ressource(Base):
     # T-S6-10 : licence obligatoire (contenu original ou sous licence, aucun manuel d'éditeur).
     licence: Mapped[str] = mapped_column(Text, nullable=False)
     source: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Sprint 8 (0010) : marqueur indexable par les moteurs de recherche, posé à la publication.
+    indexable: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
     # Sprint 7 (0009) : concepteur qui a créé le brouillon ; NULL pour le catalogue de départ.
     id_auteur: Mapped[PyUUID | None] = mapped_column(
         PGUUID(as_uuid=True), nullable=True, index=True
