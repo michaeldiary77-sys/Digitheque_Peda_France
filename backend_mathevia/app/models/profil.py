@@ -102,7 +102,13 @@ class Etablissement(Base):
 
 class ProfilApprenant(Base):
     __tablename__ = "profil_apprenant"
-    __table_args__ = (fk_utilisateur("profil_apprenant"),)
+    __table_args__ = (
+        fk_utilisateur("profil_apprenant"),
+        # Sprint 6 (migration 0008) : le niveau désigne une ligne du référentiel.
+        ForeignKeyConstraint(
+            ["niveau"], ["niveau.code"], name="fk_profil_apprenant_niveau", ondelete="RESTRICT"
+        ),
+    )
 
     id_utilisateur: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
     niveau: Mapped[NiveauScolaire] = mapped_column(NIVEAU, nullable=False)

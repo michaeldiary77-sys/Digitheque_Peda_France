@@ -101,8 +101,11 @@ def test_10_champs_not_null(session):
 
 
 def test_11_statut_par_defaut_est_en_attente(session):
-    session.add(nouvel_utilisateur())
+    utilisateur = nouvel_utilisateur()
+    session.add(utilisateur)
     session.flush()
-    assert session.scalar(text("SELECT statut_compte::text FROM utilisateur")) == (
-        "EN_ATTENTE_ACTIVATION"
+    statut = session.scalar(
+        text("SELECT statut_compte::text FROM utilisateur WHERE id_utilisateur = :id"),
+        {"id": utilisateur.id_utilisateur},
     )
+    assert statut == "EN_ATTENTE_ACTIVATION"
