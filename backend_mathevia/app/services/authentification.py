@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import secrets
+import threading
+from collections import deque
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select, update
@@ -84,6 +86,49 @@ def journaliser(
     )
 
 
+# Adresses inconnues : rien n'est écrit en base (RGPD), mais le verrou doit se comporter comme
+# pour un compte existant, sinon il révèlerait quelles adresses sont inscrites. Compteur en
+# mémoire, par processus, sur l'empreinte de l'adresse.
+_ECHECS_INCONNUS: dict[str, deque[datetime]] = {}
+_VERROU_INCONNUS = threading.Lock()
+
+
+def _echecs_inconnus(email: str, ajouter: bool = False) -> int:
+    cle = hashlib.sha256(email.encode()).hexdigest()
+    instant = maintenant()
+    with _VERROU_INCONNUS:
+        file = _ECHECS_INCONNUS.setdefault(cle, deque())
+        while file and file[0] <= instant - FENETRE_ECHECS:
+            file.popleft()
+        if ajouter:
+            file.append(instant)
+        nombre = len(file)
+        if not file:
+            del _ECHECS_INCONNUS[cle]
+        elif len(_ECHECS_INCONNUS) > 50_000:  # garde-fou mémoire
+            _ECHECS_INCONNUS.clear()
+            _ECHECS_INCONNUS[cle] = file
+        return nombre
+
+
+def echecs_recents(session: Session, email: str) -> int:
+    """Échecs de connexion sur 15 minutes ; les tentatives refusées par le verrou ne comptent
+    pas, pour que le verrou se lève 15 minutes après le dernier vrai échec."""
+    utilisateur = session.scalar(select(Utilisateur).where(Utilisateur.email == email))
+    if utilisateur is None:
+        return _echecs_inconnus(email)
+    return session.scalar(
+        select(func.count())
+        .select_from(EvenementAudit)
+        .where(
+            EvenementAudit.id_utilisateur == utilisateur.id_utilisateur,
+            EvenementAudit.type_evenement == TypeEvenementAudit.CONNEXION_ECHOUEE,
+            EvenementAudit.action != "CONNEXION_BLOQUEE",
+            EvenementAudit.date_heure > maintenant() - FENETRE_ECHECS,
+        )
+    )
+
+
 def journaliser_echec(session: Session, email: str, action: str = "CONNEXION_ECHOUEE") -> None:
     """US-INS-09 : chaque échec est tracé ; le compteur rend visibles les échecs répétés.
 
@@ -91,6 +136,8 @@ def journaliser_echec(session: Session, email: str, action: str = "CONNEXION_ECH
     """
     utilisateur = session.scalar(select(Utilisateur).where(Utilisateur.email == email))
     if utilisateur is None:
+        if action != "CONNEXION_BLOQUEE":
+            _echecs_inconnus(email, ajouter=True)
         journaliser(session, TypeEvenementAudit.CONNEXION_ECHOUEE, action, details="compte inconnu")
         return
     echecs = session.scalar(

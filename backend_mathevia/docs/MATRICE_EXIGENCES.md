@@ -1,0 +1,94 @@
+# Matrice exigences → tests (Sprint 16, T-S16-03)
+
+> **Découpage provisoire.** Le dépôt et le backlog ne définissent pas F1 à F6. Les six
+> familles ci-dessous regroupent les Sprints 1 à 15 par fonction. Elles sont à valider en
+> atelier T-S16-01, puis à reporter dans le PV de recette.
+
+Tous les fichiers sont dans `tests/`. Le test de bout en bout `test_systeme.py::test_parcours_complet`
+traverse F1 à F6 avec un seul jeu de comptes. Couverture :
+- 40 exigences exprimées ;
+- 40 couvertes par au moins un test ;
+- 0 sans test (les contrôles non automatisés sont listés à la fin).
+
+## F1 — Comptes, inscription, connexion, consentements, profils (S1–S4)
+
+| Exigence | Tests |
+|---|---|
+| Table utilisateur, rôles, statuts, e-mail unique en minuscules | `test_utilisateur.py`, `test_schema.py`, `test_comptes_unitaires.py` |
+| Inscription, validation des champs, mineurs | `test_inscription.py` |
+| Connexion, session par cookie HttpOnly, déconnexion | `test_connexion.py`, `test_session.py`, `test_securite.py::test_cookie_de_session_protege` |
+| Hachage Argon2id, jetons en empreinte SHA-256 | `test_authentification_unitaires.py` |
+| Mot de passe oublié et réinitialisation | `test_mot_de_passe.py` |
+| Échecs de connexion tracés ; verrou après 10 échecs, identique pour une adresse inconnue | `test_connexion.py`, `test_securite.py::test_verrou_*` |
+| Consentements RGPD, refus, consentement parental | `test_consentements.py`, `test_parcours_consentements.py` |
+| Profils par rôle et activation du compte | `test_profils.py` |
+| Migrations chaînées, montée et descente | `test_migrations.py`, `test_schema.py`, `test_seed.py` |
+
+## F2 — Droits RGPD et administration (S5)
+
+| Exigence | Tests |
+|---|---|
+| Demandes d'accès, d'export, de rectification, d'effacement ; délai de 30 jours | `test_droits_administration.py` |
+| Effacement par anonymisation, journal immuable | `test_rgpd_audit.py`, `test_sauvegarde.py` (déclencheur restauré) |
+| Administration des comptes (suspension, rôles) | `test_droits_administration.py` |
+| Purge des sessions et jetons échus | `test_purge.py` |
+| Export complet des données (y compris abonnements et factures) | `test_gestion.py`, `test_systeme.py` |
+
+## F3 — Catalogue, ressources, LaTeX, relecture (S6–S8)
+
+| Exigence | Tests |
+|---|---|
+| Référentiel pédagogique, catalogue, recherche plein texte, filtres | `test_catalogue.py` |
+| Droits d'accès PUBLIC, INSCRIT, ABONNE | `test_acces_unitaires.py`, `test_gestion_unitaires.py` |
+| Conception, versions LaTeX | `test_conception.py`, `test_cycle_ressource.py` |
+| Compilation isolée (bubblewrap, délai, commandes interdites) | `test_latex.py` (obligatoire en CI) |
+| Relecture, droits d'auteur, publication | `test_relecture.py`, `test_cycle_ressource.py` |
+| Assistant IA désactivé | `test_assistant.py` |
+
+## F4 — Quiz et corrections (S9–S10)
+
+| Exigence | Tests |
+|---|---|
+| Conception de quiz (QCM, numérique) | `test_quiz.py`, `test_conception.py` |
+| Correction automatique, score | `test_quiz.py`, `test_correction.py` |
+| Corrections détaillées, reprise sous 7 jours, modes | `test_correction.py`, `test_quiz_reprise.py`, `test_quiz_modes_unitaires.py` |
+
+## F5 — Groupes, progression, parcours, famille et tuteur (S11–S12)
+
+| Exigence | Tests |
+|---|---|
+| Groupes, appartenance, affectations | `test_groupes.py` |
+| Progression et suivi de groupe | `test_groupes.py`, `test_progression_unitaires.py` |
+| Parcours | `test_parcours.py`, `test_parcours_unitaires.py` |
+| Liens parent-enfant vérifiés, tuteurs, orientations | `test_famille_tuteur.py` |
+
+## F6 — Abonnements, paiement, gestion (S13–S15, conditionnel)
+
+| Exigence | Tests |
+|---|---|
+| Offres, CGV versionnées, souscription | `test_abonnements.py`, `test_abonnements_unitaires.py` |
+| Paiement sans double débit, levée du doute, échéances | `test_paiements.py`, `test_paiements_unitaires.py` |
+| Factures numérotées, immuables, PDF | `test_paiements.py`, `test_paiements_unitaires.py` |
+| Résiliation, changement d'offre, places, groupes | `test_gestion.py`, `test_gestion_unitaires.py` |
+| Remboursements, avoirs, rétractation, litiges | `test_gestion.py`, `test_gestion_unitaires.py` |
+| Tableau de bord administrateur | `test_gestion.py` |
+| Limitation des requêtes de paiement | `test_securite.py::test_familles_par_route` |
+
+## Exigences transverses (S16)
+
+| Exigence | Tests |
+|---|---|
+| Parcours de bout en bout F1 → F6 | `test_systeme.py` |
+| Limitation des requêtes, taille maximale, en-têtes de sécurité | `test_securite.py` |
+| Sauvegarde et restauration identique | `test_sauvegarde.py` (obligatoire en CI) |
+| Mesure des temps de réponse | `test_performances.py`, `scripts/mesure_temps.py` |
+| Contrat d'API publié et à jour | `test_contrat_api.py` |
+| Disponibilité (`/sante`), documentation | `test_sante.py` |
+
+## Ce qui n'est pas couvert par un test automatique
+
+| Point | Raison | Contrôle prévu |
+|---|---|---|
+| Seuils de performance en CI | Machines partagées, temps instables | `scripts/mesure_temps.py` sur l'environnement de recette, voir `MESURES_PERFORMANCES.md` |
+| Hébergement UE, sauvegardes hors site | Hébergeur non choisi | Atelier T-S16-01, `VERIFICATION_RGPD_S16.md` |
+| Prestataire de paiement réel | Seul le simulateur existe (ADR-23) | Recette avec le prestataire retenu |

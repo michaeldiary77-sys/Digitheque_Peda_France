@@ -15,6 +15,10 @@ RACINE = Path(__file__).resolve().parents[1]
 if str(RACINE) not in sys.path:
     sys.path.insert(0, str(RACINE))
 
+# Sprint 16 : la limitation par adresse IP est désactivée pour la suite (toutes les requêtes
+# viennent de « testclient ») ; `tests/test_securite.py` la réactive.
+os.environ.setdefault("LIMITATION_REQUETES", "non")
+
 from app.config import parametres  # noqa: E402
 
 

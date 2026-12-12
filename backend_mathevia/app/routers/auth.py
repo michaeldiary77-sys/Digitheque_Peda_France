@@ -25,6 +25,7 @@ from app.schemas.comptes import (
 from app.security import hacher_mot_de_passe
 from app.services.authentification import (
     creer_jeton_reinitialisation,
+    echecs_recents,
     fermer_sessions,
     jeton_reinitialisation_valide,
     journaliser,
@@ -120,6 +121,7 @@ def inscrire(donnees: Inscription, session: SessionBD) -> EtatCompte:
     responses={
         401: {"description": "Identifiants refusés (message identique dans tous les cas)."},
         403: {"description": "Compte suspendu (C70) : aucune session ouverte."},
+        429: {"description": "Trop d'échecs sur ce compte en 15 minutes (Sprint 16)."},
     },
 )
 def connecter(donnees: Connexion, reponse: Response, session: SessionBD) -> EtatCompte:
@@ -128,6 +130,16 @@ def connecter(donnees: Connexion, reponse: Response, session: SessionBD) -> Etat
     La réponse indique le rôle, le statut du compte et l'étape suivante : compléter le
     profil, attendre l'accord parental, ou entrer dans l'espace du rôle (DS_04).
     """
+    # Sprint 16 (ADR-25) : verrou par compte, même avec le bon mot de passe, contre les
+    # essais répartis sur plusieurs adresses IP.
+    if echecs_recents(session, donnees.email) >= parametres.connexion_max_echecs:
+        journaliser_echec(session, donnees.email, "CONNEXION_BLOQUEE")
+        session.commit()
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Trop de tentatives sur ce compte : réessayez dans 15 minutes.",
+            headers={"Retry-After": "900"},
+        )
     utilisateur = verifier_identifiants(session, donnees.email, donnees.mot_de_passe)
     if utilisateur is None:
         journaliser_echec(session, donnees.email)

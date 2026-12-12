@@ -39,6 +39,9 @@ jobs:
       TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/plateforme_test
       # Sprint 7 (ADR-16) : les tests de compilation et de sécurité LaTeX ne sont pas ignorés.
       LATEX_TESTS_OBLIGATOIRES: "1"
+      # Sprint 16 (ADR-25) : le test sauvegarde/restauration n'est pas ignoré.
+      SAUVEGARDE_TESTS_OBLIGATOIRES: "1"
+      PG_BIN: /usr/lib/postgresql/18/bin
 
     steps:
       - uses: actions/checkout@v4
@@ -64,6 +67,14 @@ jobs:
           bwrap --unshare-all --ro-bind /usr /usr --symlink usr/lib /lib \
             --symlink usr/lib64 /lib64 /usr/bin/true
           pdflatex --version | head -1
+
+      - name: Client PostgreSQL 18 (Sprint 16, sauvegardes)
+        working-directory: .
+        run: |
+          sudo apt-get install -y --no-install-recommends postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
+          /usr/lib/postgresql/18/bin/pg_dump --version
 
       - name: Ruff — lint et format
         run: |

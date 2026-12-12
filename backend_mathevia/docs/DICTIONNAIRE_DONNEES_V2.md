@@ -312,3 +312,32 @@ Colonnes ajoutées :
 - `abonnement.id_offre_suivante` (changement d'offre à l'échéance, RESTRICT) ;
 - `place.id_groupe` (SET NULL, avec `ck_place_groupe_attribuee`) ;
 - `groupe.id_abonnement` (SET NULL : groupe rattaché à l'abonnement d'un établissement, C24).
+
+## Annexe L — Sprint 16 : durcissement et recette (aucune migration, ADR-25)
+
+Aucune table, colonne ni ENUM nouvelle : la révision de tête reste `0017_remboursements_places`
+(55 tables).
+
+Valeur nouvelle du champ `evenement_audit.action` (type `CONNEXION_ECHOUEE`) :
+- `CONNEXION_BLOQUEE` : tentative refusée par le verrou de compte. Elle ne compte pas dans
+  les 10 échecs qui déclenchent le verrou.
+
+Données tenues hors base, en mémoire et par processus :
+
+| Donnée | Clé | Durée |
+|---|---|---|
+| Passages par famille de limitation | (famille, adresse IP) | 1 minute (fenêtre glissante) |
+| Échecs de connexion d'une adresse inconnue | empreinte SHA-256 de l'e-mail | 15 minutes |
+
+Paramètres (`.env`) :
+- `LIMITATION_REQUETES` ;
+- `LIMITE_AUTHENTIFICATION_PAR_MINUTE`, `LIMITE_PAIEMENT_PAR_MINUTE`,
+  `LIMITE_GENERALE_PAR_MINUTE` ;
+- `PROXY_DE_CONFIANCE` ;
+- `CONNEXION_MAX_ECHECS` ;
+- `TAILLE_MAX_REQUETE_KO` ;
+- `DOCS_EN_PRODUCTION` ;
+- scripts : `SAUVEGARDE_DOSSIER`, `SAUVEGARDE_CONSERVATION`, `PG_BIN`,
+  `PURGE_SESSIONS_JOURS`.
+
+Durées de conservation appliquées et écarts : `VERIFICATION_RGPD_S16.md`.
