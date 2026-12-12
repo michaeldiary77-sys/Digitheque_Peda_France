@@ -68,4 +68,4 @@ def test_aucune_colonne_de_secret_en_clair():
 
 def test_une_seule_tete_alembic():
     tetes = ScriptDirectory.from_config(config_alembic()).get_heads()
-    assert tetes == ["0006_consentements_parcours"]
+    assert tetes == ["0007_audit_immuable"]

@@ -116,7 +116,7 @@ Une nouvelle demande invalide les jetons précédents du même compte (`utilise 
 | `statut` | `statut_demande_rgpd` | Non | `'ENREGISTREE'` | — | Diagr. 1/10 |
 | `date_traitement` | `TIMESTAMPTZ` | Oui | `NULL` | `ck_demande_droit_rgpd_traitement` : `(statut <> 'TRAITEE' OR date_traitement IS NOT NULL) AND (date_traitement IS NULL OR date_traitement >= date_demande)` | Diagr. 1/10, H2 |
 
-Le délai de 30 jours est une règle applicative (H2), pas une colonne d'échéance.
+Le délai de 30 jours est une règle applicative (H2), pas une colonne d'échéance. Sprint 5 : l'effacement (`EFFACEMENT`) est une anonymisation partielle du compte (C4, Q-06, ADR-14) ; la demande, les consentements et le journal sont conservés.
 
 ## 8. `evenement_audit` — 7 colonnes
 
@@ -129,6 +129,8 @@ Le délai de 30 jours est une règle applicative (H2), pas une colonne d'échéa
 | `type_evenement` | `type_evenement_audit` | Non | — | — | C35, H28 |
 | `action` | `TEXT` | Non | — | — | Diagr. 6/10, C36 |
 | `details` | `TEXT` | Oui | `NULL` | — | Diagr. 6/10 |
+
+**Non modifiable** depuis la migration `0007` (Sprint 5, H16, ADR-14) : le déclencheur `tr_evenement_audit_immuable` refuse tout `UPDATE` et tout `DELETE`.
 
 Les deux FK sont nullable : un événement `CONNEXION_ECHOUEE` peut ne correspondre à aucun compte et un événement système n'a pas d'auteur. `details` ne contient jamais de mot de passe ni de jeton (ancien/nouveau rôle pour C71).
 
