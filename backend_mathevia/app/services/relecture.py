@@ -27,6 +27,7 @@ from app.models import (
     RoleUtilisateur,
     StatutCompte,
     TypeEvenementAudit,
+    TypeRessource,
     Utilisateur,
 )
 from app.services import conception
@@ -121,6 +122,10 @@ def decider(
         raise ErreurConception("Un refus doit être motivé (10 caractères au moins).", 422)
     relecture = relecture_en_attente(session, ressource)
     appliquer(ressource, Evenement.REFUS if refus else Evenement.VALIDATION)
+    if not refus and ressource.type_ressource is TypeRessource.QUIZ:
+        from app.services.quiz import valider_corrections  # import local : pas de cycle
+
+        valider_corrections(session, ressource, relecteur)
     relecture.id_relecteur = relecteur.id_utilisateur
     relecture.decision = decision
     relecture.motif = motif.strip() if motif else None

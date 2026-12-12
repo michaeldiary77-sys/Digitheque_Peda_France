@@ -5,7 +5,10 @@
 - `tentative_quiz` : une passation par un apprenant ; une seule EN_COURS par quiz et par
   apprenant ; le score est figé à la fin.
 - `reponse_apprenant` : une réponse par question et par tentative, corrigée à l'envoi pour
-  QCM et NUMERIQUE (TEXTE_LIBRE : `est_correcte` NULL, corrigé au Sprint 10).
+  QCM et NUMERIQUE (TEXTE_LIBRE : `est_correcte` NULL, auto-évaluation au Sprint 10).
+
+Sprint 10 (migration 0012, ADR-19) : `tentative_quiz.mode`, `reponse_apprenant.auto_evaluation`
+et la table `correction` (correction détaillée en LaTeX, une par question).
 """
 
 from __future__ import annotations
@@ -29,10 +32,10 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
-from .enums import StatutTentative, TypeQuestion
+from .enums import ModeQuiz, StatutTentative, TypeQuestion
 from .profil import type_enum
 
 POINTS = Numeric(5, 2)
@@ -89,6 +92,65 @@ class Question(Base):
         POINTS, nullable=False, default=Decimal(1), server_default=text("1")
     )
 
+    correction: Mapped[Correction | None] = relationship(
+        back_populates="question", uselist=False, cascade="all, delete-orphan"
+    )
+
+    @property
+    def correction_latex(self) -> str | None:
+        return self.correction.contenu_latex if self.correction else None
+
+    @property
+    def correction_validee(self) -> bool:
+        return bool(self.correction and self.correction.id_validateur)
+
+
+class Correction(Base):
+    """Correction détaillée d'une question (texte avec formules LaTeX `$…$`, rendu par le
+    frontend). Validée quand le relecteur valide le quiz (T-S10-08)."""
+
+    __tablename__ = "correction"
+    __table_args__ = (
+        CheckConstraint("length(btrim(contenu_latex)) > 0", name="contenu_non_vide"),
+        CheckConstraint("char_length(contenu_latex) <= 10000", name="contenu_taille"),
+        CheckConstraint(
+            "(id_validateur IS NULL) OR (date_validation IS NOT NULL)", name="validation_datee"
+        ),
+        ForeignKeyConstraint(
+            ["id_question"],
+            ["question.id_question"],
+            name="fk_correction_question",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["id_auteur"],
+            ["utilisateur.id_utilisateur"],
+            name="fk_correction_auteur",
+            ondelete="SET NULL",
+        ),
+        ForeignKeyConstraint(
+            ["id_validateur"],
+            ["utilisateur.id_utilisateur"],
+            name="fk_correction_validateur",
+            ondelete="SET NULL",
+        ),
+        UniqueConstraint("id_question", name="uq_correction_id_question"),
+    )
+
+    id_correction: Mapped[PyUUID] = mapped_column(
+        PGUUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid()
+    )
+    id_question: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    contenu_latex: Mapped[str] = mapped_column(Text, nullable=False)
+    id_auteur: Mapped[PyUUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    date_redaction: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    id_validateur: Mapped[PyUUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    date_validation: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    question: Mapped[Question] = relationship(back_populates="correction")
+
 
 class TentativeQuiz(Base):
     __tablename__ = "tentative_quiz"
@@ -136,6 +198,12 @@ class TentativeQuiz(Base):
     date_fin: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     score: Mapped[Decimal | None] = mapped_column(POINTS, nullable=True)
     score_max: Mapped[Decimal] = mapped_column(POINTS, nullable=False)
+    mode: Mapped[ModeQuiz] = mapped_column(
+        type_enum(ModeQuiz, "mode_quiz"),
+        nullable=False,
+        default=ModeQuiz.ENTRAINEMENT,
+        server_default=ModeQuiz.ENTRAINEMENT.value,
+    )
 
 
 class ReponseApprenant(Base):
@@ -146,6 +214,9 @@ class ReponseApprenant(Base):
         ),
         CheckConstraint("num_nonnulls(choix, valeur_numerique, texte) = 1", name="une_seule_forme"),
         CheckConstraint("points_obtenus IS NULL OR points_obtenus >= 0", name="points_positifs"),
+        CheckConstraint(
+            "auto_evaluation IS NULL OR texte IS NOT NULL", name="auto_evaluation_texte_libre"
+        ),
         ForeignKeyConstraint(
             ["id_tentative"],
             ["tentative_quiz.id_tentative"],
@@ -170,6 +241,8 @@ class ReponseApprenant(Base):
     texte: Mapped[str | None] = mapped_column(Text, nullable=True)
     est_correcte: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     points_obtenus: Mapped[Decimal | None] = mapped_column(POINTS, nullable=True)
+    # Sprint 10 (C61) : l'apprenant juge sa réponse à texte libre une fois le quiz terminé.
+    auto_evaluation: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     date_reponse: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

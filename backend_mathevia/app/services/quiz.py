@@ -7,17 +7,29 @@ des questions ramène à BROUILLON.
 
 Passation : questions une à une, dans l'ordre (C10) ; la réponse n'est corrigée qu'à
 l'enregistrement et la correction n'est pas montrée pendant la tentative (C9).
+
+Sprint 10 (ADR-19) :
+- modes : ENTRAINEMENT (retour après chaque réponse) ou EVALUATION (rien avant la fin) ;
+- reprise : une tentative EN_COURS se reprend avec ses réponses pendant
+  `QUIZ_REPRISE_JOURS` jours, puis elle est terminée d'office ;
+- texte libre (C61) : auto-évaluation après la fin, comptée en ENTRAINEMENT seulement ;
+- correction détaillée seulement une fois la tentative terminée ; les corrections du quiz
+  sont validées quand le relecteur valide le quiz.
 """
 
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import parametres
 from app.models import (
+    Correction,
+    ModeQuiz,
     Question,
     Quiz,
     ReponseApprenant,
@@ -53,7 +65,7 @@ def points_total(liste: list[Question]) -> Decimal:
 # ---- conception (T-S9-04)
 
 
-def remplir(question: Question, donnees) -> None:
+def remplir(question: Question, donnees, id_auteur: UUID | None = None) -> None:
     for champ in (
         "type_question",
         "enonce",
@@ -66,6 +78,12 @@ def remplir(question: Question, donnees) -> None:
         "points",
     ):
         setattr(question, champ, getattr(donnees, champ))
+    texte = donnees.correction_latex
+    if texte is None:
+        question.correction = None
+    elif question.correction is None or question.correction.contenu_latex != texte:
+        # Toute rédaction nouvelle est à revalider par le relecteur.
+        question.correction = Correction(contenu_latex=texte, id_auteur=id_auteur)
 
 
 def ajouter_question(session: Session, ressource: Ressource, donnees) -> Question:
@@ -81,7 +99,7 @@ def ajouter_question(session: Session, ressource: Ressource, donnees) -> Questio
     if nombre >= QUESTIONS_MAX:
         raise ErreurConception(f"Un quiz compte au plus {QUESTIONS_MAX} questions.", 422)
     question = Question(id_ressource=ressource.id_ressource, ordre=nombre + 1)
-    remplir(question, donnees)
+    remplir(question, donnees, ressource.id_auteur)
     session.add(question)
     session.flush()
     return question
@@ -97,7 +115,7 @@ def question_du_quiz(session: Session, ressource: Ressource, id_question: UUID) 
 def modifier_question(session: Session, ressource: Ressource, id_question: UUID, donnees):
     question = question_du_quiz(session, ressource, id_question)
     appliquer(ressource, Evenement.NOUVELLE_VERSION)
-    remplir(question, donnees)
+    remplir(question, donnees, ressource.id_auteur)
     session.flush()
     return question
 
@@ -137,30 +155,53 @@ def verifier(session: Session, ressource: Ressource) -> None:
 # ---- passation (T-S9-06)
 
 
+def expiree(tentative: TentativeQuiz) -> bool:
+    limite = tentative.date_debut + timedelta(days=parametres.quiz_reprise_jours)
+    return tentative.statut is StatutTentative.EN_COURS and maintenant() > limite
+
+
+def expirer_si_besoin(session: Session, tentative: TentativeQuiz) -> None:
+    """Règle de reprise (H6, provisoire) : passé le délai, la tentative est terminée."""
+    if expiree(tentative):
+        terminer(session, tentative)
+
+
 def tentative_en_cours(
     session: Session, ressource: Ressource, apprenant: Utilisateur
 ) -> TentativeQuiz | None:
-    return session.scalar(
+    """La tentative à reprendre, réponses conservées ; None si aucune (ou expirée)."""
+    tentative = session.scalar(
         select(TentativeQuiz).where(
             TentativeQuiz.id_ressource == ressource.id_ressource,
             TentativeQuiz.id_apprenant == apprenant.id_utilisateur,
             TentativeQuiz.statut == StatutTentative.EN_COURS,
         )
     )
+    if tentative is not None:
+        expirer_si_besoin(session, tentative)
+        if tentative.statut is StatutTentative.TERMINEE:
+            return None
+    return tentative
 
 
-def demarrer(session: Session, ressource: Ressource, apprenant: Utilisateur) -> TentativeQuiz:
+def demarrer(
+    session: Session,
+    ressource: Ressource,
+    apprenant: Utilisateur,
+    mode: ModeQuiz = ModeQuiz.ENTRAINEMENT,
+) -> TentativeQuiz:
     liste = questions(session, ressource)
     if not liste:
         raise ErreurConception("Ce quiz n'a pas encore de questions.", 409)
     if tentative_en_cours(session, ressource, apprenant) is not None:
         raise ErreurConception(
-            "Une tentative de ce quiz est déjà en cours : terminez-la d'abord.", 409
+            "Une tentative de ce quiz est déjà en cours : reprenez-la ou terminez-la.", 409
         )
     tentative = TentativeQuiz(
         id_ressource=ressource.id_ressource,
         id_apprenant=apprenant.id_utilisateur,
         score_max=points_total(liste),
+        mode=mode,
     )
     session.add(tentative)
     session.flush()
@@ -183,6 +224,7 @@ def question_courante(session: Session, tentative: TentativeQuiz) -> Question | 
 
 
 def repondre(session: Session, tentative: TentativeQuiz, donnees) -> ReponseApprenant:
+    expirer_si_besoin(session, tentative)
     if tentative.statut is not StatutTentative.EN_COURS:
         raise ErreurConception("Cette tentative est terminée.", 409)
     courante = question_courante(session, tentative)
@@ -234,12 +276,80 @@ def repondre(session: Session, tentative: TentativeQuiz, donnees) -> ReponseAppr
 
 
 def terminer(session: Session, tentative: TentativeQuiz) -> None:
-    """Les questions sans réponse valent 0 ; le score est figé."""
+    """Les questions sans réponse valent 0 ; le score est figé (sauf auto-évaluation)."""
     if tentative.statut is StatutTentative.TERMINEE:
         raise ErreurConception("Cette tentative est déjà terminée.", 409)
     tentative.score = score([r.points_obtenus for r in reponses(session, tentative).values()])
     tentative.statut = StatutTentative.TERMINEE
     tentative.date_fin = maintenant()
+    session.flush()
+
+
+# ---- Sprint 10 : auto-évaluation, correction détaillée, validation
+
+
+def auto_evaluer(
+    session: Session, tentative: TentativeQuiz, id_question: UUID, juste: bool
+) -> ReponseApprenant:
+    """C61 : l'apprenant juge sa réponse à texte libre, une seule fois, après la fin.
+
+    ENTRAINEMENT : le jugement donne les points (tout ou rien) et met le score à jour.
+    EVALUATION : il est enregistré, mais le score ne change pas (réponse à corriger par un
+    enseignant, plus tard)."""
+    if tentative.statut is not StatutTentative.TERMINEE:
+        raise ErreurConception("L'auto-évaluation se fait une fois le quiz terminé.", 409)
+    reponse = reponses(session, tentative).get(id_question)
+    question = session.get(Question, id_question)
+    if (
+        reponse is None
+        or question is None
+        or question.type_question is not TypeQuestion.TEXTE_LIBRE
+    ):
+        raise ErreurConception("Seule une réponse à texte libre s'auto-évalue.", 422)
+    if reponse.auto_evaluation is not None:
+        raise ErreurConception("Cette réponse est déjà auto-évaluée.", 409)
+    reponse.auto_evaluation = juste
+    if tentative.mode is ModeQuiz.ENTRAINEMENT:
+        reponse.est_correcte = juste
+        reponse.points_obtenus = question.points if juste else Decimal(0)
+        session.flush()
+        tentative.score = score([r.points_obtenus for r in reponses(session, tentative).values()])
+    session.flush()
+    return reponse
+
+
+def nombre(valeur: Decimal) -> str:
+    """Écriture française : 0,665 ; 12."""
+    return f"{valeur.normalize():f}".replace(".", ",")
+
+
+def bonne_reponse(question: Question) -> str:
+    if question.type_question is TypeQuestion.QCM:
+        return " ; ".join(question.options[i - 1] for i in sorted(question.bonnes_reponses))
+    if question.type_question is TypeQuestion.NUMERIQUE:
+        texte = nombre(question.valeur_attendue)
+        if question.tolerance:
+            texte += f" (à {nombre(question.tolerance)} près)"
+        return texte
+    return question.reponse_modele or "Réponse rédigée : voir la correction."
+
+
+def reponse_donnee(question: Question, reponse: ReponseApprenant | None) -> str | None:
+    if reponse is None:
+        return None
+    if reponse.choix is not None:
+        return " ; ".join(question.options[i - 1] for i in reponse.choix)
+    if reponse.valeur_numerique is not None:
+        return nombre(reponse.valeur_numerique)
+    return reponse.texte
+
+
+def valider_corrections(session: Session, ressource: Ressource, relecteur: Utilisateur) -> None:
+    """T-S10-08 : la validation du quiz par le relecteur valide ses corrections."""
+    for question in questions(session, ressource):
+        if question.correction is not None and question.correction.id_validateur is None:
+            question.correction.id_validateur = relecteur.id_utilisateur
+            question.correction.date_validation = maintenant()
     session.flush()
 
 

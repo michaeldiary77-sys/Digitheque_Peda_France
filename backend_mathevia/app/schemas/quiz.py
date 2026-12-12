@@ -1,4 +1,7 @@
-"""Formats des quiz : conception, passation, résultat (Sprint 9, contrat d'API de T-S9-02)."""
+"""Formats des quiz : conception, passation, résultat (Sprint 9, contrat d'API de T-S9-02).
+
+Sprint 10 (ADR-19) : modes, retour immédiat en entraînement, correction détaillée,
+auto-évaluation du texte libre, liste et reprise des tentatives."""
 
 from __future__ import annotations
 
@@ -10,6 +13,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.models import (
+    ModeQuiz,
     NiveauAcces,
     StatutRessource,
     StatutTentative,
@@ -51,6 +55,8 @@ class SaisieQuestion(Formulaire):
     tolerance: Decimal | None = Field(default=None, ge=0, max_digits=18, decimal_places=6)
     reponse_modele: str | None = Field(default=None, max_length=2000)
     explication: str | None = Field(default=None, max_length=2000)
+    # Sprint 10 : correction détaillée (texte et formules LaTeX `$…$`), validée à la relecture.
+    correction_latex: str | None = Field(default=None, min_length=1, max_length=10000)
     points: Decimal = Field(default=Decimal(1), gt=0, le=100, decimal_places=2)
 
     @model_validator(mode="after")
@@ -84,6 +90,7 @@ class QuestionConception(SaisieQuestion):
 
     id_question: UUID
     ordre: int
+    correction_validee: bool = False  # validée par le relecteur avec le quiz (Sprint 10)
 
 
 class Ordre(Formulaire):
@@ -131,14 +138,30 @@ class QuestionPosee(BaseModel):
     points: Decimal
 
 
+class Demarrage(Formulaire):
+    mode: ModeQuiz = ModeQuiz.ENTRAINEMENT
+
+
+class Retour(BaseModel):
+    """Entraînement seulement : correction de la question qui vient d'être répondue."""
+
+    ordre: int
+    est_correcte: bool | None
+    bonne_reponse: str
+    explication: str | None
+
+
 class TentativeEtat(BaseModel):
     id_tentative: UUID
+    mode: ModeQuiz
+    date_debut: datetime
     id_ressource: UUID
     titre: str
     statut: StatutTentative
     total: int
     repondues: int
     question: QuestionPosee | None  # None une fois toutes les questions répondues
+    retour: Retour | None = None
 
 
 class Reponse(Formulaire):
@@ -167,10 +190,11 @@ class ResultatQuestion(BaseModel):
 
 
 class Resultat(BaseModel):
-    """Score seul au Sprint 9 ; la correction détaillée arrive au Sprint 10 (C9)."""
+    """Score et juste / faux par question ; correction détaillée : `CorrectionDetaillee`."""
 
     id_tentative: UUID
     titre: str
+    mode: ModeQuiz
     date_debut: datetime
     date_fin: datetime
     score: Decimal
@@ -179,3 +203,50 @@ class Resultat(BaseModel):
     repondues: int
     a_corriger: int
     questions: list[ResultatQuestion]
+
+
+# ---- Sprint 10 : correction détaillée, auto-évaluation, liste des tentatives
+
+
+class CorrectionQuestion(BaseModel):
+    ordre: int
+    type_question: TypeQuestion
+    enonce: str
+    options: list[str] | None
+    votre_reponse: str | None  # None : sans réponse
+    bonne_reponse: str
+    explication: str | None
+    correction_latex: str | None
+    correction_validee: bool
+    points: Decimal
+    est_correcte: bool | None
+    points_obtenus: Decimal | None
+    auto_evaluation: bool | None
+    peut_s_auto_evaluer: bool
+
+
+class CorrectionDetaillee(BaseModel):
+    id_tentative: UUID
+    titre: str
+    mode: ModeQuiz
+    score: Decimal
+    score_max: Decimal
+    auto_evaluation_comptee: bool
+    questions: list[CorrectionQuestion]
+
+
+class AutoEvaluation(Formulaire):
+    id_question: UUID
+    juste: bool
+
+
+class TentativeResume(BaseModel):
+    id_tentative: UUID
+    id_ressource: UUID
+    titre: str
+    mode: ModeQuiz
+    statut: StatutTentative
+    date_debut: datetime
+    date_fin: datetime | None
+    score: Decimal | None
+    score_max: Decimal

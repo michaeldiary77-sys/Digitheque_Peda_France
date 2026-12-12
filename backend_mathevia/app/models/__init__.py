@@ -9,6 +9,7 @@ from .enums import (
     FonctionEtablissement,
     LienParente,
     MaitriseLatex,
+    ModeQuiz,
     NatureDroits,
     NiveauAcces,
     NiveauScolaire,
@@ -44,7 +45,7 @@ from .profil import (
     ProfilTuteur,
     RattachementTuteurApprenant,
 )
-from .quiz import Question, ReponseApprenant, TentativeQuiz
+from .quiz import Correction, Question, ReponseApprenant, TentativeQuiz
 from .referentiel import Cycle, Discipline, Niveau, Notion, TypeRaisonnement
 from .relecture import DroitsAuteur, Relecture
 from .ressource import (
@@ -64,6 +65,8 @@ __all__ = [
     "DETAIL_PAR_TYPE",
     "PROFIL_PAR_ROLE",
     "Compilation",
+    "Correction",
+    "ModeQuiz",
     "DecisionRelecture",
     "DroitsAuteur",
     "NatureDroits",

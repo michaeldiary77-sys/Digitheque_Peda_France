@@ -7,6 +7,9 @@ n'est pas recréée).
 Sprint 9 : le quiz « Fractions : premiers pas » reçoit ses 5 questions (quiz de test,
 T-S9-07, réponses attendues à faire relire par un mathématicien de l'équipe).
 
+Sprint 10 : chaque question du quiz de test reçoit sa correction détaillée en LaTeX
+(T-S10-08) ; elle reste « à valider » tant qu'un mathématicien ne l'a pas relue.
+
 Sprint 8 : chaque ressource reçoit ses droits d'auteur (création originale de l'équipe) et
 le marqueur indexable si elle est publique, comme une ressource publiée par l'API.
 
@@ -30,6 +33,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from app.config import parametres  # noqa: E402
 from app.models import (  # noqa: E402
+    Correction,
     Discipline,
     DroitsAuteur,
     Exercice,
@@ -229,15 +233,47 @@ QUESTIONS_DE_TEST = (
 )
 
 
+# Corrections détaillées (texte et formules LaTeX entre $…$), dans l'ordre des questions.
+CORRECTIONS_DE_TEST = (
+    r"La pizza est partagée en $8$ parts égales : le dénominateur est $8$. Léa en mange $3$ :"
+    r" le numérateur est $3$. Elle a mangé $\dfrac{3}{8}$ de la pizza."
+    r" Attention : $\dfrac{3}{5}$ compterait les parts mangées sur les parts restantes.",
+    r"$2 \div 3 = 0{,}666\ldots$ (le chiffre $6$ se répète). Au centième près, on garde deux"
+    r" chiffres après la virgule : $0{,}66$ par défaut ou $0{,}67$ en arrondissant, car le"
+    r" chiffre suivant ($6$) est supérieur ou égal à $5$.",
+    r"Une fraction est égale à $\dfrac{1}{2}$ quand son numérateur est la moitié de son"
+    r" dénominateur : $\dfrac{2}{4} = \dfrac{3}{6} = \dfrac{5}{10} = \dfrac{1}{2}$."
+    r" En revanche $\dfrac{2}{3}$ n'en fait pas partie : $2 \times 2 = 4 \neq 3$."
+    r" Il fallait cocher les trois bonnes réponses pour obtenir les $2$ points.",
+    r"Prendre les $\dfrac{2}{5}$ de $30$, c'est partager $30$ en $5$ parts égales puis en"
+    r" prendre $2$ : $30 \div 5 = 6$, puis $6 \times 2 = 12$. Donc"
+    r" $\dfrac{2}{5} \times 30 = 12$.",
+    r"Les deux fractions ont le même numérateur $2$. Partager l'unité en $3$ donne des parts"
+    r" plus grandes que la partager en $5$ : $\dfrac{1}{3} > \dfrac{1}{5}$. Deux grandes"
+    r" parts valent donc plus que deux petites : $\dfrac{2}{3} > \dfrac{2}{5}$.",
+)
+
+
 def questions_de_test(session: Session) -> None:
-    """Idempotent : n'ajoute les questions que si le quiz n'en a aucune."""
+    """Idempotent : ajoute les questions si le quiz n'en a aucune, puis les corrections
+    manquantes (base chargée avant le Sprint 10)."""
     ressource = session.scalar(select(Ressource).where(Ressource.titre == QUIZ_DE_TEST))
-    if ressource is None or session.scalar(
+    if ressource is None:
+        return
+    if not session.scalar(
         select(Question.id_question).where(Question.id_ressource == ressource.id_ressource)
     ):
-        return
-    for ordre, donnees in enumerate(QUESTIONS_DE_TEST, start=1):
-        session.add(Question(id_ressource=ressource.id_ressource, ordre=ordre, **donnees))
+        for ordre, donnees in enumerate(QUESTIONS_DE_TEST, start=1):
+            session.add(Question(id_ressource=ressource.id_ressource, ordre=ordre, **donnees))
+        session.flush()
+    questions = session.scalars(
+        select(Question)
+        .where(Question.id_ressource == ressource.id_ressource)
+        .order_by(Question.ordre)
+    ).all()
+    for question, texte in zip(questions, CORRECTIONS_DE_TEST, strict=False):
+        if question.correction is None:
+            question.correction = Correction(contenu_latex=texte)
 
 
 def droits_de_depart(id_ressource) -> DroitsAuteur:
