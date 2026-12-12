@@ -38,6 +38,8 @@ class Parametres:
     consentement_parental_max_par_jour: int = int(
         os.getenv("CONSENTEMENT_PARENTAL_MAX_PAR_JOUR", "3")
     )
+    # Droits RGPD (Sprint 5) : délai de traitement d'une demande (H2, provisoire).
+    droits_rgpd_delai_jours: int = int(os.getenv("DROITS_RGPD_DELAI_JOURS", "30"))
     cookie_session: str = os.getenv("COOKIE_SESSION", "autoped_session")
     # Adresse du frontend, pour construire le lien envoyé par e-mail.
     url_frontend: str = os.getenv("URL_FRONTEND", "http://localhost:5173").rstrip("/")

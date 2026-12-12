@@ -1,0 +1,201 @@
+"""Droits RGPD (Sprint 5, S5-1, C4, H2, ADR-14).
+
+- Accès : l'export de toutes les données du compte est produit immédiatement ; la demande
+  est enregistrée directement comme traitée.
+- Effacement, rectification, autre droit : la demande est enregistrée, puis traitée par un
+  administrateur (périmètre DROITS_RGPD) dans le délai de 30 jours (H2).
+- Effacement = **anonymisation partielle** (C4, Q-06) : les liens RESTRICT empêchent la
+  suppression physique ; les preuves (consentements, demandes, audit) restent, rattachées à
+  un compte qui ne contient plus aucune donnée identifiante.
+"""
+
+from __future__ import annotations
+
+import secrets
+from datetime import datetime, timedelta
+from typing import Any
+
+from fastapi.encoders import jsonable_encoder
+from sqlalchemy import delete, inspect, or_, select, update
+from sqlalchemy.orm import Session
+
+from app.config import parametres
+from app.models import (
+    PROFIL_PAR_ROLE,
+    ConsentementParental,
+    ConsentementRGPD,
+    DemandeDroitRGPD,
+    EvenementAudit,
+    JetonReinitialisation,
+    LienParentEnfant,
+    RattachementTuteurApprenant,
+    SessionUtilisateur,
+    StatutCompte,
+    StatutDemandeRGPD,
+    TypeDroit,
+    TypeEvenementAudit,
+    Utilisateur,
+)
+from app.security import hacher_mot_de_passe
+from app.services.authentification import journaliser, maintenant
+
+DOMAINE_ANONYME = "anonyme.invalid"  # domaine réservé : aucune adresse réelle (ADR-10)
+NOM_ANONYME = "Anonyme"
+
+
+def echeance(demande: DemandeDroitRGPD) -> datetime:
+    """H2 : date limite de traitement, calculée et non stockée (dictionnaire v2)."""
+    return demande.date_demande + timedelta(days=parametres.droits_rgpd_delai_jours)
+
+
+def demandes_du_compte(session: Session, utilisateur: Utilisateur) -> list[DemandeDroitRGPD]:
+    return list(
+        session.scalars(
+            select(DemandeDroitRGPD)
+            .where(DemandeDroitRGPD.id_utilisateur == utilisateur.id_utilisateur)
+            .order_by(DemandeDroitRGPD.date_demande.desc())
+        )
+    )
+
+
+def demande_en_cours(
+    session: Session, utilisateur: Utilisateur, type_droit: TypeDroit
+) -> DemandeDroitRGPD | None:
+    return session.scalar(
+        select(DemandeDroitRGPD).where(
+            DemandeDroitRGPD.id_utilisateur == utilisateur.id_utilisateur,
+            DemandeDroitRGPD.type_droit == type_droit,
+            DemandeDroitRGPD.statut == StatutDemandeRGPD.ENREGISTREE,
+        )
+    )
+
+
+def enregistrer_demande(
+    session: Session, utilisateur: Utilisateur, type_droit: TypeDroit
+) -> DemandeDroitRGPD:
+    demande = DemandeDroitRGPD(
+        id_utilisateur=utilisateur.id_utilisateur, type_droit=type_droit, date_demande=maintenant()
+    )
+    session.add(demande)
+    journaliser(session, TypeEvenementAudit.DROIT_RGPD, f"DEMANDE_{type_droit.value}", utilisateur)
+    return demande
+
+
+def marquer_traitee(
+    session: Session, demande: DemandeDroitRGPD, auteur: Utilisateur | None
+) -> None:
+    demande.statut = StatutDemandeRGPD.TRAITEE
+    demande.date_traitement = max(maintenant(), demande.date_demande)
+    journaliser(
+        session,
+        TypeEvenementAudit.DROIT_RGPD,
+        f"TRAITEMENT_{demande.type_droit.value}",
+        session.get(Utilisateur, demande.id_utilisateur),
+        auteur=auteur,
+    )
+
+
+# ---- droit d'accès : export
+
+
+def _ligne(objet: Any, exclues: frozenset[str] = frozenset()) -> dict[str, Any]:
+    return {
+        colonne.key: getattr(objet, colonne.key)
+        for colonne in inspect(objet).mapper.column_attrs
+        if colonne.key not in exclues
+    }
+
+
+def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, Any]:
+    """Toutes les données rattachées au compte, sans secret (empreintes exclues, C68).
+
+    Les autres personnes (parent, enfant, tuteur) ne sont désignées que par leur identifiant.
+    """
+    uid = utilisateur.id_utilisateur
+
+    def lignes(modele, *conditions, exclues=frozenset()):
+        return [_ligne(o, exclues) for o in session.scalars(select(modele).where(*conditions))]
+
+    profil = session.get(PROFIL_PAR_ROLE[utilisateur.role.value], uid)
+    export = {
+        "genere_le": maintenant(),
+        "compte": _ligne(utilisateur, frozenset({"mot_de_passe_hash"})),
+        "profil": _ligne(profil) if profil else None,
+        "liens_parent_enfant": lignes(
+            LienParentEnfant,
+            or_(LienParentEnfant.id_parent == uid, LienParentEnfant.id_enfant == uid),
+        ),
+        "rattachements_tuteur": lignes(
+            RattachementTuteurApprenant,
+            or_(
+                RattachementTuteurApprenant.id_tuteur == uid,
+                RattachementTuteurApprenant.id_apprenant == uid,
+            ),
+        ),
+        "consentements_rgpd": lignes(ConsentementRGPD, ConsentementRGPD.id_utilisateur == uid),
+        "consentements_parentaux": lignes(
+            ConsentementParental,
+            ConsentementParental.id_utilisateur == uid,
+            exclues=frozenset({"jeton_hash"}),
+        ),
+        "sessions": lignes(
+            SessionUtilisateur,
+            SessionUtilisateur.id_utilisateur == uid,
+            exclues=frozenset({"jeton_hash"}),
+        ),
+        "demandes_droits_rgpd": lignes(DemandeDroitRGPD, DemandeDroitRGPD.id_utilisateur == uid),
+        "journal_audit": lignes(EvenementAudit, EvenementAudit.id_utilisateur == uid),
+    }
+    return jsonable_encoder(export)
+
+
+# ---- droit à l'effacement : anonymisation
+
+
+def anonymiser(session: Session, utilisateur: Utilisateur) -> None:
+    """C4 : efface les données identifiantes et les données de profil ; garde les preuves.
+
+    Le compte devient inutilisable : adresse et nom remplacés, mot de passe aléatoire
+    inconnu de tous, statut SUSPENDU, sessions et liens de réinitialisation supprimés.
+    """
+    uid = utilisateur.id_utilisateur
+    ancienne_adresse = utilisateur.email
+
+    for modele in set(PROFIL_PAR_ROLE.values()):
+        session.execute(delete(modele).where(modele.id_utilisateur == uid))
+    session.execute(
+        delete(LienParentEnfant).where(
+            or_(LienParentEnfant.id_parent == uid, LienParentEnfant.id_enfant == uid)
+        )
+    )
+    session.execute(
+        delete(RattachementTuteurApprenant).where(
+            or_(
+                RattachementTuteurApprenant.id_tuteur == uid,
+                RattachementTuteurApprenant.id_apprenant == uid,
+            )
+        )
+    )
+    session.execute(delete(SessionUtilisateur).where(SessionUtilisateur.id_utilisateur == uid))
+    session.execute(
+        delete(JetonReinitialisation).where(JetonReinitialisation.id_utilisateur == uid)
+    )
+    # Adresse du parent : celle saisie par l'enfant, ou celle du compte parent effacé.
+    session.execute(
+        update(ConsentementParental)
+        .where(
+            or_(
+                ConsentementParental.id_utilisateur == uid,
+                ConsentementParental.id_parent == uid,
+                ConsentementParental.email_parent == ancienne_adresse,
+            )
+        )
+        .values(email_parent=f"parent@{DOMAINE_ANONYME}", jeton_hash=None)
+    )
+
+    utilisateur.email = f"{uid}@{DOMAINE_ANONYME}"
+    utilisateur.nom = NOM_ANONYME
+    utilisateur.prenom = NOM_ANONYME
+    utilisateur.date_naissance = None
+    utilisateur.mot_de_passe_hash = hacher_mot_de_passe(secrets.token_urlsafe(32))
+    utilisateur.statut_compte = StatutCompte.SUSPENDU

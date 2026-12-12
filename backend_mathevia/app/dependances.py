@@ -20,7 +20,14 @@ from sqlalchemy.orm import Session
 
 from app.config import parametres
 from app.db import obtenir_session
-from app.models import RoleUtilisateur, SessionUtilisateur, StatutCompte, Utilisateur
+from app.models import (
+    PerimetreAdministration,
+    ProfilAdministrateur,
+    RoleUtilisateur,
+    SessionUtilisateur,
+    StatutCompte,
+    Utilisateur,
+)
 from app.services.authentification import session_valide
 from app.services.consentements import consentement_rgpd_en_vigueur
 from app.services.courriel import EnvoiCourriel, envoi_courriel
@@ -94,6 +101,26 @@ def exiger_roles(
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Votre compte n'est pas encore activé.",
+            )
+        return utilisateur
+
+    return verifier
+
+
+def exiger_perimetre(perimetre: PerimetreAdministration) -> Callable[..., Utilisateur]:
+    """Sprint 5 : réserve une route aux administrateurs dont le profil couvre ce périmètre
+    (`profil_administrateur.perimetre`, annexe A). Compte ACTIF exigé."""
+    administrateur = exiger_roles(RoleUtilisateur.ADMINISTRATEUR, actif=True)
+
+    def verifier(
+        session: SessionBD,
+        utilisateur: Utilisateur = Depends(administrateur),  # noqa: B008 (closure)
+    ) -> Utilisateur:
+        profil = session.get(ProfilAdministrateur, utilisateur.id_utilisateur)
+        if profil is None or perimetre not in profil.perimetre:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cette fonction n'est pas dans votre périmètre d'administration.",
             )
         return utilisateur
 
