@@ -1,4 +1,4 @@
-"""Tables SQLAlchemy de la zone 1 (8 tables du Sprint 1, 11 tables de profil du Sprint 2)."""
+"""Tables SQLAlchemy : zone 1 (Sprints 1 à 5), référentiel et ressources (Sprint 6)."""
 
 from .audit import EvenementAudit
 from .base import Base
@@ -7,6 +7,7 @@ from .enums import (
     FonctionEtablissement,
     LienParente,
     MaitriseLatex,
+    NiveauAcces,
     NiveauScolaire,
     ObjectifApprentissage,
     PerimetreAdministration,
@@ -16,10 +17,12 @@ from .enums import (
     StatutConsentementParental,
     StatutDemandeRGPD,
     StatutEnseignant,
+    StatutRessource,
     TypeAccompagnement,
     TypeDroit,
     TypeEtablissement,
     TypeEvenementAudit,
+    TypeRessource,
 )
 from .profil import (
     PROFIL_PAR_ROLE,
@@ -35,12 +38,37 @@ from .profil import (
     ProfilTuteur,
     RattachementTuteurApprenant,
 )
+from .referentiel import Cycle, Discipline, Niveau, Notion, TypeRaisonnement
+from .ressource import (
+    DETAIL_PAR_TYPE,
+    Exercice,
+    FicheMethode,
+    Livre,
+    Quiz,
+    Ressource,
+    RessourceNotion,
+)
 from .rgpd import DemandeDroitRGPD
 from .session import JetonReinitialisation, SessionUtilisateur
 from .utilisateur import Utilisateur
 
 __all__ = [
+    "DETAIL_PAR_TYPE",
     "PROFIL_PAR_ROLE",
+    "Cycle",
+    "Discipline",
+    "Exercice",
+    "FicheMethode",
+    "Livre",
+    "Niveau",
+    "NiveauAcces",
+    "Notion",
+    "Quiz",
+    "Ressource",
+    "RessourceNotion",
+    "StatutRessource",
+    "TypeRaisonnement",
+    "TypeRessource",
     "Base",
     "ConsentementParental",
     "ConsentementRGPD",

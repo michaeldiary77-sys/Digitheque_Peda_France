@@ -7,7 +7,16 @@ La documentation interactive est disponible sur ``/docs``.
 from fastapi import FastAPI
 
 from app.config import parametres
-from app.routers import administration, assistant, auth, consentements, droits, profil, sante
+from app.routers import (
+    administration,
+    assistant,
+    auth,
+    consentements,
+    droits,
+    profil,
+    ressources,
+    sante,
+)
 
 app = FastAPI(
     title=f"{parametres.nom_application} API",
@@ -20,6 +29,8 @@ app = FastAPI(
         "(`/consentements`), accord parental par lien e-mail pour les moins de 15 ans (ADR-13). "
         "Sprint 5 : droits RGPD (`/droits-rgpd`), administration des comptes et journal "
         "d'audit non modifiable (`/admin`, ADR-14). "
+        "Sprint 6 : référentiel pédagogique (`/referentiel`) et catalogue des ressources "
+        "avec recherche plein texte (`/ressources`, ADR-15). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
@@ -31,6 +42,7 @@ app.include_router(profil.routeur)
 app.include_router(consentements.routeur)
 app.include_router(droits.routeur)
 app.include_router(administration.routeur)
+app.include_router(ressources.routeur)
 app.include_router(assistant.routeur)
 
 

@@ -178,3 +178,25 @@ Chaque table de profil a `id_utilisateur` pour PK et FK vers `utilisateur` (CASC
 | Q-26 | Durée du lien parental (7 jours) + version du texte d'information | PO | Aucune colonne ajoutée |
 | H16 | Immutabilité et durée du journal d'audit | PO | RESTRICT par défaut |
 | H2 / H4 / H29 | Durées provisoires 30 j / 7 j / 30 j, validation juriste | PO + juriste | Règles applicatives, pas de colonne |
+
+---
+
+## Annexe B — Sprint 6 : référentiel et ressources (migration `0008`, ADR-15)
+
+ENUM : `type_ressource` (`LIVRE`, `FICHE_METHODE`, `QUIZ`, `EXERCICE`), `niveau_acces` (`PUBLIC`, `CONNECTE`, `ABONNE`), `statut_ressource` (`BROUILLON`, `EN_RELECTURE`, `VALIDE`, `REFUSE`, `PUBLIE`, proposition confirmée au S8).
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `cycle` (4) | `id_cycle`, `code`, `libelle`, `ordre` | `uq_cycle_code`, `uq_cycle_ordre` |
+| `niveau` (5) | `id_niveau`, `code` (`niveau_scolaire`), `libelle`, `ordre`, `id_cycle` | `uq_niveau_code`, `uq_niveau_ordre`, `fk_niveau_cycle` RESTRICT |
+| `discipline` (3) | `id_discipline`, `code`, `libelle` | `uq_discipline_code` |
+| `notion` (6) | `id_notion`, `id_discipline`, `id_cycle`, `code`, `libelle`, `theme` | `uq_notion_code`, FK RESTRICT |
+| `type_raisonnement` (4) | `id_type_raisonnement`, `code`, `libelle`, `description` | `uq_type_raisonnement_code` |
+| `ressource` (13) | `id_ressource`, `type_ressource`, `titre`, `resume`, `id_discipline`, `id_niveau`, `acces` (défaut `CONNECTE`), `statut` (défaut `BROUILLON`), `licence`, `source`, `date_creation`, `date_publication`, `recherche` (TSVECTOR généré) | `ck_ressource_titre_non_vide`, `ck_ressource_licence_non_vide`, `ck_ressource_publication_datee`, `ix_ressource_recherche` (GIN) |
+| `ressource_notion` (2) | `id_ressource`, `id_notion` | PK composite ; ressource CASCADE, notion RESTRICT |
+| `livre` (3) | `id_ressource`, `nombre_chapitres`, `isbn` | `ck_livre_nombre_chapitres` |
+| `fiche_methode` (3) | `id_ressource`, `objectif`, `etapes` (TEXT[]) | `ck_fiche_methode_etapes_non_vide` |
+| `quiz` (3) | `id_ressource`, `duree_minutes`, `nombre_questions` | `ck_quiz_duree_minutes` (1–240), `ck_quiz_nombre_questions` |
+| `exercice` (5) | `id_ressource`, `enonce`, `difficulte`, `indication`, `id_type_raisonnement` | `ck_exercice_difficulte` (1–5), FK RESTRICT |
+
+Les tables de détail ont `id_ressource` pour clé primaire et clé étrangère (CASCADE). `profil_apprenant.niveau` → `niveau.code` (`fk_profil_apprenant_niveau`, RESTRICT) : le cycle de l'apprenant est dérivé de son niveau.

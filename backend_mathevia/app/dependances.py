@@ -59,6 +59,31 @@ def session_courante(
 SessionCourante = Annotated[SessionUtilisateur, Depends(session_courante)]
 
 
+def utilisateur_facultatif(
+    session: SessionBD,
+    jeton: Annotated[
+        str | None, Cookie(alias=parametres.cookie_session, include_in_schema=False)
+    ] = None,
+) -> Utilisateur | None:
+    """Sprint 6 (catalogue public) : l'utilisateur si la session est valide, que le compte
+    n'est pas suspendu et que le consentement RGPD est en vigueur ; sinon None (visiteur).
+    Ne répond jamais 401 : une route publique reste accessible."""
+    ouverte = session_valide(session, jeton) if jeton else None
+    if ouverte is None:
+        return None
+    utilisateur = session.get(Utilisateur, ouverte.id_utilisateur)
+    if (
+        utilisateur is None
+        or utilisateur.statut_compte is StatutCompte.SUSPENDU
+        or not consentement_rgpd_en_vigueur(session, utilisateur)
+    ):
+        return None
+    return utilisateur
+
+
+UtilisateurFacultatif = Annotated[Utilisateur | None, Depends(utilisateur_facultatif)]
+
+
 def utilisateur_connecte(session: SessionBD, ouverte: SessionCourante) -> Utilisateur:
     utilisateur = session.get(Utilisateur, ouverte.id_utilisateur)
     if utilisateur is None:

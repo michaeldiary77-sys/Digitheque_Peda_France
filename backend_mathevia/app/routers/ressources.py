@@ -1,0 +1,205 @@
+"""Référentiel et catalogue des ressources (Sprint 6 : US-S6-02, T-S6-08, T-S6-09).
+
+Routes publiques : un visiteur consulte le référentiel et les ressources `PUBLIC`. Une
+session valide, si elle est présente, élargit le catalogue (ressources « avec compte » et
+« abonnés », avec leur mention) ; elle n'est jamais exigée pour lister.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, HTTPException, Query, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
+from app.dependances import SessionBD, UtilisateurFacultatif
+from app.models import (
+    DETAIL_PAR_TYPE,
+    Cycle,
+    Discipline,
+    Exercice,
+    FicheMethode,
+    Livre,
+    NiveauScolaire,
+    Notion,
+    Quiz,
+    Ressource,
+    TypeRaisonnement,
+    TypeRessource,
+    Utilisateur,
+)
+from app.schemas.ressources import (
+    CodeLibelle,
+    CycleVue,
+    DetailExercice,
+    DetailFicheMethode,
+    DetailLivre,
+    DetailQuiz,
+    NiveauVue,
+    NotionVue,
+    PageRessources,
+    Referentiel,
+    RessourceDetail,
+    RessourceResume,
+    TypeRaisonnementVue,
+)
+from app.services.acces import Mention, mention, verifier_droits_acces
+from app.services.catalogue import Filtres, rechercher, ressource_publiee
+
+routeur = APIRouter(tags=["référentiel et catalogue"])
+
+SOURCE_REFERENTIEL = (
+    "Programmes officiels de mathématiques de l'Éducation nationale (cycles 2, 3, 4 et lycée). "
+    "Liste de notions provisoire, à faire vérifier par l'équipe pédagogique (T-S6-04)."
+)
+AUCUN_RESULTAT = "Aucune ressource ne correspond à votre recherche."
+INTROUVABLE = "Ressource introuvable."
+
+Code = Annotated[str | None, Query(max_length=60)]
+
+
+# ---- référentiel
+
+
+@routeur.get("/referentiel", response_model=Referentiel, summary="Référentiel pédagogique")
+def lire_referentiel(session: SessionBD) -> Referentiel:
+    """Cycles et niveaux, disciplines, notions et types de raisonnement : valeurs des filtres
+    du catalogue et des formulaires de profil."""
+    cycles = session.scalars(
+        select(Cycle).options(selectinload(Cycle.niveaux)).order_by(Cycle.ordre)
+    )
+    notions = session.scalars(
+        select(Notion)
+        .options(selectinload(Notion.cycle), selectinload(Notion.discipline))
+        .join(Cycle, Cycle.id_cycle == Notion.id_cycle)
+        .order_by(Cycle.ordre, Notion.theme, Notion.libelle)
+    )
+    return Referentiel(
+        source=SOURCE_REFERENTIEL,
+        cycles=[CycleVue.model_validate(c) for c in cycles],
+        disciplines=[
+            CodeLibelle.model_validate(d)
+            for d in session.scalars(select(Discipline).order_by(Discipline.libelle))
+        ],
+        notions=[
+            NotionVue(
+                code=n.code,
+                libelle=n.libelle,
+                theme=n.theme,
+                cycle=n.cycle.code,
+                discipline=n.discipline.code,
+            )
+            for n in notions
+        ],
+        types_raisonnement=[
+            TypeRaisonnementVue.model_validate(t)
+            for t in session.scalars(select(TypeRaisonnement).order_by(TypeRaisonnement.code))
+        ],
+    )
+
+
+# ---- catalogue
+
+
+def resume(ressource: Ressource, utilisateur: Utilisateur | None) -> dict:
+    return {
+        "id_ressource": ressource.id_ressource,
+        "type_ressource": ressource.type_ressource,
+        "titre": ressource.titre,
+        "resume": ressource.resume,
+        "discipline": CodeLibelle.model_validate(ressource.discipline),
+        "niveau": NiveauVue.model_validate(ressource.niveau),
+        "cycle": CodeLibelle.model_validate(ressource.niveau.cycle),
+        "notions": [CodeLibelle.model_validate(n) for n in ressource.notions],
+        "acces": ressource.acces,
+        "mention": mention(ressource.acces),
+        "accessible": verifier_droits_acces(ressource.acces, utilisateur).autorise,
+        "date_publication": ressource.date_publication,
+    }
+
+
+@routeur.get(
+    "/ressources",
+    response_model=PageRessources,
+    summary="Catalogue : filtres et recherche plein texte",
+)
+def lister_ressources(
+    session: SessionBD,
+    utilisateur: UtilisateurFacultatif,
+    q: Annotated[str | None, Query(max_length=200, description="Recherche plein texte")] = None,
+    type_ressource: TypeRessource | None = None,
+    niveau: NiveauScolaire | None = None,
+    cycle: Code = None,
+    notion: Code = None,
+    discipline: Code = None,
+    mention_acces: Annotated[Mention | None, Query(alias="mention")] = None,
+    limite: Annotated[int, Query(ge=1, le=100)] = 20,
+    decalage: Annotated[int, Query(ge=0)] = 0,
+) -> PageRessources:
+    """Visiteur : ressources `PUBLIC` seulement. Sans résultat : liste vide et message."""
+    filtres = Filtres(q, type_ressource, niveau, cycle, notion, discipline, mention_acces)
+    total, ressources = rechercher(session, filtres, utilisateur is None, limite, decalage)
+    return PageRessources(
+        total=total,
+        ressources=[RessourceResume(**resume(r, utilisateur)) for r in ressources],
+        message=AUCUN_RESULTAT if total == 0 else None,
+    )
+
+
+def detail_du_type(session: Session, ressource: Ressource):
+    modele = DETAIL_PAR_TYPE[ressource.type_ressource]
+    ligne = session.get(modele, ressource.id_ressource)
+    if ligne is None:  # incohérence type / table de détail : la ressource reste lisible
+        return None
+    if isinstance(ligne, Livre):
+        return DetailLivre(nombre_chapitres=ligne.nombre_chapitres, isbn=ligne.isbn)
+    if isinstance(ligne, FicheMethode):
+        return DetailFicheMethode(objectif=ligne.objectif, etapes=ligne.etapes)
+    if isinstance(ligne, Quiz):
+        return DetailQuiz(
+            duree_minutes=ligne.duree_minutes, nombre_questions=ligne.nombre_questions
+        )
+    assert isinstance(ligne, Exercice)
+    return DetailExercice(
+        enonce=ligne.enonce,
+        difficulte=ligne.difficulte,
+        indication=ligne.indication,
+        type_raisonnement=CodeLibelle.model_validate(ligne.type_raisonnement)
+        if ligne.type_raisonnement
+        else None,
+    )
+
+
+@routeur.get(
+    "/ressources/{id_ressource}",
+    response_model=RessourceDetail,
+    summary="Consulter une ressource",
+    responses={
+        401: {"description": "Ressource réservée aux utilisateurs connectés."},
+        403: {"description": "Compte non activé, ou ressource réservée aux abonnés."},
+        404: {"description": "Ressource inconnue ou non publiée."},
+    },
+)
+def consulter_ressource(
+    id_ressource: UUID, session: SessionBD, utilisateur: UtilisateurFacultatif
+) -> RessourceDetail:
+    """Une ressource non publiée répond 404, comme une ressource inconnue : on ne révèle
+    pas les brouillons. Refus d'accès : 401 ou 403 avec un message clair (T-S6-07)."""
+    ressource = ressource_publiee(session, id_ressource)
+    if ressource is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=INTROUVABLE)
+    decision = verifier_droits_acces(ressource.acces, utilisateur)
+    if not decision.autorise:
+        raise HTTPException(
+            status_code=decision.statut_http,
+            detail=decision.message,
+            headers={"X-Code-Acces": decision.code.value},
+        )
+    return RessourceDetail(
+        **resume(ressource, utilisateur),
+        licence=ressource.licence,
+        source=ressource.source,
+        detail=detail_du_type(session, ressource),
+    )

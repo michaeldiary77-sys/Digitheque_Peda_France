@@ -140,3 +140,31 @@ class LienParente(str, Enum):
     PERE = "PERE"
     TUTEUR_LEGAL = "TUTEUR_LEGAL"
     AUTRE_RESPONSABLE = "AUTRE_RESPONSABLE"
+
+
+# ---- Ressources (Sprint 6, ADR-15).
+
+
+class TypeRessource(str, Enum):
+    LIVRE = "LIVRE"
+    FICHE_METHODE = "FICHE_METHODE"
+    QUIZ = "QUIZ"
+    EXERCICE = "EXERCICE"
+
+
+class NiveauAcces(str, Enum):
+    """T-S6-07 : PUBLIC (visiteurs), CONNECTE (compte actif), ABONNE (abonnés, Sprint 13)."""
+
+    PUBLIC = "PUBLIC"
+    CONNECTE = "CONNECTE"
+    ABONNE = "ABONNE"
+
+
+class StatutRessource(str, Enum):
+    """Proposition : la machine à états (C31) est confirmée au Sprint 8."""
+
+    BROUILLON = "BROUILLON"
+    EN_RELECTURE = "EN_RELECTURE"
+    VALIDE = "VALIDE"
+    REFUSE = "REFUSE"
+    PUBLIE = "PUBLIE"

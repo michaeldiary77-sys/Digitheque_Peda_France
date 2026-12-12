@@ -1,4 +1,4 @@
-"""T-S1-17 (mis à jour en S2) — 8 + 11 tables, aucun secret en clair, une seule tête Alembic."""
+"""T-S1-17 (mis à jour en S2 et S6) — 8 + 11 + 11 tables, aucun secret en clair, une tête."""
 
 from __future__ import annotations
 
@@ -36,15 +36,31 @@ TABLES_PROFIL = {
     "profil_administrateur_etablissement",
 }
 
+# Sprint 6 : référentiel et ressources, migration 0008.
+TABLES_S6 = {
+    "cycle",
+    "niveau",
+    "discipline",
+    "notion",
+    "type_raisonnement",
+    "ressource",
+    "ressource_notion",
+    "livre",
+    "fiche_methode",
+    "quiz",
+    "exercice",
+}
 
-def test_dix_neuf_tables_existent(moteur):
+
+def test_trente_tables_existent(moteur):
     tables = set(inspect(moteur).get_table_names()) - {"alembic_version"}
-    assert tables == TABLES_ATTENDUES | TABLES_PROFIL
+    assert tables == TABLES_ATTENDUES | TABLES_PROFIL | TABLES_S6
 
 
 def test_colonnes_au_total():
-    # 46 colonnes du Sprint 1 + 77 colonnes de profil (annexe A) + 2 du Sprint 4 (0006).
-    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 125
+    # 46 colonnes du Sprint 1 + 77 de profil (annexe A) + 2 du Sprint 4 (0006)
+    # + 51 du Sprint 6 (22 du référentiel, 29 des ressources, 0008).
+    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 176
 
 
 def test_modeles_conformes_aux_migrations(moteur):
@@ -68,4 +84,4 @@ def test_aucune_colonne_de_secret_en_clair():
 
 def test_une_seule_tete_alembic():
     tetes = ScriptDirectory.from_config(config_alembic()).get_heads()
-    assert tetes == ["0007_audit_immuable"]
+    assert tetes == ["0008_referentiel_ressources"]
