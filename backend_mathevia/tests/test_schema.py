@@ -1,4 +1,4 @@
-"""T-S1-17 (mis à jour en S2, S6–S10) — 38 tables, aucun secret, une tête."""
+"""T-S1-17 (mis à jour en S2, S6–S11) — 41 tables, aucun secret, une tête."""
 
 from __future__ import annotations
 
@@ -63,8 +63,11 @@ TABLES_S9 = {"question", "tentative_quiz", "reponse_apprenant"}
 # Sprint 10 : corrections détaillées, migration 0012.
 TABLES_S10 = {"correction"}
 
+# Sprint 11 : groupes et affectations, migration 0013.
+TABLES_S11 = {"groupe", "appartenance_groupe", "affectation"}
 
-def test_trente_huit_tables_existent(moteur):
+
+def test_quarante_et_une_tables_existent(moteur):
     tables = set(inspect(moteur).get_table_names()) - {"alembic_version"}
     assert (
         tables
@@ -75,6 +78,7 @@ def test_trente_huit_tables_existent(moteur):
         | TABLES_S8
         | TABLES_S9
         | TABLES_S10
+        | TABLES_S11
     )
 
 
@@ -84,8 +88,9 @@ def test_colonnes_au_total():
     # + 16 du Sprint 7 (ressource.id_auteur, 7 de version_document, 8 de compilation, 0009)
     # + 16 du Sprint 8 (ressource.indexable, 8 de relecture, 7 de droits_auteur, 0010)
     # + 29 du Sprint 9 (12 de question, 8 de tentative_quiz, 9 de reponse_apprenant, 0011)
-    # + 9 du Sprint 10 (tentative_quiz.mode, reponse_apprenant.auto_evaluation, 7 de correction).
-    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 246
+    # + 9 du Sprint 10 (tentative_quiz.mode, reponse_apprenant.auto_evaluation, 7 de correction)
+    # + 14 du Sprint 11 (5 de groupe, 3 d'appartenance_groupe, 6 d'affectation, 0013).
+    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 260
 
 
 def test_modeles_conformes_aux_migrations(moteur):
@@ -109,4 +114,4 @@ def test_aucune_colonne_de_secret_en_clair():
 
 def test_une_seule_tete_alembic():
     tetes = ScriptDirectory.from_config(config_alembic()).get_heads()
-    assert tetes == ["0012_corrections_modes"]
+    assert tetes == ["0013_groupes_affectations"]

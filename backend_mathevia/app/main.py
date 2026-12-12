@@ -16,7 +16,9 @@ from app.routers import (
     consentements,
     contenus,
     droits,
+    groupes,
     profil,
+    progression,
     quiz,
     relecture,
     ressources,
@@ -44,6 +46,9 @@ app = FastAPI(
         "(`/conception/quiz`), passation question par question et score (`/quiz`, ADR-18). "
         "Sprint 10 : modes entraînement et évaluation, reprise d'une tentative, correction "
         "détaillée après la fin et auto-évaluation du texte libre (`/quiz`, ADR-19). "
+        "Sprint 11 : groupes de l'enseignant, affectations avec échéance facultative et suivi "
+        "de classe (`/groupes`), progression par notion (`/progression`, `/affectations`, "
+        "ADR-20). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
     ),
     version="0.1.0",
@@ -60,6 +65,8 @@ app.include_router(conception.routeur)
 app.include_router(relecture.routeur)
 app.include_router(conception_quiz.routeur)
 app.include_router(quiz.routeur)
+app.include_router(groupes.routeur)
+app.include_router(progression.routeur)
 app.include_router(contenus.routeur)
 app.include_router(assistant.routeur)
 

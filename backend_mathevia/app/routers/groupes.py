@@ -1,0 +1,296 @@
+"""Groupes de l'enseignant, affectations et suivi de classe (Sprint 11, ADR-20).
+
+Réservé au rôle ENSEIGNANT_FORMATEUR, compte ACTIF ; chaque enseignant ne voit que ses
+propres groupes (403 sinon). Un mineur sans accord parental confirmé est refusé (C23).
+"""
+
+from __future__ import annotations
+
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.dependances import SessionBD, exiger_roles
+from app.models import (
+    Affectation,
+    AppartenanceGroupe,
+    Groupe,
+    RoleUtilisateur,
+    TypeRessource,
+    Utilisateur,
+)
+from app.schemas.groupes import (
+    AffectationVue,
+    AjoutApprenant,
+    EtatAffectation,
+    GroupeDetail,
+    GroupeResume,
+    MembreVue,
+    NotionGroupe,
+    NotionProgression,
+    NouveauGroupe,
+    NouvelleAffectation,
+    SuiviApprenant,
+    SuiviGroupe,
+)
+from app.services import groupes as service
+from app.services.conception import ErreurConception
+
+routeur = APIRouter(prefix="/groupes", tags=["groupes"])
+
+Enseignant = Annotated[
+    Utilisateur, Depends(exiger_roles(RoleUtilisateur.ENSEIGNANT_FORMATEUR, actif=True))
+]
+
+
+def http(erreur: ErreurConception) -> HTTPException:
+    entetes = (
+        {"X-Code-Acces": "CONSENTEMENT_PARENTAL_REQUIS"}
+        if isinstance(erreur, service.RefusMineur)
+        else None
+    )
+    return HTTPException(status_code=erreur.code, detail=erreur.message, headers=entetes)
+
+
+def mon_groupe(session: Session, id_groupe: UUID, moi: Utilisateur) -> Groupe:
+    try:
+        return service.mon_groupe(session, id_groupe, moi)
+    except ErreurConception as erreur:
+        raise http(erreur) from None
+
+
+def resume(session: Session, groupe: Groupe) -> GroupeResume:
+    def compter(modele):
+        return session.scalar(
+            select(func.count()).select_from(modele).where(modele.id_groupe == groupe.id_groupe)
+        )
+
+    return GroupeResume(
+        id_groupe=groupe.id_groupe,
+        nom=groupe.nom,
+        niveau=groupe.niveau,
+        date_creation=groupe.date_creation,
+        nombre_apprenants=compter(AppartenanceGroupe),
+        nombre_affectations=compter(Affectation),
+    )
+
+
+def detail(session: Session, groupe: Groupe) -> GroupeDetail:
+    liste = service.membres(session, groupe)
+    ajouts = dict(
+        session.execute(
+            select(AppartenanceGroupe.id_apprenant, AppartenanceGroupe.date_ajout).where(
+                AppartenanceGroupe.id_groupe == groupe.id_groupe
+            )
+        ).all()
+    )
+    visibles = [m.id_utilisateur for m in liste if service.donnees_visibles(session, m)]
+    vues = []
+    for affectation, ressource in service.affectations(session, groupe):
+        suivi = ressource.type_ressource is TypeRessource.QUIZ
+        vues.append(
+            AffectationVue(
+                id_affectation=affectation.id_affectation,
+                id_ressource=ressource.id_ressource,
+                titre=ressource.titre,
+                type_ressource=ressource.type_ressource,
+                consigne=affectation.consigne,
+                date_affectation=affectation.date_affectation,
+                date_echeance=affectation.date_echeance,
+                faits=len(service.faits(session, affectation, visibles)) if suivi else None,
+                destinataires=len(liste),
+            )
+        )
+    return GroupeDetail(
+        **resume(session, groupe).model_dump(),
+        apprenants=[
+            MembreVue(
+                id_apprenant=m.id_utilisateur,
+                nom=m.nom,
+                prenom=m.prenom,
+                date_ajout=ajouts[m.id_utilisateur],
+            )
+            for m in liste
+        ],
+        affectations=vues,
+    )
+
+
+@routeur.post("", response_model=GroupeDetail, status_code=status.HTTP_201_CREATED, summary="Créer")
+def creer(donnees: NouveauGroupe, moi: Enseignant, session: SessionBD) -> GroupeDetail:
+    existe = session.scalar(
+        select(Groupe.id_groupe).where(
+            Groupe.id_enseignant == moi.id_utilisateur, Groupe.nom == donnees.nom
+        )
+    )
+    if existe:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Vous avez déjà un groupe de ce nom."
+        )
+    groupe = Groupe(id_enseignant=moi.id_utilisateur, nom=donnees.nom, niveau=donnees.niveau)
+    session.add(groupe)
+    session.commit()
+    session.refresh(groupe)
+    return detail(session, groupe)
+
+
+@routeur.get("", response_model=list[GroupeResume], summary="Mes groupes")
+def lister(moi: Enseignant, session: SessionBD) -> list[GroupeResume]:
+    groupes = session.scalars(
+        select(Groupe).where(Groupe.id_enseignant == moi.id_utilisateur).order_by(Groupe.nom)
+    )
+    return [resume(session, g) for g in groupes]
+
+
+@routeur.get("/{id_groupe}", response_model=GroupeDetail, summary="Apprenants et affectations")
+def lire(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> GroupeDetail:
+    return detail(session, mon_groupe(session, id_groupe, moi))
+
+
+@routeur.delete("/{id_groupe}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer")
+def supprimer(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> Response:
+    session.delete(mon_groupe(session, id_groupe, moi))
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@routeur.post(
+    "/{id_groupe}/apprenants",
+    response_model=GroupeDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Ajouter un apprenant par son adresse (C23)",
+)
+def ajouter(
+    id_groupe: UUID, donnees: AjoutApprenant, moi: Enseignant, session: SessionBD
+) -> GroupeDetail:
+    """404 : aucun apprenant avec cette adresse ; 403 (`X-Code-Acces:
+    CONSENTEMENT_PARENTAL_REQUIS`) : moins de 15 ans sans accord parental confirmé ;
+    409 : compte non activé ou déjà membre."""
+    groupe = mon_groupe(session, id_groupe, moi)
+    try:
+        service.ajouter_apprenant(session, groupe, donnees.email)
+    except ErreurConception as erreur:
+        session.rollback()
+        raise http(erreur) from None
+    session.commit()
+    return detail(session, groupe)
+
+
+@routeur.delete(
+    "/{id_groupe}/apprenants/{id_apprenant}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Retirer un apprenant",
+)
+def retirer(id_groupe: UUID, id_apprenant: UUID, moi: Enseignant, session: SessionBD) -> Response:
+    groupe = mon_groupe(session, id_groupe, moi)
+    appartenance = session.get(AppartenanceGroupe, (groupe.id_groupe, id_apprenant))
+    if appartenance is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Cet apprenant n'est pas dans le groupe."
+        )
+    session.delete(appartenance)
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@routeur.post(
+    "/{id_groupe}/affectations",
+    response_model=GroupeDetail,
+    status_code=status.HTTP_201_CREATED,
+    summary="Affecter un quiz ou un exercice publié (échéance facultative)",
+)
+def affecter(
+    id_groupe: UUID, donnees: NouvelleAffectation, moi: Enseignant, session: SessionBD
+) -> GroupeDetail:
+    """409 si le groupe n'a aucun apprenant : sans destinataire, rien n'est affecté."""
+    groupe = mon_groupe(session, id_groupe, moi)
+    try:
+        service.affecter(
+            session, groupe, donnees.id_ressource, donnees.date_echeance, donnees.consigne
+        )
+    except ErreurConception as erreur:
+        session.rollback()
+        raise http(erreur) from None
+    session.commit()
+    return detail(session, groupe)
+
+
+@routeur.delete(
+    "/{id_groupe}/affectations/{id_affectation}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Retirer une affectation",
+)
+def desaffecter(
+    id_groupe: UUID, id_affectation: UUID, moi: Enseignant, session: SessionBD
+) -> Response:
+    groupe = mon_groupe(session, id_groupe, moi)
+    affectation = session.get(Affectation, id_affectation)
+    if affectation is None or affectation.id_groupe != groupe.id_groupe:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Affectation introuvable."
+        )
+    session.delete(affectation)
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def vue_notion(ligne: service.LigneNotion) -> dict:
+    return {
+        "code": ligne.code,
+        "notion": ligne.libelle,
+        "pourcentage": ligne.pourcentage,
+        "score": ligne.score,
+        "score_max": ligne.score_max,
+        "quiz": ligne.quiz,
+    }
+
+
+@routeur.get(
+    "/{id_groupe}/suivi",
+    response_model=SuiviGroupe,
+    summary="Suivi de la classe par apprenant et par notion (C22)",
+)
+def suivi(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> SuiviGroupe:
+    groupe = mon_groupe(session, id_groupe, moi)
+    liste = service.membres(session, groupe)
+    visibles = [m.id_utilisateur for m in liste if service.donnees_visibles(session, m)]
+    par_notion = service.progression_par_notion(session, visibles)
+    bilans = service.bilans(session, visibles)
+    travaux = [
+        (affectation, ressource, service.faits(session, affectation, visibles))
+        for affectation, ressource in service.affectations(session, groupe)
+    ]
+    apprenants = []
+    for membre in liste:
+        uid = membre.id_utilisateur
+        ligne = SuiviApprenant(
+            id_apprenant=uid,
+            nom=membre.nom,
+            prenom=membre.prenom,
+            donnees_visibles=uid in bilans,
+        )
+        if uid in bilans:
+            ligne.quiz_termines = bilans[uid].quiz_termines
+            ligne.pourcentage = bilans[uid].pourcentage
+            ligne.notions = [NotionProgression(**vue_notion(n)) for n in par_notion[uid]]
+            ligne.affectations = [
+                EtatAffectation(
+                    id_affectation=a.id_affectation,
+                    titre=r.titre,
+                    statut=service.statut_affectation(a, r, uid in faits),
+                )
+                for a, r, faits in travaux
+            ]
+        apprenants.append(ligne)
+    return SuiviGroupe(
+        id_groupe=groupe.id_groupe,
+        nom=groupe.nom,
+        apprenants=apprenants,
+        notions=[
+            NotionGroupe(**vue_notion(n), apprenants=nombre)
+            for n, nombre in service.progression_du_groupe(par_notion)
+        ],
+    )

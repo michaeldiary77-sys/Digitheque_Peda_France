@@ -1,4 +1,5 @@
-"""Tables SQLAlchemy : comptes (S1–S5), ressources (S6), LaTeX (S7–S8), quiz (S9)."""
+"""Tables SQLAlchemy : comptes (S1–S5), ressources (S6), LaTeX (S7–S8), quiz (S9–S10),
+groupes et affectations (S11)."""
 
 from .audit import EvenementAudit
 from .base import Base
@@ -31,6 +32,7 @@ from .enums import (
     TypeQuestion,
     TypeRessource,
 )
+from .groupe import Affectation, AppartenanceGroupe, Groupe
 from .profil import (
     PROFIL_PAR_ROLE,
     Etablissement,
@@ -62,6 +64,9 @@ from .session import JetonReinitialisation, SessionUtilisateur
 from .utilisateur import Utilisateur
 
 __all__ = [
+    "Affectation",
+    "AppartenanceGroupe",
+    "Groupe",
     "DETAIL_PAR_TYPE",
     "PROFIL_PAR_ROLE",
     "Compilation",
