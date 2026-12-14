@@ -25,6 +25,9 @@ export function PublicLayout() {
         )}
       </header>
       <main className="mx-auto max-w-[1180px] px-4 py-8 md:px-10"><Outlet /></main>
+      <footer className="border-t border-line px-4 py-4 text-center text-sm md:px-10">
+        <Link to="/confidentialite" className="text-muted">Règles de confidentialité</Link>
+      </footer>
     </div>
   )
 }
