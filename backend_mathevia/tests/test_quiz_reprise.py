@@ -93,6 +93,10 @@ def test_evaluation_interrompue_reprise_puis_corrigee(nouveau_client, admin, con
     assert apprenant.get(route).json()["question"] is None  # plus de question courante
     detail = concepteur.get(f"/conception/quiz/{ident}").json()
     id_libre = detail["questions"][2]["id_question"]
+    # Sprint 17 : la correction donne l'identifiant de chaque question (auto-évaluation du front).
+    assert [q["id_question"] for q in correction["questions"]] == [
+        q["id_question"] for q in detail["questions"]
+    ]
     id_qcm = detail["questions"][0]["id_question"]
 
     # Auto-évaluation en évaluation : enregistrée, mais le score ne bouge pas.

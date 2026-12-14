@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "api:types": "openapi-typescript $VITE_API_SCHEMA_URL -o src/shared/api/schema.d.ts"
+    "api:types": "openapi-typescript ../backend_mathevia/docs/openapi.json -o src/shared/api/schema.d.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

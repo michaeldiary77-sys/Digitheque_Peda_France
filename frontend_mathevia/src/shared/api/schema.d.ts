@@ -2837,6 +2837,11 @@ export interface components {
             est_correcte: boolean | null;
             /** Explication */
             explication: string | null;
+            /**
+             * Id Question
+             * Format: uuid
+             */
+            id_question: string;
             /** Options */
             options: string[] | null;
             /** Ordre */

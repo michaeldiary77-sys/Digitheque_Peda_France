@@ -1128,6 +1128,11 @@
             ],
             "title": "Explication"
           },
+          "id_question": {
+            "format": "uuid",
+            "title": "Id Question",
+            "type": "string"
+          },
           "options": {
             "anyOf": [
               {
@@ -1181,6 +1186,7 @@
           }
         },
         "required": [
+          "id_question",
           "ordre",
           "type_question",
           "enonce",
