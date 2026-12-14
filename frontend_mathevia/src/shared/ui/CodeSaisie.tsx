@@ -56,7 +56,7 @@ export function CodeSaisie({
 
   return (
     <fieldset className="rounded-2xl border-2 border-brand/40 bg-tint px-4 py-5 text-center">
-      <legend className="px-2 text-base font-extrabold text-brand-ink">{libelle}</legend>
+      <legend className="px-2 text-lg font-extrabold text-brand">{libelle}</legend>
       <div className="flex justify-center gap-2 sm:gap-3">
         {chiffres.map((chiffre, i) => (
           <input
