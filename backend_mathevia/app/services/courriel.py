@@ -1,6 +1,7 @@
 """Envoi d'e-mails derrière une interface simple (H1 : e-mail pour le moment).
 
-Prestataire : Brevo, par son API web (COURRIEL_PRESTATAIRE=brevo). Sans prestataire, le
+Prestataire : Brevo (COURRIEL_PRESTATAIRE=brevo) ou Gmail (COURRIEL_PRESTATAIRE=gmail), par
+leur API web. Sans prestataire, le
 message s'affiche dans la console en développement (plan de sprints, S3) ; en production,
 rien n'est envoyé. Le contenu n'est jamais écrit dans les journaux de production : un lien
 de réinitialisation ou un code de vérification est un secret.
@@ -8,9 +9,15 @@ de réinitialisation ou un code de vérification est un secret.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import logging
 import re
+import threading
+import time
 from dataclasses import dataclass
+from email.message import EmailMessage
+from email.utils import formataddr
 from typing import Protocol
 
 import httpx
@@ -102,6 +109,115 @@ def raison_brevo(reponse: httpx.Response) -> str:
     return ADRESSE.sub("<adresse>", raison)[:300]
 
 
+class CourrielGmail:
+    """Envoi par l'API de Gmail avec le compte Google de l'expéditeur (OAuth 2.0).
+
+    Le jeton d'accès (une heure) est obtenu à partir du jeton de rafraîchissement, puis gardé
+    en mémoire jusqu'à quelques minutes de son expiration. Le message part vraiment de Gmail :
+    il n'est donc pas refusé comme un expéditeur @gmail.com envoyé par un autre service."""
+
+    URL_JETON = "https://oauth2.googleapis.com/token"
+    URL_ENVOI = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
+    _cache: dict[str, tuple[str, float]] = {}
+    _verrou = threading.Lock()
+
+    def __init__(
+        self,
+        client_id: str,
+        client_secret: str,
+        jeton_rafraichissement: str,
+        expediteur: str,
+        nom_expediteur: str,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        self.client_id = client_id
+        self.client_secret = client_secret
+        self.jeton_rafraichissement = jeton_rafraichissement
+        self.expediteur = expediteur
+        self.nom_expediteur = nom_expediteur
+        self.transport = transport  # remplacé dans les tests
+        self.cle_cache = hashlib.sha256(
+            f"{client_id}:{jeton_rafraichissement}".encode()
+        ).hexdigest()
+
+    def _jeton_acces(self, client: httpx.Client) -> str:
+        with self._verrou:
+            jeton, expiration = self._cache.get(self.cle_cache, ("", 0.0))
+            if jeton and expiration > time.monotonic() + 300:
+                return jeton
+            reponse = client.post(
+                self.URL_JETON,
+                data={
+                    "grant_type": "refresh_token",
+                    "client_id": self.client_id,
+                    "client_secret": self.client_secret,
+                    "refresh_token": self.jeton_rafraichissement,
+                },
+            )
+            if reponse.status_code >= 300:
+                journal.error(
+                    "Google a refusé le jeton de rafraîchissement (statut %s) : %s",
+                    reponse.status_code,
+                    raison_google(reponse),
+                )
+                raise CourrielEchec
+            corps = reponse.json()
+            jeton = corps["access_token"]
+            self._cache[self.cle_cache] = (
+                jeton,
+                time.monotonic() + int(corps.get("expires_in", 3600)),
+            )
+            return jeton
+
+    def _brut(self, courriel: Courriel) -> str:
+        message = EmailMessage()
+        message["From"] = formataddr((self.nom_expediteur, self.expediteur))
+        message["To"] = courriel.destinataire
+        message["Subject"] = courriel.sujet
+        message.set_content(courriel.corps)
+        return base64.urlsafe_b64encode(message.as_bytes()).decode()
+
+    def envoyer(self, courriel: Courriel) -> None:
+        try:
+            with httpx.Client(transport=self.transport, timeout=10) as client:
+                jeton = self._jeton_acces(client)
+                reponse = client.post(
+                    self.URL_ENVOI,
+                    json={"raw": self._brut(courriel)},
+                    headers={"Authorization": f"Bearer {jeton}"},
+                )
+        except httpx.HTTPError as erreur:
+            journal.error("Google injoignable : message non envoyé.")
+            raise CourrielEchec from erreur
+        if reponse.status_code == 401:  # jeton d'accès révoqué : on le redemandera
+            with self._verrou:
+                self._cache.pop(self.cle_cache, None)
+        if reponse.status_code >= 300:
+            journal.error(
+                "Gmail a refusé le message (statut %s) : %s",
+                reponse.status_code,
+                raison_google(reponse),
+            )
+            raise CourrielEchec
+
+
+def raison_google(reponse: httpx.Response) -> str:
+    """Raison donnée par Google (`error`, `error_description` ou `error.message`), adresses
+    masquées ; ni jeton, ni clé, ni contenu du message dans le journal."""
+    try:
+        corps = reponse.json()
+    except ValueError:
+        return "réponse illisible"
+    if not isinstance(corps, dict):
+        return "réponse inattendue"
+    erreur = corps.get("error")
+    if isinstance(erreur, dict):
+        raison = f"{erreur.get('status', '?')} — {erreur.get('message', '')}"
+    else:
+        raison = f"{erreur or '?'} — {corps.get('error_description', '')}"
+    return ADRESSE.sub("<adresse>", raison)[:300]
+
+
 class CourrielNonConfigure:
     """Production sans prestataire : rien n'est envoyé ni journalisé (aucun secret en clair)."""
 
@@ -121,6 +237,20 @@ def envoi_courriel() -> EnvoiCourriel:
                 parametres.courriel_expediteur_nom,
             )
         journal.error("Brevo choisi, mais BREVO_CLE_API ou COURRIEL_EXPEDITEUR est vide.")
+        return CourrielNonConfigure()
+    if parametres.courriel_prestataire == "gmail":
+        reglages = (
+            parametres.gmail_client_id,
+            parametres.gmail_client_secret,
+            parametres.gmail_jeton_rafraichissement,
+            parametres.courriel_expediteur,
+        )
+        if all(reglages):
+            return CourrielGmail(*reglages, parametres.courriel_expediteur_nom)
+        journal.error(
+            "Gmail choisi, mais GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN "
+            "ou COURRIEL_EXPEDITEUR est vide."
+        )
         return CourrielNonConfigure()
     if parametres.environnement == "production":
         return CourrielNonConfigure()

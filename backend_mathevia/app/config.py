@@ -126,7 +126,8 @@ class Parametres:
         "vrai",
     }
     # Envoi d'e-mails : COURRIEL_PRESTATAIRE « aucun » (console en développement, rien en
-    # production) ou « brevo » (API web de Brevo ; Railway bloque le SMTP sortant).
+    # production), « brevo » (API web de Brevo) ou « gmail » (API web de Gmail) ; Railway
+    # bloque le SMTP sortant sur ses offres d'entrée de gamme.
     courriel_prestataire: str = os.getenv("COURRIEL_PRESTATAIRE", "aucun").strip().lower()
     # Espaces et guillemets autour des valeurs retirés : un collage dans l'interface de
     # l'hébergeur en ajoute souvent, et Brevo refuse alors l'expéditeur ou la clé.
@@ -137,6 +138,11 @@ class Parametres:
     courriel_expediteur_nom: str = (
         nettoyer_reglage(os.getenv("COURRIEL_EXPEDITEUR_NOM", "")) or "AutoPed"
     )
+    # COURRIEL_PRESTATAIRE=gmail : envoi par l'API de Gmail (OAuth 2.0, droit « gmail.send »
+    # seulement). Jeton de rafraîchissement obtenu une fois par scripts/gmail_autoriser.py.
+    gmail_client_id: str = nettoyer_reglage(os.getenv("GMAIL_CLIENT_ID", ""))
+    gmail_client_secret: str = nettoyer_reglage(os.getenv("GMAIL_CLIENT_SECRET", ""))
+    gmail_jeton_rafraichissement: str = nettoyer_reglage(os.getenv("GMAIL_REFRESH_TOKEN", ""))
     # Inscription : l'adresse doit d'abord être prouvée par un code envoyé par e-mail.
     verification_email_obligatoire: bool = os.getenv(
         "VERIFICATION_EMAIL_OBLIGATOIRE", "oui"
