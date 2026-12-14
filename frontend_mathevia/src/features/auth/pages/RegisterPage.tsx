@@ -37,9 +37,11 @@ export function RegisterPage() {
       await authApi.demanderCodeEmail(v.email)
       setInfo(`Un code à 6 chiffres a été envoyé à ${v.email}.`)
     } catch (err) {
-      // Code déjà envoyé il y a moins d'une minute à cette adresse : il reste valable.
-      if (!(err instanceof ApiError && err.status === 429)) return setErreur(messageErreur(err, "Le code n'a pas pu être envoyé. Réessayez."))
-      setInfo(`Un code a déjà été envoyé à ${v.email} il y a moins d'une minute : utilisez-le.`)
+      // Code envoyé il y a moins d'une minute à cette adresse : il reste valable, on passe à sa saisie.
+      // Autres refus (5 codes par heure, trop de requêtes, envoi impossible) : message et délai du serveur.
+      if (!(err instanceof ApiError && err.status === 429 && err.code === 'CODE_RECENT'))
+        return setErreur(messageErreur(err, "Le code n'a pas pu être envoyé. Réessayez."))
+      setInfo(err.message)
     }
     setValeurs(v)
     setEtape('code')

@@ -265,9 +265,16 @@ export const handlers = [
   }),
 
   // Vérification de l'adresse : avec les mocks, le code est toujours 123456.
-  http.post('/api/auth/verification-email', () =>
-    HttpResponse.json({ message: 'Un code de vérification a été envoyé à cette adresse.', validite_minutes: 15 }, { status: 202 }),
-  ),
+  // Adresse commençant par « trop@ » : limite de 5 codes par heure atteinte.
+  http.post('/api/auth/verification-email', async ({ request }) => {
+    const { email } = await corps<{ email: string }>(request)
+    if (email.startsWith('trop@'))
+      return HttpResponse.json(
+        { detail: 'Trop de codes demandés pour cette adresse (5 par heure) : réessayez dans 42 min, ou utilisez le dernier code reçu s’il a moins de 15 min.' },
+        { status: 429, headers: { 'Retry-After': '2520', 'X-Code-Refus': 'TROP_DE_CODES' } },
+      )
+    return HttpResponse.json({ message: 'Un code de vérification a été envoyé à cette adresse.', validite_minutes: 15 }, { status: 202 })
+  }),
   http.post('/api/auth/verification-email/confirmer', async ({ request }) => {
     const { email, code } = await corps<{ email: string; code: string }>(request)
     if (code !== CODE_MOCK) return HttpResponse.json({ detail: 'Code incorrect ou expiré. Vérifiez-le, ou demandez un nouveau code.' }, { status: 400 })
