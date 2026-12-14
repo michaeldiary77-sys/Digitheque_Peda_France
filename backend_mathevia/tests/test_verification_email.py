@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -270,3 +271,22 @@ def test_choix_du_prestataire(monkeypatch):
     assert isinstance(
         avec(courriel_prestataire="aucun", environnement="developpement"), CourrielConsole
     )
+
+
+def test_raison_du_refus_brevo_journalisee_sans_adresse(caplog, monkeypatch):
+    # Les migrations des tests (fileConfig d'Alembic) désactivent les journaux existants.
+    monkeypatch.setattr(logging.getLogger("autoped.courriel"), "disabled", False)
+    reponse = {"code": "invalid_parameter", "message": "sender a.b@gmail.com is not valid"}
+    refus = CourrielBrevo(
+        "cle-secrete",
+        "a.b@gmail.com",
+        "AutoPed",
+        httpx.MockTransport(lambda r: httpx.Response(400, json=reponse)),
+    )
+    with caplog.at_level("ERROR", logger="autoped.courriel"), pytest.raises(CourrielEchec):
+        refus.envoyer(Courriel("eleve@exemple.fr", "Code 123456", "Votre code : 123456"))
+    journal = caplog.text
+    assert "statut 400" in journal and "invalid_parameter" in journal
+    assert "is not valid" in journal and "<adresse>" in journal
+    for secret in ("a.b@gmail.com", "eleve@exemple.fr", "123456", "cle-secrete"):
+        assert secret not in journal

@@ -9,6 +9,7 @@ de réinitialisation ou un code de vérification est un secret.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -77,8 +78,28 @@ class CourrielBrevo:
             journal.error("Brevo injoignable : message non envoyé.")
             raise CourrielEchec from erreur
         if reponse.status_code >= 300:
-            journal.error("Brevo a refusé le message (statut %s).", reponse.status_code)
+            journal.error(
+                "Brevo a refusé le message (statut %s) : %s",
+                reponse.status_code,
+                raison_brevo(reponse),
+            )
             raise CourrielEchec
+
+
+ADRESSE = re.compile(r"[^\s@<>\"']+@[^\s@<>\"']+")
+
+
+def raison_brevo(reponse: httpx.Response) -> str:
+    """Raison donnée par Brevo (`code` et `message`), adresses e-mail masquées : le journal
+    ne contient ni le contenu du message, ni de donnée personnelle, ni la clé."""
+    try:
+        corps = reponse.json()
+    except ValueError:
+        return "réponse illisible"
+    if not isinstance(corps, dict):
+        return "réponse inattendue"
+    raison = f"{corps.get('code', '?')} — {corps.get('message', '')}"
+    return ADRESSE.sub("<adresse>", raison)[:300]
 
 
 class CourrielNonConfigure:
