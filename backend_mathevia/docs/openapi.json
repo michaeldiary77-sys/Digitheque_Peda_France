@@ -876,6 +876,24 @@
         "title": "ClotureLitige",
         "type": "object"
       },
+      "CodeEmailEnvoye": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "validite_minutes": {
+            "title": "Validite Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "message",
+          "validite_minutes"
+        ],
+        "title": "CodeEmailEnvoye",
+        "type": "object"
+      },
       "CodeLibelle": {
         "properties": {
           "code": {
@@ -1000,6 +1018,28 @@
           "date_creation"
         ],
         "title": "CompteVue",
+        "type": "object"
+      },
+      "ConfirmationCodeEmail": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Code à 6 chiffres reçu par e-mail.",
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "title": "ConfirmationCodeEmail",
         "type": "object"
       },
       "Connexion": {
@@ -1341,6 +1381,22 @@
           "motif"
         ],
         "title": "DecisionVue",
+        "type": "object"
+      },
+      "DemandeCodeEmail": {
+        "additionalProperties": false,
+        "description": "Première étape de l'inscription : l'adresse à prouver.",
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "DemandeCodeEmail",
         "type": "object"
       },
       "DemandeDroitAdmin": {
@@ -1820,6 +1876,30 @@
           "ressources"
         ],
         "title": "Elements",
+        "type": "object"
+      },
+      "EmailVerifie": {
+        "properties": {
+          "date_expiration": {
+            "format": "date-time",
+            "title": "Date Expiration",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "jeton_verification_email": {
+            "title": "Jeton Verification Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "jeton_verification_email",
+          "date_expiration"
+        ],
+        "title": "EmailVerifie",
         "type": "object"
       },
       "EnfantRattache": {
@@ -2397,6 +2477,19 @@
             "format": "email",
             "title": "Email",
             "type": "string"
+          },
+          "jeton_verification_email": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jeton Verification Email"
           },
           "mot_de_passe": {
             "maxLength": 128,
@@ -7254,7 +7347,7 @@
     }
   },
   "info": {
-    "description": "API de la plateforme pédagogique AutoPed. Sprint 2 : inscription (`/auth/inscription`) et profils par rôle (`/profil`). Sprint 3 : connexion par cookie de session HttpOnly (`/auth/connexion`), déconnexion et mot de passe oublié ; routes protégées (401/403, ADR-12). Sprint 4 : consentement RGPD à l'inscription, historique et retrait (`/consentements`), accord parental par lien e-mail pour les moins de 15 ans (ADR-13). Sprint 5 : droits RGPD (`/droits-rgpd`), administration des comptes et journal d'audit non modifiable (`/admin`, ADR-14). Sprint 6 : référentiel pédagogique (`/referentiel`) et catalogue des ressources avec recherche plein texte (`/ressources`, ADR-15). Sprint 7 : espace concepteur, brouillons LaTeX versionnés, alignement au référentiel et compilation isolée en PDF (`/conception`, ADR-16). Sprint 8 : soumission, relecture (`/relecture`), droits d'auteur et publication (`/admin/ressources`), cycle C31 de la ressource (ADR-17). Sprint 9 : quiz (QCM, numérique avec tolérance, texte libre), conception (`/conception/quiz`), passation question par question et score (`/quiz`, ADR-18). Sprint 10 : modes entraînement et évaluation, reprise d'une tentative, correction détaillée après la fin et auto-évaluation du texte libre (`/quiz`, ADR-19). Sprint 11 : groupes de l'enseignant, affectations avec échéance facultative et suivi de classe (`/groupes`), progression par notion (`/progression`, `/affectations`, ADR-20). Sprint 12 : parcours ordonnés (`/parcours`), liens parent-enfant vérifiés et progression d'un enfant (`/parent`, `/liens`), tuteur : suivi minimal et orientations (`/tuteur`, `/orientations`, ADR-21). Sprint 13 (conditionnel) : offres aux prix TTC et CGV versionnées (`/offres`, `/cgv`), souscription EN_ATTENTE_PAIEMENT (`/souscriptions`), administration auditée (`/admin/offres`, `/admin/cgv`, ADR-22). Sprint 14 (conditionnel) : paiement par jeton du prestataire (`/moyens-paiement`, `/souscriptions/{id}/paiement`), sans double débit, délai de grâce, factures PDF (`/factures`) et renouvellement (`/admin/echeances`, ADR-23). Sprint 15 (conditionnel) : résiliation, changement d'offre, rétractation, places par apprenant ou par groupe (`/etablissement`), remboursements, avoirs, litiges, tableau de bord (`/admin/tableau-de-bord`) et accès « abonnés » (ADR-24). Sprint 16 : durcissement (limitation des requêtes, en-têtes de sécurité, verrou de connexion), sauvegarde et recette (ADR-25). Assistant IA : routes prêtes, désactivé par défaut (ADR-11).",
+    "description": "API de la plateforme pédagogique AutoPed. Sprint 2 : inscription (`/auth/inscription`) et profils par rôle (`/profil`). Sprint 3 : connexion par cookie de session HttpOnly (`/auth/connexion`), déconnexion et mot de passe oublié ; routes protégées (401/403, ADR-12). Sprint 4 : consentement RGPD à l'inscription, historique et retrait (`/consentements`), accord parental par lien e-mail pour les moins de 15 ans (ADR-13). Sprint 5 : droits RGPD (`/droits-rgpd`), administration des comptes et journal d'audit non modifiable (`/admin`, ADR-14). Sprint 6 : référentiel pédagogique (`/referentiel`) et catalogue des ressources avec recherche plein texte (`/ressources`, ADR-15). Sprint 7 : espace concepteur, brouillons LaTeX versionnés, alignement au référentiel et compilation isolée en PDF (`/conception`, ADR-16). Sprint 8 : soumission, relecture (`/relecture`), droits d'auteur et publication (`/admin/ressources`), cycle C31 de la ressource (ADR-17). Sprint 9 : quiz (QCM, numérique avec tolérance, texte libre), conception (`/conception/quiz`), passation question par question et score (`/quiz`, ADR-18). Sprint 10 : modes entraînement et évaluation, reprise d'une tentative, correction détaillée après la fin et auto-évaluation du texte libre (`/quiz`, ADR-19). Sprint 11 : groupes de l'enseignant, affectations avec échéance facultative et suivi de classe (`/groupes`), progression par notion (`/progression`, `/affectations`, ADR-20). Sprint 12 : parcours ordonnés (`/parcours`), liens parent-enfant vérifiés et progression d'un enfant (`/parent`, `/liens`), tuteur : suivi minimal et orientations (`/tuteur`, `/orientations`, ADR-21). Sprint 13 (conditionnel) : offres aux prix TTC et CGV versionnées (`/offres`, `/cgv`), souscription EN_ATTENTE_PAIEMENT (`/souscriptions`), administration auditée (`/admin/offres`, `/admin/cgv`, ADR-22). Sprint 14 (conditionnel) : paiement par jeton du prestataire (`/moyens-paiement`, `/souscriptions/{id}/paiement`), sans double débit, délai de grâce, factures PDF (`/factures`) et renouvellement (`/admin/echeances`, ADR-23). Sprint 15 (conditionnel) : résiliation, changement d'offre, rétractation, places par apprenant ou par groupe (`/etablissement`), remboursements, avoirs, litiges, tableau de bord (`/admin/tableau-de-bord`) et accès « abonnés » (ADR-24). Sprint 16 : durcissement (limitation des requêtes, en-têtes de sécurité, verrou de connexion), sauvegarde et recette (ADR-25). Assistant IA : routes prêtes, désactivé par défaut (ADR-11). Inscription : adresse e-mail prouvée au préalable par un code à 6 chiffres (`/auth/verification-email`).",
     "title": "AutoPed API",
     "version": "0.1.0"
   },
@@ -8833,7 +8926,7 @@
             "description": "Successful Response"
           },
           "400": {
-            "description": "Consentement RGPD refusé : refus anonyme, aucun compte (H27)."
+            "description": "Consentement RGPD refusé : refus anonyme, aucun compte (H27) ; ou adresse e-mail non vérifiée."
           },
           "409": {
             "description": "Adresse e-mail déjà utilisée (H3)."
@@ -8934,6 +9027,98 @@
           }
         },
         "summary": "Choisir un nouveau mot de passe",
+        "tags": [
+          "authentification"
+        ]
+      }
+    },
+    "/auth/verification-email": {
+      "post": {
+        "description": "Le code vaut 15 minutes ; seul le dernier code demandé est accepté. La réponse est\nla même que l'adresse ait déjà un compte ou non (C72).",
+        "operationId": "demander_code_email_auth_verification_email_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeCodeEmail"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeEmailEnvoye"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "Code demandé il y a moins d'une minute, ou 5 fois dans l'heure."
+          },
+          "503": {
+            "description": "Envoi d'e-mails non configuré ou prestataire indisponible."
+          }
+        },
+        "summary": "Recevoir un code à 6 chiffres pour prouver son adresse e-mail",
+        "tags": [
+          "authentification"
+        ]
+      }
+    },
+    "/auth/verification-email/confirmer": {
+      "post": {
+        "operationId": "confirmer_code_email_auth_verification_email_confirmer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmationCodeEmail"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailVerifie"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Code faux, expiré ou trop d'essais (5 au plus)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirmer le code reçu : donne le jeton qui autorise l'inscription",
         "tags": [
           "authentification"
         ]

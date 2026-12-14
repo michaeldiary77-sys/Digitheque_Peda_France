@@ -1,5 +1,5 @@
 import { api } from '@/shared/api/client'
-import type { EtatCompte, EtatConsentements } from '@/shared/api/types'
+import type { CodeEmailEnvoye, EmailVerifie, EtatCompte, EtatConsentements } from '@/shared/api/types'
 import type { Role } from '@/shared/lib/roles'
 
 export interface InscriptionPayload {
@@ -11,6 +11,8 @@ export interface InscriptionPayload {
   role: Role
   /** C1 : sans accord, la création s'arrête. */
   consentementRgpd: boolean
+  /** Jeton obtenu en confirmant le code reçu par e-mail (exigé par le backend en production). */
+  jetonVerificationEmail?: string
 }
 
 export const authApi = {
@@ -32,8 +34,17 @@ export const authApi = {
         prenom: p.prenom,
         role: p.role,
         consentement_rgpd: p.consentementRgpd,
+        ...(p.jetonVerificationEmail ? { jeton_verification_email: p.jetonVerificationEmail } : {}),
       },
     }),
+
+  /** Étape 1 de l'inscription : envoie un code à 6 chiffres à l'adresse. */
+  demanderCodeEmail: (email: string) =>
+    api<CodeEmailEnvoye>('/auth/verification-email', { method: 'POST', json: { email } }),
+
+  /** Étape 2 : le code reçu donne le jeton qui autorise l'inscription avec cette adresse. */
+  confirmerCodeEmail: (email: string, code: string) =>
+    api<EmailVerifie>('/auth/verification-email/confirmer', { method: 'POST', json: { email, code } }),
 
   demanderReset: (email: string) =>
     api<{ message: string }>('/auth/mot-de-passe/demande', { method: 'POST', json: { email } }),

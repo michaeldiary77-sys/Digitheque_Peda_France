@@ -15,8 +15,11 @@ python scripts/offres_depart.py
 python scripts/creer_admin.py admin-e2e@exemple.invalid Admin E2E   # mot de passe demandé au clavier
 
 ABONNEMENTS_OUVERTS=oui PAIEMENT_PRESTATAIRE=simulateur LIMITATION_REQUETES=non \
+  VERIFICATION_EMAIL_OBLIGATOIRE=non \
   uvicorn app.main:app --port 8010
 ```
+
+`VERIFICATION_EMAIL_OBLIGATOIRE=non` : le test crée des comptes sans passer par le code envoyé par e-mail (il ne lit pas les e-mails). Ce parcours est couvert par `tests/test_verification_email.py` (backend) et `src/app/inscription.test.tsx` (front).
 
 Avec `LATEX_COMPILATEUR=local` (voir `docs/INSTALLATION.md`, « Compilation LaTeX en local »), la compilation d'une fiche est aussi testée ; sinon cette étape est sautée.
 

@@ -1,8 +1,9 @@
 """Envoi d'e-mails derrière une interface simple (H1 : e-mail pour le moment).
 
-Le prestataire d'envoi n'est pas choisi. En développement, le message s'affiche dans la
-console (plan de sprints, S3). En production, aucun contenu n'est écrit dans les journaux :
-un lien de réinitialisation est un secret.
+Prestataire : Brevo, par son API web (COURRIEL_PRESTATAIRE=brevo). Sans prestataire, le
+message s'affiche dans la console en développement (plan de sprints, S3) ; en production,
+rien n'est envoyé. Le contenu n'est jamais écrit dans les journaux de production : un lien
+de réinitialisation ou un code de vérification est un secret.
 """
 
 from __future__ import annotations
@@ -10,6 +11,8 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from typing import Protocol
+
+import httpx
 
 from app.config import parametres
 
@@ -38,8 +41,50 @@ class CourrielConsole:
         )
 
 
+class CourrielEchec(Exception):
+    """Le prestataire a refusé le message ou ne répond pas (le contenu n'est pas journalisé)."""
+
+
+class CourrielBrevo:
+    """Envoi par l'API transactionnelle de Brevo (prestataire européen, RGPD)."""
+
+    URL = "https://api.brevo.com/v3/smtp/email"
+
+    def __init__(
+        self,
+        cle_api: str,
+        expediteur: str,
+        nom_expediteur: str,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        self.cle_api = cle_api
+        self.expediteur = expediteur
+        self.nom_expediteur = nom_expediteur
+        self.transport = transport  # remplacé dans les tests
+
+    def envoyer(self, courriel: Courriel) -> None:
+        corps = {
+            "sender": {"name": self.nom_expediteur, "email": self.expediteur},
+            "to": [{"email": courriel.destinataire}],
+            "subject": courriel.sujet,
+            "textContent": courriel.corps,
+        }
+        entetes = {"api-key": self.cle_api, "accept": "application/json"}
+        try:
+            with httpx.Client(transport=self.transport, timeout=10) as client:
+                reponse = client.post(self.URL, json=corps, headers=entetes)
+        except httpx.HTTPError as erreur:
+            journal.error("Brevo injoignable : message non envoyé.")
+            raise CourrielEchec from erreur
+        if reponse.status_code >= 300:
+            journal.error("Brevo a refusé le message (statut %s).", reponse.status_code)
+            raise CourrielEchec
+
+
 class CourrielNonConfigure:
     """Production sans prestataire : rien n'est envoyé ni journalisé (aucun secret en clair)."""
+
+    actif = False
 
     def envoyer(self, courriel: Courriel) -> None:
         journal.warning("Aucun prestataire d'e-mail configuré : message non envoyé.")
@@ -47,6 +92,15 @@ class CourrielNonConfigure:
 
 def envoi_courriel() -> EnvoiCourriel:
     """Dépendance FastAPI, remplacée dans les tests pour lire les messages envoyés."""
+    if parametres.courriel_prestataire == "brevo":
+        if parametres.brevo_cle_api and parametres.courriel_expediteur:
+            return CourrielBrevo(
+                parametres.brevo_cle_api,
+                parametres.courriel_expediteur,
+                parametres.courriel_expediteur_nom,
+            )
+        journal.error("Brevo choisi, mais BREVO_CLE_API ou COURRIEL_EXPEDITEUR est vide.")
+        return CourrielNonConfigure()
     if parametres.environnement == "production":
         return CourrielNonConfigure()
     return CourrielConsole()

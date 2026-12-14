@@ -2,8 +2,11 @@ import { z } from 'zod'
 import { ROLES_LIBRES } from '@/shared/lib/roles'
 
 // C63 : seuls email, mot de passe, nom, prénom et rôle sont demandés à l'inscription.
+/** Adresse saisie à l'étape 1 de l'inscription (C69 : minuscules). */
+export const emailSchema = z.string().trim().toLowerCase().email('Adresse e-mail invalide')
+
 export const inscriptionSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Adresse e-mail invalide'), // C69 : minuscules
+  email: emailSchema,
   motDePasse: z.string().min(10, 'Au moins 10 caractères').max(128, '128 caractères au maximum'),
   nom: z.string().trim().min(1, 'Le nom est obligatoire').max(100, '100 caractères au maximum'),
   prenom: z.string().trim().min(1, 'Le prénom est obligatoire').max(100, '100 caractères au maximum'),

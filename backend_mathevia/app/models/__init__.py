@@ -80,6 +80,7 @@ from .ressource import (
 from .rgpd import DemandeDroitRGPD
 from .session import JetonReinitialisation, SessionUtilisateur
 from .utilisateur import Utilisateur
+from .verification_email import VerificationEmail
 
 __all__ = [
     "Avoir",
@@ -176,4 +177,5 @@ __all__ = [
     "TypeEtablissement",
     "TypeEvenementAudit",
     "Utilisateur",
+    "VerificationEmail",
 ]

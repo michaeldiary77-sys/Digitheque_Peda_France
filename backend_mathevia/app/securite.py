@@ -42,7 +42,7 @@ FAMILLES = (
         "authentification",
         parametres.limite_authentification_par_minute,
         60,
-        re.compile(r"^/auth/(connexion|inscription|mot-de-passe/)"),
+        re.compile(r"^/auth/(connexion|inscription|verification-email|mot-de-passe/)"),
     ),
     Famille(
         "paiement",

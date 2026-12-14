@@ -120,6 +120,16 @@ class Parametres:
         "true",
         "vrai",
     }
+    # Envoi d'e-mails : COURRIEL_PRESTATAIRE « aucun » (console en développement, rien en
+    # production) ou « brevo » (API web de Brevo ; Railway bloque le SMTP sortant).
+    courriel_prestataire: str = os.getenv("COURRIEL_PRESTATAIRE", "aucun").strip().lower()
+    brevo_cle_api: str = os.getenv("BREVO_CLE_API", "")
+    courriel_expediteur: str = os.getenv("COURRIEL_EXPEDITEUR", "")
+    courriel_expediteur_nom: str = os.getenv("COURRIEL_EXPEDITEUR_NOM", "AutoPed")
+    # Inscription : l'adresse doit d'abord être prouvée par un code envoyé par e-mail.
+    verification_email_obligatoire: bool = os.getenv(
+        "VERIFICATION_EMAIL_OBLIGATOIRE", "oui"
+    ).strip().lower() in {"1", "oui", "true", "vrai"}
     # Assistant IA (ADR-11, plan de sprints B8) : désactivé tant que l'IA n'est pas intégrée.
     # IA_FOURNISSEUR : « aucun » (défaut) ou « simule » (réponses fictives, jamais en production).
     ia_fournisseur: str = os.getenv("IA_FOURNISSEUR", "aucun").strip().lower()

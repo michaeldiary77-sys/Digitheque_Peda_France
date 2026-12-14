@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.db import moteur
 from app.models import JetonReinitialisation, SessionUtilisateur
+from app.services.verification_email import purger_verifications
 
 SESSIONS_JOURS = int(os.getenv("PURGE_SESSIONS_JOURS", "30"))
 
@@ -29,6 +30,7 @@ SESSIONS_JOURS = int(os.getenv("PURGE_SESSIONS_JOURS", "30"))
 class Bilan:
     sessions: int
     jetons: int
+    verifications: int = 0
 
 
 def purger(session: Session, maintenant: datetime | None = None, jours: int = SESSIONS_JOURS):
@@ -45,14 +47,18 @@ def purger(session: Session, maintenant: datetime | None = None, jours: int = SE
     jetons = session.execute(
         delete(JetonReinitialisation).where(JetonReinitialisation.date_expiration < maintenant)
     ).rowcount
+    verifications = purger_verifications(session, maintenant)
     session.commit()
-    return Bilan(sessions, jetons)
+    return Bilan(sessions, jetons, verifications)
 
 
 def main() -> None:
     with Session(moteur()) as session:
         bilan = purger(session)
-    print(f"Sessions supprimées : {bilan.sessions} ; jetons supprimés : {bilan.jetons}.")
+    print(
+        f"Sessions supprimées : {bilan.sessions} ; jetons supprimés : {bilan.jetons} ; "
+        f"vérifications d'e-mail supprimées : {bilan.verifications}."
+    )
 
 
 if __name__ == "__main__":

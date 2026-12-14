@@ -6,13 +6,13 @@ Ce guide met AutoPed en ligne sur [Railway](https://railway.com) à partir du d�
 
 | Fonction | État en production | Conséquence |
 |---|---|---|
-| Envoi d'e-mails | **aucun prestataire branché** : les messages ne partent pas (un avertissement est journalisé) | pas de réinitialisation de mot de passe ; un apprenant de moins de 15 ans reste en attente, faute de consentement parental |
+| Envoi d'e-mails | par **Brevo** une fois configuré (section « E-mails avec Brevo ») ; sans lui, rien ne part | sans Brevo : **inscription fermée** (le code de vérification ne peut pas être envoyé), pas de réinitialisation de mot de passe ni de consentement parental |
 | Paiement | seul le simulateur existe, et il est **désactivé en production** | laisser `ABONNEMENTS_OUVERTS=non` tant qu'un vrai prestataire n'est pas intégré |
 | Compilation LaTeX | le bac à sable `bwrap` n'est pas disponible sur Railway | `LATEX_COMPILATEUR=aucun` : les fiches s'enregistrent, sans PDF |
 | Sauvegardes | `scripts.sauvegarde` demande `pg_dump`, absent de l'image | utiliser les sauvegardes de la base proposées par Railway (offres payantes) |
 | Assistant IA | `IA_FOURNISSEUR=aucun` | l'assistant répond qu'il est indisponible |
 
-Le déploiement convient donc tout de suite pour une **recette en ligne** : comptes créés par l'administrateur, catalogue, quiz, espaces par rôle. L'ouverture au public demande l'envoi d'e-mails.
+Sans Brevo, le déploiement ne sert qu'à une recette : comptes créés par l'administrateur, catalogue, quiz, espaces par rôle. Avec Brevo, l'inscription publique fonctionne : l'adresse est prouvée par un code à 6 chiffres avant l'affichage du formulaire.
 
 ## Architecture
 
@@ -79,6 +79,28 @@ Fichiers du dépôt utilisés :
    | `BACKEND_URL` | `http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:8000` |
 
 Ensuite, revenez sur `backend` et vérifiez `URL_FRONTEND`. Cette adresse sert à construire les liens envoyés par e-mail.
+
+## E-mails avec Brevo (code de vérification, mot de passe oublié, accord parental)
+
+L'inscription commence par un code à 6 chiffres envoyé à l'adresse saisie : le formulaire du compte ne s'affiche qu'après ce code. Railway bloque l'envoi SMTP sur ses offres d'entrée de gamme ; le backend passe donc par l'**API web** de Brevo.
+
+1. Créez un compte sur [brevo.com](https://www.brevo.com) (offre gratuite : environ 300 e-mails par jour).
+2. **Expéditeur** : dans *Senders, Domains & Dedicated IPs → Senders*, ajoutez l'adresse d'envoi (par exemple `noreply@votre-domaine.fr`) et validez-la avec le lien reçu. Pour une meilleure délivrabilité, authentifiez aussi votre domaine (enregistrements DNS proposés par Brevo).
+3. **Clé d'API** : *SMTP & API → API Keys → Generate a new API key*. Copiez-la : elle ne s'affiche qu'une fois. Ne la mettez jamais dans le dépôt ni dans un message.
+4. Dans Railway, **backend → Variables**, ajoutez :
+
+   | Variable | Valeur |
+   |---|---|
+   | `COURRIEL_PRESTATAIRE` | `brevo` |
+   | `BREVO_CLE_API` | la clé copiée à l'étape 3 |
+   | `COURRIEL_EXPEDITEUR` | l'adresse validée à l'étape 2 |
+   | `COURRIEL_EXPEDITEUR_NOM` | `AutoPed` (nom affiché) |
+
+5. Ajoutez les mêmes variables aux services `cron-*`, puis cliquez sur **Deploy**.
+
+Vérification : sur le site, *Créer un compte*, saisissez votre adresse et cliquez sur *Recevoir un code* ; l'e-mail arrive en moins d'une minute (regardez aussi les courriers indésirables).
+
+Règles : code valable 15 minutes, 5 essais au plus, un renvoi par minute et 5 envois par heure au maximum. Si Brevo refuse le message ou ne répond pas, le site affiche « L'e-mail n'a pas pu être envoyé » (erreur 503) et le journal du backend indique le statut renvoyé par Brevo, sans le contenu.
 
 ## 4. Tâches quotidiennes
 

@@ -4,7 +4,8 @@ C'est ce fichier que Uvicorn lance : ``uvicorn app.main:app --reload``.
 La documentation interactive est disponible sur ``/docs``.
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
 
 from app.config import parametres
 from app.routers import (
@@ -31,6 +32,7 @@ from app.routers import (
     tuteur,
 )
 from app.securite import EntetesSecurite, LimitationRequetes
+from app.services.courriel import CourrielEchec
 
 DOCS_FERMEES = parametres.environnement == "production" and not parametres.docs_en_production
 
@@ -72,7 +74,9 @@ app = FastAPI(
         "tableau de bord (`/admin/tableau-de-bord`) et accès « abonnés » (ADR-24). "
         "Sprint 16 : durcissement (limitation des requêtes, en-têtes de sécurité, verrou de "
         "connexion), sauvegarde et recette (ADR-25). "
-        "Assistant IA : routes prêtes, désactivé par défaut (ADR-11)."
+        "Assistant IA : routes prêtes, désactivé par défaut (ADR-11). "
+        "Inscription : adresse e-mail prouvée au préalable par un code à 6 chiffres "
+        "(`/auth/verification-email`)."
     ),
     version="0.1.0",
     # Sprint 16 (ADR-25) : documentation interactive fermée en production par défaut.
@@ -84,6 +88,16 @@ app = FastAPI(
 # en-têtes de sécurité habillent toutes les réponses, 429 et 413 compris.
 app.add_middleware(LimitationRequetes)
 app.add_middleware(EntetesSecurite)
+
+
+@app.exception_handler(CourrielEchec)
+def courriel_en_echec(requete: Request, erreur: CourrielEchec) -> JSONResponse:
+    """Prestataire d'e-mails indisponible : 503 explicite plutôt qu'une erreur 500."""
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": "L'e-mail n'a pas pu être envoyé. Réessayez dans quelques minutes."},
+    )
+
 
 app.include_router(sante.routeur)
 app.include_router(auth.routeur)

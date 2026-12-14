@@ -591,6 +591,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/verification-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recevoir un code à 6 chiffres pour prouver son adresse e-mail
+         * @description Le code vaut 15 minutes ; seul le dernier code demandé est accepté. La réponse est
+         *     la même que l'adresse ait déjà un compte ou non (C72).
+         */
+        post: operations["demander_code_email_auth_verification_email_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/verification-email/confirmer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirmer le code reçu : donne le jeton qui autorise l'inscription */
+        post: operations["confirmer_code_email_auth_verification_email_confirmer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/avoirs": {
         parameters: {
             query?: never;
@@ -2738,6 +2776,13 @@ export interface components {
         ClotureLitige: {
             issue: components["schemas"]["StatutLitige"];
         };
+        /** CodeEmailEnvoye */
+        CodeEmailEnvoye: {
+            /** Message */
+            message: string;
+            /** Validite Minutes */
+            validite_minutes: number;
+        };
         /** CodeLibelle */
         CodeLibelle: {
             /** Code */
@@ -2791,6 +2836,19 @@ export interface components {
             prenom: string;
             role: components["schemas"]["RoleUtilisateur"];
             statut_compte: components["schemas"]["StatutCompte"];
+        };
+        /** ConfirmationCodeEmail */
+        ConfirmationCodeEmail: {
+            /**
+             * Code
+             * @description Code à 6 chiffres reçu par e-mail.
+             */
+            code: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
         };
         /** Connexion */
         Connexion: {
@@ -2906,6 +2964,17 @@ export interface components {
             /** Motif */
             motif: string | null;
             statut: components["schemas"]["StatutRessource"];
+        };
+        /**
+         * DemandeCodeEmail
+         * @description Première étape de l'inscription : l'adresse à prouver.
+         */
+        DemandeCodeEmail: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
         };
         /** DemandeDroitAdmin */
         DemandeDroitAdmin: {
@@ -3098,6 +3167,18 @@ export interface components {
         Elements: {
             /** Ressources */
             ressources: string[];
+        };
+        /** EmailVerifie */
+        EmailVerifie: {
+            /**
+             * Date Expiration
+             * Format: date-time
+             */
+            date_expiration: string;
+            /** Email */
+            email: string;
+            /** Jeton Verification Email */
+            jeton_verification_email: string;
         };
         /** EnfantRattache */
         EnfantRattache: {
@@ -3344,6 +3425,8 @@ export interface components {
              * Format: email
              */
             email: string;
+            /** Jeton Verification Email */
+            jeton_verification_email?: string | null;
             /** Mot De Passe */
             mot_de_passe: string;
             /** Nom */
@@ -6186,7 +6269,7 @@ export interface operations {
                     "application/json": components["schemas"]["EtatCompte"];
                 };
             };
-            /** @description Consentement RGPD refusé : refus anonyme, aucun compte (H27). */
+            /** @description Consentement RGPD refusé : refus anonyme, aucun compte (H27) ; ou adresse e-mail non vérifiée. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -6267,6 +6350,93 @@ export interface operations {
                 content?: never;
             };
             /** @description Lien inconnu, expiré ou déjà utilisé (C3). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    demander_code_email_auth_verification_email_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DemandeCodeEmail"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeEmailEnvoye"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Code demandé il y a moins d'une minute, ou 5 fois dans l'heure. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Envoi d'e-mails non configuré ou prestataire indisponible. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmer_code_email_auth_verification_email_confirmer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmationCodeEmail"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailVerifie"];
+                };
+            };
+            /** @description Code faux, expiré ou trop d'essais (5 au plus). */
             400: {
                 headers: {
                     [name: string]: unknown;

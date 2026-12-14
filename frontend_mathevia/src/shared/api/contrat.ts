@@ -20,6 +20,8 @@ type Verifier<V extends true> = V
 
 export type Verifie_EtapeSuivante = Verifier<Conforme<Complet<S['EtapeSuivante']>, T.EtapeSuivante>>
 export type Verifie_StatutConsentementParental = Verifier<Conforme<Complet<S['StatutConsentementParental']>, T.StatutConsentementParental>>
+export type Verifie_CodeEmailEnvoye = Verifier<Conforme<Complet<S['CodeEmailEnvoye']>, T.CodeEmailEnvoye>>
+export type Verifie_EmailVerifie = Verifier<Conforme<Complet<S['EmailVerifie']>, T.EmailVerifie>>
 export type Verifie_EtatCompte = Verifier<Conforme<Complet<S['EtatCompte']>, T.EtatCompte>>
 export type Verifie_CodeLibelle = Verifier<Conforme<Complet<S['CodeLibelle']>, T.CodeLibelle>>
 export type Verifie_NiveauVue = Verifier<Conforme<Complet<S['NiveauVue']>, T.NiveauVue>>

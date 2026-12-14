@@ -18,6 +18,8 @@ if str(RACINE) not in sys.path:
 # Sprint 16 : la limitation par adresse IP est désactivée pour la suite (toutes les requêtes
 # viennent de « testclient ») ; `tests/test_securite.py` la réactive.
 os.environ.setdefault("LIMITATION_REQUETES", "non")
+# Les tests existants s'inscrivent sans code ; test_verification_email.py l'exige.
+os.environ.setdefault("VERIFICATION_EMAIL_OBLIGATOIRE", "non")
 
 from app.config import parametres  # noqa: E402
 
