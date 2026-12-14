@@ -1,175 +1,535 @@
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse, delay } from 'msw'
 import { ROLES, type Role } from '@/shared/lib/roles'
-import type { AttemptState, ModeQuiz, Utilisateur } from '@/shared/api/types'
-import { calculerAge } from '@/shared/lib/niveaux'
+import type {
+  CorrectionDetaillee,
+  CorrectionQuestion,
+  EtatCompte,
+  MonAffectation,
+  ModeQuiz,
+  NotionProgression,
+  QuestionPosee,
+  QuizDisponible,
+  ReponsePayload,
+  Resultat,
+  ResultatQuestion,
+  TentativeEtat,
+  TentativeResume,
+} from '@/shared/api/types'
 import { flags } from '@/shared/lib/featureFlags'
-import { PROGRESSION_INITIALE, QUIZ_EQUATIONS, QUOTA_TOTAL, RESSOURCES } from './data'
+import { AFFECTATIONS_INITIALES, PROGRESSION_INITIALE, QUIZ_EQUATIONS, QUOTA_TOTAL, RESSOURCES, detailRessource } from './data'
+import { abonnementHandlers } from './abonnement'
 
 // Base de données en mémoire : remise à zéro à chaque rechargement de la page.
-// Astuce : l'e-mail choisit le rôle à la connexion (« concepteur@… », « relecteur@… », « administrateur@… », « etablissement@… »).
-interface AttemptRec { id: string; mode: ModeQuiz; index: number; answers: number[]; done: boolean }
-/** Utilisateur de test, connecté d'office quand l'authentification est désactivée (VITE_DISABLE_AUTH). */
-function demoUser(role: Role): Utilisateur {
-  return { id: 'u-dev', email: 'camille@test.fr', nom: 'Test', prenom: 'Camille', role, statutCompte: 'ACTIF', profilComplet: true, niveau: role === 'APPRENANT' ? '4e' : undefined }
+// Astuce : l'e-mail choisit le rôle à la connexion (« parent@… », « enseignant@… », « concepteur@… », etc.).
+
+interface AttemptRec {
+  id: string
+  idRessource: string
+  mode: ModeQuiz
+  answers: Record<string, ReponsePayload>
+  done: boolean
+  dateDebut: string
 }
-const roleParDefaut = (ROLES as readonly string[]).includes(import.meta.env.VITE_DEV_ROLE ?? '') ? (import.meta.env.VITE_DEV_ROLE as Role) : 'APPRENANT'
+
+function etatCompte(role: Role, email = 'camille@test.fr', complet = true): EtatCompte {
+  return {
+    id_utilisateur: 'u-dev',
+    email,
+    nom: 'Test',
+    prenom: 'Camille',
+    role,
+    statut_compte: 'ACTIF',
+    profil_complet: complet,
+    consentement_rgpd: true,
+    consentement_parental_requis: false,
+    consentement_parental: null,
+    etape_suivante: complet ? 'ESPACE' : 'COMPLETER_PROFIL',
+  }
+}
+
+const roleParDefaut = (ROLES as readonly string[]).includes(import.meta.env.VITE_DEV_ROLE ?? '')
+  ? (import.meta.env.VITE_DEV_ROLE as Role)
+  : 'APPRENANT'
 
 const db = {
-  user: (flags.authDisabled ? demoUser(roleParDefaut) : null) as Utilisateur | null,
-  quota: 7,
-  progression: PROGRESSION_INITIALE.map((n) => ({ ...n })),
+  user: (flags.authDisabled ? etatCompte(roleParDefaut) : null) as EtatCompte | null,
   attempts: [] as AttemptRec[],
+  quota: QUOTA_TOTAL,
+  progression: PROGRESSION_INITIALE.map((n) => ({ ...n })) as NotionProgression[],
+  affectations: AFFECTATIONS_INITIALES.map((a) => ({ ...a })) as MonAffectation[],
 }
 
-const refus = (motifRefus: string, message: string) => HttpResponse.json({ detail: { autorise: false, motifRefus, message } }, { status: 403 })
-const nonConnecte = () => HttpResponse.json({ detail: 'Non connecté' }, { status: 401 })
-const quiz = QUIZ_EQUATIONS
+const nonConnecte = () => HttpResponse.json({ detail: 'Non connecté.' }, { status: 401 })
+const introuvable = (quoi = 'Ressource') => HttpResponse.json({ detail: `${quoi} introuvable.` }, { status: 404 })
+const refus = (code: string, message: string, statut = 403) =>
+  HttpResponse.json({ detail: message }, { status: statut, headers: { 'X-Code-Acces': code, 'X-Code-Refus': code } })
 
-function state(a: AttemptRec): AttemptState {
-  const q = quiz.questions[a.index]
-  return { id: a.id, quizId: quiz.id, titre: quiz.titre, mode: a.mode, index: a.index, total: quiz.questions.length, question: { enonce: q.enonce, options: q.options } }
-}
-const enCours = () => db.attempts.find((a) => !a.done)
-
-function roleAttribueDepuis(email: string): Role | null {
+function roleDepuisEmail(email: string): Role | null {
   const e = email.toLowerCase()
   if (e.includes('etablissement')) return 'ADMINISTRATEUR_ETABLISSEMENT'
   if (e.includes('administrateur')) return 'ADMINISTRATEUR'
   if (e.includes('concepteur')) return 'CONCEPTEUR'
   if (e.includes('relecteur')) return 'RELECTEUR'
+  if (e.includes('enseignant')) return 'ENSEIGNANT_FORMATEUR'
+  if (e.includes('tuteur')) return 'TUTEUR'
+  if (e.includes('parent')) return 'PARENT'
   return null
 }
 
-function reponseAssistant(q: string): { reponse: string; sources: string[] } {
+function questions() {
+  return QUIZ_EQUATIONS.questions
+}
+
+function qcmCorrecte(q: (typeof QUIZ_EQUATIONS.questions)[number], reponse: ReponsePayload): boolean {
+  const attendues = [q.bonne + 1]
+  const donnees = [...(reponse.choix ?? [])].sort((a, b) => a - b)
+  return donnees.length === attendues.length && donnees.every((c, i) => c === attendues[i])
+}
+
+function bonneReponse(q: (typeof QUIZ_EQUATIONS.questions)[number]): string {
+  return q.options[q.bonne]
+}
+
+function questionPosee(index: number): QuestionPosee | null {
+  const q = questions()[index]
+  if (!q) return null
+  return {
+    id_question: q.id,
+    ordre: index + 1,
+    type_question: 'QCM',
+    enonce: q.enonce,
+    options: q.options,
+    plusieurs_reponses: false,
+    points: '1.00',
+  }
+}
+
+function retourDe(index: number, reponse: ReponsePayload) {
+  const q = questions()[index]
+  if (!q) return null
+  return {
+    ordre: index + 1,
+    est_correcte: qcmCorrecte(q, reponse),
+    bonne_reponse: bonneReponse(q),
+    explication: q.explication,
+  }
+}
+
+function etatTentative(a: AttemptRec, retour?: ReturnType<typeof retourDe> | null): TentativeEtat {
+  const repondues = Object.keys(a.answers).length
+  const question = a.done ? null : questionPosee(repondues)
+  return {
+    id_tentative: a.id,
+    mode: a.mode,
+    date_debut: a.dateDebut,
+    id_ressource: a.idRessource,
+    titre: QUIZ_EQUATIONS.titre,
+    statut: a.done ? 'TERMINEE' : 'EN_COURS',
+    total: questions().length,
+    repondues,
+    question,
+    retour: retour ?? null,
+  }
+}
+
+function resumeTentative(a: AttemptRec): TentativeResume {
+  const score = a.done ? resultatDe(a).score : null
+  return {
+    id_tentative: a.id,
+    id_ressource: a.idRessource,
+    titre: QUIZ_EQUATIONS.titre,
+    mode: a.mode,
+    statut: a.done ? 'TERMINEE' : 'EN_COURS',
+    date_debut: a.dateDebut,
+    date_fin: a.done ? new Date().toISOString() : null,
+    score,
+    score_max: `${questions().length}.00`,
+  }
+}
+
+function resultatDe(a: AttemptRec): Resultat {
+  let score = 0
+  const lignes: ResultatQuestion[] = questions().map((q, i) => {
+    const reponse = a.answers[q.id]
+    const juste = reponse ? qcmCorrecte(q, reponse) : false
+    if (juste) score += 1
+    return {
+      ordre: i + 1,
+      type_question: 'QCM',
+      points: '1.00',
+      repondue: !!reponse,
+      est_correcte: juste,
+      points_obtenus: juste ? '1.00' : '0.00',
+    }
+  })
+  return {
+    id_tentative: a.id,
+    titre: QUIZ_EQUATIONS.titre,
+    mode: a.mode,
+    date_debut: a.dateDebut,
+    date_fin: new Date().toISOString(),
+    score: `${score}.00`,
+    score_max: `${questions().length}.00`,
+    total: lignes.length,
+    repondues: lignes.filter((l) => l.repondue).length,
+    a_corriger: 0,
+    questions: lignes,
+  }
+}
+
+function correctionDe(a: AttemptRec): CorrectionDetaillee {
+  const lignes: CorrectionQuestion[] = questions().map((q, i) => {
+    const reponse = a.answers[q.id]
+    const juste = reponse ? qcmCorrecte(q, reponse) : false
+    return {
+      id_question: q.id,
+      ordre: i + 1,
+      type_question: 'QCM',
+      enonce: q.enonce,
+      options: q.options,
+      votre_reponse: reponse?.choix?.length ? reponse.choix.map((c) => q.options[c - 1]).join(' ; ') : null,
+      bonne_reponse: bonneReponse(q),
+      explication: q.explication,
+      correction_latex: null,
+      correction_validee: true,
+      points: '1.00',
+      est_correcte: juste,
+      points_obtenus: juste ? '1.00' : '0.00',
+      auto_evaluation: null,
+      peut_s_auto_evaluer: false,
+    }
+  })
+  return {
+    id_tentative: a.id,
+    titre: QUIZ_EQUATIONS.titre,
+    mode: a.mode,
+    score: `${lignes.filter((l) => l.est_correcte).length}.00`,
+    score_max: `${questions().length}.00`,
+    auto_evaluation_comptee: a.mode === 'ENTRAINEMENT',
+    questions: lignes,
+  }
+}
+
+function reponseAssistant(q: string): { reponse: string; sources: { titre: string; extrait: string }[] } {
   const l = q.toLowerCase()
-  if (/pythagor|hypot|triangle/.test(l)) return { reponse: "Dans un triangle rectangle, le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés : a² + b² = c².", sources: ['Théorème de Pythagore', 'Fiche méthode 4e'] }
-  if (/équation|equation|2x|isol|soustrai|inconnue|x\s*=/.test(l)) return { reponse: "Pour isoler x, on annule chaque opération par son inverse, des deux côtés, afin de garder l'égalité. Ici : 2x + 3 = 11 donne 2x = 8, puis x = 4.", sources: ['Équations du 1er degré, p. 12', 'Fiche méthode 4e'] }
-  return { reponse: "Je n'ai pas trouvé cette information dans les ressources disponibles. Reformulez votre question ou consultez les ressources.", sources: [] }
+  if (/pythagor|hypot|triangle/.test(l)) {
+    return {
+      reponse: "Dans un triangle rectangle, le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés : a² + b² = c².",
+      sources: [{ titre: 'Théorème de Pythagore', extrait: 'Fiche méthode 4e — chapitre 3.' }],
+    }
+  }
+  if (/équation|equation|2x|isol|soustrai|inconnue|x\s*=/.test(l)) {
+    return {
+      reponse: "Pour isoler x, on annule chaque opération par son inverse, des deux côtés, afin de garder l'égalité. Ici : 2x + 3 = 11 donne 2x = 8, puis x = 4.",
+      sources: [{ titre: 'Équations du 1er degré', extrait: 'Fiche méthode 4e — page 12.' }],
+    }
+  }
+  return {
+    reponse: "Je n'ai pas trouvé cette information dans les ressources disponibles. Reformulez votre question ou consultez les ressources.",
+    sources: [],
+  }
+}
+
+const tentativeEnCours = (idRessource?: string) =>
+  db.attempts.find((a) => !a.done && (!idRessource || a.idRessource === idRessource))
+
+async function corps<T>(request: Request): Promise<T> {
+  return (await request.json().catch(() => ({}))) as T
 }
 
 export const handlers = [
   // ---- authentification et profil
-  http.get('/api/auth/me', () => (db.user ? HttpResponse.json(db.user) : nonConnecte())),
+  http.get('/api/profil', async () => {
+    await delay(10)
+    return db.user ? HttpResponse.json(db.user) : nonConnecte()
+  }),
 
-  http.post('/api/auth/login', async ({ request }) => {
-    const { email } = (await request.json()) as { email: string }
-    if (/suspendu/i.test(email)) return HttpResponse.json({ detail: 'Compte suspendu' }, { status: 403 })
-    const attribue = roleAttribueDepuis(email)
-    db.user = { id: 'u-1', email, nom: 'Test', prenom: 'Camille', role: attribue ?? 'APPRENANT', statutCompte: 'ACTIF', profilComplet: !attribue, niveau: attribue ? undefined : '4e' }
+  http.post('/api/auth/connexion', async ({ request }) => {
+    const { email } = await corps<{ email: string }>(request)
+    if (/suspendu/i.test(email)) return refus('COMPTE_NON_ACTIF', 'Ce compte est suspendu. Contactez l’administrateur.')
+    const attribue = roleDepuisEmail(email)
+    db.user = etatCompte(attribue ?? 'APPRENANT', email, !attribue)
     return HttpResponse.json(db.user)
   }),
 
-  http.post('/api/auth/register', async ({ request }) => {
-    const b = (await request.json()) as { email: string; nom: string; prenom: string; role: Role }
-    if (b.email.startsWith('existe@')) return HttpResponse.json({ detail: 'Compte déjà existant' }, { status: 409 })
-    db.user = { id: 'u-2', email: b.email, nom: b.nom, prenom: b.prenom, role: ROLES.includes(b.role) ? b.role : 'APPRENANT', statutCompte: 'EN_ATTENTE_ACTIVATION', profilComplet: false }
+  http.post('/api/auth/deconnexion', () => {
+    db.user = flags.authDisabled ? etatCompte(db.user?.role ?? roleParDefaut) : null
+    db.attempts = []
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.post('/api/auth/inscription', async ({ request }) => {
+    const b = await corps<{ email: string; nom: string; prenom: string; role: Role }>(request)
+    if (b.email.startsWith('existe@')) return HttpResponse.json({ detail: 'Un compte existe déjà avec cette adresse.' }, { status: 409 })
+    db.user = {
+      ...etatCompte(ROLES.includes(b.role) ? b.role : 'APPRENANT', b.email, false),
+      nom: b.nom,
+      prenom: b.prenom,
+      statut_compte: 'EN_ATTENTE_ACTIVATION',
+      profil_complet: false,
+      etape_suivante: 'COMPLETER_PROFIL',
+    }
     return HttpResponse.json(db.user, { status: 201 })
   }),
 
-  http.put('/api/profil', async ({ request }) => {
+  http.put('/api/profil/:role', async () => {
     if (!db.user) return nonConnecte()
-    const { values } = (await request.json()) as { role: Role; values: Record<string, string> }
-    // Apprenant de moins de 15 ans : le compte reste en attente de l'accord parental (C7, C8).
-    const mineur = db.user.role === 'APPRENANT' && values.dn && calculerAge(new Date(values.dn)) < 15
-    db.user = { ...db.user, profilComplet: true, statutCompte: mineur ? 'EN_ATTENTE_ACTIVATION' : 'ACTIF', niveau: values.nv ?? db.user.niveau }
-    return HttpResponse.json({ ok: true })
+    db.user = { ...db.user, profil_complet: true, statut_compte: 'ACTIF', etape_suivante: 'ESPACE' }
+    return HttpResponse.json(db.user)
   }),
 
-  http.post('/api/dev/confirm-parent', () => {
-    if (db.user) db.user = { ...db.user, statutCompte: 'ACTIF' }
-    return new HttpResponse(null, { status: 204 })
+  http.post('/api/auth/mot-de-passe/demande', () => HttpResponse.json({ message: 'Si un compte existe, un lien a été envoyé.' })),
+  http.post('/api/auth/mot-de-passe/reinitialiser', () => new HttpResponse(null, { status: 204 })),
+
+  http.get('/api/consentements', () =>
+    HttpResponse.json({
+      consentement_rgpd: true,
+      historique_rgpd: [{ decision: true, date_heure: '2026-09-01T08:00:00Z' }],
+      consentement_parental_requis: false,
+      demande_parentale: null,
+    }),
+  ),
+  http.post('/api/consentements/rgpd', () =>
+    HttpResponse.json({ consentement_rgpd: true, historique_rgpd: [], consentement_parental_requis: false, demande_parentale: null }),
+  ),
+  http.post('/api/consentements/rgpd/retrait', () => new HttpResponse(null, { status: 204 })),
+  http.post('/api/consentements/parental/demande', async ({ request }) => {
+    const { email_parent } = await corps<{ email_parent: string }>(request)
+    return HttpResponse.json({
+      consentement_rgpd: true,
+      historique_rgpd: [],
+      consentement_parental_requis: true,
+      demande_parentale: {
+        email_parent,
+        statut: 'EN_ATTENTE',
+        date_demande: new Date().toISOString(),
+        date_decision: null,
+        lien_valable_jusqu_au: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+      },
+    })
   }),
 
   // Mode test : changer de rôle sans se connecter (voir DevToolbar).
   http.post('/api/dev/role', async ({ request }) => {
-    const { role } = (await request.json()) as { role: Role }
-    db.user = demoUser(role)
+    const { role } = await corps<{ role: Role }>(request)
+    db.user = etatCompte(role)
     db.attempts = []
     return new HttpResponse(null, { status: 204 })
   }),
-
-  http.post('/api/auth/logout', () => {
-    db.user = flags.authDisabled ? demoUser(db.user?.role ?? roleParDefaut) : null
-    db.attempts = []
-    return new HttpResponse(null, { status: 204 })
-  }),
-  http.post('/api/auth/password-reset', () => new HttpResponse(null, { status: 204 })),
+  http.post('/api/dev/confirm-parent', () => new HttpResponse(null, { status: 204 })),
 
   // ---- quiz
-  http.get('/api/quizzes', () =>
-    HttpResponse.json([
-      { id: quiz.id, titre: quiz.titre, niveau: quiz.niveau, nbQuestions: quiz.questions.length, disponible: true },
-      { id: 'q-fractions', titre: 'Fractions et proportions', niveau: '4e', nbQuestions: 10, disponible: false },
-    ]),
-  ),
-  http.get('/api/attempts/current', () => {
-    const a = enCours()
-    return HttpResponse.json(a ? state(a) : null)
+  http.get('/api/quiz', () => {
+    const liste: QuizDisponible[] = [
+      {
+        id_ressource: QUIZ_EQUATIONS.id,
+        titre: QUIZ_EQUATIONS.titre,
+        niveau: QUIZ_EQUATIONS.niveau,
+        nombre_questions: questions().length,
+        duree_minutes: 15,
+        mention: 'GRATUIT',
+        accessible: true,
+      },
+      {
+        id_ressource: 'q-fractions',
+        titre: 'Fractions et proportions',
+        niveau: QUIZ_EQUATIONS.niveau,
+        nombre_questions: 10,
+        duree_minutes: null,
+        mention: 'ABONNES',
+        accessible: false,
+      },
+    ]
+    return HttpResponse.json(liste)
   }),
-  http.post('/api/quizzes/:id/attempts', async ({ request }) => {
-    const { mode } = (await request.json()) as { mode: ModeQuiz }
-    db.attempts.forEach((a) => (a.done = true)) // une seule tentative en cours à la fois
-    const a: AttemptRec = { id: `t-${db.attempts.length + 1}`, mode, index: 0, answers: [], done: false }
-    db.attempts.push(a)
-    return HttpResponse.json(state(a), { status: 201 })
+
+  http.get('/api/quiz/tentatives', ({ request }) => {
+    const statut = new URL(request.url).searchParams.get('statut')
+    const liste = db.attempts.filter((a) => !statut || (statut === 'EN_COURS' ? !a.done : a.done)).map(resumeTentative)
+    return HttpResponse.json(liste)
   }),
-  http.post('/api/attempts/:id/answers', async ({ request, params }) => {
+
+  http.get('/api/quiz/tentatives/:id', ({ params }) => {
     const a = db.attempts.find((t) => t.id === params.id)
-    if (!a) return HttpResponse.json({ detail: 'Introuvable' }, { status: 404 })
-    const { choix } = (await request.json()) as { choix: number }
-    a.answers[a.index] = choix
-    if (a.index === quiz.questions.length - 1) {
-      a.done = true
-      const score = a.answers.filter((c, i) => c === quiz.questions[i].bonne).length
-      const notion = db.progression.find((n) => n.notion === 'Équations')
-      if (notion) notion.pourcentage = Math.round((notion.pourcentage + (score / quiz.questions.length) * 100) / 2)
-      return HttpResponse.json({ done: true, attemptId: a.id })
+    return a ? HttpResponse.json(etatTentative(a)) : introuvable('Tentative')
+  }),
+
+  http.post('/api/quiz/:id/tentatives', async ({ params, request }) => {
+    if (params.id !== QUIZ_EQUATIONS.id) return introuvable('Quiz')
+    const { mode } = await corps<{ mode: ModeQuiz }>(request)
+    const deja = tentativeEnCours(QUIZ_EQUATIONS.id)
+    if (deja) {
+      return HttpResponse.json(
+        { detail: 'Une tentative de ce quiz est déjà en cours : reprenez-la ou terminez-la.' },
+        { status: 409, headers: { 'X-Tentative-En-Cours': deja.id } },
+      )
     }
-    a.index += 1
-    return HttpResponse.json({ done: false, attemptId: a.id })
+    const a: AttemptRec = {
+      id: `t-${db.attempts.length + 1}`,
+      idRessource: QUIZ_EQUATIONS.id,
+      mode: mode ?? 'ENTRAINEMENT',
+      answers: {},
+      done: false,
+      dateDebut: new Date().toISOString(),
+    }
+    db.attempts.push(a)
+    return HttpResponse.json(etatTentative(a), { status: 201 })
   }),
-  http.get('/api/attempts/:id/result', ({ params }) => {
+
+  http.get('/api/quiz/:id/tentative-en-cours', ({ params }) => {
+    const a = tentativeEnCours(String(params.id))
+    return a ? HttpResponse.json(etatTentative(a)) : introuvable('Tentative en cours')
+  }),
+
+  http.post('/api/quiz/tentatives/:id/reponses', async ({ params, request }) => {
     const a = db.attempts.find((t) => t.id === params.id)
-    if (!a) return HttpResponse.json({ detail: 'Introuvable' }, { status: 404 })
-    if (!a.done) return refus('EVALUATION_EN_COURS', "La correction sera disponible à la fin du quiz.")
-    const items = quiz.questions.map((q, i) => ({
-      enonce: q.enonce,
-      votre: a.answers[i] === undefined ? null : q.options[a.answers[i]],
-      bonne: q.options[q.bonne],
-      explication: q.explication,
-      juste: a.answers[i] === q.bonne,
-    }))
-    return HttpResponse.json({ titre: quiz.titre, score: items.filter((i) => i.juste).length, total: items.length, items })
+    if (!a) return introuvable('Tentative')
+    if (a.done) return HttpResponse.json({ detail: 'La tentative est terminée.' }, { status: 409 })
+    const reponse = await corps<ReponsePayload>(request)
+    const index = Object.keys(a.answers).length
+    if (reponse.id_question !== questions()[index]?.id) {
+      return HttpResponse.json({ detail: 'Ce n’est pas la question courante.' }, { status: 422 })
+    }
+    a.answers[reponse.id_question] = reponse
+    const retour = a.mode === 'ENTRAINEMENT' ? retourDe(index, reponse) : null
+    return HttpResponse.json(etatTentative(a, retour))
   }),
+
+  http.post('/api/quiz/tentatives/:id/terminer', ({ params }) => {
+    const a = db.attempts.find((t) => t.id === params.id)
+    if (!a) return introuvable('Tentative')
+    a.done = true
+    const r = resultatDe(a)
+    const notion = db.progression.find((n) => n.code === 'equations')
+    if (notion) notion.pourcentage = Math.round((Number(r.score) / Number(r.score_max)) * 100)
+    return HttpResponse.json(r)
+  }),
+
+  http.get('/api/quiz/tentatives/:id/resultat', ({ params }) => {
+    const a = db.attempts.find((t) => t.id === params.id)
+    if (!a) return introuvable('Tentative')
+    if (!a.done) return HttpResponse.json({ detail: 'Le résultat sera disponible à la fin du quiz.' }, { status: 409 })
+    return HttpResponse.json(resultatDe(a))
+  }),
+
+  http.get('/api/quiz/tentatives/:id/correction', ({ params }) => {
+    const a = db.attempts.find((t) => t.id === params.id)
+    if (!a) return introuvable('Tentative')
+    if (!a.done) return HttpResponse.json({ detail: 'La correction sera disponible à la fin du quiz.' }, { status: 409 })
+    return HttpResponse.json(correctionDe(a))
+  }),
+
+  http.post('/api/quiz/tentatives/:id/auto-evaluation', ({ params }) => {
+    const a = db.attempts.find((t) => t.id === params.id)
+    if (!a) return introuvable('Tentative')
+    return HttpResponse.json(correctionDe(a))
+  }),
+
+  // ---- progression et affectations
+  http.get('/api/progression', () => HttpResponse.json(db.progression)),
+  http.get('/api/affectations', () => HttpResponse.json(db.affectations)),
 
   // ---- assistant IA
-  http.get('/api/assistant/quota', () => HttpResponse.json({ restant: db.quota, total: QUOTA_TOTAL })),
+  http.get('/api/assistant/statut', () =>
+    HttpResponse.json({
+      actif: true,
+      fournisseur: 'mock',
+      quota_journalier: QUOTA_TOTAL,
+      motifs_signalement: ['ERREUR_MATHEMATIQUE', 'SOURCE_ABSENTE_OU_ERRONEE', 'REPONSE_INCOMPLETE', 'AUTRE'],
+      message: "L'assistant IA est disponible.",
+    }),
+  ),
   http.post('/api/assistant/questions', async ({ request }) => {
-    const a = enCours()
-    if (a?.mode === 'EVALUATION') return refus('EVALUATION_EN_COURS', "L'assistant est désactivé pendant une évaluation.") // C60, C62 : avant tout décompte de quota
+    const a = tentativeEnCours()
+    if (a?.mode === 'EVALUATION') return refus('EVALUATION_EN_COURS', "L'assistant est désactivé pendant une évaluation.")
     if (db.quota <= 0) return refus('QUOTA_ATTEINT', "Vous avez utilisé toutes vos questions pour aujourd'hui.")
-    const { question } = (await request.json()) as { question: string }
+    const { question } = await corps<{ question: string }>(request)
     db.quota -= 1
-    return HttpResponse.json({ id: `r-${Date.now()}`, ...reponseAssistant(question), restant: db.quota })
+    const r = reponseAssistant(question)
+    return HttpResponse.json({ statut: r.sources.length ? 'REPONDUE' : 'INFORMATION_ABSENTE', ...r })
   }),
-  http.post('/api/assistant/signalements', () => new HttpResponse(null, { status: 204 })),
 
-  // ---- progression
-  http.get('/api/progression', () => HttpResponse.json(db.progression)),
+  // ---- référentiel et ressources (C30 : le visiteur ne voit que les ressources publiques)
+  http.get('/api/referentiel', () =>
+    HttpResponse.json({
+      source: 'Programme officiel (mock)',
+      cycles: [{ code: 'CYCLE_4', libelle: 'Cycle 4', niveaux: [QUIZ_EQUATIONS.niveau] }],
+      disciplines: [{ code: 'MATHEMATIQUES', libelle: 'Mathématiques' }],
+      notions: [{ code: 'equations', libelle: 'Équations', theme: 'Algèbre', cycle: 'CYCLE_4', discipline: 'MATHEMATIQUES' }],
+      types_raisonnement: [{ code: 'DEDUCTION', libelle: 'Déduction', description: 'Raisonnement déductif.' }],
+    }),
+  ),
 
-  // ---- ressources (C30 : le visiteur ne voit que les ressources publiques)
   http.get('/api/ressources', ({ request }) => {
     const u = new URL(request.url)
     const niveau = u.searchParams.get('niveau')
+    const type = u.searchParams.get('type_ressource')
+    const mention = u.searchParams.get('mention')
     const q = (u.searchParams.get('q') ?? '').toLowerCase()
-    const liste = RESSOURCES.filter((r) => (db.user || r.gratuit) && (!niveau || r.niveau === niveau) && (!q || r.titre.toLowerCase().includes(q)))
-    return HttpResponse.json(liste.map((r) => ({ id: r.id, titre: r.titre, niveau: r.niveau, type: r.type, gratuit: r.gratuit })))
+    const limite = Number(u.searchParams.get('limite') ?? '20')
+    const decalage = Number(u.searchParams.get('decalage') ?? '0')
+    const toutes = [...RESSOURCES, detailRessource(QUIZ_EQUATIONS.id)!]
+      .filter((r) => db.user || r.acces === 'PUBLIC')
+      .filter((r) => !niveau || r.niveau.code === niveau)
+      .filter((r) => !type || r.type_ressource === type)
+      .filter((r) => !mention || r.mention === mention)
+      .filter((r) => !q || `${r.titre} ${r.resume}`.toLowerCase().includes(q))
+    return HttpResponse.json({
+      total: toutes.length,
+      ressources: toutes.slice(decalage, decalage + limite).map(({ id_ressource, type_ressource, titre, resume, discipline, niveau: n, cycle, notions, acces, mention: m, accessible, date_publication }) => ({
+        id_ressource, type_ressource, titre, resume, discipline, niveau: n, cycle, notions, acces, mention: m, accessible, date_publication,
+      })),
+      message: null,
+    })
   }),
+
   http.get('/api/ressources/:id', ({ params }) => {
-    const r = RESSOURCES.find((x) => x.id === params.id)
-    if (!r) return HttpResponse.json({ detail: 'Introuvable' }, { status: 404 })
-    if (!r.gratuit && !db.user) return refus('CONNEXION_REQUISE', 'Connectez-vous pour consulter cette ressource.')
-    if (!r.gratuit) return refus('ABONNEMENT_REQUIS', 'Cette ressource est réservée aux abonnés.')
+    const r = detailRessource(String(params.id))
+    if (!r) return introuvable('Ressource')
+    if (r.mention === 'ABONNES') {
+      if (!db.user) return refus('CONNEXION_REQUISE', 'Connectez-vous pour consulter cette ressource.', 401)
+      return refus('ABONNEMENT_REQUIS', 'Cette ressource est réservée aux abonnés.')
+    }
+    if (r.acces !== 'PUBLIC' && !db.user) return refus('CONNEXION_REQUISE', 'Connectez-vous pour consulter cette ressource.', 401)
     return HttpResponse.json(r)
   }),
+
+  // ---- listes des espaces (mocks vides pour permettre la navigation sans backend)
+  http.get('/api/parent/enfants', () => HttpResponse.json([])),
+  http.get('/api/liens', () => HttpResponse.json({ parents: [], tuteurs: [] })),
+  http.get('/api/groupes', () => HttpResponse.json([])),
+  http.get('/api/parcours', () => HttpResponse.json([])),
+  http.get('/api/tuteur/apprenants', () => HttpResponse.json([])),
+  http.get('/api/orientations', () => HttpResponse.json([])),
+  http.get('/api/conception/ressources', () => HttpResponse.json([])),
+  http.get('/api/relecture/ressources', () => HttpResponse.json([])),
+  http.get('/api/admin/comptes', () => HttpResponse.json({ total: 0, comptes: [] })),
+  http.get('/api/admin/journal', () => HttpResponse.json({ total: 0, evenements: [] })),
+  http.get('/api/admin/droits-rgpd', () => HttpResponse.json([])),
+  http.get('/api/admin/ressources', () => HttpResponse.json([])),
+  http.get('/api/admin/tableau-de-bord', () =>
+    HttpResponse.json({
+      abonnements_par_statut: {},
+      encaisse_mois_centimes: 0,
+      rembourse_mois_centimes: 0,
+      encaisse_total_centimes: 0,
+      rembourse_total_centimes: 0,
+      paiements_refuses_30_jours: 0,
+      paiements_en_suspens: 0,
+      renouvellements_7_jours: 0,
+      resiliations_en_attente: 0,
+      litiges_ouverts: 0,
+      places_attribuees: 0,
+      places_total: 0,
+      derniers_evenements: [],
+    }),
+  ),
+  http.get('/api/etablissement/places', () =>
+    HttpResponse.json({ id_abonnement: 'ab-1', statut: 'ACTIF', nombre_places: 30, attribuees: 0, places: [] }),
+  ),
+  http.get('/api/droits-rgpd', () => HttpResponse.json([])),
+  http.get('/api/consentements/parental/consulter', () => introuvable('Demande parentale')),
+
+  // ---- zone 7 : abonnement, paiement, établissement et administration des finances
+  ...abonnementHandlers,
 ]

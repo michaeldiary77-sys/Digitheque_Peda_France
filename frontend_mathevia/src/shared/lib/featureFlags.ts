@@ -8,8 +8,8 @@ const option = (valeur: string | undefined) => (valeur === 'true' ? true : valeu
 const authDisabled = dev && option(import.meta.env.VITE_DISABLE_AUTH)
 
 export const flags = {
-  /** Zone 7 : abonnement et paiement (périmètre v1 ou v2 en attente, H17 à H25). */
-  abonnement: import.meta.env.VITE_FLAG_ABONNEMENT === 'true',
+  /** Zone 7 : abonnement et paiement (activé par défaut, `VITE_FLAG_ABONNEMENT=false` pour le masquer). */
+  abonnement: import.meta.env.VITE_FLAG_ABONNEMENT !== 'false',
   /** Authentification désactivée pour tester le frontend. Jamais dans un build de production. */
   authDisabled,
   /** API simulée par MSW (imposée quand l'authentification est désactivée). Jamais dans un build de production. */

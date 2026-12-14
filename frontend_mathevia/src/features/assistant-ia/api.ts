@@ -1,15 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
-import type { AssistantAnswer, Quota } from '@/shared/api/types'
+import type { ReponseAssistant, StatutAssistant } from '@/shared/api/types'
 
-export const QUOTA_KEY = ['assistant', 'quota'] as const
+export const ASSISTANT_STATUT_KEY = ['assistant', 'statut'] as const
 
 export const assistantApi = {
-  quota: () => api<Quota>('/assistant/quota'),
-  ask: (question: string) => api<AssistantAnswer>('/assistant/questions', { method: 'POST', json: { question } }),
-  report: (reponseId: string, motif: string) => api<void>('/assistant/signalements', { method: 'POST', json: { reponseId, motif } }),
+  /** État de l'assistant : actif ou non, fournisseur, quota annoncé (ADR-11). */
+  statut: () => api<StatutAssistant>('/assistant/statut'),
+  /** Pose une question (la réponse cite toujours ses sources, C15). */
+  ask: (question: string, niveau?: string) =>
+    api<ReponseAssistant>('/assistant/questions', {
+      method: 'POST',
+      json: { question, niveau: niveau ?? null },
+    }),
 }
 
-export function useQuota() {
-  return useQuery({ queryKey: QUOTA_KEY, queryFn: assistantApi.quota })
+export function useAssistantStatut() {
+  return useQuery({ queryKey: ASSISTANT_STATUT_KEY, queryFn: assistantApi.statut, staleTime: 5 * 60_000 })
 }

@@ -5,9 +5,11 @@ import { Chip } from '@/shared/ui/Chip'
 import { Notice } from '@/shared/ui/Notice'
 import { ROLE_HOME, ROLE_LABELS } from '@/shared/lib/roles'
 import { api } from '@/shared/api/client'
+import type { EtatCompte } from '@/shared/api/types'
 import { useInvalidateSession, useSession } from '@/features/auth/useSession'
 import { PROFILE_FORMS } from './config'
 import { ProfileForm } from './ProfileForm'
+import { ROUTE_PROFIL, payloadProfil } from './schema'
 
 /** Formulaire de profil du rôle courant (C64). Bloquant tant que le profil est incomplet. */
 export function ProfilPage() {
@@ -16,19 +18,25 @@ export function ProfilPage() {
   const invalidate = useInvalidateSession()
   const [erreur, setErreur] = useState<string>()
   if (!user) return <Navigate to="/connexion" replace />
-  if (user.profilComplet) return <Navigate to={ROLE_HOME[user.role]} replace />
+  if (user.profil_complet) return <Navigate to={ROLE_HOME[user.role]} replace />
 
   const { role } = user
   const def = PROFILE_FORMS[role]
+  const route = ROUTE_PROFIL[role]
 
   async function envoyer(values: FieldValues) {
     setErreur(undefined)
+    const payload = payloadProfil(role, values)
+    if (!route || !payload) {
+      setErreur("Ce profil ne peut pas être complété depuis l'application.")
+      return
+    }
     try {
-      await api('/profil', { method: 'PUT', json: { role, values } })
+      await api<EtatCompte>(route, { method: 'PUT', json: payload })
       await invalidate() // le garde RequireProfile redirige ensuite (attente d'accord parental, par exemple)
       navigate(ROLE_HOME[role])
-    } catch {
-      setErreur("L'enregistrement a échoué. Réessayez.")
+    } catch (e) {
+      setErreur(e instanceof Error ? e.message : "L'enregistrement a échoué. Réessayez.")
     }
   }
 
@@ -42,7 +50,14 @@ export function ProfilPage() {
       </Notice>
       <div className="mt-5">
         {erreur && <p role="alert" className="mb-3 text-sm font-semibold text-danger-ink">{erreur}</p>}
-        <ProfileForm role={role} userEmail={user.email} onSubmit={envoyer} />
+        {route ? (
+          <ProfileForm role={role} userEmail={user.email} onSubmit={envoyer} />
+        ) : (
+          <Notice tone="warn">
+            Ce profil est créé par un administrateur hors de l'application. Contactez l'administrateur
+            de la plateforme pour terminer sa mise en place.
+          </Notice>
+        )}
       </div>
     </div>
   )

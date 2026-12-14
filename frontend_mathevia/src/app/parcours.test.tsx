@@ -37,18 +37,19 @@ describe('parcours apprenant', () => {
     // Quiz en mode évaluation : l'assistant est désactivé pendant la tentative (C60, C62)
     await user.click(within(screen.getByRole('navigation', { name: "Navigation de l'espace" })).getByRole('link', { name: 'Mes quiz' }))
     await user.click(await screen.findByRole('button', { name: 'Évaluation' }))
-    expect(await screen.findByText(/l'assistant est désactivé pendant la tentative/)).toBeInTheDocument()
+    expect(await screen.findByText(/l'assistant est désactivé et la correction n'apparaît qu'à la fin/)).toBeInTheDocument()
 
     for (let i = 0; i < 5; i++) {
       await screen.findByText(`Question ${i + 1} sur 5`)
       const radios = screen.getAllByRole('radio')
       await user.click(radios[i === 4 ? 3 : 1]) // bonne réponse : option B, sauf à la question 5 (option D)
-      await user.click(screen.getByRole('button', { name: i === 4 ? 'Terminer le quiz' : 'Valider ma réponse' }))
+      await user.click(screen.getByRole('button', { name: i === 4 ? 'Valider la dernière réponse' : 'Valider ma réponse' }))
     }
+    await user.click(await screen.findByRole('button', { name: 'Terminer le quiz' }))
 
     // Correction détaillée, visible une fois le quiz terminé (C9)
     expect(await screen.findByRole('heading', { name: 'Quiz terminé' })).toBeInTheDocument()
-    expect(screen.getByText(/Score : 5 sur 5/)).toBeInTheDocument()
+    expect(screen.getByText(/Score : 5 \/ 5/)).toBeInTheDocument()
 
     // Assistant : réponse avec sources citées, quota décompté
     await aller('/app/assistant')
@@ -56,7 +57,7 @@ describe('parcours apprenant', () => {
     await user.click(screen.getByRole('button', { name: 'Envoyer' }))
     expect(await screen.findByText(/hypoténuse/)).toBeInTheDocument()
     expect(screen.getAllByText('Théorème de Pythagore').length).toBeGreaterThan(0)
-    await waitFor(() => expect(screen.getByText('6 questions restantes')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('10 questions par jour')).toBeInTheDocument())
 
     // Ressource réservée aux abonnés : refus expliqué
     await aller('/app/ressources/3')

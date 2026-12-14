@@ -341,6 +341,7 @@ def correction(session: Session, tentative: TentativeQuiz) -> CorrectionDetaille
         libre = question.type_question is TypeQuestion.TEXTE_LIBRE
         lignes.append(
             CorrectionQuestion(
+                id_question=question.id_question,
                 ordre=question.ordre,
                 type_question=question.type_question,
                 enonce=question.enonce,

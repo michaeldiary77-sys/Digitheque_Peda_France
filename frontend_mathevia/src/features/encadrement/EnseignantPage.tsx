@@ -1,0 +1,79 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Button, ButtonLink } from '@/shared/ui/Button'
+import { Card } from '@/shared/ui/Card'
+import { Chip } from '@/shared/ui/Chip'
+import { Field, Input, Select } from '@/shared/ui/Field'
+import { dateCourte } from '@/shared/lib/libelles'
+import { NIVEAUX, libelleNiveau } from '@/shared/lib/niveaux'
+import type { NiveauCode } from '@/shared/api/types'
+import { useCreerGroupe, useGroupes } from './api'
+
+/** Espace enseignant : groupes et classes (C21, C22). */
+export function EnseignantPage() {
+  const { data: groupes, isLoading } = useGroupes()
+  const creer = useCreerGroupe()
+  const [nom, setNom] = useState('')
+  const [niveau, setNiveau] = useState<NiveauCode | ''>('')
+  const [erreur, setErreur] = useState<string>()
+
+  async function ajouter() {
+    setErreur(undefined)
+    if (!nom.trim()) return setErreur('Indiquez un nom de groupe.')
+    try {
+      await creer.mutateAsync({ nom: nom.trim(), niveau: niveau || null })
+      setNom('')
+    } catch (e) {
+      setErreur(e instanceof Error ? e.message : 'La création a échoué.')
+    }
+  }
+
+  return (
+    <>
+      <h1 className="mb-4 text-[32px] font-extrabold">Mes groupes</h1>
+      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <Card title="Groupes et classes">
+          {isLoading && <p className="text-muted" role="status">Chargement…</p>}
+          {groupes?.length === 0 && <p className="text-muted">Aucun groupe pour le moment.</p>}
+          <ul className="flex flex-col gap-2.5">
+            {groupes?.map((g) => (
+              <li key={g.id_groupe}>
+                <Link
+                  to={`/app/enseignant/${g.id_groupe}`}
+                  className="flex flex-wrap items-center gap-2 rounded-lg border border-line p-3 no-underline"
+                >
+                  <span className="flex-1 font-semibold text-ink">{g.nom}</span>
+                  {g.niveau && <Chip tone="plain">{g.niveau}</Chip>}
+                  <span className="text-sm text-muted">
+                    {g.nombre_apprenants} apprenant{g.nombre_apprenants > 1 ? 's' : ''} · {g.nombre_affectations} affectation{g.nombre_affectations > 1 ? 's' : ''}
+                  </span>
+                  <span className="text-sm text-muted">créé le {dateCourte(g.date_creation)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card title="Créer un groupe">
+          <div className="flex flex-col gap-3">
+            <Field label="Nom du groupe" htmlFor="groupe-nom">
+              <Input id="groupe-nom" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="4e B — Collège Victor Hugo" />
+            </Field>
+            <Field label="Niveau (facultatif)" htmlFor="groupe-niveau">
+              <Select id="groupe-niveau" value={niveau} onChange={(e) => setNiveau(e.target.value as NiveauCode | '')}>
+                <option value="">Non précisé</option>
+                {NIVEAUX.map((n) => <option key={n} value={n}>{libelleNiveau(n)}</option>)}
+              </Select>
+            </Field>
+            {erreur && <p role="alert" className="text-sm font-semibold text-danger-ink">{erreur}</p>}
+            <Button disabled={creer.isPending} onClick={ajouter}>Créer le groupe</Button>
+          </div>
+        </Card>
+      </div>
+      <Card title="Parcours pédagogiques" className="mt-5">
+        <p className="text-muted">Enchaînez plusieurs ressources dans un ordre donné, puis affectez le parcours à un groupe.</p>
+        <ButtonLink to="/app/parcours" variant="secondary" className="mt-4" size="sm">Gérer mes parcours</ButtonLink>
+      </Card>
+    </>
+  )
+}

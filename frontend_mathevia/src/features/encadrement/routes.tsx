@@ -1,12 +1,17 @@
 import type { RouteObject } from 'react-router-dom'
-import { Placeholder } from '@/shared/components/Placeholder'
-
 import { RequireRole } from '@/app/guards/guards'
+import { EnseignantPage } from './EnseignantPage'
+import { GroupeDetailPage } from './GroupeDetailPage'
+import { ParcoursPage } from './ParcoursPage'
+import { ParcoursDetailPage } from './ParcoursDetailPage'
+import { TuteurPage } from './TuteurPage'
 
-// Zone 4 · responsable : dev C
-// Groupes (classe/cohorte, H10), affectations avec échéance facultative (H11), parcours ordonnés (C27, C28).
-// Tuteur : périmètre des données visibles non défini (H12).
+const enseignant = (el: React.ReactNode) => <RequireRole roles={['ENSEIGNANT_FORMATEUR']}>{el}</RequireRole>
+
 export const encadrementRoutes: RouteObject[] = [
-  { path: 'enseignant', element: <RequireRole roles={['ENSEIGNANT_FORMATEUR']}><Placeholder titre="Mes groupes" zone="Zone 4" responsable="dev C" /></RequireRole> },
-  { path: 'tuteur', element: <RequireRole roles={['TUTEUR']}><Placeholder titre="Mes apprenants" zone="Zone 4" responsable="dev C" notes="Périmètre de suivi en attente (H12)." /></RequireRole> },
+  { path: 'enseignant', element: enseignant(<EnseignantPage />) },
+  { path: 'enseignant/:id', element: enseignant(<GroupeDetailPage />) },
+  { path: 'parcours', element: enseignant(<ParcoursPage />) },
+  { path: 'parcours/:id', element: enseignant(<ParcoursDetailPage />) },
+  { path: 'tuteur', element: <RequireRole roles={['TUTEUR']}><TuteurPage /></RequireRole> },
 ]

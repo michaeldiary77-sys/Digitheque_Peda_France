@@ -209,6 +209,7 @@ class Resultat(BaseModel):
 
 
 class CorrectionQuestion(BaseModel):
+    id_question: UUID
     ordre: int
     type_question: TypeQuestion
     enonce: str

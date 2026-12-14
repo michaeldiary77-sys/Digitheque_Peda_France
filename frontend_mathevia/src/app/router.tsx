@@ -10,6 +10,9 @@ import { quizRoutes, quizFocusRoutes } from '@/features/quiz/routes'
 import { assistantRoutes } from '@/features/assistant-ia/routes'
 import { progressionRoutes } from '@/features/progression/routes'
 import { encadrementRoutes } from '@/features/encadrement/routes'
+import { familleRoutes } from '@/features/famille/routes'
+import { rgpdRoutes } from '@/features/rgpd/routes'
+import { ConsentementPage } from '@/features/rgpd/ConsentementPage'
 import { atelierRoutes } from '@/features/atelier/routes'
 import { adminRoutes } from '@/features/admin/routes'
 import { abonnementRoutes, abonnementPublicRoutes } from '@/features/abonnement/routes'
@@ -31,6 +34,8 @@ const appRoutes: RouteObject[] = [
   ...quizRoutes,
   ...assistantRoutes,
   ...progressionRoutes,
+  ...familleRoutes,
+  ...rgpdRoutes,
   ...encadrementRoutes,
   ...atelierRoutes,
   ...adminRoutes,
@@ -52,6 +57,7 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { path: 'profil/completer', element: <ProfilPage /> },
+          { path: 'consentement', element: <ConsentementPage /> },
           { path: 'en-attente', element: <WaitingPage /> },
         ],
       },

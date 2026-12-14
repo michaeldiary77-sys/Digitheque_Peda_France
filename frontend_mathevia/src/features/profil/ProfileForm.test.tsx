@@ -26,7 +26,7 @@ describe('ProfileForm', () => {
     const annee = new Date().getFullYear() - 12
     await userEvent.type(screen.getByLabelText('Date de naissance'), `${annee}-06-15`)
     expect(await screen.findByLabelText(/E-mail du parent/)).toBeInTheDocument()
-    await userEvent.selectOptions(screen.getByLabelText('Niveau scolaire'), '4e')
+    await userEvent.selectOptions(screen.getByLabelText('Niveau scolaire'), '4E')
     expect(screen.getByText('Cycle 4')).toBeInTheDocument()
   })
 

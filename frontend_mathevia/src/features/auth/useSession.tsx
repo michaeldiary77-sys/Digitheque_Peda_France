@@ -1,22 +1,23 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/shared/api/client'
+import type { EtatCompte } from '@/shared/api/types'
 import { authApi } from './api'
 
 export const SESSION_KEY = ['session'] as const
 
-/** Utilisateur courant. `data === null` => visiteur non connecté. */
+/** Compte courant. `data === null` => visiteur non connecté. */
 export function useSession() {
   return useQuery({
     queryKey: SESSION_KEY,
-    queryFn: async () => {
+    queryFn: async (): Promise<EtatCompte | null> => {
       try {
-        return await authApi.me()
+        return await authApi.etat()
       } catch (e) {
         if (e instanceof ApiError && e.status === 401) return null
         throw e
       }
     },
-    staleTime: 60_000,
+    staleTime: 30_000,
     retry: false,
   })
 }
