@@ -15,17 +15,29 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def normaliser_url_bd(url: str) -> str:
+    """Les hébergeurs (Railway, Render, Heroku…) fournissent `postgres://` ou `postgresql://` ;
+    SQLAlchemy y chercherait le pilote psycopg2, absent : on impose psycopg 3."""
+    for prefixe in ("postgres://", "postgresql://"):
+        if url.startswith(prefixe):
+            return "postgresql+psycopg://" + url[len(prefixe) :]
+    return url
+
+
 @dataclass(frozen=True)
 class Parametres:
     nom_application: str = os.getenv("APP_NAME", "AutoPed")
     environnement: str = os.getenv("ENVIRONNEMENT", "developpement")
-    url_base_donnees: str = os.getenv(
-        "DATABASE_URL",
-        "postgresql+psycopg://postgres:postgres@localhost:5432/autoped_dev",
+    url_base_donnees: str = normaliser_url_bd(
+        os.getenv(
+            "DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/autoped_dev"
+        )
     )
-    url_base_donnees_test: str = os.getenv(
-        "TEST_DATABASE_URL",
-        "postgresql+psycopg://postgres:postgres@localhost:5432/plateforme_test",
+    url_base_donnees_test: str = normaliser_url_bd(
+        os.getenv(
+            "TEST_DATABASE_URL",
+            "postgresql+psycopg://postgres:postgres@localhost:5432/plateforme_test",
+        )
     )
     # Sessions et réinitialisation (Sprint 3, ADR-12). Durées provisoires (Q-10, Q-11, H29).
     session_duree_heures: int = int(os.getenv("SESSION_DUREE_HEURES", "12"))

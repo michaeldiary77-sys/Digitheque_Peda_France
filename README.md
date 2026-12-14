@@ -19,7 +19,7 @@ Chaque partie a son propre CI, déclenché seulement quand son dossier change :
 
 | Besoin | Document |
 |---|---|
-| Installer un poste, mettre en production | [`INSTALLATION.md`](backend_mathevia/docs/INSTALLATION.md) |
+| Installer un poste, mettre en production | [`INSTALLATION.md`](backend_mathevia/docs/INSTALLATION.md), [`DEPLOIEMENT_RAILWAY.md`](backend_mathevia/docs/DEPLOIEMENT_RAILWAY.md) |
 | Utiliser l'API | [`API.md`](backend_mathevia/docs/API.md), [`API_ROUTES.md`](backend_mathevia/docs/API_ROUTES.md), [`openapi.json`](backend_mathevia/docs/openapi.json) |
 | Former un administrateur ou un développeur | [`GUIDE_FORMATION.md`](backend_mathevia/docs/GUIDE_FORMATION.md) |
 | Décisions d'architecture | [`docs/adr/`](backend_mathevia/docs/adr/) (ADR-00 à ADR-25) |
