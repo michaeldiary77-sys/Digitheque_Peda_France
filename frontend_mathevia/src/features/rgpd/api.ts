@@ -27,7 +27,8 @@ export const rgpdApi = {
     }),
   demanderDroit: (typeDroit: DroitDemandable) =>
     api<DemandeDroitVue>('/droits-rgpd', { method: 'POST', json: { type_droit: typeDroit } }),
-  exporterDonnees: () => telecharger('/droits-rgpd/acces', 'mes-donnees-autoped.json'),
+  // Le droit d'accès est une action tracée (POST), pas une simple lecture.
+  exporterDonnees: () => telecharger('/droits-rgpd/acces', 'mes-donnees-autoped.json', 'POST'),
 }
 
 /** Mutations liées au consentement : invalident aussi la session (l'étape suivante change). */

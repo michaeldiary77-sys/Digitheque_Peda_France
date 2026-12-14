@@ -12,7 +12,7 @@ npm run dev                      # http://localhost:5173
 
 Avec `VITE_USE_MOCKS=true` (valeur par défaut de `.env.example`), l'application tourne sans backend grâce à MSW (`src/mocks/`). La base de données des mocks est en mémoire : un rechargement de la page remet tout à zéro.
 
-Avec `VITE_USE_MOCKS=false`, les appels `/api/*` sont relayés vers FastAPI (`VITE_API_PROXY_TARGET`, `http://localhost:8000` par défaut). Même origine pour le navigateur : le cookie de session `HttpOnly` fonctionne sans CORS.
+Avec `VITE_USE_MOCKS=false`, les appels `/api/*` sont relayés vers FastAPI, préfixe `/api` retiré (`VITE_API_PROXY_TARGET`, `http://localhost:8000` par défaut). Même origine pour le navigateur : le cookie de session `HttpOnly` fonctionne sans CORS.
 
 ### Comptes de test (mocks)
 
@@ -37,6 +37,8 @@ Pour tester un formulaire de profil à l'inscription, créez un compte en choisi
 | `npm test` | tests Vitest (unitaires, composants et parcours de bout en bout avec les mocks) |
 | `npm run build` | build de production |
 | `npm run api:types` | génère `src/shared/api/schema.d.ts` depuis l'OpenAPI de FastAPI |
+| `npm run api:contrat` | génère `src/shared/api/contrat.ts` (types écrits à la main confrontés à l'OpenAPI) |
+| `npm run test:e2e` | parcours de chaque rôle contre le vrai backend (voir `docs/E2E.md`) |
 
 La CI (`.github/workflows/ci.yml`) lance typecheck, lint, tests et build sur chaque pull request.
 
@@ -78,19 +80,11 @@ Chaque `routes.tsx` contient en commentaire les contraintes du dossier de concep
 - **Gardes :** visiteur vers connexion, profil incomplet vers formulaire de profil (C64), compte en attente vers page d'attente, rôle non autorisé vers son accueil.
 - **Composants transverses :** `AccessDenied` (refus unique pour connexion, abonnement, quota, évaluation en cours), `MathText` (KaTeX).
 
-Les espaces des autres rôles (enseignant, tuteur, parent, concepteur, relecteur, administrateurs) affichent encore des écrans `Placeholder`, avec le profil déjà fonctionnel.
+## Contrat d'API
 
-## Contrat d'API supposé (à confirmer avec le backend)
+Le contrat fait foi côté backend : `backend_mathevia/docs/openapi.json` (routes servies à la racine, sans préfixe). Le front appelle `/api/...` ; le proxy Vite (et, en production, le serveur web) retire ce préfixe avant de relayer vers FastAPI.
 
-Toutes les routes sont préfixées par `/api`. Les mocks (`src/mocks/handlers.ts`) servent de spécification de départ.
-
-- `GET /auth/me`, `POST /auth/login`, `POST /auth/register`, `POST /auth/logout`, `POST /auth/password-reset`
-- `PUT /profil` : `{ role, values }`. `GET /auth/me` renvoie `profilComplet` (dérivé, C66) et `statutCompte`.
-- `GET /quizzes`, `POST /quizzes/:id/attempts` (`mode`), `GET /attempts/current`, `POST /attempts/:id/answers` (`choix`), `GET /attempts/:id/result` (refusé tant que le quiz n'est pas terminé)
-- `GET /assistant/quota`, `POST /assistant/questions`, `POST /assistant/signalements`
-- `GET /progression`
-- `GET /ressources` (filtres `niveau`, `q`), `GET /ressources/:id`
-- Refus d'accès : statut 403 avec `{ detail: { motifRefus, message } }`, `motifRefus` valant `CONNEXION_REQUISE`, `ABONNEMENT_REQUIS`, `QUOTA_ATTEINT` ou `EVALUATION_EN_COURS`.
-- Un Apprenant de moins de 15 ans reste `EN_ATTENTE_ACTIVATION` jusqu'à la confirmation du parent.
-
-Les chemins et noms de champs seront alignés sur le schéma OpenAPI dès qu'il existe.
+- `npm run api:types` régénère `src/shared/api/schema.d.ts` depuis l'OpenAPI.
+- `npm run api:contrat` régénère `src/shared/api/contrat.ts` : une vérification de compilation par type écrit à la main dans `src/shared/api/types.ts`. Un champ renommé, retiré ou de type différent côté backend fait échouer `npm run typecheck`.
+- La CI échoue si l'un de ces deux fichiers n'est pas à jour.
+- `npm run test:e2e` exerce les fonctions d'API de chaque rôle contre le vrai backend : voir [docs/E2E.md](docs/E2E.md).

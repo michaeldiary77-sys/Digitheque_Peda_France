@@ -176,6 +176,9 @@ def test_cgv_versionnees(nouveau_client, admin):
         "date_validation_juridique": (maintenant() + timedelta(days=2)).isoformat(),
     }
     assert admin["http"].post("/admin/cgv", json=futur).status_code == 422
+    # Une date sans fuseau horaire est refusée proprement (et non par une erreur 500).
+    sans_fuseau = {**futur, "version": "sans-fuseau", "date_validation_juridique": "2026-01-01"}
+    assert admin["http"].post("/admin/cgv", json=sans_fuseau).status_code == 422
     suivante = publier_cgv(admin)
     assert nouveau_client().get("/cgv").json()["version"] == suivante
 

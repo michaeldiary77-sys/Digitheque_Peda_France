@@ -11,7 +11,15 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       // Les appels /api/* sont relayés vers FastAPI : même origine => cookie de session HttpOnly sans CORS.
-      proxy: { '/api': { target: env.VITE_API_PROXY_TARGET || 'http://localhost:8000', changeOrigin: true } },
+      // /api/quiz → FastAPI /quiz : le backend sert ses routes à la racine. En production, nginx fait
+      // le même travail (location /api/ { proxy_pass http://127.0.0.1:8000/; }).
+      proxy: {
+        '/api': {
+          target: env.VITE_API_PROXY_TARGET || 'http://localhost:8000',
+          changeOrigin: true,
+          rewrite: (chemin) => chemin.replace(/^\/api/, ''),
+        },
+      },
     },
     test: {
       environment: 'jsdom',

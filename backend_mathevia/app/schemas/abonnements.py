@@ -8,6 +8,7 @@ from typing import Annotated
 from uuid import UUID
 
 from pydantic import (
+    AwareDatetime,
     BaseModel,
     BeforeValidator,
     ConfigDict,
@@ -82,7 +83,7 @@ class NouvellesCGV(Formulaire):
     version: str = Field(min_length=1, max_length=40)
     contenu: str = Field(min_length=100, max_length=200_000)
     juriste: str = Field(min_length=2, max_length=120)
-    date_validation_juridique: datetime
+    date_validation_juridique: AwareDatetime
 
     @field_validator("version", "juriste")
     @classmethod
