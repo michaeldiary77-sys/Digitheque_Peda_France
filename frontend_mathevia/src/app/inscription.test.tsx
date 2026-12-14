@@ -59,3 +59,19 @@ it("après l'inscription, l'utilisateur arrive sur le formulaire de profil de so
   expect(await screen.findByRole('heading', { name: 'Votre profil : Apprenant' })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/profil/completer')
 })
+
+it('limite de 5 codes par heure : message et délai, on reste sur le formulaire', async () => {
+  const user = userEvent.setup()
+  await act(() => router.navigate('/inscription'))
+  render(<App />)
+  await user.type(await screen.findByLabelText('Prénom'), 'Noa')
+  await user.type(screen.getByLabelText('Nom'), 'Rabe')
+  await user.type(screen.getByLabelText('Adresse e-mail'), 'trop@test.fr')
+  await user.type(screen.getByLabelText('Mot de passe (10 caractères minimum)'), 'motdepasse-solide')
+  await user.selectOptions(screen.getByLabelText('Je suis'), 'APPRENANT')
+  await user.click(screen.getByText(/J'accepte le traitement de mes données personnelles/))
+  await user.click(screen.getByRole('button', { name: 'Recevoir le code de vérification' }))
+
+  expect(await screen.findByText(/Trop de codes demandés pour cette adresse \(5 par heure\) : réessayez dans 42 min/)).toBeInTheDocument()
+  expect(screen.queryByRole('group', { name: 'Code reçu par e-mail' })).not.toBeInTheDocument()
+})

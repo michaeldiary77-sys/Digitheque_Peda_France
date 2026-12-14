@@ -105,10 +105,21 @@ def demander_code_email(
     try:
         code = demander_code(session, donnees.email)
     except TropDeDemandes as refus:
+        if refus.code == "CODE_RECENT":
+            detail = (
+                "Un code vient d'être envoyé à cette adresse : utilisez-le, ou patientez "
+                f"{refus.secondes} s avant d'en demander un autre."
+            )
+        else:
+            minutes = -(-refus.secondes // 60)  # arrondi au-dessus
+            detail = (
+                "Trop de codes demandés pour cette adresse (5 par heure) : réessayez dans "
+                f"{minutes} min, ou utilisez le dernier code reçu s'il a moins de 15 min."
+            )
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Un code vient d'être envoyé. Patientez avant d'en demander un autre.",
-            headers={"Retry-After": str(refus.secondes)},
+            detail=detail,
+            headers={"Retry-After": str(refus.secondes), "X-Code-Refus": refus.code},
         ) from refus
     minutes = int(DUREE_CODE.total_seconds() // 60)
     courrier.envoyer(

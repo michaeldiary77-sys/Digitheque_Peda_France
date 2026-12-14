@@ -29,9 +29,13 @@ ENVOIS_PAR_HEURE = 5
 
 
 class TropDeDemandes(Exception):
-    def __init__(self, secondes: int) -> None:
-        super().__init__(secondes)
+    """`CODE_RECENT` : un code part il y a moins d'une minute (il reste valable) ;
+    `TROP_DE_CODES` : 5 codes déjà envoyés dans l'heure pour cette adresse."""
+
+    def __init__(self, secondes: int, code: str) -> None:
+        super().__init__(secondes, code)
         self.secondes = secondes
+        self.code = code
 
 
 def _empreinte_code(email: str, code: str) -> str:
@@ -60,10 +64,10 @@ def demander_code(session: Session, email: str) -> str:
     )
     if recentes and recentes[0] > instant - DELAI_RENVOI:
         attente = recentes[0] + DELAI_RENVOI - instant
-        raise TropDeDemandes(max(1, int(attente.total_seconds()) + 1))
+        raise TropDeDemandes(max(1, int(attente.total_seconds()) + 1), "CODE_RECENT")
     if len(recentes) >= ENVOIS_PAR_HEURE:
         attente = recentes[-1] + timedelta(hours=1) - instant
-        raise TropDeDemandes(max(1, int(attente.total_seconds()) + 1))
+        raise TropDeDemandes(max(1, int(attente.total_seconds()) + 1), "TROP_DE_CODES")
 
     code = nouveau_code()
     session.add(

@@ -141,6 +141,8 @@ def test_seul_le_dernier_code_compte_et_renvoi_limite(client, boite_courriel, mo
     premier = code_recu(boite_courriel)
     trop_tot = client.post("/auth/verification-email", json={"email": email})
     assert trop_tot.status_code == 429 and int(trop_tot.headers["Retry-After"]) >= 1
+    assert trop_tot.headers["X-Code-Refus"] == "CODE_RECENT"
+    assert "utilisez-le" in trop_tot.json()["detail"]
 
     with moteur.begin() as connexion:  # une minute plus tard
         connexion.execute(
@@ -290,3 +292,22 @@ def test_raison_du_refus_brevo_journalisee_sans_adresse(caplog, monkeypatch):
     assert "is not valid" in journal and "<adresse>" in journal
     for secret in ("a.b@gmail.com", "eleve@exemple.fr", "123456", "cle-secrete"):
         assert secret not in journal
+
+
+def test_cinq_codes_par_heure_au_plus(client, boite_courriel, moteur):
+    email = nouvel_email()
+    for _ in range(5):
+        assert client.post("/auth/verification-email", json={"email": email}).status_code == 202
+        with moteur.begin() as connexion:  # chaque envoi « vieillit » de 2 minutes
+            connexion.execute(
+                text(
+                    "UPDATE verification_email"
+                    " SET date_creation = date_creation - interval '2 minutes'"
+                    " WHERE email = :e"
+                ),
+                {"e": email},
+            )
+    refus = client.post("/auth/verification-email", json={"email": email})
+    assert refus.status_code == 429
+    assert refus.headers["X-Code-Refus"] == "TROP_DE_CODES"
+    assert "5 par heure" in refus.json()["detail"] and "min" in refus.json()["detail"]
