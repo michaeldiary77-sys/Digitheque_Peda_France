@@ -85,6 +85,31 @@ class Inscription(Formulaire):
     prenom: TexteNonVide
     role: RoleInscription
     consentement_rgpd: bool
+    # Jeton reçu après confirmation du code envoyé par e-mail (`/auth/verification-email`).
+    # Exigé quand VERIFICATION_EMAIL_OBLIGATOIRE=oui (défaut).
+    jeton_verification_email: str | None = Field(default=None, min_length=20, max_length=100)
+
+
+class DemandeCodeEmail(Formulaire):
+    """Première étape de l'inscription : l'adresse à prouver."""
+
+    email: Email
+
+
+class ConfirmationCodeEmail(Formulaire):
+    email: Email
+    code: str = Field(pattern=r"^[0-9]{6}$", description="Code à 6 chiffres reçu par e-mail.")
+
+
+class CodeEmailEnvoye(BaseModel):
+    message: str
+    validite_minutes: int
+
+
+class EmailVerifie(BaseModel):
+    email: str
+    jeton_verification_email: str
+    date_expiration: datetime
 
 
 class EtapeSuivante(StrEnum):

@@ -19,6 +19,19 @@ export type EtapeSuivante =
 export type StatutConsentementParental = 'EN_ATTENTE' | 'CONFIRME' | 'REFUSE'
 
 /** GET /profil — état du compte (C66). */
+/** Réponse de POST /auth/verification-email : un code à 6 chiffres est parti par e-mail. */
+export interface CodeEmailEnvoye {
+  message: string
+  validite_minutes: number
+}
+
+/** Réponse de POST /auth/verification-email/confirmer : jeton qui autorise l'inscription. */
+export interface EmailVerifie {
+  email: string
+  jeton_verification_email: string
+  date_expiration: string
+}
+
 export interface EtatCompte {
   id_utilisateur: string
   email: string

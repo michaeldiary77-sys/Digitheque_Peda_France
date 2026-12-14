@@ -61,6 +61,9 @@ const db = {
   inscrits: new Map<string, EtatCompte>(),
 }
 
+/** Code de vérification e-mail accepté par les mocks. */
+export const CODE_MOCK = '123456'
+
 const nonConnecte = () => HttpResponse.json({ detail: 'Non connecté.' }, { status: 401 })
 const introuvable = (quoi = 'Ressource') => HttpResponse.json({ detail: `${quoi} introuvable.` }, { status: 404 })
 const refus = (code: string, message: string, statut = 403) =>
@@ -259,6 +262,16 @@ export const handlers = [
     db.user = flags.authDisabled ? etatCompte(db.user?.role ?? roleParDefaut) : null
     db.attempts = []
     return new HttpResponse(null, { status: 204 })
+  }),
+
+  // Vérification de l'adresse : avec les mocks, le code est toujours 123456.
+  http.post('/api/auth/verification-email', () =>
+    HttpResponse.json({ message: 'Un code de vérification a été envoyé à cette adresse.', validite_minutes: 15 }, { status: 202 }),
+  ),
+  http.post('/api/auth/verification-email/confirmer', async ({ request }) => {
+    const { email, code } = await corps<{ email: string; code: string }>(request)
+    if (code !== CODE_MOCK) return HttpResponse.json({ detail: 'Code incorrect ou expiré. Vérifiez-le, ou demandez un nouveau code.' }, { status: 400 })
+    return HttpResponse.json({ email, jeton_verification_email: `jeton-mock-${email}`, date_expiration: new Date(Date.now() + 30 * 60_000).toISOString() })
   }),
 
   http.post('/api/auth/inscription', async ({ request }) => {

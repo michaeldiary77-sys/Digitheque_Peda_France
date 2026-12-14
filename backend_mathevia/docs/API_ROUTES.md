@@ -1,7 +1,7 @@
 # Index des routes de l'API AutoPed
 
 Fichier généré par `python -m scripts.export_openapi` : ne pas le modifier à la main.
-Contrat complet : [`openapi.json`](openapi.json). 147 opérations.
+Contrat complet : [`openapi.json`](openapi.json). 149 opérations.
 
 ## abonnements
 
@@ -71,6 +71,8 @@ Contrat complet : [`openapi.json`](openapi.json). 147 opérations.
 | `POST` | `/auth/inscription` | Créer un compte (5 champs, C63) |
 | `POST` | `/auth/mot-de-passe/demande` | Demander un lien de réinitialisation |
 | `POST` | `/auth/mot-de-passe/reinitialiser` | Choisir un nouveau mot de passe |
+| `POST` | `/auth/verification-email` | Recevoir un code à 6 chiffres pour prouver son adresse e-mail |
+| `POST` | `/auth/verification-email/confirmer` | Confirmer le code reçu : donne le jeton qui autorise l'inscription |
 
 ## conception
 

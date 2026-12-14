@@ -10,7 +10,7 @@
  *
  * Prérequis côté backend : base migrée, `scripts/ressources_depart.py` et `scripts/offres_depart.py`
  * chargés, un administrateur créé, ABONNEMENTS_OUVERTS=oui, PAIEMENT_PRESTATAIRE=simulateur,
- * LIMITATION_REQUETES=non. Avec LATEX_COMPILATEUR=local, la compilation est aussi testée.
+ * LIMITATION_REQUETES=non, VERIFICATION_EMAIL_OBLIGATOIRE=non. Avec LATEX_COMPILATEUR=local, la compilation est aussi testée.
  * Voir docs/E2E.md.
  */
 import { api, ApiError } from '@/shared/api/client'
