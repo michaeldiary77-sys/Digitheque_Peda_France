@@ -34,6 +34,8 @@ from app.services.latex import (
 COMMANDE = os.getenv("LATEX_COMMANDE", "pdflatex")
 OBLIGATOIRES = os.getenv("LATEX_TESTS_OBLIGATOIRES") == "1"
 FICHE = TypeRessource.FICHE_METHODE
+AIDE = "docs/INSTALLATION.md, « Compilation LaTeX en local »"
+SANS_BWRAP = f"bubblewrap absent ou espaces de noms interdits ({AIDE})"
 
 
 def bwrap_utilisable() -> bool:
@@ -52,9 +54,12 @@ def exiger(condition: bool, raison: str) -> None:
 
 
 def compilateur(bac_a_sable: str = "bwrap", delai: int = 20) -> CompilateurLocal:
-    exiger(shutil.which(COMMANDE) is not None, f"TeX introuvable ({COMMANDE})")
+    exiger(
+        shutil.which(COMMANDE) is not None,
+        f"TeX introuvable ({COMMANDE}) : installer TeX Live ou définir LATEX_COMMANDE ({AIDE})",
+    )
     if bac_a_sable == "bwrap":
-        exiger(bwrap_utilisable(), "bubblewrap absent ou espaces de noms interdits")
+        exiger(bwrap_utilisable(), SANS_BWRAP)
     reglages = replace(
         parametres,
         latex_compilateur="local",
@@ -245,7 +250,7 @@ def test_aucune_lecture_hors_du_dossier(tmp_path):
 
 
 def test_reseau_coupe(tmp_path):
-    exiger(bwrap_utilisable(), "bubblewrap absent ou espaces de noms interdits")
+    exiger(bwrap_utilisable(), SANS_BWRAP)
     commande = commande_bac_a_sable(str(tmp_path), "/usr/bin/cat", []) + ["/proc/net/dev"]
     sortie = subprocess.run(commande, capture_output=True, text=True, check=True)  # noqa: S603
     interfaces = [ligne.split(":")[0].strip() for ligne in sortie.stdout.splitlines()[2:]]

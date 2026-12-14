@@ -159,6 +159,43 @@ Tailwind 4.3.5, Docker Desktop 4.99.0. Le PDF demande de n'introduire qu'un outi
 
 ---
 
+# Compilation LaTeX en local (tests et atelier)
+
+Sans TeX Live, `pytest` **ignore** les tests LaTeX (« TeX introuvable (pdflatex) ») et le bouton
+« Compiler » de l'atelier répond 503 (« La compilation LaTeX n'est pas activée »). La CI, elle,
+installe TeX Live et rend ces tests obligatoires (`LATEX_TESTS_OBLIGATOIRES=1`).
+
+**Linux, avec les droits administrateur** (mêmes paquets que la CI) :
+
+```bash
+sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended \
+  texlive-lang-french texlive-fonts-recommended lmodern bubblewrap
+```
+
+**Linux, sans droits administrateur**, avec Docker : copier TeX Live dans le dossier personnel.
+
+```bash
+mkdir -p ~/.local/texlive
+C=$(docker create texlive/texlive:latest-small)
+docker cp $C:/usr/local/texlive/. ~/.local/texlive/ && docker rm $C
+```
+
+Puis, dans `backend_mathevia/.env` (jamais committé) :
+
+```ini
+LATEX_COMMANDE=/home/<vous>/.local/texlive/2026/bin/x86_64-linux/pdflatex
+LATEX_COMPILATEUR=local     # active la compilation dans l'atelier
+LATEX_BAC_A_SABLE=bwrap
+```
+
+**Windows** : bubblewrap n'existe pas sous Windows. Lancer le backend et les tests dans WSL 2
+(Ubuntu), puis suivre la procédure Linux ci-dessus.
+
+Vérification : `python -m pytest tests/test_latex.py -rs` ne doit plus afficher de `SKIPPED`.
+Avec `LATEX_TESTS_OBLIGATOIRES=1`, un test ignoré devient un échec.
+
+---
+
 # Mise en production (Sprint 16, ADR-25)
 
 Les étapes ci-dessus installent un poste de développement. Ci-dessous, la liste de contrôle
