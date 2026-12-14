@@ -15,7 +15,7 @@ RACINE = Path(__file__).resolve().parents[1]
 if str(RACINE) not in sys.path:
     sys.path.insert(0, str(RACINE))
 
-from app.config import parametres  # noqa: E402
+from app.config import normaliser_url_bd, parametres  # noqa: E402
 from app.models import Base  # noqa: E402  (charge tous les modèles pour autogenerate)
 
 config = context.config
@@ -25,7 +25,7 @@ if config.config_file_name is not None:
 
 # Priorité à une URL explicitement fournie (tests sur une base dédiée), puis à
 # DATABASE_URL, puis au .env. Le mot de passe n'est jamais écrit dans alembic.ini.
-url = (
+url = normaliser_url_bd(
     config.get_main_option("sqlalchemy.url")
     or os.getenv("DATABASE_URL")
     or parametres.url_base_donnees
