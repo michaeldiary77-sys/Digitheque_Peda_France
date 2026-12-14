@@ -1,14 +1,16 @@
-﻿name: Frontend - CI
+name: Frontend - CI
 
 on:
   push:
     branches: [main]
     paths:
       - 'frontend_mathevia/**'
+      - 'backend_mathevia/docs/openapi.json'
       - '.github/workflows/frontend-ci.yml'
   pull_request:
     paths:
       - 'frontend_mathevia/**'
+      - 'backend_mathevia/docs/openapi.json'
       - '.github/workflows/frontend-ci.yml'
 
 jobs:
@@ -25,6 +27,11 @@ jobs:
           cache: npm
           cache-dependency-path: frontend_mathevia/package-lock.json
       - run: npm ci
+      # Les types de l'API doivent suivre le contrat publié par le backend (docs/openapi.json).
+      - name: Types de l'API à jour
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/shared/api/schema.d.ts || { echo "schema.d.ts périmé : lancer npm run api:types et committer."; exit 1; }
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
