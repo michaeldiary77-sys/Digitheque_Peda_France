@@ -24,6 +24,11 @@ def normaliser_url_bd(url: str) -> str:
     return url
 
 
+def nettoyer_reglage(valeur: str, a_retirer: str = "\"'") -> str:
+    """Retire les espaces, retours à la ligne et guillemets autour d'une valeur collée."""
+    return valeur.strip().strip(a_retirer).strip()
+
+
 @dataclass(frozen=True)
 class Parametres:
     nom_application: str = os.getenv("APP_NAME", "AutoPed")
@@ -123,9 +128,15 @@ class Parametres:
     # Envoi d'e-mails : COURRIEL_PRESTATAIRE « aucun » (console en développement, rien en
     # production) ou « brevo » (API web de Brevo ; Railway bloque le SMTP sortant).
     courriel_prestataire: str = os.getenv("COURRIEL_PRESTATAIRE", "aucun").strip().lower()
-    brevo_cle_api: str = os.getenv("BREVO_CLE_API", "")
-    courriel_expediteur: str = os.getenv("COURRIEL_EXPEDITEUR", "")
-    courriel_expediteur_nom: str = os.getenv("COURRIEL_EXPEDITEUR_NOM", "AutoPed")
+    # Espaces et guillemets autour des valeurs retirés : un collage dans l'interface de
+    # l'hébergeur en ajoute souvent, et Brevo refuse alors l'expéditeur ou la clé.
+    brevo_cle_api: str = nettoyer_reglage(os.getenv("BREVO_CLE_API", ""))
+    courriel_expediteur: str = nettoyer_reglage(
+        os.getenv("COURRIEL_EXPEDITEUR", ""), "\"'<>"
+    ).lower()
+    courriel_expediteur_nom: str = (
+        nettoyer_reglage(os.getenv("COURRIEL_EXPEDITEUR_NOM", "")) or "AutoPed"
+    )
     # Inscription : l'adresse doit d'abord être prouvée par un code envoyé par e-mail.
     verification_email_obligatoire: bool = os.getenv(
         "VERIFICATION_EMAIL_OBLIGATOIRE", "oui"
