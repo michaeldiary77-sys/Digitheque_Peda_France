@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setupServer } from 'msw/node'
 import { CODE_MOCK, handlers } from '@/mocks/handlers'
@@ -43,11 +43,17 @@ it("après l'inscription, l'utilisateur arrive sur le formulaire de profil de so
   await user.click(screen.getByRole('button', { name: 'Recevoir le code de vérification' }))
 
   // Un code faux est refusé ; le bon crée le compte
-  await user.type(await screen.findByLabelText('Code reçu par e-mail'), '000000')
+  const cases = () => within(screen.getByRole('group', { name: 'Code reçu par e-mail' })).getAllByRole('textbox')
+  await screen.findByRole('group', { name: 'Code reçu par e-mail' })
+  expect(cases()).toHaveLength(6)
+  await user.type(cases()[0], '000000') // le curseur avance de case en case
   await user.click(screen.getByRole('button', { name: 'Valider et créer mon compte' }))
   expect(await screen.findByText(/Code incorrect ou expiré/)).toBeInTheDocument()
-  await user.clear(screen.getByLabelText('Code reçu par e-mail'))
-  await user.type(screen.getByLabelText('Code reçu par e-mail'), CODE_MOCK)
+  expect(cases().map((c) => (c as HTMLInputElement).value).join('')).toBe('000000')
+  // Coller le code entier le répartit dans les six cases.
+  await user.click(cases()[0])
+  await user.paste(CODE_MOCK)
+  expect(cases().map((c) => (c as HTMLInputElement).value).join('')).toBe(CODE_MOCK)
   await user.click(screen.getByRole('button', { name: 'Valider et créer mon compte' }))
 
   expect(await screen.findByRole('heading', { name: 'Votre profil : Apprenant' })).toBeInTheDocument()

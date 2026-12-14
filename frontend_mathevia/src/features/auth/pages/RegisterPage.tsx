@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/shared/ui/Button'
 import { CheckboxCard, Field, Input, Select } from '@/shared/ui/Field'
 import { Notice } from '@/shared/ui/Notice'
+import { CodeSaisie } from '@/shared/ui/CodeSaisie'
 import { ApiError } from '@/shared/api/client'
 import { ROLES_LIBRES, ROLE_LABELS, type Role } from '@/shared/lib/roles'
 import { authApi } from '../api'
@@ -167,17 +168,7 @@ function EtapeCode({
       <h1 className="text-[32px] font-extrabold">Vérifiez votre adresse</h1>
       {message && <Notice>{message}</Notice>}
       <p className="text-sm text-muted">Le code est valable 15 minutes. Pensez à regarder dans les courriers indésirables.</p>
-      <Field label="Code reçu par e-mail" htmlFor="code">
-        <Input
-          id="code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-          className="text-lg font-bold tracking-[0.4em]"
-        />
-      </Field>
+      <CodeSaisie libelle="Code reçu par e-mail" valeur={code} onChange={setCode} erreur={Boolean(erreur)} desactive={occupe} />
       {erreur && <p role="alert" className="text-sm font-semibold text-danger-ink">{erreur}</p>}
       <Button type="submit" disabled={occupe} className="w-full !py-3.5">Valider et créer mon compte</Button>
       <div className="flex flex-wrap justify-between gap-2 text-sm">
