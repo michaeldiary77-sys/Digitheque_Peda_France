@@ -13,6 +13,7 @@ import { encadrementRoutes } from '@/features/encadrement/routes'
 import { familleRoutes } from '@/features/famille/routes'
 import { rgpdRoutes } from '@/features/rgpd/routes'
 import { ConsentementPage } from '@/features/rgpd/ConsentementPage'
+import { ConfidentialitePage } from '@/features/rgpd/ConfidentialitePage'
 import { atelierRoutes } from '@/features/atelier/routes'
 import { adminRoutes } from '@/features/admin/routes'
 import { abonnementRoutes, abonnementPublicRoutes } from '@/features/abonnement/routes'
@@ -52,6 +53,7 @@ export const router = createBrowserRouter([
       ...authPublicRoutes,
       ...cataloguePublicRoutes,
       ...abonnementPublicRoutes,
+      { path: 'confidentialite', element: <ConfidentialitePage /> },
       // Étapes après inscription : connecté, avant que le profil soit complet
       {
         element: <RequireAuth />,
