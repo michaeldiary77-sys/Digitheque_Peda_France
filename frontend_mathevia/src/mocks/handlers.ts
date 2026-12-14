@@ -57,6 +57,8 @@ const db = {
   quota: QUOTA_TOTAL,
   progression: PROGRESSION_INITIALE.map((n) => ({ ...n })) as NotionProgression[],
   affectations: AFFECTATIONS_INITIALES.map((a) => ({ ...a })) as MonAffectation[],
+  /** Comptes créés par l'inscription, retrouvés à la connexion (comme le vrai backend). */
+  inscrits: new Map<string, EtatCompte>(),
 }
 
 const nonConnecte = () => HttpResponse.json({ detail: 'Non connecté.' }, { status: 401 })
@@ -247,8 +249,9 @@ export const handlers = [
   http.post('/api/auth/connexion', async ({ request }) => {
     const { email } = await corps<{ email: string }>(request)
     if (/suspendu/i.test(email)) return refus('COMPTE_NON_ACTIF', 'Ce compte est suspendu. Contactez l’administrateur.')
+    const inscrit = db.inscrits.get(email.toLowerCase())
     const attribue = roleDepuisEmail(email)
-    db.user = etatCompte(attribue ?? 'APPRENANT', email, !attribue)
+    db.user = inscrit ?? etatCompte(attribue ?? 'APPRENANT', email, !attribue)
     return HttpResponse.json(db.user)
   }),
 
@@ -261,7 +264,8 @@ export const handlers = [
   http.post('/api/auth/inscription', async ({ request }) => {
     const b = await corps<{ email: string; nom: string; prenom: string; role: Role }>(request)
     if (b.email.startsWith('existe@')) return HttpResponse.json({ detail: 'Un compte existe déjà avec cette adresse.' }, { status: 409 })
-    db.user = {
+    // Comme le backend : le compte est créé, mais aucune session n'est ouverte.
+    const compte: EtatCompte = {
       ...etatCompte(ROLES.includes(b.role) ? b.role : 'APPRENANT', b.email, false),
       nom: b.nom,
       prenom: b.prenom,
@@ -269,7 +273,8 @@ export const handlers = [
       profil_complet: false,
       etape_suivante: 'COMPLETER_PROFIL',
     }
-    return HttpResponse.json(db.user, { status: 201 })
+    db.inscrits.set(b.email.toLowerCase(), compte)
+    return HttpResponse.json(compte, { status: 201 })
   }),
 
   http.put('/api/profil/:role', async () => {

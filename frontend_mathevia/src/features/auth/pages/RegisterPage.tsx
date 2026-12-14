@@ -21,10 +21,19 @@ export function RegisterPage() {
     setErreur(undefined)
     try {
       await authApi.register({ ...v, role: v.role as Role, consentementRgpd: true })
-      await invalidate()
-      navigate('/profil/completer') // formulaire de profil du rôle choisi (C64)
     } catch (err) {
       setErreur(err instanceof ApiError && err.status === 409 ? 'Un compte existe déjà avec cette adresse e-mail.' : "L'inscription a échoué. Réessayez.")
+      return
+    }
+    try {
+      // L'inscription n'ouvre pas de session côté backend : on connecte l'utilisateur
+      // avec les identifiants qu'il vient de saisir, puis on l'envoie compléter son profil.
+      await authApi.login(v.email, v.motDePasse)
+      await invalidate()
+      navigate('/profil/completer') // formulaire de profil du rôle choisi (C64)
+    } catch {
+      // Le compte existe : il reste à se connecter à la main.
+      navigate('/connexion', { state: { message: 'Votre compte est créé. Connectez-vous pour compléter votre profil.' } })
     }
   })
 

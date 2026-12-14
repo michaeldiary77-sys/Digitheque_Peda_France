@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { Button } from '@/shared/ui/Button'
 import { Field, Input } from '@/shared/ui/Field'
+import { Notice } from '@/shared/ui/Notice'
 import { ApiError } from '@/shared/api/client'
 import { ROLE_HOME } from '@/shared/lib/roles'
 import { flags } from '@/shared/lib/featureFlags'
@@ -17,6 +18,7 @@ export function LoginPage() {
   const invalidate = useInvalidateSession()
   const [erreur, setErreur] = useState<string>()
   const { register, handleSubmit, formState } = useForm<ConnexionValues>({ resolver: zodResolver(connexionSchema) })
+  const message = (location.state as { message?: string } | null)?.message
 
   const onSubmit = handleSubmit(async (v) => {
     setErreur(undefined)
@@ -34,6 +36,7 @@ export function LoginPage() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <h1 className="text-[32px] font-extrabold">Se connecter</h1>
+      {message && <Notice>{message}</Notice>}
       <Field label="Adresse e-mail" htmlFor="email" error={formState.errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" {...register('email')} />
       </Field>
