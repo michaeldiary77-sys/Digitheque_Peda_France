@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { Button } from '@/shared/ui/Button'
-import { Field, Input } from '@/shared/ui/Field'
+import { Field, Input, PasswordInput } from '@/shared/ui/Field'
 import { Notice } from '@/shared/ui/Notice'
 import { ApiError } from '@/shared/api/client'
 import { ROLE_HOME } from '@/shared/lib/roles'
@@ -41,7 +41,7 @@ export function LoginPage() {
         <Input id="email" type="email" autoComplete="email" {...register('email')} />
       </Field>
       <Field label="Mot de passe" htmlFor="mdp" error={formState.errors.motDePasse?.message}>
-        <Input id="mdp" type="password" autoComplete="current-password" {...register('motDePasse')} />
+        <PasswordInput id="mdp" autoComplete="current-password" {...register('motDePasse')} />
       </Field>
       {erreur && <p role="alert" className="text-sm font-semibold text-danger-ink">{erreur}</p>}
       <Button type="submit" disabled={formState.isSubmitting} className="w-full !py-3.5">Se connecter</Button>

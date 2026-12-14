@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/shared/ui/Button'
-import { CheckboxCard, Field, Input, Select } from '@/shared/ui/Field'
+import { CheckboxCard, Field, Input, PasswordInput, Select } from '@/shared/ui/Field'
 import { Notice } from '@/shared/ui/Notice'
 import { CodeSaisie } from '@/shared/ui/CodeSaisie'
 import { ApiError } from '@/shared/api/client'
@@ -95,7 +95,7 @@ export function RegisterPage() {
         <Input id="email" type="email" autoComplete="email" {...register('email')} />
       </Field>
       <Field label="Mot de passe (10 caractères minimum)" htmlFor="mdp" error={e.motDePasse?.message}>
-        <Input id="mdp" type="password" autoComplete="new-password" {...register('motDePasse')} />
+        <PasswordInput id="mdp" autoComplete="new-password" {...register('motDePasse')} />
       </Field>
       <Field label="Je suis" htmlFor="role" error={e.role?.message}>
         <Select id="role" defaultValue="" {...register('role')}>
