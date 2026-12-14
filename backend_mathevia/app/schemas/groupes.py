@@ -6,7 +6,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models import NiveauScolaire, TypeRessource
 from app.schemas.comptes import Email
@@ -42,7 +42,7 @@ class NouvelleAffectation(Formulaire):
 
     id_ressource: UUID | None = None
     id_parcours: UUID | None = None
-    date_echeance: datetime | None = None  # facultative (H11)
+    date_echeance: AwareDatetime | None = None  # facultative (H11)
     consigne: str | None = Field(default=None, min_length=1, max_length=2000)
 
     @model_validator(mode="after")

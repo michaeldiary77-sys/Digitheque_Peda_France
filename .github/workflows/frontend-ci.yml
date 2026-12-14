@@ -31,7 +31,8 @@ jobs:
       - name: Types de l'API à jour
         run: |
           npm run api:types
-          git diff --exit-code -- src/shared/api/schema.d.ts || { echo "schema.d.ts périmé : lancer npm run api:types et committer."; exit 1; }
+          npm run api:contrat
+          git diff --exit-code -- src/shared/api/schema.d.ts src/shared/api/contrat.ts || { echo "Types de l'API périmés : lancer npm run api:types && npm run api:contrat, puis committer."; exit 1; }
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

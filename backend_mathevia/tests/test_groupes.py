@@ -184,6 +184,8 @@ def test_affectation_quiz_et_exercice(nouveau_client, admin, concepteur, enseign
     passee = (maintenant() - timedelta(days=1)).isoformat()
     hier = {"id_ressource": exercice, "date_echeance": passee}
     assert enseignant.post(route, json=hier).status_code == 422
+    sans_fuseau = {"id_ressource": exercice, "date_echeance": "2099-01-01T12:00:00"}
+    assert enseignant.post(route, json=sans_fuseau).status_code == 422  # et non 500
 
     # Côté apprenant : le travail donné et son état.
     mes = {a["type_ressource"]: a for a in eleve["http"].get("/affectations").json()}

@@ -11,7 +11,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "api:types": "openapi-typescript ../backend_mathevia/docs/openapi.json -o src/shared/api/schema.d.ts"
+    "api:types": "openapi-typescript ../backend_mathevia/docs/openapi.json -o src/shared/api/schema.d.ts",
+    "api:contrat": "node scripts/generer-contrat.mjs",
+    "test:e2e": "vitest run src/e2e"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

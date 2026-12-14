@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 
-// jsdom n'implémente pas scrollIntoView.
-Element.prototype.scrollIntoView = () => {}
+// jsdom n'implémente pas scrollIntoView (absent aussi en environnement node : tests e2e).
+if (typeof Element !== 'undefined') Element.prototype.scrollIntoView = () => {}
 
 // jsdom remplace AbortController/AbortSignal par les siens, alors que `Request` reste celui de Node.
 // Le routeur de React Router crée `new Request(url, { signal })` à chaque navigation : Node refuse ce

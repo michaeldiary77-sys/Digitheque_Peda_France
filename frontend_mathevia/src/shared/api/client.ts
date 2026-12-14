@@ -65,8 +65,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
 }
 
 /** Télécharge un fichier protégé (PDF, export) avec le cookie de session. */
-export async function telecharger(path: string, nomFichier: string): Promise<void> {
-  const res = await fetch(`${BASE}${path}`, { credentials: 'include' })
+export async function telecharger(path: string, nomFichier: string, method: 'GET' | 'POST' = 'GET'): Promise<void> {
+  const res = await fetch(`${BASE}${path}`, { credentials: 'include', method })
   if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null))
   const blob = await res.blob()
   const url = URL.createObjectURL(blob)
