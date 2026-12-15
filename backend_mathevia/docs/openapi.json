@@ -8908,7 +8908,7 @@
     },
     "/auth/inscription": {
       "post": {
-        "description": "Crée le compte en EN_ATTENTE_ACTIVATION ; le profil du rôle reste à compléter (C64).\n\nC1, DS_02 : sans accord RGPD, seul un refus anonyme et daté est enregistré. Avec accord,\nle compte et l'acceptation datée sont enregistrés dans la même transaction.",
+        "description": "Crée le compte en EN_ATTENTE_ACTIVATION ; le profil du rôle reste à compléter (C64).\n\nC1, DS_02 : sans accord RGPD, seul un refus anonyme et daté est enregistré. Avec accord,\nle compte et l'acceptation datée sont enregistrés dans la même transaction.\n\nLa session est ouverte aussitôt (même cookie que la connexion) : l'utilisateur passe\ndirectement au formulaire de profil de son rôle.",
         "operationId": "inscrire_auth_inscription_post",
         "requestBody": {
           "content": {

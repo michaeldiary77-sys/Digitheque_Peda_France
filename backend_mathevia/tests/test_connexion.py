@@ -12,8 +12,10 @@ COOKIE = "autoped_session"
 
 
 def inscrire(http, role: str = "APPRENANT") -> str:
+    """Crée un compte ; le cookie posé par l'inscription est retiré pour tester la connexion."""
     email = nouvel_email(role.lower())
     assert http.post("/auth/inscription", json=inscription(email, role=role)).status_code == 201
+    http.cookies.clear()
     return email
 
 
@@ -69,9 +71,10 @@ def test_connexion_reussie_profil_a_completer(nouveau_client, moteur):
     assert "samesite=lax" in cookie.lower()
 
     jeton = http.cookies.get(COOKIE)
-    ((jeton_hash, fermeture),) = sessions(moteur, email)
-    assert jeton_hash == empreinte(jeton) and jeton_hash != jeton  # seule l'empreinte est stockée
-    assert fermeture is None
+    ouvertes = dict(sessions(moteur, email))
+    assert len(ouvertes) == 2  # celle de l'inscription et celle de la connexion
+    assert jeton not in ouvertes  # seule l'empreinte est stockée
+    assert ouvertes[empreinte(jeton)] is None
 
 
 def test_email_insensible_a_la_casse(nouveau_client):
@@ -122,7 +125,8 @@ def test_compte_suspendu_403_sans_session(nouveau_client, moteur):
         )
     reponse = connecter(http, email)
     assert reponse.status_code == 403
-    assert sessions(moteur, email) == []
+    assert COOKIE not in http.cookies
+    assert len(sessions(moteur, email)) == 1  # celle de l'inscription, aucune nouvelle
     assert evenements(moteur, email)[-1][0] == "CONNEXION_REFUSEE_COMPTE_SUSPENDU"
 
 
@@ -224,3 +228,15 @@ def test_routes_documentees_dans_openapi(client):
         "/auth/mot-de-passe/reinitialiser",
     ):
         assert chemin in chemins
+
+
+def test_inscription_ouvre_la_session(nouveau_client, moteur):
+    """Après l'inscription, le formulaire de profil est accessible sans se connecter."""
+    http = nouveau_client()
+    reponse = http.post("/auth/inscription", json=inscription(nouvel_email("direct")))
+    assert reponse.status_code == 201
+    cookie = reponse.headers["set-cookie"]
+    assert cookie.startswith(f"{COOKIE}=") and "HttpOnly" in cookie
+    assert http.cookies[COOKIE] not in reponse.text
+    assert http.get("/profil").json()["etape_suivante"] == "COMPLETER_PROFIL"
+    assert len(sessions(moteur, reponse.json()["email"])) == 1

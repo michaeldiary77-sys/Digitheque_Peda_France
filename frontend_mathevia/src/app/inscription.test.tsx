@@ -1,13 +1,13 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { CODE_MOCK, handlers } from '@/mocks/handlers'
 import { App } from './App'
 import { router } from './router'
 
 // Inscription : un seul formulaire (adresse e-mail comprise), puis le code reçu par e-mail.
-// Comme le vrai backend, l'inscription n'ouvre pas de session (mock fidèle) :
-// la page d'inscription doit connecter l'utilisateur puis l'envoyer compléter son profil.
+// L'inscription ouvre la session : on arrive sur le formulaire de profil sans autre requête.
 const server = setupServer(...handlers)
 const fetchOriginal = globalThis.fetch
 
@@ -54,10 +54,19 @@ it("après l'inscription, l'utilisateur arrive sur le formulaire de profil de so
   await user.click(cases()[0])
   await user.paste(CODE_MOCK)
   expect(cases().map((c) => (c as HTMLInputElement).value).join('')).toBe(CODE_MOCK)
+  // Ni nouvelle connexion ni relecture du compte : un refus (429…) renvoyait vers « Se connecter ».
+  const requetes = vi.fn()
+  const refuser = () => {
+    requetes()
+    return new HttpResponse(null, { status: 429 })
+  }
+  server.use(http.post('/api/auth/connexion', refuser), http.get('/api/profil', refuser))
   await user.click(screen.getByRole('button', { name: 'Valider et créer mon compte' }))
 
   expect(await screen.findByRole('heading', { name: 'Votre profil : Apprenant' })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/profil/completer')
+  expect(requetes).not.toHaveBeenCalled()
+  server.resetHandlers()
 })
 
 it('limite de 5 codes par heure : message et délai, on reste sur le formulaire', async () => {

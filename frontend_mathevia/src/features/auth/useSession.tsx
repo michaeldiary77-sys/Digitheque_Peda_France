@@ -22,6 +22,15 @@ export function useSession() {
   })
 }
 
+/** Enregistre le compte renvoyé par la connexion ou l'inscription, sans le redemander au serveur. */
+export function useOuvrirSession() {
+  const qc = useQueryClient()
+  return async (compte: EtatCompte) => {
+    await qc.cancelQueries({ queryKey: SESSION_KEY }) // une lecture « visiteur » en cours ne doit pas l'écraser
+    qc.setQueryData(SESSION_KEY, compte)
+  }
+}
+
 export function useInvalidateSession() {
   const qc = useQueryClient()
   return () => qc.invalidateQueries({ queryKey: SESSION_KEY })

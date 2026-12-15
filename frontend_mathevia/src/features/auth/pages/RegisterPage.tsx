@@ -11,7 +11,7 @@ import { ROLES_LIBRES, ROLE_LABELS, type Role } from '@/shared/lib/roles'
 import { authApi } from '../api'
 import { messageErreur } from '../messageErreur'
 import { inscriptionSchema, type InscriptionValues } from '../schemas'
-import { useInvalidateSession } from '../useSession'
+import { useOuvrirSession } from '../useSession'
 
 /**
  * Inscription : un seul formulaire (adresse e-mail comprise), puis le code à 6 chiffres reçu
@@ -20,7 +20,7 @@ import { useInvalidateSession } from '../useSession'
  */
 export function RegisterPage() {
   const navigate = useNavigate()
-  const invalidate = useInvalidateSession()
+  const ouvrirSession = useOuvrirSession()
   const [etape, setEtape] = useState<'formulaire' | 'code'>('formulaire')
   const [valeurs, setValeurs] = useState<InscriptionValues>()
   const [info, setInfo] = useState<string>()
@@ -47,7 +47,10 @@ export function RegisterPage() {
   async function creerCompte(jeton: string): Promise<string | undefined> {
     const v = valeurs!
     try {
-      await authApi.register({ ...v, role: v.role as Role, consentementRgpd: true, jetonVerificationEmail: jeton })
+      // L'inscription ouvre la session : on passe directement au formulaire de profil du rôle (C64).
+      const compte = await authApi.register({ ...v, role: v.role as Role, consentementRgpd: true, jetonVerificationEmail: jeton })
+      await ouvrirSession(compte)
+      navigate('/profil/completer')
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setErreur('Un compte existe déjà avec cette adresse e-mail.')
@@ -55,15 +58,6 @@ export function RegisterPage() {
         return
       }
       return messageErreur(err, "L'inscription a échoué. Réessayez.")
-    }
-    try {
-      // L'inscription n'ouvre pas de session côté backend : on connecte l'utilisateur
-      // avec les identifiants qu'il vient de saisir, puis on l'envoie compléter son profil.
-      await authApi.login(v.email, v.motDePasse)
-      await invalidate()
-      navigate('/profil/completer') // formulaire de profil du rôle choisi (C64)
-    } catch {
-      navigate('/connexion', { state: { message: 'Votre compte est créé. Connectez-vous pour compléter votre profil.' } })
     }
   }
 

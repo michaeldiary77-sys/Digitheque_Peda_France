@@ -284,7 +284,7 @@ export const handlers = [
   http.post('/api/auth/inscription', async ({ request }) => {
     const b = await corps<{ email: string; nom: string; prenom: string; role: Role }>(request)
     if (b.email.startsWith('existe@')) return HttpResponse.json({ detail: 'Un compte existe déjà avec cette adresse.' }, { status: 409 })
-    // Comme le backend : le compte est créé, mais aucune session n'est ouverte.
+    // Comme le backend : le compte est créé et sa session est ouverte.
     const compte: EtatCompte = {
       ...etatCompte(ROLES.includes(b.role) ? b.role : 'APPRENANT', b.email, false),
       nom: b.nom,
@@ -294,6 +294,7 @@ export const handlers = [
       etape_suivante: 'COMPLETER_PROFIL',
     }
     db.inscrits.set(b.email.toLowerCase(), compte)
+    db.user = compte
     return HttpResponse.json(compte, { status: 201 })
   }),
 

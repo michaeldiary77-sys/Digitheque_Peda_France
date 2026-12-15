@@ -541,6 +541,9 @@ export interface paths {
          *
          *     C1, DS_02 : sans accord RGPD, seul un refus anonyme et daté est enregistré. Avec accord,
          *     le compte et l'acceptation datée sont enregistrés dans la même transaction.
+         *
+         *     La session est ouverte aussitôt (même cookie que la connexion) : l'utilisateur passe
+         *     directement au formulaire de profil de son rôle.
          */
         post: operations["inscrire_auth_inscription_post"];
         delete?: never;

@@ -182,11 +182,14 @@ def confirmer_code_email(donnees: ConfirmationCodeEmail, session: SessionBD) -> 
         409: {"description": "Adresse e-mail déjà utilisée (H3)."},
     },
 )
-def inscrire(donnees: Inscription, session: SessionBD) -> EtatCompte:
+def inscrire(donnees: Inscription, reponse: Response, session: SessionBD) -> EtatCompte:
     """Crée le compte en EN_ATTENTE_ACTIVATION ; le profil du rôle reste à compléter (C64).
 
     C1, DS_02 : sans accord RGPD, seul un refus anonyme et daté est enregistré. Avec accord,
     le compte et l'acceptation datée sont enregistrés dans la même transaction.
+
+    La session est ouverte aussitôt (même cookie que la connexion) : l'utilisateur passe
+    directement au formulaire de profil de son rôle.
     """
     if not donnees.consentement_rgpd:
         enregistrer_refus_anonyme(session)
@@ -215,6 +218,7 @@ def inscrire(donnees: Inscription, session: SessionBD) -> EtatCompte:
     try:
         session.flush()
         enregistrer_decision_rgpd(session, utilisateur, True)
+        jeton = ouvrir_session(session, utilisateur)
         session.commit()
     except IntegrityError as erreur:  # deux inscriptions simultanées avec le même e-mail
         session.rollback()
@@ -223,6 +227,7 @@ def inscrire(donnees: Inscription, session: SessionBD) -> EtatCompte:
         ) from erreur
 
     session.refresh(utilisateur)
+    poser_cookie(reponse, jeton)
     return etat_du_compte(session, utilisateur)
 
 

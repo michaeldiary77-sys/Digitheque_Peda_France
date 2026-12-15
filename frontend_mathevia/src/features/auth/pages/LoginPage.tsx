@@ -9,13 +9,14 @@ import { ApiError } from '@/shared/api/client'
 import { ROLE_HOME } from '@/shared/lib/roles'
 import { flags } from '@/shared/lib/featureFlags'
 import { authApi } from '../api'
+import { messageErreur } from '../messageErreur'
 import { connexionSchema, type ConnexionValues } from '../schemas'
-import { useInvalidateSession } from '../useSession'
+import { useOuvrirSession } from '../useSession'
 
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const invalidate = useInvalidateSession()
+  const ouvrirSession = useOuvrirSession()
   const [erreur, setErreur] = useState<string>()
   const { register, handleSubmit, formState } = useForm<ConnexionValues>({ resolver: zodResolver(connexionSchema) })
   const message = (location.state as { message?: string } | null)?.message
@@ -24,12 +25,14 @@ export function LoginPage() {
     setErreur(undefined)
     try {
       const user = await authApi.login(v.email, v.motDePasse)
-      await invalidate()
+      await ouvrirSession(user)
       const from = (location.state as { from?: string } | null)?.from
       navigate(from ?? ROLE_HOME[user.role]) // RequireProfile redirige si le profil est incomplet (C64)
     } catch (e) {
       // C2 / C70 : un compte suspendu est refusé après validation des identifiants
-      setErreur(e instanceof ApiError && e.status === 403 ? "Ce compte est suspendu. Contactez l'administrateur." : 'E-mail ou mot de passe incorrect.')
+      if (e instanceof ApiError && e.status === 403) setErreur("Ce compte est suspendu. Contactez l'administrateur.")
+      else if (e instanceof ApiError && e.status === 401) setErreur('E-mail ou mot de passe incorrect.')
+      else setErreur(messageErreur(e, 'La connexion a échoué. Réessayez.')) // 429 : message du serveur
     }
   })
 
