@@ -6,11 +6,13 @@ from email.message import EmailMessage
 from types import SimpleNamespace
 
 import httpx
+import pytest
 
 from app.services import courriel
 from app.services.courriel import (
     Courriel,
     CourrielConsole,
+    CourrielEchec,
     CourrielNonConfigure,
     CourrielResend,
     CourrielSMTP,
@@ -163,3 +165,18 @@ def test_courriel_resend_envoie_la_requete_api():
     assert corps["subject"] == "Sujet"
     assert corps["text"] == "Corps secret"
     assert "no-reply@exemple.fr" in corps["from"]
+
+
+def test_echec_smtp_ne_journalise_ni_adresse_ni_code(monkeypatch):
+    def refuser(*args, **kwargs):
+        raise OSError("connexion refusée")
+
+    lignes: list[str] = []
+    monkeypatch.setattr("smtplib.SMTP", refuser)
+    monkeypatch.setattr(
+        courriel.journal, "error", lambda message, *args: lignes.append(message % args)
+    )
+    expediteur = CourrielSMTP("smtp.exemple.fr", 587, "", "", "a@exemple.fr", "AutoPed", True)
+    with pytest.raises(CourrielEchec):
+        expediteur.envoyer(Courriel("eleve@exemple.fr", "123456 : votre code", "Corps"))
+    assert lignes == ["SMTP : message non envoyé (OSError)."]
