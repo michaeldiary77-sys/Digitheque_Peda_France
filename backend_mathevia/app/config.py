@@ -23,6 +23,7 @@ def normaliser_url_bd(url: str) -> str:
             return "postgresql+psycopg://" + url[len(prefixe) :]
     return url
 
+
 # Alias conservé pour compatibilité (anciens imports/tests).
 _forcer_pilote_psycopg = normaliser_url_bd
 
@@ -140,7 +141,7 @@ class Parametres:
         "true",
         "vrai",
     }
-        # Envoi d'e-mails : COURRIEL_PRESTATAIRE "aucun" (console en développement, rien en
+    # Envoi d'e-mails : COURRIEL_PRESTATAIRE "aucun" (console en développement, rien en
     # production), "resend" (API web de Resend, recommandé), "brevo" (API web de Brevo),
     # "gmail" (API web de Gmail) ou "smtp" (SMTP, ex. Scaleway TEM).
     # Railway bloque le SMTP sortant sur ses offres d'entrée de gamme : préférer une API.
@@ -162,9 +163,8 @@ class Parametres:
     gmail_client_secret: str = nettoyer_reglage(os.getenv("GMAIL_CLIENT_SECRET", ""))
     gmail_jeton_rafraichissement: str = nettoyer_reglage(os.getenv("GMAIL_REFRESH_TOKEN", ""))
     # Inscription : l'adresse doit d'abord être prouvée par un code envoyé par e-mail.
-    # Désactivé temporairement par défaut (remettre "oui" quand l'envoi e-mail est en place).
     verification_email_obligatoire: bool = os.getenv(
-        "VERIFICATION_EMAIL_OBLIGATOIRE", "non"
+        "VERIFICATION_EMAIL_OBLIGATOIRE", "oui"
     ).strip().lower() in {"1", "oui", "true", "vrai"}
     # Assistant IA (ADR-11, plan de sprints B8) : désactivé tant que l'IA n'est pas intégrée.
     # IA_FOURNISSEUR : « aucun » (défaut) ou « simule » (réponses fictives, jamais en production).

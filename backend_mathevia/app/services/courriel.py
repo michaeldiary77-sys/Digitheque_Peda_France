@@ -115,10 +115,6 @@ def raison_brevo(reponse: httpx.Response) -> str:
     return ADRESSE.sub("<adresse>", raison)[:300]
 
 
-
-
-
-
 class CourrielResend:
     """Envoi réel par l'API web de Resend (HTTPS, adapté aux hébergeurs qui bloquent le SMTP)."""
 
@@ -173,6 +169,8 @@ def raison_resend(reponse: httpx.Response) -> str:
     else:
         message = str(corps)
     return ADRESSE.sub("<adresse>", str(message))[:300]
+
+
 class CourrielSMTP:
     """Envoi réel via un serveur SMTP (ex. Scaleway Transactional Email).
 
@@ -215,13 +213,11 @@ class CourrielSMTP:
                     client.login(self.utilisateur, self.mot_de_passe)
                 client.send_message(message)
         except Exception as erreur:
-            # Pas de corps ni d'identifiants dans le journal : le message contient un secret.
-            journal.error(
-                "SMTP a refusé le message (destinataire=%s, sujet=%s).",
-                courriel.destinataire,
-                courriel.sujet,
-            )
+            # Ni adresse, ni sujet, ni corps dans le journal : le sujet contient le code.
+            journal.error("SMTP : message non envoyé (%s).", type(erreur).__name__)
             raise CourrielEchec from erreur
+
+
 class CourrielGmail:
     """Envoi par l'API de Gmail avec le compte Google de l'expéditeur (OAuth 2.0).
 
@@ -383,9 +379,7 @@ def envoi_courriel() -> EnvoiCourriel:
             if not valeur
         ]
         if manquant:
-            journal.warning(
-                "Gmail mal configuré (%s) : message non envoyé.", ", ".join(manquant)
-            )
+            journal.warning("Gmail mal configuré (%s) : message non envoyé.", ", ".join(manquant))
             return CourrielNonConfigure()
         return CourrielGmail(
             client_id=parametres.gmail_client_id,
