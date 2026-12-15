@@ -9,17 +9,15 @@ from uuid import uuid4
 
 from sqlalchemy import text
 
-from tests.test_inscription import MOT_DE_PASSE, inscription, nouvel_email
+from tests.test_inscription import inscription, nouvel_email
 
 
 def creer_compte(nouveau_client, role: str = "APPRENANT") -> dict:
-    """Inscrit puis connecte un utilisateur ; `compte["http"]` porte son cookie de session."""
+    """Inscrit un utilisateur, ce qui ouvre sa session ; `compte["http"]` porte son cookie."""
     http = nouveau_client()
     email = nouvel_email(role.lower())
     reponse = http.post("/auth/inscription", json=inscription(email, role=role))
     assert reponse.status_code == 201
-    connexion = http.post("/auth/connexion", json={"email": email, "mot_de_passe": MOT_DE_PASSE})
-    assert connexion.status_code == 200
     compte = reponse.json()
     compte["http"] = http
     return compte
