@@ -303,8 +303,14 @@ export const handlers = [
     return HttpResponse.json(db.user)
   }),
 
-  http.post('/api/auth/mot-de-passe/demande', () => HttpResponse.json({ message: 'Si un compte existe, un lien a été envoyé.' })),
-  http.post('/api/auth/mot-de-passe/reinitialiser', () => new HttpResponse(null, { status: 204 })),
+  http.post('/api/auth/mot-de-passe/demande', () =>
+    HttpResponse.json({ message: "Si un compte existe avec cette adresse, un code vient d'être envoyé.", validite_minutes: 15 }, { status: 202 }),
+  ),
+  http.post('/api/auth/mot-de-passe/reinitialiser', async ({ request }) => {
+    const { code } = await corps<{ code: string }>(request)
+    if (code !== CODE_MOCK) return HttpResponse.json({ detail: 'Code incorrect ou expiré. Vérifiez-le, ou demandez un nouveau code.' }, { status: 400 })
+    return new HttpResponse(null, { status: 204 })
+  }),
 
   http.get('/api/consentements', () =>
     HttpResponse.json({

@@ -5201,10 +5201,15 @@
       "Reinitialisation": {
         "additionalProperties": false,
         "properties": {
-          "jeton": {
-            "maxLength": 200,
-            "minLength": 20,
-            "title": "Jeton",
+          "code": {
+            "description": "Code à 6 chiffres reçu par e-mail.",
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
             "type": "string"
           },
           "nouveau_mot_de_passe": {
@@ -5215,7 +5220,8 @@
           }
         },
         "required": [
-          "jeton",
+          "email",
+          "code",
           "nouveau_mot_de_passe"
         ],
         "title": "Reinitialisation",
@@ -8950,7 +8956,7 @@
     },
     "/auth/mot-de-passe/demande": {
       "post": {
-        "description": "Réponse identique que le compte existe ou non. Lien valable 30 minutes ; une nouvelle\ndemande invalide les précédentes ; 5 demandes par heure au plus (hypothèse).",
+        "description": "Réponse et limites identiques que le compte existe ou non (C72) ; l'e-mail ne part que\nsi le compte existe. Seul le dernier code demandé est accepté.",
         "operationId": "demander_reinitialisation_auth_mot_de_passe_demande_post",
         "requestBody": {
           "content": {
@@ -8967,11 +8973,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Demander Reinitialisation Auth Mot De Passe Demande Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/CodeEmailEnvoye"
                 }
               }
             },
@@ -8986,9 +8988,15 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "description": "Code demandé il y a moins d'une minute, ou 5 fois dans l'heure."
+          },
+          "503": {
+            "description": "Envoi d'e-mails non configuré ou prestataire indisponible."
           }
         },
-        "summary": "Demander un lien de réinitialisation",
+        "summary": "Recevoir un code à 6 chiffres pour changer un mot de passe oublié",
         "tags": [
           "authentification"
         ]
@@ -8996,7 +9004,7 @@
     },
     "/auth/mot-de-passe/reinitialiser": {
       "post": {
-        "description": "Enregistre le nouveau mot de passe, marque le lien utilisé, ferme toutes les sessions\ndu compte, notifie par e-mail et trace l'action ; il faut se reconnecter (C72).",
+        "description": "Vérifie le code, enregistre le nouveau mot de passe, ferme toutes les sessions du\ncompte, notifie par e-mail et trace l'action ; il faut se reconnecter (C72).",
         "operationId": "reinitialiser_auth_mot_de_passe_reinitialiser_post",
         "requestBody": {
           "content": {
@@ -9013,7 +9021,7 @@
             "description": "Successful Response"
           },
           "400": {
-            "description": "Lien inconnu, expiré ou déjà utilisé (C3)."
+            "description": "Code faux, expiré, déjà utilisé ou trop d'essais (C3)."
           },
           "422": {
             "content": {
@@ -9026,7 +9034,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Choisir un nouveau mot de passe",
+        "summary": "Choisir un nouveau mot de passe avec le code reçu",
         "tags": [
           "authentification"
         ]

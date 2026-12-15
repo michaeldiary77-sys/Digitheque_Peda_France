@@ -28,10 +28,8 @@ from app.schemas.comptes import (
 )
 from app.security import hacher_mot_de_passe
 from app.services.authentification import (
-    creer_jeton_reinitialisation,
     echecs_recents,
     fermer_sessions,
-    jeton_reinitialisation_valide,
     journaliser,
     journaliser_echec,
     maintenant,
@@ -44,10 +42,13 @@ from app.services.consentements import enregistrer_decision_rgpd, enregistrer_re
 from app.services.courriel import Courriel
 from app.services.verification_email import (
     DUREE_CODE,
+    INSCRIPTION,
+    MOT_DE_PASSE,
     TropDeDemandes,
     confirmer_code,
     consommer_jeton,
     demander_code,
+    utiliser_code,
 )
 
 routeur = APIRouter(prefix="/auth", tags=["authentification"])
@@ -65,7 +66,9 @@ CODE_REFUSE = "Code incorrect ou expiré. Vérifiez-le, ou demandez un nouveau c
 COURRIEL_INDISPONIBLE = (
     "L'envoi d'e-mails n'est pas encore disponible : l'inscription est momentanément fermée."
 )
-LIEN_INVALIDE = "Ce lien n'est plus valable. Faites une nouvelle demande de réinitialisation."
+REINITIALISATION_INDISPONIBLE = (
+    "L'envoi d'e-mails est momentanément indisponible : réessayez plus tard."
+)
 
 
 def poser_cookie(reponse: Response, jeton: str) -> None:
@@ -81,6 +84,29 @@ def poser_cookie(reponse: Response, jeton: str) -> None:
 
 
 # ---- vérification de l'adresse e-mail (avant l'inscription)
+
+
+def creer_code(session: SessionBD, email: str, usage: str) -> str:
+    """Code à envoyer ; 429 avec le délai d'attente si trop de codes ont été demandés."""
+    try:
+        return demander_code(session, email, usage)
+    except TropDeDemandes as refus:
+        if refus.code == "CODE_RECENT":
+            detail = (
+                "Un code vient d'être envoyé à cette adresse : utilisez-le, ou patientez "
+                f"{refus.secondes} s avant d'en demander un autre."
+            )
+        else:
+            minutes = -(-refus.secondes // 60)  # arrondi au-dessus
+            detail = (
+                "Trop de codes demandés pour cette adresse (5 par heure) : réessayez dans "
+                f"{minutes} min, ou utilisez le dernier code reçu s'il a moins de 15 min."
+            )
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=detail,
+            headers={"Retry-After": str(refus.secondes), "X-Code-Refus": refus.code},
+        ) from refus
 
 
 @routeur.post(
@@ -102,25 +128,7 @@ def demander_code_email(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=COURRIEL_INDISPONIBLE
         )
-    try:
-        code = demander_code(session, donnees.email)
-    except TropDeDemandes as refus:
-        if refus.code == "CODE_RECENT":
-            detail = (
-                "Un code vient d'être envoyé à cette adresse : utilisez-le, ou patientez "
-                f"{refus.secondes} s avant d'en demander un autre."
-            )
-        else:
-            minutes = -(-refus.secondes // 60)  # arrondi au-dessus
-            detail = (
-                "Trop de codes demandés pour cette adresse (5 par heure) : réessayez dans "
-                f"{minutes} min, ou utilisez le dernier code reçu s'il a moins de 15 min."
-            )
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=detail,
-            headers={"Retry-After": str(refus.secondes), "X-Code-Refus": refus.code},
-        ) from refus
+    code = creer_code(session, donnees.email, INSCRIPTION)
     minutes = int(DUREE_CODE.total_seconds() // 60)
     courrier.envoyer(
         Courriel(
@@ -294,55 +302,62 @@ def deconnecter(
 @routeur.post(
     "/mot-de-passe/demande",
     status_code=status.HTTP_202_ACCEPTED,
-    summary="Demander un lien de réinitialisation",
+    response_model=CodeEmailEnvoye,
+    summary="Recevoir un code à 6 chiffres pour changer un mot de passe oublié",
+    responses={
+        429: {"description": "Code demandé il y a moins d'une minute, ou 5 fois dans l'heure."},
+        503: {"description": "Envoi d'e-mails non configuré ou prestataire indisponible."},
+    },
 )
 def demander_reinitialisation(
     donnees: DemandeReinitialisation, session: SessionBD, courrier: Courrier
-) -> dict[str, str]:
-    """Réponse identique que le compte existe ou non. Lien valable 30 minutes ; une nouvelle
-    demande invalide les précédentes ; 5 demandes par heure au plus (hypothèse)."""
+) -> CodeEmailEnvoye:
+    """Réponse et limites identiques que le compte existe ou non (C72) ; l'e-mail ne part que
+    si le compte existe. Seul le dernier code demandé est accepté."""
+    if not getattr(courrier, "actif", True):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=REINITIALISATION_INDISPONIBLE
+        )
+    code = creer_code(session, donnees.email, MOT_DE_PASSE)
+    minutes = int(DUREE_CODE.total_seconds() // 60)
     utilisateur = trouver_par_email(session, donnees.email)
     if utilisateur is not None and utilisateur.statut_compte is not StatutCompte.SUSPENDU:
-        jeton = creer_jeton_reinitialisation(session, utilisateur)
-        session.commit()
-        if jeton is not None:
-            lien = f"{parametres.url_frontend}/reinitialiser/{jeton}"
-            courrier.envoyer(
-                Courriel(
-                    destinataire=utilisateur.email,
-                    sujet="AutoPed : réinitialisation de votre mot de passe",
-                    corps=(
-                        f"Bonjour {utilisateur.prenom},\n\n"
-                        f"Pour choisir un nouveau mot de passe, ouvrez ce lien dans les "
-                        f"{parametres.reinitialisation_duree_minutes} minutes :\n{lien}\n\n"
-                        "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message."
-                    ),
-                )
+        courrier.envoyer(
+            Courriel(
+                destinataire=utilisateur.email,
+                sujet=f"{code} : code pour changer votre mot de passe AutoPed",
+                corps=(
+                    f"Bonjour {utilisateur.prenom},\n\n"
+                    f"Votre code pour choisir un nouveau mot de passe est : {code}\n\n"
+                    f"Il est valable {minutes} minutes. Ne le communiquez à personne.\n\n"
+                    "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : "
+                    "votre mot de passe ne change pas."
+                ),
             )
-    return {
-        "message": (
-            "Si un compte existe avec cette adresse, un lien de réinitialisation vient d'être "
-            f"envoyé. Il est valable {parametres.reinitialisation_duree_minutes} minutes."
         )
-    }
+    session.commit()  # après l'envoi : un échec d'envoi n'enregistre pas de code
+    return CodeEmailEnvoye(
+        message="Si un compte existe avec cette adresse, un code vient d'être envoyé.",
+        validite_minutes=minutes,
+    )
 
 
 @routeur.post(
     "/mot-de-passe/reinitialiser",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Choisir un nouveau mot de passe",
-    responses={400: {"description": "Lien inconnu, expiré ou déjà utilisé (C3)."}},
+    summary="Choisir un nouveau mot de passe avec le code reçu",
+    responses={400: {"description": "Code faux, expiré, déjà utilisé ou trop d'essais (C3)."}},
 )
 def reinitialiser(donnees: Reinitialisation, session: SessionBD, courrier: Courrier) -> None:
-    """Enregistre le nouveau mot de passe, marque le lien utilisé, ferme toutes les sessions
-    du compte, notifie par e-mail et trace l'action ; il faut se reconnecter (C72)."""
-    lien = jeton_reinitialisation_valide(session, donnees.jeton)
-    if lien is None:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=LIEN_INVALIDE)
-    utilisateur = session.get(Utilisateur, lien.id_utilisateur)
+    """Vérifie le code, enregistre le nouveau mot de passe, ferme toutes les sessions du
+    compte, notifie par e-mail et trace l'action ; il faut se reconnecter (C72)."""
+    code_juste = utiliser_code(session, donnees.email, donnees.code, MOT_DE_PASSE)
+    utilisateur = trouver_par_email(session, donnees.email) if code_juste else None
+    if utilisateur is None or utilisateur.statut_compte is StatutCompte.SUSPENDU:
+        session.commit()  # un essai faux est décompté même en cas de refus
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=CODE_REFUSE)
 
     utilisateur.mot_de_passe_hash = hacher_mot_de_passe(donnees.nouveau_mot_de_passe)
-    lien.utilise = True
     fermer_sessions(session, utilisateur)
     journaliser(
         session,

@@ -559,9 +559,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Demander un lien de réinitialisation
-         * @description Réponse identique que le compte existe ou non. Lien valable 30 minutes ; une nouvelle
-         *     demande invalide les précédentes ; 5 demandes par heure au plus (hypothèse).
+         * Recevoir un code à 6 chiffres pour changer un mot de passe oublié
+         * @description Réponse et limites identiques que le compte existe ou non (C72) ; l'e-mail ne part que
+         *     si le compte existe. Seul le dernier code demandé est accepté.
          */
         post: operations["demander_reinitialisation_auth_mot_de_passe_demande_post"];
         delete?: never;
@@ -580,9 +580,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Choisir un nouveau mot de passe
-         * @description Enregistre le nouveau mot de passe, marque le lien utilisé, ferme toutes les sessions
-         *     du compte, notifie par e-mail et trace l'action ; il faut se reconnecter (C72).
+         * Choisir un nouveau mot de passe avec le code reçu
+         * @description Vérifie le code, enregistre le nouveau mot de passe, ferme toutes les sessions du
+         *     compte, notifie par e-mail et trace l'action ; il faut se reconnecter (C72).
          */
         post: operations["reinitialiser_auth_mot_de_passe_reinitialiser_post"];
         delete?: never;
@@ -4365,8 +4365,16 @@ export interface components {
         };
         /** Reinitialisation */
         Reinitialisation: {
-            /** Jeton */
-            jeton: string;
+            /**
+             * Code
+             * @description Code à 6 chiffres reçu par e-mail.
+             */
+            code: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
             /** Nouveau Mot De Passe */
             nouveau_mot_de_passe: string;
         };
@@ -6313,9 +6321,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
+                    "application/json": components["schemas"]["CodeEmailEnvoye"];
                 };
             };
             /** @description Validation Error */
@@ -6326,6 +6332,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+            /** @description Code demandé il y a moins d'une minute, ou 5 fois dans l'heure. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Envoi d'e-mails non configuré ou prestataire indisponible. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6349,7 +6369,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Lien inconnu, expiré ou déjà utilisé (C3). */
+            /** @description Code faux, expiré, déjà utilisé ou trop d'essais (C3). */
             400: {
                 headers: {
                     [name: string]: unknown;

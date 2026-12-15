@@ -1,11 +1,15 @@
-"""Vérification de l'adresse e-mail par code, avant l'inscription.
+"""Codes à 6 chiffres envoyés par e-mail : inscription et mot de passe oublié.
 
 1. `demander_code` : un code à 6 chiffres, valable 15 minutes, est créé pour l'adresse
    (un renvoi par minute au plus, 5 par heure).
 2. `confirmer_code` : 5 essais au plus ; un code juste donne un jeton valable 30 minutes.
 3. `consommer_jeton` : l'inscription utilise le jeton une seule fois, pour cette adresse.
 
-Seules les empreintes sont stockées. Le code est lié à l'adresse dans son empreinte.
+Mot de passe oublié : `utiliser_code` vérifie le code et le consomme en une seule étape.
+Un code ne vaut que pour l'usage demandé. Les limites d'envoi sont communes aux deux usages.
+
+Seules les empreintes sont stockées. Le code est lié à l'adresse et à son
+usage dans son empreinte.
 """
 
 from __future__ import annotations
@@ -26,6 +30,8 @@ DUREE_JETON = timedelta(minutes=30)
 ESSAIS_MAX = 5
 DELAI_RENVOI = timedelta(seconds=60)
 ENVOIS_PAR_HEURE = 5
+INSCRIPTION = "inscription"
+MOT_DE_PASSE = "mot-de-passe"
 
 
 class TropDeDemandes(Exception):
@@ -38,15 +44,15 @@ class TropDeDemandes(Exception):
         self.code = code
 
 
-def _empreinte_code(email: str, code: str) -> str:
-    return hashlib.sha256(f"{email}:{code}".encode()).hexdigest()
+def _empreinte_code(email: str, code: str, usage: str) -> str:
+    return hashlib.sha256(f"{usage}:{email}:{code}".encode()).hexdigest()
 
 
 def nouveau_code() -> str:
     return f"{secrets.randbelow(1_000_000):06d}"
 
 
-def demander_code(session: Session, email: str) -> str:
+def demander_code(session: Session, email: str, usage: str = INSCRIPTION) -> str:
     """Crée un code pour l'adresse et le renvoie (à envoyer par e-mail, jamais à journaliser).
 
     Lève `TropDeDemandes` si un code a été demandé il y a moins d'une minute, ou si
@@ -73,7 +79,7 @@ def demander_code(session: Session, email: str) -> str:
     session.add(
         VerificationEmail(
             email=email,
-            code_hash=_empreinte_code(email, code),
+            code_hash=_empreinte_code(email, code, usage),
             date_creation=instant,
             date_expiration=instant + DUREE_CODE,
             tentatives=0,
@@ -83,16 +89,18 @@ def demander_code(session: Session, email: str) -> str:
     return code
 
 
-def confirmer_code(session: Session, email: str, code: str) -> tuple[str, datetime] | None:
-    """Jeton d'inscription et sa date d'expiration si le code est juste ; sinon None.
+def _verifier_code(session: Session, email: str, code: str, usage: str) -> VerificationEmail | None:
+    """La vérification si le code est juste ; sinon None.
 
-    Seul le dernier code demandé compte. Un essai faux est décompté (et enregistré)."""
+    Seul le dernier code demandé compte. Un essai faux est décompté (et enregistré). La ligne
+    est verrouillée : des essais simultanés ne contournent pas la limite."""
     instant = maintenant()
     verification = session.scalars(
         select(VerificationEmail)
         .where(VerificationEmail.email == email)
         .order_by(VerificationEmail.date_creation.desc())
         .limit(1)
+        .with_for_update()
     ).first()
     if (
         verification is None
@@ -102,13 +110,31 @@ def confirmer_code(session: Session, email: str, code: str) -> tuple[str, dateti
         or verification.tentatives >= ESSAIS_MAX
     ):
         return None
-    if not hmac.compare_digest(verification.code_hash, _empreinte_code(email, code)):
+    if not hmac.compare_digest(verification.code_hash, _empreinte_code(email, code, usage)):
         verification.tentatives += 1
         session.flush()
         return None
+    return verification
+
+
+def utiliser_code(session: Session, email: str, code: str, usage: str) -> bool:
+    """Vrai si le code est juste pour cet usage ; il ne pourra plus resservir."""
+    verification = _verifier_code(session, email, code, usage)
+    if verification is None:
+        return False
+    verification.utilise = True
+    session.flush()
+    return True
+
+
+def confirmer_code(session: Session, email: str, code: str) -> tuple[str, datetime] | None:
+    """Jeton d'inscription et sa date d'expiration si le code est juste ; sinon None."""
+    verification = _verifier_code(session, email, code, INSCRIPTION)
+    if verification is None:
+        return None
     jeton = nouveau_jeton()
     verification.jeton_hash = empreinte(jeton)
-    verification.date_expiration_jeton = instant + DUREE_JETON
+    verification.date_expiration_jeton = maintenant() + DUREE_JETON
     session.flush()
     return jeton, verification.date_expiration_jeton
 

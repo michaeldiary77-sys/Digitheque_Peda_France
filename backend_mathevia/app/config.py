@@ -50,8 +50,6 @@ class Parametres:
     )
     # Sessions et réinitialisation (Sprint 3, ADR-12). Durées provisoires (Q-10, Q-11, H29).
     session_duree_heures: int = int(os.getenv("SESSION_DUREE_HEURES", "12"))
-    reinitialisation_duree_minutes: int = int(os.getenv("REINITIALISATION_DUREE_MINUTES", "30"))
-    reinitialisation_max_par_heure: int = int(os.getenv("REINITIALISATION_MAX_PAR_HEURE", "5"))
     # Consentement parental (Sprint 4) : lien valable 7 jours (Q-26), 3 envois par 24 h au plus.
     consentement_parental_duree_jours: int = int(
         os.getenv("CONSENTEMENT_PARENTAL_DUREE_JOURS", "7")
