@@ -2,8 +2,10 @@ from fastapi import FastAPI
 from sqlalchemy import text
 
 from app.database import engine
+from app.routers import auth
 
 app = FastAPI(title="Plateforme pédagogique")
+app.include_router(auth.router)
 
 
 @app.get("/sante")
