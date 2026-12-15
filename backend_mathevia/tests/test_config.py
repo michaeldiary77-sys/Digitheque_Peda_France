@@ -1,8 +1,8 @@
-"""Paramètres lus depuis l'environnement (déploiement sur un hébergeur)."""
+"""Parametres lus depuis l'environnement (deploiement sur un hebergeur)."""
 
 import pytest
 
-from app.config import nettoyer_reglage, normaliser_url_bd
+from app.config import _forcer_pilote_psycopg, nettoyer_reglage, normaliser_url_bd
 
 
 @pytest.mark.parametrize(
@@ -16,6 +16,8 @@ from app.config import nettoyer_reglage, normaliser_url_bd
 )
 def test_url_de_l_hebergeur_utilise_psycopg3(fournie: str, attendue: str) -> None:
     assert normaliser_url_bd(fournie) == attendue
+    # alias conserve
+    assert _forcer_pilote_psycopg(fournie) == attendue
 
 
 def test_reglages_courriel_sans_espaces_ni_guillemets():

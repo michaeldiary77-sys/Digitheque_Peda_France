@@ -13,6 +13,7 @@ import base64
 import hashlib
 import logging
 import re
+import smtplib
 import threading
 import time
 from dataclasses import dataclass
@@ -109,6 +110,57 @@ def raison_brevo(reponse: httpx.Response) -> str:
     return ADRESSE.sub("<adresse>", raison)[:300]
 
 
+
+
+class CourrielSMTP:
+    """Envoi réel via un serveur SMTP (ex. Scaleway Transactional Email).
+
+    TLS est activé par défaut (STARTTLS sur le port 587). Le secret (mot de passe / corps)
+    n'est jamais journalisé.
+    """
+
+    def __init__(
+        self,
+        hote: str,
+        port: int,
+        utilisateur: str,
+        mot_de_passe: str,
+        expediteur: str,
+        nom_expediteur: str,
+        tls: bool,
+    ) -> None:
+        self.hote = hote
+        self.port = port
+        self.utilisateur = utilisateur
+        self.mot_de_passe = mot_de_passe
+        self.expediteur = expediteur
+        self.nom_expediteur = nom_expediteur
+        self.tls = tls
+
+    def envoyer(self, courriel: Courriel) -> None:
+        message = EmailMessage()
+        message["Subject"] = courriel.sujet
+        message["From"] = formataddr((self.nom_expediteur, self.expediteur))
+        message["To"] = courriel.destinataire
+        message.set_content(courriel.corps)
+
+        try:
+            with smtplib.SMTP(self.hote, self.port, timeout=30) as client:
+                client.ehlo()
+                if self.tls:
+                    client.starttls()
+                    client.ehlo()
+                if self.utilisateur:
+                    client.login(self.utilisateur, self.mot_de_passe)
+                client.send_message(message)
+        except Exception as erreur:
+            # Pas de corps ni d'identifiants dans le journal : le message contient un secret.
+            journal.error(
+                "SMTP a refusé le message (destinataire=%s, sujet=%s).",
+                courriel.destinataire,
+                courriel.sujet,
+            )
+            raise CourrielEchec from erreur
 class CourrielGmail:
     """Envoi par l'API de Gmail avec le compte Google de l'expéditeur (OAuth 2.0).
 
@@ -229,29 +281,61 @@ class CourrielNonConfigure:
 
 def envoi_courriel() -> EnvoiCourriel:
     """Dépendance FastAPI, remplacée dans les tests pour lire les messages envoyés."""
-    if parametres.courriel_prestataire == "brevo":
-        if parametres.brevo_cle_api and parametres.courriel_expediteur:
-            return CourrielBrevo(
-                parametres.brevo_cle_api,
-                parametres.courriel_expediteur,
-                parametres.courriel_expediteur_nom,
-            )
-        journal.error("Brevo choisi, mais BREVO_CLE_API ou COURRIEL_EXPEDITEUR est vide.")
-        return CourrielNonConfigure()
-    if parametres.courriel_prestataire == "gmail":
-        reglages = (
-            parametres.gmail_client_id,
-            parametres.gmail_client_secret,
-            parametres.gmail_jeton_rafraichissement,
-            parametres.courriel_expediteur,
+    prestataire = getattr(parametres, "courriel_prestataire", "aucun")
+    expediteur = getattr(parametres, "courriel_expediteur", "") or getattr(parametres, "email_expediteur", "")
+    nom_expediteur = getattr(parametres, "courriel_expediteur_nom", "AutoPed")
+    smtp_hote = getattr(parametres, "smtp_hote", "")
+
+    if prestataire == "brevo" and parametres.brevo_cle_api:
+        if not expediteur:
+            journal.warning("COURRIEL_EXPEDITEUR manquant : message non envoyé.")
+            return CourrielNonConfigure()
+        return CourrielBrevo(
+            cle_api=parametres.brevo_cle_api,
+            expediteur=expediteur,
+            nom_expediteur=nom_expediteur,
         )
-        if all(reglages):
-            return CourrielGmail(*reglages, parametres.courriel_expediteur_nom)
-        journal.error(
-            "Gmail choisi, mais GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN "
-            "ou COURRIEL_EXPEDITEUR est vide."
+    if prestataire == "gmail" and getattr(parametres, "gmail_jeton_rafraichissement", ""):
+        manquant = [
+            nom
+            for nom, valeur in [
+                ("GMAIL_CLIENT_ID", getattr(parametres, "gmail_client_id", "")),
+                ("GMAIL_CLIENT_SECRET", getattr(parametres, "gmail_client_secret", "")),
+                ("COURRIEL_EXPEDITEUR", expediteur),
+            ]
+            if not valeur
+        ]
+        if manquant:
+            journal.warning("Gmail mal configuré (%s) : message non envoyé.", ", ".join(manquant))
+            return CourrielNonConfigure()
+        return CourrielGmail(
+            client_id=parametres.gmail_client_id,
+            client_secret=parametres.gmail_client_secret,
+            jeton_rafraichissement=parametres.gmail_jeton_rafraichissement,
+            expediteur=expediteur,
+            nom_expediteur=nom_expediteur,
         )
-        return CourrielNonConfigure()
+    if prestataire == "smtp" and smtp_hote and expediteur:
+        return CourrielSMTP(
+            hote=smtp_hote,
+            port=getattr(parametres, "smtp_port", 587),
+            utilisateur=getattr(parametres, "smtp_utilisateur", ""),
+            mot_de_passe=getattr(parametres, "smtp_mot_de_passe", ""),
+            expediteur=expediteur,
+            nom_expediteur=nom_expediteur,
+            tls=getattr(parametres, "smtp_tls", True),
+        )
+    # Auto-détection pratique : SMTP renseigné sans prestataire explicite.
+    if smtp_hote and expediteur and prestataire in {"", "aucun"}:
+        return CourrielSMTP(
+            hote=smtp_hote,
+            port=getattr(parametres, "smtp_port", 587),
+            utilisateur=getattr(parametres, "smtp_utilisateur", ""),
+            mot_de_passe=getattr(parametres, "smtp_mot_de_passe", ""),
+            expediteur=expediteur,
+            nom_expediteur=nom_expediteur,
+            tls=getattr(parametres, "smtp_tls", True),
+        )
     if parametres.environnement == "production":
         return CourrielNonConfigure()
     return CourrielConsole()

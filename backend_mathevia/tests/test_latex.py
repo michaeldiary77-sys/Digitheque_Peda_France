@@ -226,7 +226,9 @@ def executer(mode: str, contenu: str, delai: int = 20):
 @MODES
 def test_aucun_programme_lance(mode, tmp_path):
     marqueur = tmp_path / "pwned"
-    execution = executer(mode, f"\\immediate\\write18{{touch {marqueur}}}x")
+    # Chemin au format POSIX : un chemin Windows (`C:\...`) fait voir à TeX des séquences
+    # de contrôle (`\Users`…) avant même que `\write18` soit refusé.
+    execution = executer(mode, f"\\immediate\\write18{{touch {marqueur.as_posix()}}}x")
     assert not marqueur.exists()
     assert "disabled" in execution.journal  # runsystem(...)...disabled
 

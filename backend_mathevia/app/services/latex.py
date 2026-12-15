@@ -24,10 +24,10 @@ from __future__ import annotations
 import logging
 import os
 import re
-import resource
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 from dataclasses import dataclass, field
@@ -36,6 +36,13 @@ from pathlib import Path
 from app.config import Parametres, parametres
 from app.models import StatutCompilation, TypeRessource
 from app.models.document import PDF_MAX_OCTETS
+
+# `resource` n'existe que sur POSIX : sous Windows, le poste de développement peut tout de
+# même compiler avec TeX Live/MiKTeX, mais sans les limites de ressources du système.
+if sys.platform != "win32":
+    import resource
+else:  # pragma: no cover - dépend du système d'exploitation
+    resource = None  # type: ignore[assignment]
 
 journal_app = logging.getLogger(__name__)
 
@@ -198,10 +205,11 @@ def environnement_tex(dossier: str, executable: str) -> dict[str, str]:
 
 def limiter(memoire_octets: int, delai: int):
     def appliquer() -> None:
-        resource.setrlimit(resource.RLIMIT_AS, (memoire_octets, memoire_octets))
-        resource.setrlimit(resource.RLIMIT_FSIZE, (TAILLE_FICHIER_MAX, TAILLE_FICHIER_MAX))
-        resource.setrlimit(resource.RLIMIT_CPU, (delai + 5, delai + 5))
-        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        if resource is not None:
+            resource.setrlimit(resource.RLIMIT_AS, (memoire_octets, memoire_octets))
+            resource.setrlimit(resource.RLIMIT_FSIZE, (TAILLE_FICHIER_MAX, TAILLE_FICHIER_MAX))
+            resource.setrlimit(resource.RLIMIT_CPU, (delai + 5, delai + 5))
+            resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
     return appliquer
 
@@ -261,6 +269,9 @@ class CompilateurLocal:
         self, lancement: list[str], environnement: dict[str, str], dossier: str, delai: float
     ) -> bool:
         """Vrai si le processus s'est terminé dans le délai (avec ou sans erreur TeX)."""
+        # `preexec_fn` et le groupe de processus ne sont disponibles que sous POSIX ; sous
+        # Windows on se contente de tuer le processus (pas de limite mémoire/CPU système).
+        posix = resource is not None
         processus = subprocess.Popen(  # noqa: S603 : arguments fixes, aucun shell
             lancement,
             cwd=dossier,
@@ -268,14 +279,17 @@ class CompilateurLocal:
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            start_new_session=True,
-            preexec_fn=limiter(self.memoire, self.delai),  # noqa: PLW1509
+            start_new_session=posix,
+            preexec_fn=limiter(self.memoire, self.delai) if posix else None,  # noqa: PLW1509
         )
         try:
             processus.wait(timeout=delai)
             return True
         except subprocess.TimeoutExpired:
-            os.killpg(processus.pid, signal.SIGKILL)
+            if posix:
+                os.killpg(processus.pid, signal.SIGKILL)
+            else:
+                processus.kill()
             processus.wait()
             return False
 

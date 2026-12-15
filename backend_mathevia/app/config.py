@@ -23,6 +23,9 @@ def normaliser_url_bd(url: str) -> str:
             return "postgresql+psycopg://" + url[len(prefixe) :]
     return url
 
+# Alias conservé pour compatibilité (anciens imports/tests).
+_forcer_pilote_psycopg = normaliser_url_bd
+
 
 def nettoyer_reglage(valeur: str, a_retirer: str = "\"'") -> str:
     """Retire les espaces, retours à la ligne et guillemets autour d'une valeur collée."""
@@ -60,6 +63,18 @@ class Parametres:
     cookie_session: str = os.getenv("COOKIE_SESSION", "autoped_session")
     # Adresse du frontend, pour construire le lien envoyé par e-mail.
     url_frontend: str = os.getenv("URL_FRONTEND", "http://localhost:5173").rstrip("/")
+    # Envoi d'e-mails (SMTP). Compatible Scaleway Transactional Email (ou tout SMTP).
+    # Utilisé quand COURRIEL_PRESTATAIRE=smtp. Non configuré par défaut.
+    smtp_hote: str = nettoyer_reglage(os.getenv("SMTP_HOST", ""))
+    smtp_port: int = int(os.getenv("SMTP_PORT", "587"))
+    smtp_utilisateur: str = nettoyer_reglage(os.getenv("SMTP_USERNAME", ""))
+    smtp_mot_de_passe: str = os.getenv("SMTP_PASSWORD", "")
+    smtp_tls: bool = os.getenv("SMTP_TLS", "oui").strip().lower() in {
+        "1",
+        "oui",
+        "true",
+        "vrai",
+    }
     # Compilation LaTeX (Sprint 7, ADR-16). LATEX_COMPILATEUR : « aucun » (défaut, compilation
     # refusée en 503) ou « local » (TeX Live sur le serveur, dans le bac à sable bubblewrap).
     latex_compilateur: str = os.getenv("LATEX_COMPILATEUR", "aucun").strip().lower()
@@ -126,17 +141,18 @@ class Parametres:
         "vrai",
     }
     # Envoi d'e-mails : COURRIEL_PRESTATAIRE « aucun » (console en développement, rien en
-    # production), « brevo » (API web de Brevo) ou « gmail » (API web de Gmail) ; Railway
-    # bloque le SMTP sortant sur ses offres d'entrée de gamme.
+    # production), « brevo » (API web de Brevo), « gmail » (API web de Gmail) ou « smtp »
+    # (SMTP, ex. Scaleway Transactional Email) ; Railway bloque le SMTP sortant sur ses
+    # offres d'entrée de gamme.
     courriel_prestataire: str = os.getenv("COURRIEL_PRESTATAIRE", "aucun").strip().lower()
     # Espaces et guillemets autour des valeurs retirés : un collage dans l'interface de
     # l'hébergeur en ajoute souvent, et Brevo refuse alors l'expéditeur ou la clé.
     brevo_cle_api: str = nettoyer_reglage(os.getenv("BREVO_CLE_API", ""))
     courriel_expediteur: str = nettoyer_reglage(
-        os.getenv("COURRIEL_EXPEDITEUR", ""), "\"'<>"
+        os.getenv("COURRIEL_EXPEDITEUR", os.getenv("EMAIL_FROM", "")), "\"'<>"
     ).lower()
     courriel_expediteur_nom: str = (
-        nettoyer_reglage(os.getenv("COURRIEL_EXPEDITEUR_NOM", "")) or "AutoPed"
+        nettoyer_reglage(os.getenv("COURRIEL_EXPEDITEUR_NOM", os.getenv("EMAIL_FROM_NAME", ""))) or "AutoPed"
     )
     # COURRIEL_PRESTATAIRE=gmail : envoi par l'API de Gmail (OAuth 2.0, droit « gmail.send »
     # seulement). Jeton de rafraîchissement obtenu une fois par scripts/gmail_autoriser.py.
