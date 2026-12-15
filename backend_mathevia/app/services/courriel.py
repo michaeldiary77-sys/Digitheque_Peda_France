@@ -1,10 +1,15 @@
 """Envoi d'e-mails derrière une interface simple (H1 : e-mail pour le moment).
 
-Prestataire : Brevo (COURRIEL_PRESTATAIRE=brevo) ou Gmail (COURRIEL_PRESTATAIRE=gmail), par
-leur API web. Sans prestataire, le
-message s'affiche dans la console en développement (plan de sprints, S3) ; en production,
-rien n'est envoyé. Le contenu n'est jamais écrit dans les journaux de production : un lien
-de réinitialisation ou un code de vérification est un secret.
+Prestataires supportés (COURRIEL_PRESTATAIRE) :
+- « resend » : API web de Resend (recommandé, simple)
+- « brevo »  : API web de Brevo
+- « gmail »  : API web de Gmail (OAuth2, gmail.send)
+- « smtp »   : SMTP standard (ex. Scaleway Transactional Email)
+- « aucun »  : console en développement, rien en production
+
+Sans prestataire configuré, le message s'affiche dans la console en développement
+(plan de sprints, S3) ; en production, rien n'est envoyé. Le contenu n'est jamais écrit
+dans les journaux : un lien de réinitialisation ou un code de vérification est un secret.
 """
 
 from __future__ import annotations
@@ -112,6 +117,62 @@ def raison_brevo(reponse: httpx.Response) -> str:
 
 
 
+
+
+class CourrielResend:
+    """Envoi réel par l'API web de Resend (HTTPS, adapté aux hébergeurs qui bloquent le SMTP)."""
+
+    URL = "https://api.resend.com/emails"
+
+    def __init__(
+        self,
+        cle_api: str,
+        expediteur: str,
+        nom_expediteur: str,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        self.cle_api = cle_api
+        self.expediteur = expediteur
+        self.nom_expediteur = nom_expediteur
+        self.transport = transport  # remplacé dans les tests
+
+    def envoyer(self, courriel: Courriel) -> None:
+        corps = {
+            "from": formataddr((self.nom_expediteur, self.expediteur)),
+            "to": [courriel.destinataire],
+            "subject": courriel.sujet,
+            "text": courriel.corps,
+        }
+        entetes = {
+            "Authorization": f"Bearer {self.cle_api}",
+            "Content-Type": "application/json",
+        }
+        try:
+            with httpx.Client(transport=self.transport, timeout=10) as client:
+                reponse = client.post(self.URL, json=corps, headers=entetes)
+        except httpx.HTTPError as erreur:
+            journal.error("Resend injoignable : message non envoyé.")
+            raise CourrielEchec from erreur
+        if reponse.status_code >= 300:
+            journal.error(
+                "Resend a refusé le message (statut %s) : %s",
+                reponse.status_code,
+                raison_resend(reponse),
+            )
+            raise CourrielEchec
+
+
+def raison_resend(reponse: httpx.Response) -> str:
+    """Raison donnée par Resend, adresses masquées ; ni corps ni clé."""
+    try:
+        corps = reponse.json()
+    except ValueError:
+        return "réponse illisible"
+    if isinstance(corps, dict):
+        message = corps.get("message") or corps.get("name") or str(corps)
+    else:
+        message = str(corps)
+    return ADRESSE.sub("<adresse>", str(message))[:300]
 class CourrielSMTP:
     """Envoi réel via un serveur SMTP (ex. Scaleway Transactional Email).
 
@@ -282,31 +343,49 @@ class CourrielNonConfigure:
 def envoi_courriel() -> EnvoiCourriel:
     """Dépendance FastAPI, remplacée dans les tests pour lire les messages envoyés."""
     prestataire = getattr(parametres, "courriel_prestataire", "aucun")
-    expediteur = getattr(parametres, "courriel_expediteur", "") or getattr(parametres, "email_expediteur", "")
+    expediteur = getattr(parametres, "courriel_expediteur", "") or getattr(
+        parametres, "email_expediteur", ""
+    )
     nom_expediteur = getattr(parametres, "courriel_expediteur_nom", "AutoPed")
     smtp_hote = getattr(parametres, "smtp_hote", "")
 
-    if prestataire == "brevo" and parametres.brevo_cle_api:
-        if not expediteur:
-            journal.warning("COURRIEL_EXPEDITEUR manquant : message non envoyé.")
+    if prestataire == "resend":
+        if not getattr(parametres, "resend_cle_api", "") or not expediteur:
+            journal.warning(
+                "Resend mal configuré (RESEND_API_KEY/COURRIEL_EXPEDITEUR) : message non envoyé."
+            )
+            return CourrielNonConfigure()
+        return CourrielResend(
+            cle_api=parametres.resend_cle_api,
+            expediteur=expediteur,
+            nom_expediteur=nom_expediteur,
+        )
+    if prestataire == "brevo":
+        if not getattr(parametres, "brevo_cle_api", "") or not expediteur:
+            journal.warning(
+                "Brevo mal configuré (BREVO_CLE_API/COURRIEL_EXPEDITEUR) : message non envoyé."
+            )
             return CourrielNonConfigure()
         return CourrielBrevo(
             cle_api=parametres.brevo_cle_api,
             expediteur=expediteur,
             nom_expediteur=nom_expediteur,
         )
-    if prestataire == "gmail" and getattr(parametres, "gmail_jeton_rafraichissement", ""):
+    if prestataire == "gmail":
         manquant = [
             nom
             for nom, valeur in [
                 ("GMAIL_CLIENT_ID", getattr(parametres, "gmail_client_id", "")),
                 ("GMAIL_CLIENT_SECRET", getattr(parametres, "gmail_client_secret", "")),
+                ("GMAIL_REFRESH_TOKEN", getattr(parametres, "gmail_jeton_rafraichissement", "")),
                 ("COURRIEL_EXPEDITEUR", expediteur),
             ]
             if not valeur
         ]
         if manquant:
-            journal.warning("Gmail mal configuré (%s) : message non envoyé.", ", ".join(manquant))
+            journal.warning(
+                "Gmail mal configuré (%s) : message non envoyé.", ", ".join(manquant)
+            )
             return CourrielNonConfigure()
         return CourrielGmail(
             client_id=parametres.gmail_client_id,
@@ -315,7 +394,12 @@ def envoi_courriel() -> EnvoiCourriel:
             expediteur=expediteur,
             nom_expediteur=nom_expediteur,
         )
-    if prestataire == "smtp" and smtp_hote and expediteur:
+    if prestataire == "smtp":
+        if not smtp_hote or not expediteur:
+            journal.warning(
+                "SMTP mal configuré (SMTP_HOST/COURRIEL_EXPEDITEUR) : message non envoyé."
+            )
+            return CourrielNonConfigure()
         return CourrielSMTP(
             hote=smtp_hote,
             port=getattr(parametres, "smtp_port", 587),

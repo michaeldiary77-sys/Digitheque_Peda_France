@@ -1,15 +1,18 @@
-﻿"""Tests de l'envoi d'e-mails (SMTP / Scaleway TEM)."""
+"""Tests de l'envoi d'e-mails (SMTP / Resend)."""
 
 from __future__ import annotations
 
 from email.message import EmailMessage
 from types import SimpleNamespace
 
+import httpx
+
 from app.services import courriel
 from app.services.courriel import (
     Courriel,
     CourrielConsole,
     CourrielNonConfigure,
+    CourrielResend,
     CourrielSMTP,
     envoi_courriel,
 )
@@ -19,16 +22,26 @@ def test_console_par_defaut_en_developpement(monkeypatch):
     monkeypatch.setattr(
         courriel,
         "parametres",
-        SimpleNamespace(environnement="developpement", smtp_hote="", email_expediteur=""),
+        SimpleNamespace(
+            environnement="developpement",
+            smtp_hote="",
+            email_expediteur="",
+            courriel_prestataire="aucun",
+        ),
     )
     assert isinstance(envoi_courriel(), CourrielConsole)
 
 
-def test_non_configure_en_production_sans_smtp(monkeypatch):
+def test_non_configure_en_production_sans_prestataire(monkeypatch):
     monkeypatch.setattr(
         courriel,
         "parametres",
-        SimpleNamespace(environnement="production", smtp_hote="", email_expediteur=""),
+        SimpleNamespace(
+            environnement="production",
+            smtp_hote="",
+            email_expediteur="",
+            courriel_prestataire="aucun",
+        ),
     )
     assert isinstance(envoi_courriel(), CourrielNonConfigure)
 
@@ -39,12 +52,13 @@ def test_smtp_selectionne_quand_configure(monkeypatch):
         "parametres",
         SimpleNamespace(
             environnement="production",
+            courriel_prestataire="smtp",
             smtp_hote="smtp.tem.scw.cloud",
             smtp_port=587,
             smtp_utilisateur="projet-id",
             smtp_mot_de_passe="secret",
-            email_expediteur="no-reply@exemple.fr",
-            email_nom_expediteur="AutoPed",
+            courriel_expediteur="no-reply@exemple.fr",
+            courriel_expediteur_nom="AutoPed",
             smtp_tls=True,
         ),
     )
@@ -104,3 +118,48 @@ def test_courriel_smtp_construit_et_envoie_le_message(monkeypatch):
     assert message["Subject"] == "Sujet"
     assert "no-reply@exemple.fr" in message["From"]
     assert "Corps secret" in message.get_content()
+
+
+def test_resend_selectionne_quand_configure(monkeypatch):
+    monkeypatch.setattr(
+        courriel,
+        "parametres",
+        SimpleNamespace(
+            environnement="production",
+            courriel_prestataire="resend",
+            resend_cle_api="re_test_123",
+            courriel_expediteur="no-reply@exemple.fr",
+            courriel_expediteur_nom="AutoPed",
+            smtp_hote="",
+        ),
+    )
+    envoi = envoi_courriel()
+    assert isinstance(envoi, CourrielResend)
+    assert envoi.cle_api == "re_test_123"
+
+
+def test_courriel_resend_envoie_la_requete_api():
+    capture: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        capture["url"] = str(request.url)
+        capture["auth"] = request.headers.get("authorization")
+        capture["json"] = __import__("json").loads(request.content.decode())
+        return httpx.Response(200, json={"id": "abc123"})
+
+    transport = httpx.MockTransport(handler)
+    expediteur = CourrielResend(
+        cle_api="re_test_123",
+        expediteur="no-reply@exemple.fr",
+        nom_expediteur="AutoPed",
+        transport=transport,
+    )
+    expediteur.envoyer(Courriel("eleve@exemple.fr", "Sujet", "Corps secret"))
+
+    assert capture["url"] == "https://api.resend.com/emails"
+    assert capture["auth"] == "Bearer re_test_123"
+    corps = capture["json"]
+    assert corps["to"] == ["eleve@exemple.fr"]
+    assert corps["subject"] == "Sujet"
+    assert corps["text"] == "Corps secret"
+    assert "no-reply@exemple.fr" in corps["from"]

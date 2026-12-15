@@ -140,19 +140,21 @@ class Parametres:
         "true",
         "vrai",
     }
-    # Envoi d'e-mails : COURRIEL_PRESTATAIRE « aucun » (console en développement, rien en
-    # production), « brevo » (API web de Brevo), « gmail » (API web de Gmail) ou « smtp »
-    # (SMTP, ex. Scaleway Transactional Email) ; Railway bloque le SMTP sortant sur ses
-    # offres d'entrée de gamme.
+        # Envoi d'e-mails : COURRIEL_PRESTATAIRE "aucun" (console en développement, rien en
+    # production), "resend" (API web de Resend, recommandé), "brevo" (API web de Brevo),
+    # "gmail" (API web de Gmail) ou "smtp" (SMTP, ex. Scaleway TEM).
+    # Railway bloque le SMTP sortant sur ses offres d'entrée de gamme : préférer une API.
     courriel_prestataire: str = os.getenv("COURRIEL_PRESTATAIRE", "aucun").strip().lower()
     # Espaces et guillemets autour des valeurs retirés : un collage dans l'interface de
     # l'hébergeur en ajoute souvent, et Brevo refuse alors l'expéditeur ou la clé.
     brevo_cle_api: str = nettoyer_reglage(os.getenv("BREVO_CLE_API", ""))
+    resend_cle_api: str = nettoyer_reglage(os.getenv("RESEND_API_KEY", ""))
     courriel_expediteur: str = nettoyer_reglage(
         os.getenv("COURRIEL_EXPEDITEUR", os.getenv("EMAIL_FROM", "")), "\"'<>"
     ).lower()
     courriel_expediteur_nom: str = (
-        nettoyer_reglage(os.getenv("COURRIEL_EXPEDITEUR_NOM", os.getenv("EMAIL_FROM_NAME", ""))) or "AutoPed"
+        nettoyer_reglage(os.getenv("COURRIEL_EXPEDITEUR_NOM", os.getenv("EMAIL_FROM_NAME", "")))
+        or "AutoPed"
     )
     # COURRIEL_PRESTATAIRE=gmail : envoi par l'API de Gmail (OAuth 2.0, droit « gmail.send »
     # seulement). Jeton de rafraîchissement obtenu une fois par scripts/gmail_autoriser.py.
@@ -160,8 +162,9 @@ class Parametres:
     gmail_client_secret: str = nettoyer_reglage(os.getenv("GMAIL_CLIENT_SECRET", ""))
     gmail_jeton_rafraichissement: str = nettoyer_reglage(os.getenv("GMAIL_REFRESH_TOKEN", ""))
     # Inscription : l'adresse doit d'abord être prouvée par un code envoyé par e-mail.
+    # Désactivé temporairement par défaut (remettre "oui" quand l'envoi e-mail est en place).
     verification_email_obligatoire: bool = os.getenv(
-        "VERIFICATION_EMAIL_OBLIGATOIRE", "oui"
+        "VERIFICATION_EMAIL_OBLIGATOIRE", "non"
     ).strip().lower() in {"1", "oui", "true", "vrai"}
     # Assistant IA (ADR-11, plan de sprints B8) : désactivé tant que l'IA n'est pas intégrée.
     # IA_FOURNISSEUR : « aucun » (défaut) ou « simule » (réponses fictives, jamais en production).
