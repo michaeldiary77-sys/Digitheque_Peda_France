@@ -9,9 +9,7 @@ from sqlalchemy.orm import Session
 from app.models import RoleUtilisateur, Utilisateur
 from app.security import hacher_mot_de_passe
 from app.services.authentification import (
-    creer_jeton_reinitialisation,
     empreinte,
-    jeton_reinitialisation_valide,
     maintenant,
     nouveau_jeton,
     ouvrir_session,
@@ -60,17 +58,4 @@ def test_session_de_douze_heures(moteur):
         ouverte.date_fermeture = maintenant()
         session.flush()
         assert session_valide(session, jeton) is None
-        session.rollback()
-
-
-def test_jeton_reinitialisation_trente_minutes(moteur):
-    with Session(moteur) as session:
-        compte = utilisateur(session)
-        jeton = creer_jeton_reinitialisation(session, compte)
-        session.flush()
-        lien = jeton_reinitialisation_valide(session, jeton)
-        assert lien is not None and lien.valeur_hash == empreinte(jeton)
-        restant = lien.date_expiration - maintenant()
-        assert timedelta(minutes=29) < restant <= timedelta(minutes=30)
-        assert jeton_reinitialisation_valide(session, nouveau_jeton()) is None
         session.rollback()

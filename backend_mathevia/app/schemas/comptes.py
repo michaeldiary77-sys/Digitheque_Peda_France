@@ -144,8 +144,7 @@ class DemandeReinitialisation(Formulaire):
     email: Email
 
 
-class Reinitialisation(Formulaire):
-    jeton: str = Field(min_length=20, max_length=200)
+class Reinitialisation(ConfirmationCodeEmail):
     nouveau_mot_de_passe: str = Field(min_length=10, max_length=128)
 
 

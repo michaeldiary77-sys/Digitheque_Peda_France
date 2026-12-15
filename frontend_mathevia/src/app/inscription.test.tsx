@@ -75,3 +75,29 @@ it('limite de 5 codes par heure : message et délai, on reste sur le formulaire'
   expect(await screen.findByText(/Trop de codes demandés pour cette adresse \(5 par heure\) : réessayez dans 42 min/)).toBeInTheDocument()
   expect(screen.queryByRole('group', { name: 'Code reçu par e-mail' })).not.toBeInTheDocument()
 })
+
+it('mot de passe oublié : code reçu par e-mail, nouveau mot de passe, puis connexion', async () => {
+  const user = userEvent.setup()
+  await act(() => router.navigate('/mot-de-passe-oublie'))
+  render(<App />)
+  await user.type(await screen.findByLabelText('Adresse e-mail'), 'lina.martin@test.fr')
+  await user.click(screen.getByRole('button', { name: 'Recevoir le code' }))
+
+  const groupe = await screen.findByRole('group', { name: 'Code reçu par e-mail' })
+  await user.type(within(groupe).getAllByRole('textbox')[0], '000000')
+  await user.type(screen.getByLabelText('Nouveau mot de passe (10 caractères minimum)'), 'nouveau-solide-1')
+  await user.type(screen.getByLabelText('Confirmez le mot de passe'), 'autre-chose-1')
+  await user.click(screen.getByRole('button', { name: 'Changer mon mot de passe' }))
+  expect(await screen.findByText('Les deux mots de passe diffèrent')).toBeInTheDocument()
+
+  await user.clear(screen.getByLabelText('Confirmez le mot de passe'))
+  await user.type(screen.getByLabelText('Confirmez le mot de passe'), 'nouveau-solide-1')
+  await user.click(screen.getByRole('button', { name: 'Changer mon mot de passe' }))
+  expect(await screen.findByText(/Code incorrect ou expiré/)).toBeInTheDocument()
+
+  await user.click(within(groupe).getAllByRole('textbox')[0])
+  await user.paste(CODE_MOCK)
+  await user.click(screen.getByRole('button', { name: 'Changer mon mot de passe' }))
+  expect(await screen.findByText(/Votre mot de passe est modifié/)).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe('/connexion')
+})

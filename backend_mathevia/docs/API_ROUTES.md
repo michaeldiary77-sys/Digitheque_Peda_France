@@ -69,8 +69,8 @@ Contrat complet : [`openapi.json`](openapi.json). 149 opérations.
 | `POST` | `/auth/connexion` | Se connecter (DS_04) |
 | `POST` | `/auth/deconnexion` | Se déconnecter (US-INS-11) |
 | `POST` | `/auth/inscription` | Créer un compte (5 champs, C63) |
-| `POST` | `/auth/mot-de-passe/demande` | Demander un lien de réinitialisation |
-| `POST` | `/auth/mot-de-passe/reinitialiser` | Choisir un nouveau mot de passe |
+| `POST` | `/auth/mot-de-passe/demande` | Recevoir un code à 6 chiffres pour changer un mot de passe oublié |
+| `POST` | `/auth/mot-de-passe/reinitialiser` | Choisir un nouveau mot de passe avec le code reçu |
 | `POST` | `/auth/verification-email` | Recevoir un code à 6 chiffres pour prouver son adresse e-mail |
 | `POST` | `/auth/verification-email/confirmer` | Confirmer le code reçu : donne le jeton qui autorise l'inscription |
 

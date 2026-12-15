@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import JetonReinitialisation, SessionUtilisateur
+from app.services.authentification import empreinte, nouveau_jeton
 from scripts.purge import purger
 from tests.test_profils import creer_compte
 
@@ -21,9 +22,16 @@ def compter(session: Session, modele, uid) -> int:
 def test_purge_des_sessions_et_jetons_echus(nouveau_client, moteur):
     compte = creer_compte(nouveau_client)
     uid = compte["id_utilisateur"]
-    demande = compte["http"].post("/auth/mot-de-passe/demande", json={"email": compte["email"]})
-    assert demande.status_code in (200, 202)
     with Session(moteur) as session:
+        session.add(
+            JetonReinitialisation(
+                id_utilisateur=uid,
+                valeur_hash=empreinte(nouveau_jeton()),
+                date_expiration=datetime.now(UTC) + timedelta(minutes=30),
+                utilise=False,
+            )
+        )
+        session.commit()
         assert compter(session, SessionUtilisateur, uid) == 1
         assert compter(session, JetonReinitialisation, uid) == 1
         # Aujourd'hui : rien n'est échu, rien n'est supprimé.

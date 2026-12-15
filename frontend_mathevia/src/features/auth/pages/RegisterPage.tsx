@@ -9,12 +9,9 @@ import { CodeSaisie } from '@/shared/ui/CodeSaisie'
 import { ApiError } from '@/shared/api/client'
 import { ROLES_LIBRES, ROLE_LABELS, type Role } from '@/shared/lib/roles'
 import { authApi } from '../api'
+import { messageErreur } from '../messageErreur'
 import { inscriptionSchema, type InscriptionValues } from '../schemas'
 import { useInvalidateSession } from '../useSession'
-
-/** Message du backend (en français) quand il y en a un, sinon un message générique. */
-const messageErreur = (err: unknown, defaut: string) =>
-  err instanceof ApiError && err.message && !err.message.startsWith('Erreur API') ? err.message : defaut
 
 /**
  * Inscription : un seul formulaire (adresse e-mail comprise), puis le code à 6 chiffres reçu

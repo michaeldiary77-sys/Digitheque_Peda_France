@@ -18,7 +18,6 @@ from sqlalchemy.orm import Session
 from app.config import parametres
 from app.models import (
     EvenementAudit,
-    JetonReinitialisation,
     SessionUtilisateur,
     TypeEvenementAudit,
     Utilisateur,
@@ -200,53 +199,3 @@ def fermer_sessions(session: Session, utilisateur: Utilisateur) -> None:
 
 
 # ---- réinitialisation du mot de passe (C3, C72, US-INS-12)
-
-
-def demandes_recentes(session: Session, utilisateur: Utilisateur) -> int:
-    """Demandes de la dernière heure. La table n'a pas de date de création : un jeton est
-    créé `reinitialisation_duree_minutes` avant son expiration (durée fixe)."""
-    duree = timedelta(minutes=parametres.reinitialisation_duree_minutes)
-    depuis = maintenant() - timedelta(hours=1) + duree
-    return session.scalar(
-        select(func.count())
-        .select_from(JetonReinitialisation)
-        .where(
-            JetonReinitialisation.id_utilisateur == utilisateur.id_utilisateur,
-            JetonReinitialisation.date_expiration > depuis,
-        )
-    )
-
-
-def creer_jeton_reinitialisation(session: Session, utilisateur: Utilisateur) -> str | None:
-    """Invalide les jetons précédents et en crée un nouveau ; None si la limite est atteinte."""
-    if demandes_recentes(session, utilisateur) >= parametres.reinitialisation_max_par_heure:
-        return None
-    session.execute(
-        update(JetonReinitialisation)
-        .where(
-            JetonReinitialisation.id_utilisateur == utilisateur.id_utilisateur,
-            JetonReinitialisation.utilise.is_(False),
-        )
-        .values(utilise=True)
-    )
-    jeton = nouveau_jeton()
-    session.add(
-        JetonReinitialisation(
-            id_utilisateur=utilisateur.id_utilisateur,
-            valeur_hash=empreinte(jeton),
-            date_expiration=maintenant()
-            + timedelta(minutes=parametres.reinitialisation_duree_minutes),
-            utilise=False,
-        )
-    )
-    return jeton
-
-
-def jeton_reinitialisation_valide(session: Session, jeton: str) -> JetonReinitialisation | None:
-    return session.scalar(
-        select(JetonReinitialisation).where(
-            JetonReinitialisation.valeur_hash == empreinte(jeton),
-            JetonReinitialisation.utilise.is_(False),
-            JetonReinitialisation.date_expiration > maintenant(),
-        )
-    )

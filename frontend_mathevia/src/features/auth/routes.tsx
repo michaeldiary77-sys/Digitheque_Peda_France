@@ -12,5 +12,5 @@ export const authSplitRoutes: RouteObject[] = [
 /** Pages publiques classiques (PublicLayout). */
 export const authPublicRoutes: RouteObject[] = [
   { path: 'mot-de-passe-oublie', element: <ForgotPasswordPage /> },
-  // TODO (dev A) : /reinitialiser/:token, page « mes droits RGPD », confirmation du lien parental (US-14)
+  // TODO (dev A) : confirmation du lien parental /consentement-parental/:jeton (US-14)
 ]

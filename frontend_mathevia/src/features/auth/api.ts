@@ -46,13 +46,14 @@ export const authApi = {
   confirmerCodeEmail: (email: string, code: string) =>
     api<EmailVerifie>('/auth/verification-email/confirmer', { method: 'POST', json: { email, code } }),
 
+  /** Mot de passe oublié : un code à 6 chiffres part si un compte existe (réponse identique sinon, C72). */
   demanderReset: (email: string) =>
-    api<{ message: string }>('/auth/mot-de-passe/demande', { method: 'POST', json: { email } }),
+    api<CodeEmailEnvoye>('/auth/mot-de-passe/demande', { method: 'POST', json: { email } }),
 
-  reinitialiser: (jeton: string, nouveauMotDePasse: string) =>
+  reinitialiser: (email: string, code: string, nouveauMotDePasse: string) =>
     api<void>('/auth/mot-de-passe/reinitialiser', {
       method: 'POST',
-      json: { jeton, nouveau_mot_de_passe: nouveauMotDePasse },
+      json: { email, code, nouveau_mot_de_passe: nouveauMotDePasse },
     }),
 
   // ---- consentements (Sprint 4)
