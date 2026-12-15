@@ -49,6 +49,7 @@ from app.schemas.ressources import NiveauVue
 from app.services import quiz as service
 from app.services.acces import etat_abonnement, mention, verifier_droits_acces
 from app.services.conception import ErreurConception
+from app.services.contenus_classe import donne_a
 
 routeur = APIRouter(prefix="/quiz", tags=["quiz"])
 
@@ -57,6 +58,15 @@ INTROUVABLE = "Quiz introuvable."
 
 
 def accessible(session: Session, id_ressource: UUID, moi: Utilisateur) -> Ressource:
+    """Quiz publié selon son niveau d'accès, ou quiz d'un enseignant donné à ma classe (0019)."""
+    ressource = session.get(Ressource, id_ressource)
+    if (
+        ressource is not None
+        and ressource.type_ressource is TypeRessource.QUIZ
+        and ressource.statut is StatutRessource.CLASSE
+        and donne_a(session, ressource, moi)
+    ):
+        return ressource
     ressource = service.quiz_publie(session, id_ressource)
     if ressource is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=INTROUVABLE)

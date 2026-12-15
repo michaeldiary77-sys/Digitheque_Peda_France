@@ -67,7 +67,7 @@ def attribuer(admin, nouveau_client, compte, role: str):
 
 
 def devenir_relecteur(nouveau_client, admin, **profil) -> dict:
-    compte = creer_compte(nouveau_client, "TUTEUR")
+    compte = creer_compte(nouveau_client, "PARENT")
     http = attribuer(admin, nouveau_client, compte, "RELECTEUR")
     reponse = http.put("/profil/relecteur", json={**PROFIL_RELECTEUR, **profil})
     assert reponse.status_code == 200, reponse.text
@@ -231,7 +231,7 @@ def test_seuls_les_relecteurs_du_niveau_sont_prevenus(
 
 def test_relecture_reservee_aux_relecteurs_actifs(nouveau_client, admin):
     assert apprenant_actif(nouveau_client)["http"].get("/relecture/ressources").status_code == 403
-    compte = creer_compte(nouveau_client, "TUTEUR")
+    compte = creer_compte(nouveau_client, "PARENT")
     http = attribuer(admin, nouveau_client, compte, "RELECTEUR")
     assert http.get("/relecture/ressources").status_code == 403  # profil non complété
     refus = http.put("/profil/relecteur", json={**PROFIL_RELECTEUR, "engagement_charte": False})

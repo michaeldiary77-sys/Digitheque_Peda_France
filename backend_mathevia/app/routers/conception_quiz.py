@@ -26,7 +26,11 @@ routeur = APIRouter(prefix="/conception/quiz", tags=["conception des quiz"])
 
 def mon_quiz(session: Session, id_ressource: UUID, moi: Utilisateur) -> Ressource:
     ressource = session.get(Ressource, id_ressource)
-    if ressource is None or ressource.type_ressource is not TypeRessource.QUIZ:
+    if (
+        ressource is None
+        or ressource.type_ressource is not TypeRessource.QUIZ
+        or ressource.statut is StatutRessource.CLASSE  # quiz d'un enseignant : `/enseignant`
+    ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz introuvable.")
     if ressource.id_auteur != moi.id_utilisateur:
         raise HTTPException(

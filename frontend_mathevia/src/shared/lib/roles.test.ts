@@ -8,6 +8,6 @@ describe('rôles', () => {
     }
   })
   it("limite le choix libre à l'inscription à 4 rôles (C65)", () => {
-    expect(ROLES_LIBRES).toEqual(['APPRENANT', 'PARENT', 'ENSEIGNANT_FORMATEUR', 'TUTEUR'])
+    expect(ROLES_LIBRES).toEqual(['APPRENANT', 'PARENT', 'ENSEIGNANT_FORMATEUR'])
   })
 })

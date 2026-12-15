@@ -87,7 +87,7 @@ def test_parcours_d_un_autre_enseignant_403(nouveau_client, enseignant):
     assert autre.put(f"{route}/etapes", json={"ressources": []}).status_code == 403
     assert autre.delete(route).status_code == 403
     groupe = creer_groupe(autre)
-    ajouter(autre, groupe, apprenant_actif(nouveau_client)["email"])
+    ajouter(autre, groupe, apprenant_actif(nouveau_client))
     vol = autre.post(
         f"/groupes/{groupe['id_groupe']}/affectations",
         json={"id_parcours": parcours["id_parcours"]},
@@ -115,7 +115,7 @@ def test_parcours_affecte_avancement_de_l_apprenant(
     groupe = creer_groupe(enseignant)
     eleve, absent = apprenant_actif(nouveau_client), apprenant_actif(nouveau_client)
     assert eleve["http"].get(route).status_code == 403  # pas encore affecté
-    ajouter(enseignant, groupe, eleve["email"])
+    ajouter(enseignant, groupe, eleve)
     affectations = f"/groupes/{groupe['id_groupe']}/affectations"
     cree = enseignant.post(affectations, json={"id_parcours": parcours["id_parcours"]})
     assert cree.status_code == 201
@@ -148,7 +148,7 @@ def test_parcours_vide_non_affecte_et_suppression(nouveau_client, admin, concept
     vide = creer_parcours(enseignant, titre="Vide")
     groupe = creer_groupe(enseignant)
     eleve = apprenant_actif(nouveau_client)
-    ajouter(enseignant, groupe, eleve["email"])
+    ajouter(enseignant, groupe, eleve)
     route = f"/groupes/{groupe['id_groupe']}/affectations"
     assert enseignant.post(route, json={"id_parcours": vide["id_parcours"]}).status_code == 409
     deux = {"id_parcours": vide["id_parcours"], "id_ressource": vide["id_parcours"]}

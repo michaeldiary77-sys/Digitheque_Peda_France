@@ -10,7 +10,7 @@ import { api } from '@/shared/api/client'
 import type { PageRessources } from '@/shared/api/types'
 import { encadrementApi, PARCOURS_KEY, useParcours } from './api'
 
-/** Parcours ordonnés de ressources, affectables aux groupes (C27, C28). */
+/** Parcours ordonnés de ressources, à donner aux classes (C27, C28). */
 export function ParcoursPage() {
   const { data, isLoading } = useParcours()
   const { data: ressources } = useQuery({
@@ -83,7 +83,7 @@ export function ParcoursPage() {
         </Card>
       </div>
       <Notice tone="info">
-        Un parcours se compose de ressources publiées. Vous pouvez l’affecter à un groupe depuis le détail du groupe.
+        Un parcours se compose de ressources publiées. Vous le donnez à une classe depuis la page de la classe.
       </Notice>
     </>
   )

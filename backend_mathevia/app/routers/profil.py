@@ -21,7 +21,6 @@ from app.models import (
     ProfilEnseignantFormateur,
     ProfilParent,
     ProfilRelecteur,
-    ProfilTuteur,
     RoleUtilisateur,
     StatutConsentementParental,
     Utilisateur,
@@ -35,7 +34,6 @@ from app.schemas.comptes import (
     ProfilEnseignantFormulaire,
     ProfilParentFormulaire,
     ProfilRelecteurFormulaire,
-    ProfilTuteurFormulaire,
 )
 from app.services import liens
 from app.services.comptes import (
@@ -58,7 +56,6 @@ routeur = APIRouter(prefix="/profil", tags=["profil"])
 Apprenant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.APPRENANT))]
 Parent = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.PARENT))]
 Enseignant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.ENSEIGNANT_FORMATEUR))]
-Tuteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.TUTEUR))]
 Concepteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.CONCEPTEUR))]
 Relecteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.RELECTEUR))]
 AdminEtablissement = Annotated[
@@ -166,7 +163,7 @@ def completer_parent(
     )
 
 
-@routeur.put("/enseignant", response_model=EtatCompte, summary="Profil Enseignant / Formateur")
+@routeur.put("/enseignant", response_model=EtatCompte, summary="Profil Enseignant")
 def completer_enseignant(
     donnees: ProfilEnseignantFormulaire, utilisateur: Enseignant, session: SessionBD
 ) -> EtatCompte:
@@ -183,27 +180,6 @@ def completer_enseignant(
             pays=donnees.pays,
             annees_experience=donnees.annees_experience,
             usage_prevu=[u.value for u in donnees.usage_prevu] or None,
-        ),
-    )
-
-
-@routeur.put("/tuteur", response_model=EtatCompte, summary="Profil Tuteur et apprenants rattachés")
-def completer_tuteur(
-    donnees: ProfilTuteurFormulaire, utilisateur: Tuteur, session: SessionBD
-) -> EtatCompte:
-    """Sprint 12 : chaque rattachement attend l'accord de l'apprenant (de son parent avant
-    15 ans) avant de donner accès à son suivi."""
-    apprenants = apprenants_existants(session, donnees.apprenants, utilisateur)
-    liens.declarer_apprenants(session, utilisateur, apprenants)
-    return enregistrer(
-        session,
-        utilisateur,
-        ProfilTuteur(
-            id_utilisateur=utilisateur.id_utilisateur,
-            type_accompagnement=donnees.type_accompagnement,
-            structure=donnees.structure,
-            niveaux_accompagnes=list(dict.fromkeys(donnees.niveaux_accompagnes)),
-            date_attestation_legitimite=datetime.now(UTC),
         ),
     )
 

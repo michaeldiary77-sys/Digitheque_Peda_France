@@ -107,7 +107,7 @@ export interface Referentiel {
   types_raisonnement: TypeRaisonnementVue[]
 }
 
-export type TypeRessource = 'LIVRE' | 'FICHE_METHODE' | 'QUIZ' | 'EXERCICE'
+export type TypeRessource = 'LIVRE' | 'FICHE_METHODE' | 'QUIZ' | 'EXERCICE' | 'COURS'
 export type NiveauAcces = 'PUBLIC' | 'CONNECTE' | 'ABONNE'
 export type Mention = 'GRATUIT' | 'ABONNES'
 
@@ -341,8 +341,16 @@ export interface AffectationVue {
   faits: number | null
   destinataires: number
 }
+export interface InvitationVue {
+  id_invitation: string
+  email: string
+  date_envoi: string
+  refusee: boolean
+  expiree: boolean
+}
 export interface GroupeDetail extends GroupeResume {
   apprenants: MembreVue[]
+  invitations: InvitationVue[]
   affectations: AffectationVue[]
 }
 export interface NotionGroupe extends NotionProgression {
@@ -363,6 +371,76 @@ export interface SuiviGroupe {
   nom: string
   apprenants: SuiviApprenant[]
   notions: NotionGroupe[]
+}
+
+// ---- espace de l'enseignant : invitations, contenus de classe, copies
+
+export type ResultatInvitation = 'ENVOYEE' | 'EMAIL_NON_ENVOYE' | 'DEJA_MEMBRE' | 'DEJA_INVITEE' | 'REFUSEE'
+export interface InvitationResultat {
+  email: string
+  resultat: ResultatInvitation
+}
+export interface InvitationsEnvoyees {
+  resultats: InvitationResultat[]
+  invitations: InvitationVue[]
+}
+export interface InvitationRecue {
+  id_invitation: string
+  classe: string
+  enseignant: string
+  date_envoi: string
+}
+export type TypeContenu = 'COURS' | 'EXERCICE' | 'QUIZ'
+export interface ContenuResume {
+  id_ressource: string
+  type_ressource: TypeRessource
+  titre: string
+  resume: string
+  niveau: NiveauVue
+  notions: CodeLibelle[]
+  date_creation: string
+  nombre_questions: number | null
+  classes: string[]
+}
+export interface ContenuDetail extends ContenuResume {
+  texte: string | null
+  indication: string | null
+  corrige: string | null
+  duree_minutes: number | null
+  questions: QuestionConception[]
+  questions_modifiables: boolean
+}
+export interface CopieVue {
+  texte: string
+  date_rendu: string
+  en_retard: boolean
+  note: DecimalLike | null
+  commentaire: string | null
+  date_correction: string | null
+}
+export interface TravailVue extends MonAffectation {
+  enseignant: string
+  texte: string | null
+  indication: string | null
+  corrige: string | null
+  copie: CopieVue | null
+}
+export interface CopieRecue {
+  id_copie: string
+  classe: string
+  titre: string
+  prenom: string
+  nom: string
+  date_rendu: string
+  en_retard: boolean
+  note: DecimalLike | null
+  date_correction: string | null
+}
+export interface CopieDetail extends CopieRecue {
+  enonce: string
+  corrige: string | null
+  texte: string
+  commentaire: string | null
 }
 
 // ---- parcours
@@ -457,6 +535,7 @@ export type StatutRessource =
   | 'VALIDE'
   | 'REFUSE'
   | 'PUBLIE'
+  | 'CLASSE'
 export type StatutCompilation = 'COMPILE' | 'ERREUR'
 export type DecisionRelecture = 'VALIDE' | 'REFUSE'
 export type NatureDroits = 'CREATION_ORIGINALE' | 'CESSION_DROITS' | 'LICENCE_LIBRE'
@@ -841,12 +920,6 @@ export type ObjectifApprentissage = 'SOUTIEN' | 'REVISION_EXAMEN' | 'APPROFONDIS
 export type StatutEnseignant = 'PRIMAIRE' | 'COLLEGE' | 'LYCEE' | 'SUPERIEUR' | 'FORMATEUR' | 'AUTRE'
 export type UsagePrevu = 'SUIVRE_CLASSES' | 'ASSIGNER_QUIZ' | 'CONSTRUIRE_PARCOURS' | 'AUTRE'
 export type TypeEtablissement = 'ECOLE' | 'COLLEGE' | 'LYCEE' | 'SUPERIEUR' | 'ORGANISME_FORMATION' | 'AUTRE'
-export type TypeAccompagnement =
-  | 'SOUTIEN_BENEVOLE'
-  | 'TUTEUR_PARTICULIER'
-  | 'ASSOCIATION'
-  | 'ACCOMPAGNEMENT_FAMILIAL'
-  | 'AUTRE'
 export type QualificationRelecteur = 'AGREGATION' | 'CAPES' | 'DOCTORAT' | 'MASTER' | 'AUTRE'
 export type FonctionEtablissement =
   | 'CHEF_ETABLISSEMENT'
@@ -881,13 +954,6 @@ export interface ProfilEnseignantFormulaire {
   pays?: string | null
   annees_experience?: number | null
   usage_prevu?: UsagePrevu[]
-}
-export interface ProfilTuteurFormulaire {
-  type_accompagnement: TypeAccompagnement
-  structure?: string | null
-  niveaux_accompagnes: NiveauCode[]
-  apprenants: string[]
-  attestation_legitimite: boolean
 }
 export interface ProfilConcepteurFormulaire {
   qualification: string

@@ -289,21 +289,6 @@
         "title": "AffectationVue",
         "type": "object"
       },
-      "AjoutApprenant": {
-        "additionalProperties": false,
-        "properties": {
-          "email": {
-            "format": "email",
-            "title": "Email",
-            "type": "string"
-          }
-        },
-        "required": [
-          "email"
-        ],
-        "title": "AjoutApprenant",
-        "type": "object"
-      },
       "Alignement": {
         "additionalProperties": false,
         "properties": {
@@ -1062,6 +1047,470 @@
           "mot_de_passe"
         ],
         "title": "Connexion",
+        "type": "object"
+      },
+      "ContenuDetail": {
+        "properties": {
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "corrige": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrige"
+          },
+          "date_creation": {
+            "format": "date-time",
+            "title": "Date Creation",
+            "type": "string"
+          },
+          "duree_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duree Minutes"
+          },
+          "id_ressource": {
+            "format": "uuid",
+            "title": "Id Ressource",
+            "type": "string"
+          },
+          "indication": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indication"
+          },
+          "niveau": {
+            "$ref": "#/components/schemas/NiveauVue"
+          },
+          "nombre_questions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Questions"
+          },
+          "notions": {
+            "items": {
+              "$ref": "#/components/schemas/CodeLibelle"
+            },
+            "title": "Notions",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionConception"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "questions_modifiables": {
+            "title": "Questions Modifiables",
+            "type": "boolean"
+          },
+          "resume": {
+            "title": "Resume",
+            "type": "string"
+          },
+          "texte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texte"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          },
+          "type_ressource": {
+            "$ref": "#/components/schemas/TypeRessource"
+          }
+        },
+        "required": [
+          "id_ressource",
+          "type_ressource",
+          "titre",
+          "resume",
+          "niveau",
+          "notions",
+          "date_creation",
+          "nombre_questions",
+          "classes",
+          "texte",
+          "indication",
+          "corrige",
+          "duree_minutes",
+          "questions",
+          "questions_modifiables"
+        ],
+        "title": "ContenuDetail",
+        "type": "object"
+      },
+      "ContenuResume": {
+        "properties": {
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "date_creation": {
+            "format": "date-time",
+            "title": "Date Creation",
+            "type": "string"
+          },
+          "id_ressource": {
+            "format": "uuid",
+            "title": "Id Ressource",
+            "type": "string"
+          },
+          "niveau": {
+            "$ref": "#/components/schemas/NiveauVue"
+          },
+          "nombre_questions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Questions"
+          },
+          "notions": {
+            "items": {
+              "$ref": "#/components/schemas/CodeLibelle"
+            },
+            "title": "Notions",
+            "type": "array"
+          },
+          "resume": {
+            "title": "Resume",
+            "type": "string"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          },
+          "type_ressource": {
+            "$ref": "#/components/schemas/TypeRessource"
+          }
+        },
+        "required": [
+          "id_ressource",
+          "type_ressource",
+          "titre",
+          "resume",
+          "niveau",
+          "notions",
+          "date_creation",
+          "nombre_questions",
+          "classes"
+        ],
+        "title": "ContenuResume",
+        "type": "object"
+      },
+      "CopieDetail": {
+        "properties": {
+          "classe": {
+            "title": "Classe",
+            "type": "string"
+          },
+          "commentaire": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commentaire"
+          },
+          "corrige": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrige"
+          },
+          "date_correction": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Correction"
+          },
+          "date_rendu": {
+            "format": "date-time",
+            "title": "Date Rendu",
+            "type": "string"
+          },
+          "en_retard": {
+            "title": "En Retard",
+            "type": "boolean"
+          },
+          "enonce": {
+            "title": "Enonce",
+            "type": "string"
+          },
+          "id_copie": {
+            "format": "uuid",
+            "title": "Id Copie",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "prenom": {
+            "title": "Prenom",
+            "type": "string"
+          },
+          "texte": {
+            "title": "Texte",
+            "type": "string"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_copie",
+          "classe",
+          "titre",
+          "prenom",
+          "nom",
+          "date_rendu",
+          "en_retard",
+          "note",
+          "date_correction",
+          "enonce",
+          "corrige",
+          "texte",
+          "commentaire"
+        ],
+        "title": "CopieDetail",
+        "type": "object"
+      },
+      "CopieRecue": {
+        "properties": {
+          "classe": {
+            "title": "Classe",
+            "type": "string"
+          },
+          "date_correction": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Correction"
+          },
+          "date_rendu": {
+            "format": "date-time",
+            "title": "Date Rendu",
+            "type": "string"
+          },
+          "en_retard": {
+            "title": "En Retard",
+            "type": "boolean"
+          },
+          "id_copie": {
+            "format": "uuid",
+            "title": "Id Copie",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "prenom": {
+            "title": "Prenom",
+            "type": "string"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_copie",
+          "classe",
+          "titre",
+          "prenom",
+          "nom",
+          "date_rendu",
+          "en_retard",
+          "note",
+          "date_correction"
+        ],
+        "title": "CopieRecue",
+        "type": "object"
+      },
+      "CopieVue": {
+        "properties": {
+          "commentaire": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commentaire"
+          },
+          "date_correction": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Correction"
+          },
+          "date_rendu": {
+            "format": "date-time",
+            "title": "Date Rendu",
+            "type": "string"
+          },
+          "en_retard": {
+            "title": "En Retard",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "texte": {
+            "title": "Texte",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texte",
+          "date_rendu",
+          "en_retard",
+          "note",
+          "commentaire",
+          "date_correction"
+        ],
+        "title": "CopieVue",
+        "type": "object"
+      },
+      "CorrectionCopie": {
+        "additionalProperties": false,
+        "properties": {
+          "commentaire": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commentaire"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maximum": 20.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "CorrectionCopie",
         "type": "object"
       },
       "CorrectionDetaillee": {
@@ -2360,6 +2809,13 @@
             "title": "Id Groupe",
             "type": "string"
           },
+          "invitations": {
+            "items": {
+              "$ref": "#/components/schemas/InvitationVue"
+            },
+            "title": "Invitations",
+            "type": "array"
+          },
           "niveau": {
             "anyOf": [
               {
@@ -2396,6 +2852,7 @@
           "nombre_apprenants",
           "nombre_affectations",
           "apprenants",
+          "invitations",
           "affectations"
         ],
         "title": "GroupeDetail",
@@ -2522,6 +2979,113 @@
           "consentement_rgpd"
         ],
         "title": "Inscription",
+        "type": "object"
+      },
+      "InvitationRecue": {
+        "properties": {
+          "classe": {
+            "title": "Classe",
+            "type": "string"
+          },
+          "date_envoi": {
+            "format": "date-time",
+            "title": "Date Envoi",
+            "type": "string"
+          },
+          "enseignant": {
+            "title": "Enseignant",
+            "type": "string"
+          },
+          "id_invitation": {
+            "format": "uuid",
+            "title": "Id Invitation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_invitation",
+          "classe",
+          "enseignant",
+          "date_envoi"
+        ],
+        "title": "InvitationRecue",
+        "type": "object"
+      },
+      "InvitationResultat": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "resultat": {
+            "$ref": "#/components/schemas/ResultatInvitation"
+          }
+        },
+        "required": [
+          "email",
+          "resultat"
+        ],
+        "title": "InvitationResultat",
+        "type": "object"
+      },
+      "InvitationVue": {
+        "description": "0019 : l'adresse est celle que l'enseignant a saisie ; rien ne dit si elle est inscrite.",
+        "properties": {
+          "date_envoi": {
+            "format": "date-time",
+            "title": "Date Envoi",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "expiree": {
+            "title": "Expiree",
+            "type": "boolean"
+          },
+          "id_invitation": {
+            "format": "uuid",
+            "title": "Id Invitation",
+            "type": "string"
+          },
+          "refusee": {
+            "title": "Refusee",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id_invitation",
+          "email",
+          "date_envoi",
+          "refusee",
+          "expiree"
+        ],
+        "title": "InvitationVue",
+        "type": "object"
+      },
+      "InvitationsEnvoyees": {
+        "properties": {
+          "invitations": {
+            "items": {
+              "$ref": "#/components/schemas/InvitationVue"
+            },
+            "title": "Invitations",
+            "type": "array"
+          },
+          "resultats": {
+            "items": {
+              "$ref": "#/components/schemas/InvitationResultat"
+            },
+            "title": "Resultats",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resultats",
+          "invitations"
+        ],
+        "title": "InvitationsEnvoyees",
         "type": "object"
       },
       "LienParental": {
@@ -3409,6 +3973,21 @@
         "title": "NouveauQuiz",
         "type": "object"
       },
+      "NouvelApprenantSuivi": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "NouvelApprenantSuivi",
+        "type": "object"
+      },
       "NouvelEnfant": {
         "additionalProperties": false,
         "properties": {
@@ -3663,6 +4242,26 @@
           "date_validation_juridique"
         ],
         "title": "NouvellesCGV",
+        "type": "object"
+      },
+      "NouvellesInvitations": {
+        "additionalProperties": false,
+        "properties": {
+          "emails": {
+            "items": {
+              "format": "email",
+              "type": "string"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Emails",
+            "type": "array"
+          }
+        },
+        "required": [
+          "emails"
+        ],
+        "title": "NouvellesInvitations",
         "type": "object"
       },
       "ObjectifApprentissage": {
@@ -4669,57 +5268,6 @@
         "title": "ProfilRelecteurFormulaire",
         "type": "object"
       },
-      "ProfilTuteurFormulaire": {
-        "additionalProperties": false,
-        "properties": {
-          "apprenants": {
-            "items": {
-              "format": "email",
-              "type": "string"
-            },
-            "maxItems": 50,
-            "minItems": 1,
-            "title": "Apprenants",
-            "type": "array"
-          },
-          "attestation_legitimite": {
-            "title": "Attestation Legitimite",
-            "type": "boolean"
-          },
-          "niveaux_accompagnes": {
-            "items": {
-              "$ref": "#/components/schemas/NiveauScolaire"
-            },
-            "minItems": 1,
-            "title": "Niveaux Accompagnes",
-            "type": "array"
-          },
-          "structure": {
-            "anyOf": [
-              {
-                "maxLength": 120,
-                "minLength": 2,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Structure"
-          },
-          "type_accompagnement": {
-            "$ref": "#/components/schemas/TypeAccompagnement"
-          }
-        },
-        "required": [
-          "type_accompagnement",
-          "niveaux_accompagnes",
-          "apprenants",
-          "attestation_legitimite"
-        ],
-        "title": "ProfilTuteurFormulaire",
-        "type": "object"
-      },
       "ProgressionEnfant": {
         "description": "C19 : la même progression que celle de l'enfant (C22), pour un lien vérifié.",
         "properties": {
@@ -5383,6 +5931,22 @@
         "title": "RemboursementVue",
         "type": "object"
       },
+      "RenduCopie": {
+        "additionalProperties": false,
+        "properties": {
+          "texte": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Texte",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texte"
+        ],
+        "title": "RenduCopie",
+        "type": "object"
+      },
       "Reponse": {
         "additionalProperties": false,
         "description": "Une seule forme selon le type : `choix` (QCM, numéros à partir de 1), `valeur`\n(NUMERIQUE, texte : « 3,5 », « 3/4 »), `texte` (TEXTE_LIBRE).",
@@ -5990,6 +6554,17 @@
         "title": "Resultat",
         "type": "object"
       },
+      "ResultatInvitation": {
+        "enum": [
+          "ENVOYEE",
+          "EMAIL_NON_ENVOYE",
+          "DEJA_MEMBRE",
+          "DEJA_INVITEE",
+          "REFUSEE"
+        ],
+        "title": "ResultatInvitation",
+        "type": "string"
+      },
       "ResultatQuestion": {
         "properties": {
           "est_correcte": {
@@ -6090,7 +6665,6 @@
           "APPRENANT",
           "PARENT",
           "ENSEIGNANT_FORMATEUR",
-          "TUTEUR",
           "CONCEPTEUR",
           "RELECTEUR",
           "ADMINISTRATEUR_ETABLISSEMENT"
@@ -6099,22 +6673,21 @@
         "type": "string"
       },
       "RoleInscription": {
-        "description": "C65 : 4 rôles à choix libre ; tout autre rôle est refusé (422).",
+        "description": "C65 : 3 rôles à choix libre ; tout autre rôle est refusé (422).",
         "enum": [
           "APPRENANT",
           "PARENT",
-          "ENSEIGNANT_FORMATEUR",
-          "TUTEUR"
+          "ENSEIGNANT_FORMATEUR"
         ],
         "title": "RoleInscription",
         "type": "string"
       },
       "RoleUtilisateur": {
+        "description": "L'enseignant est aussi le tuteur de ses élèves : le rôle TUTEUR a été fusionné avec\nENSEIGNANT_FORMATEUR (migration 0019). La valeur reste dans l'ENUM PostgreSQL, inutilisée.",
         "enum": [
           "APPRENANT",
           "PARENT",
           "ENSEIGNANT_FORMATEUR",
-          "TUTEUR",
           "CONCEPTEUR",
           "RELECTEUR",
           "ADMINISTRATEUR",
@@ -6122,6 +6695,101 @@
         ],
         "title": "RoleUtilisateur",
         "type": "string"
+      },
+      "SaisieContenu": {
+        "additionalProperties": false,
+        "description": "`texte` : le cours ou l'énoncé de l'exercice (formules entre `$…$`).",
+        "properties": {
+          "corrige": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrige"
+          },
+          "duree_minutes": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duree Minutes"
+          },
+          "indication": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indication"
+          },
+          "niveau": {
+            "$ref": "#/components/schemas/NiveauScolaire"
+          },
+          "notions": {
+            "items": {
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Notions",
+            "type": "array"
+          },
+          "resume": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Resume",
+            "type": "string"
+          },
+          "texte": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texte"
+          },
+          "titre": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Titre",
+            "type": "string"
+          },
+          "type_ressource": {
+            "$ref": "#/components/schemas/TypeContenu"
+          }
+        },
+        "required": [
+          "niveau",
+          "notions",
+          "type_ressource",
+          "titre"
+        ],
+        "title": "SaisieContenu",
+        "type": "object"
       },
       "SaisieDroits": {
         "additionalProperties": false,
@@ -6624,14 +7292,15 @@
         "type": "string"
       },
       "StatutRessource": {
-        "description": "Cycle C31 (Sprint 8, ADR-17) : BROUILLON → COMPILE → EN_ATTENTE_RELECTURE →\nVALIDE | REFUSE → PUBLIE. Transitions : `app/services/cycle_ressource.py`.",
+        "description": "Cycle C31 (Sprint 8, ADR-17) : BROUILLON → COMPILE → EN_ATTENTE_RELECTURE →\nVALIDE | REFUSE → PUBLIE. Transitions : `app/services/cycle_ressource.py`.\n\nCLASSE (0019) : contenu d'un enseignant, visible seulement des classes à qui il est donné.\nJamais au catalogue, ni en relecture, ni publiable.",
         "enum": [
           "BROUILLON",
           "COMPILE",
           "EN_ATTENTE_RELECTURE",
           "VALIDE",
           "REFUSE",
-          "PUBLIE"
+          "PUBLIE",
+          "CLASSE"
         ],
         "title": "StatutRessource",
         "type": "string"
@@ -6992,16 +7661,153 @@
         "title": "TentativeResume",
         "type": "object"
       },
-      "TypeAccompagnement": {
-        "enum": [
-          "SOUTIEN_BENEVOLE",
-          "TUTEUR_PARTICULIER",
-          "ASSOCIATION",
-          "ACCOMPAGNEMENT_FAMILIAL",
-          "AUTRE"
+      "TravailVue": {
+        "description": "Travail ouvert par l'élève. Le corrigé n'apparaît qu'une fois sa copie corrigée.",
+        "properties": {
+          "consigne": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consigne"
+          },
+          "copie": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CopieVue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "corrige": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrige"
+          },
+          "date_affectation": {
+            "format": "date-time",
+            "title": "Date Affectation",
+            "type": "string"
+          },
+          "date_echeance": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Echeance"
+          },
+          "enseignant": {
+            "title": "Enseignant",
+            "type": "string"
+          },
+          "groupe": {
+            "title": "Groupe",
+            "type": "string"
+          },
+          "id_affectation": {
+            "format": "uuid",
+            "title": "Id Affectation",
+            "type": "string"
+          },
+          "id_parcours": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Parcours"
+          },
+          "id_ressource": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Ressource"
+          },
+          "indication": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indication"
+          },
+          "statut": {
+            "$ref": "#/components/schemas/StatutAffectation"
+          },
+          "texte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texte"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          },
+          "type_ressource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TypeRessource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id_affectation",
+          "groupe",
+          "id_ressource",
+          "titre",
+          "type_ressource",
+          "consigne",
+          "date_affectation",
+          "date_echeance",
+          "statut",
+          "enseignant",
+          "texte",
+          "indication",
+          "corrige",
+          "copie"
         ],
-        "title": "TypeAccompagnement",
-        "type": "string"
+        "title": "TravailVue",
+        "type": "object"
       },
       "TypeConception": {
         "description": "Types produits en LaTeX au Sprint 7 (quiz et exercices : sprints suivants).",
@@ -7010,6 +7816,15 @@
           "FICHE_METHODE"
         ],
         "title": "TypeConception",
+        "type": "string"
+      },
+      "TypeContenu": {
+        "enum": [
+          "COURS",
+          "EXERCICE",
+          "QUIZ"
+        ],
+        "title": "TypeContenu",
         "type": "string"
       },
       "TypeDroit": {
@@ -7095,7 +7910,8 @@
           "LIVRE",
           "FICHE_METHODE",
           "QUIZ",
-          "EXERCICE"
+          "EXERCICE",
+          "COURS"
         ],
         "title": "TypeRessource",
         "type": "string"
@@ -7353,7 +8169,7 @@
     }
   },
   "info": {
-    "description": "API de la plateforme pédagogique AutoPed. Sprint 2 : inscription (`/auth/inscription`) et profils par rôle (`/profil`). Sprint 3 : connexion par cookie de session HttpOnly (`/auth/connexion`), déconnexion et mot de passe oublié ; routes protégées (401/403, ADR-12). Sprint 4 : consentement RGPD à l'inscription, historique et retrait (`/consentements`), accord parental par lien e-mail pour les moins de 15 ans (ADR-13). Sprint 5 : droits RGPD (`/droits-rgpd`), administration des comptes et journal d'audit non modifiable (`/admin`, ADR-14). Sprint 6 : référentiel pédagogique (`/referentiel`) et catalogue des ressources avec recherche plein texte (`/ressources`, ADR-15). Sprint 7 : espace concepteur, brouillons LaTeX versionnés, alignement au référentiel et compilation isolée en PDF (`/conception`, ADR-16). Sprint 8 : soumission, relecture (`/relecture`), droits d'auteur et publication (`/admin/ressources`), cycle C31 de la ressource (ADR-17). Sprint 9 : quiz (QCM, numérique avec tolérance, texte libre), conception (`/conception/quiz`), passation question par question et score (`/quiz`, ADR-18). Sprint 10 : modes entraînement et évaluation, reprise d'une tentative, correction détaillée après la fin et auto-évaluation du texte libre (`/quiz`, ADR-19). Sprint 11 : groupes de l'enseignant, affectations avec échéance facultative et suivi de classe (`/groupes`), progression par notion (`/progression`, `/affectations`, ADR-20). Sprint 12 : parcours ordonnés (`/parcours`), liens parent-enfant vérifiés et progression d'un enfant (`/parent`, `/liens`), tuteur : suivi minimal et orientations (`/tuteur`, `/orientations`, ADR-21). Sprint 13 (conditionnel) : offres aux prix TTC et CGV versionnées (`/offres`, `/cgv`), souscription EN_ATTENTE_PAIEMENT (`/souscriptions`), administration auditée (`/admin/offres`, `/admin/cgv`, ADR-22). Sprint 14 (conditionnel) : paiement par jeton du prestataire (`/moyens-paiement`, `/souscriptions/{id}/paiement`), sans double débit, délai de grâce, factures PDF (`/factures`) et renouvellement (`/admin/echeances`, ADR-23). Sprint 15 (conditionnel) : résiliation, changement d'offre, rétractation, places par apprenant ou par groupe (`/etablissement`), remboursements, avoirs, litiges, tableau de bord (`/admin/tableau-de-bord`) et accès « abonnés » (ADR-24). Sprint 16 : durcissement (limitation des requêtes, en-têtes de sécurité, verrou de connexion), sauvegarde et recette (ADR-25). Assistant IA : routes prêtes, désactivé par défaut (ADR-11). Inscription : adresse e-mail prouvée au préalable par un code à 6 chiffres (`/auth/verification-email`).",
+    "description": "API de la plateforme pédagogique AutoPed. Sprint 2 : inscription (`/auth/inscription`) et profils par rôle (`/profil`). Sprint 3 : connexion par cookie de session HttpOnly (`/auth/connexion`), déconnexion et mot de passe oublié ; routes protégées (401/403, ADR-12). Sprint 4 : consentement RGPD à l'inscription, historique et retrait (`/consentements`), accord parental par lien e-mail pour les moins de 15 ans (ADR-13). Sprint 5 : droits RGPD (`/droits-rgpd`), administration des comptes et journal d'audit non modifiable (`/admin`, ADR-14). Sprint 6 : référentiel pédagogique (`/referentiel`) et catalogue des ressources avec recherche plein texte (`/ressources`, ADR-15). Sprint 7 : espace concepteur, brouillons LaTeX versionnés, alignement au référentiel et compilation isolée en PDF (`/conception`, ADR-16). Sprint 8 : soumission, relecture (`/relecture`), droits d'auteur et publication (`/admin/ressources`), cycle C31 de la ressource (ADR-17). Sprint 9 : quiz (QCM, numérique avec tolérance, texte libre), conception (`/conception/quiz`), passation question par question et score (`/quiz`, ADR-18). Sprint 10 : modes entraînement et évaluation, reprise d'une tentative, correction détaillée après la fin et auto-évaluation du texte libre (`/quiz`, ADR-19). Sprint 11 : groupes de l'enseignant, affectations avec échéance facultative et suivi de classe (`/groupes`), progression par notion (`/progression`, `/affectations`, ADR-20). Sprint 12 : parcours ordonnés (`/parcours`), liens parent-enfant vérifiés et progression d'un enfant (`/parent`, `/liens`), tuteur : suivi minimal et orientations (`/tuteur`, `/orientations`, ADR-21). Sprint 13 (conditionnel) : offres aux prix TTC et CGV versionnées (`/offres`, `/cgv`), souscription EN_ATTENTE_PAIEMENT (`/souscriptions`), administration auditée (`/admin/offres`, `/admin/cgv`, ADR-22). Sprint 14 (conditionnel) : paiement par jeton du prestataire (`/moyens-paiement`, `/souscriptions/{id}/paiement`), sans double débit, délai de grâce, factures PDF (`/factures`) et renouvellement (`/admin/echeances`, ADR-23). Sprint 15 (conditionnel) : résiliation, changement d'offre, rétractation, places par apprenant ou par groupe (`/etablissement`), remboursements, avoirs, litiges, tableau de bord (`/admin/tableau-de-bord`) et accès « abonnés » (ADR-24). Sprint 16 : durcissement (limitation des requêtes, en-têtes de sécurité, verrou de connexion), sauvegarde et recette (ADR-25). Assistant IA : routes prêtes, désactivé par défaut (ADR-11). Inscription : adresse e-mail prouvée au préalable par un code à 6 chiffres (`/auth/verification-email`). Espace enseignant : invitations dans une classe (`/groupes/{id}/invitations`, `/invitations`), cours, exercices et quiz pour ses classes (`/enseignant/contenus`), copies rendues et corrigées (`/affectations/{id}/copie`, `/enseignant/copies`) ; l'enseignant est aussi le tuteur de ses élèves (`/tuteur`).",
     "title": "AutoPed API",
     "version": "0.1.0"
   },
@@ -8754,6 +9570,102 @@
           }
         },
         "summary": "Travail donné par mes groupes",
+        "tags": [
+          "progression"
+        ]
+      }
+    },
+    "/affectations/{id_affectation}": {
+      "get": {
+        "operationId": "ouvrir_travail_affectations__id_affectation__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_affectation",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Affectation",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravailVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ouvrir un travail donné : cours, énoncé, ma copie et sa correction",
+        "tags": [
+          "progression"
+        ]
+      }
+    },
+    "/affectations/{id_affectation}/copie": {
+      "put": {
+        "operationId": "rendre_copie_affectations__id_affectation__copie_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_affectation",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Affectation",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenduCopie"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravailVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rendre ma copie, ou la modifier tant qu'elle n'est pas corrigée",
         "tags": [
           "progression"
         ]
@@ -10395,6 +11307,559 @@
         ]
       }
     },
+    "/enseignant/contenus": {
+      "get": {
+        "operationId": "lister_enseignant_contenus_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContenuResume"
+                  },
+                  "title": "Response Lister Enseignant Contenus Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mes contenus de classe",
+        "tags": [
+          "enseignant"
+        ]
+      },
+      "post": {
+        "operationId": "creer_enseignant_contenus_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaisieContenu"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenuDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Créer un cours, un exercice ou un quiz pour mes classes",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
+    "/enseignant/contenus/{id_ressource}": {
+      "delete": {
+        "operationId": "supprimer_enseignant_contenus__id_ressource__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_ressource",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Ressource",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Supprimer un contenu qui n'est donné à aucune classe",
+        "tags": [
+          "enseignant"
+        ]
+      },
+      "get": {
+        "operationId": "lire_enseignant_contenus__id_ressource__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_ressource",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Ressource",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenuDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire un contenu",
+        "tags": [
+          "enseignant"
+        ]
+      },
+      "put": {
+        "operationId": "modifier_enseignant_contenus__id_ressource__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_ressource",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Ressource",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaisieContenu"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenuDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Modifier",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
+    "/enseignant/contenus/{id_ressource}/ordre": {
+      "put": {
+        "operationId": "reordonner_enseignant_contenus__id_ressource__ordre_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_ressource",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Ressource",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Ordre"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenuDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Réordonner le quiz",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
+    "/enseignant/contenus/{id_ressource}/questions": {
+      "post": {
+        "operationId": "ajouter_question_enseignant_contenus__id_ressource__questions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_ressource",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Ressource",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaisieQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenuDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ajouter une question (QCM ou numérique) au quiz",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
+    "/enseignant/contenus/{id_ressource}/questions/{id_question}": {
+      "delete": {
+        "operationId": "supprimer_question_enseignant_contenus__id_ressource__questions__id_question__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_ressource",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Ressource",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_question",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Question",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenuDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Supprimer une question",
+        "tags": [
+          "enseignant"
+        ]
+      },
+      "put": {
+        "operationId": "modifier_question_enseignant_contenus__id_ressource__questions__id_question__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_ressource",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Ressource",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_question",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Question",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaisieQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContenuDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Modifier une question",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
+    "/enseignant/copies": {
+      "get": {
+        "operationId": "lister_copies_enseignant_copies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CopieRecue"
+                  },
+                  "title": "Response Lister Copies Enseignant Copies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Copies reçues, à corriger d'abord",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
+    "/enseignant/copies/{id_copie}": {
+      "get": {
+        "operationId": "lire_copie_enseignant_copies__id_copie__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_copie",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Copie",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopieDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire une copie",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
+    "/enseignant/copies/{id_copie}/correction": {
+      "put": {
+        "operationId": "corriger_copie_enseignant_copies__id_copie__correction_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_copie",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Copie",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionCopie"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopieDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Corriger une copie (note sur 20, commentaire ou les deux)",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
     "/etablissement/groupes": {
       "post": {
         "description": "L'identifiant du groupe est communiqué par son enseignant (ADR-24).",
@@ -10953,60 +12418,6 @@
         ]
       }
     },
-    "/groupes/{id_groupe}/apprenants": {
-      "post": {
-        "description": "404 : aucun apprenant avec cette adresse ; 403 (`X-Code-Acces:\nCONSENTEMENT_PARENTAL_REQUIS`) : moins de 15 ans sans accord parental confirmé ;\n409 : compte non activé ou déjà membre.",
-        "operationId": "ajouter_groupes__id_groupe__apprenants_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id_groupe",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Id Groupe",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AjoutApprenant"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GroupeDetail"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Ajouter un apprenant par son adresse (C23)",
-        "tags": [
-          "groupes"
-        ]
-      }
-    },
     "/groupes/{id_groupe}/apprenants/{id_apprenant}": {
       "delete": {
         "operationId": "retirer_groupes__id_groupe__apprenants__id_apprenant__delete",
@@ -11053,6 +12464,106 @@
         ]
       }
     },
+    "/groupes/{id_groupe}/invitations": {
+      "post": {
+        "description": "L'élève rejoint la classe quand il accepte (`/invitations`). Un résultat par adresse ;\n429 au-delà de la limite quotidienne de l'enseignant.",
+        "operationId": "inviter_groupes__id_groupe__invitations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_groupe",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Groupe",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NouvellesInvitations"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationsEnvoyees"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inviter des élèves par leur adresse (avec ou sans compte)",
+        "tags": [
+          "groupes"
+        ]
+      }
+    },
+    "/groupes/{id_groupe}/invitations/{id_invitation}": {
+      "delete": {
+        "operationId": "annuler_invitation_groupes__id_groupe__invitations__id_invitation__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_groupe",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Groupe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_invitation",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Invitation",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Annuler une invitation",
+        "tags": [
+          "groupes"
+        ]
+      }
+    },
     "/groupes/{id_groupe}/suivi": {
       "get": {
         "operationId": "suivi_groupes__id_groupe__suivi_get",
@@ -11093,6 +12604,113 @@
         "summary": "Suivi de la classe par apprenant et par notion (C22)",
         "tags": [
           "groupes"
+        ]
+      }
+    },
+    "/invitations": {
+      "get": {
+        "operationId": "lister_invitations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InvitationRecue"
+                  },
+                  "title": "Response Lister Invitations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Classes qui m'invitent",
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/invitations/{id_invitation}/acceptation": {
+      "post": {
+        "operationId": "accepter_invitations__id_invitation__acceptation_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_invitation",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Invitation",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rejoindre la classe",
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/invitations/{id_invitation}/refus": {
+      "post": {
+        "operationId": "refuser_invitations__id_invitation__refus_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_invitation",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Invitation",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refuser",
+        "tags": [
+          "invitations"
         ]
       }
     },
@@ -12134,7 +13752,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Profil Enseignant / Formateur",
+        "summary": "Profil Enseignant",
         "tags": [
           "profil"
         ]
@@ -12260,48 +13878,6 @@
           }
         },
         "summary": "Profil Relecteur (Sprint 8)",
-        "tags": [
-          "profil"
-        ]
-      }
-    },
-    "/profil/tuteur": {
-      "put": {
-        "description": "Sprint 12 : chaque rattachement attend l'accord de l'apprenant (de son parent avant\n15 ans) avant de donner accès à son suivi.",
-        "operationId": "completer_tuteur_profil_tuteur_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProfilTuteurFormulaire"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EtatCompte"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Profil Tuteur et apprenants rattachés",
         "tags": [
           "profil"
         ]
@@ -13782,6 +15358,86 @@
           }
         },
         "summary": "Mes apprenants et leur accord",
+        "tags": [
+          "tuteur"
+        ]
+      },
+      "post": {
+        "description": "L'accord est donné par l'élève à 15 ans ou plus, par son parent vérifié avant.",
+        "operationId": "demander_tuteur_apprenants_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NouvelApprenantSuivi"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApprenantSuivi"
+                  },
+                  "title": "Response Demander Tuteur Apprenants Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Demander à suivre un élève (EN_ATTENTE jusqu'à son accord)",
+        "tags": [
+          "tuteur"
+        ]
+      }
+    },
+    "/tuteur/apprenants/{id_apprenant}": {
+      "delete": {
+        "operationId": "arreter_tuteur_apprenants__id_apprenant__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_apprenant",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Apprenant",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Arrêter le suivi d'un élève",
         "tags": [
           "tuteur"
         ]

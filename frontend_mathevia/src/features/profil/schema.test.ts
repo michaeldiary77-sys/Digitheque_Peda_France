@@ -22,7 +22,6 @@ function valeursValides(role: Role): Record<string, unknown> {
       case 'multi': return [f.options?.[0] ?? '']
       case 'checkbox': return true
       case 'email': return 'contact@test.fr'
-      case 'emails': return 'eleve@test.fr'
       case 'date': return '2000-01-01'
       case 'parentEmail': return 'parent@test.fr'
       case 'children': return [{ lien_parente: 'MERE', email: 'enfant@test.fr', attestation_autorite_parentale: true }]

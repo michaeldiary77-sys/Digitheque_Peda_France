@@ -1,0 +1,97 @@
+"""Espace de l'enseignant : invitations dans une classe et copies des élèves (migration 0019).
+
+- `invitation_classe` : un élève est invité par son adresse ; il rejoint la classe quand il
+  accepte depuis son espace. Une invitation annulée perd son groupe : la ligne reste jusqu'à
+  la purge pour compter dans la limite quotidienne d'envois de l'enseignant.
+- `copie` : réponse rédigée d'un élève à un exercice donné à sa classe, puis correction de
+  l'enseignant (note sur 20, commentaire, ou les deux).
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from decimal import Decimal
+from uuid import UUID as PyUUID
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKeyConstraint,
+    Numeric,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import UUID as PGUUID
+from sqlalchemy.orm import Mapped, mapped_column
+
+from .base import Base
+
+
+class InvitationClasse(Base):
+    __tablename__ = "invitation_classe"
+    __table_args__ = (
+        CheckConstraint("email = lower(email)", name="email_minuscule"),
+        ForeignKeyConstraint(
+            ["id_enseignant"],
+            ["utilisateur.id_utilisateur"],
+            name="fk_invitation_classe_enseignant",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["id_groupe"],
+            ["groupe.id_groupe"],
+            name="fk_invitation_classe_groupe",
+            ondelete="SET NULL",
+        ),
+        UniqueConstraint("id_groupe", "email", name="uq_invitation_classe_groupe_email"),
+    )
+
+    id_invitation: Mapped[PyUUID] = mapped_column(
+        PGUUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid()
+    )
+    id_enseignant: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
+    id_groupe: Mapped[PyUUID | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    email: Mapped[str] = mapped_column(Text, nullable=False, index=True)
+    date_envoi: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    date_refus: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Copie(Base):
+    __tablename__ = "copie"
+    __table_args__ = (
+        CheckConstraint("length(btrim(texte)) > 0", name="texte_non_vide"),
+        CheckConstraint("note IS NULL OR note BETWEEN 0 AND 20", name="note_sur_20"),
+        CheckConstraint(
+            "(date_correction IS NOT NULL) = (note IS NOT NULL OR commentaire IS NOT NULL)",
+            name="correction_complete",
+        ),
+        ForeignKeyConstraint(
+            ["id_affectation"],
+            ["affectation.id_affectation"],
+            name="fk_copie_affectation",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["id_apprenant"],
+            ["utilisateur.id_utilisateur"],
+            name="fk_copie_apprenant",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("id_affectation", "id_apprenant", name="uq_copie_affectation_apprenant"),
+    )
+
+    id_copie: Mapped[PyUUID] = mapped_column(
+        PGUUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid()
+    )
+    id_affectation: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    id_apprenant: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
+    texte: Mapped[str] = mapped_column(Text, nullable=False)
+    date_rendu: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    note: Mapped[Decimal | None] = mapped_column(Numeric(4, 2), nullable=True)
+    commentaire: Mapped[str | None] = mapped_column(Text, nullable=True)
+    date_correction: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

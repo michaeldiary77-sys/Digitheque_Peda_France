@@ -88,6 +88,7 @@ def affectation(echeance_jours: int | None):
 
 QUIZ = Cible("Quiz", TypeRessource.QUIZ, uuid4(), None, (uuid4(),))
 EXERCICE = Cible("Exercice", TypeRessource.EXERCICE, uuid4(), None, ())
+COURS = Cible("Cours", TypeRessource.COURS, uuid4(), None, ())
 PARCOURS_SANS_QUIZ = Cible("Parcours", None, None, uuid4(), ())
 
 
@@ -98,8 +99,10 @@ PARCOURS_SANS_QUIZ = Cible("Parcours", None, None, uuid4(), ())
         (3, QUIZ, False, StatutAffectation.A_FAIRE),
         (-1, QUIZ, False, StatutAffectation.EN_RETARD),
         (-1, QUIZ, True, StatutAffectation.FAIT),
-        (None, EXERCICE, False, StatutAffectation.NON_SUIVI),
-        (-1, EXERCICE, False, StatutAffectation.NON_SUIVI),
+        (None, EXERCICE, False, StatutAffectation.A_FAIRE),  # copie attendue (0019)
+        (-1, EXERCICE, False, StatutAffectation.EN_RETARD),
+        (-1, EXERCICE, True, StatutAffectation.FAIT),
+        (-1, COURS, False, StatutAffectation.NON_SUIVI),
         (-1, PARCOURS_SANS_QUIZ, False, StatutAffectation.NON_SUIVI),
     ],
 )

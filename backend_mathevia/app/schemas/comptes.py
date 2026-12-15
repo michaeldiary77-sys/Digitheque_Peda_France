@@ -30,7 +30,6 @@ from app.models import (
     StatutCompte,
     StatutConsentementParental,
     StatutEnseignant,
-    TypeAccompagnement,
     TypeEtablissement,
 )
 
@@ -43,12 +42,11 @@ if parametres.environnement != "production" and (
 
 
 class RoleInscription(StrEnum):
-    """C65 : 4 rôles à choix libre ; tout autre rôle est refusé (422)."""
+    """C65 : 3 rôles à choix libre ; tout autre rôle est refusé (422)."""
 
     APPRENANT = "APPRENANT"
     PARENT = "PARENT"
     ENSEIGNANT_FORMATEUR = "ENSEIGNANT_FORMATEUR"
-    TUTEUR = "TUTEUR"
 
 
 def _minuscules(valeur: str) -> str:
@@ -192,21 +190,6 @@ class ProfilEnseignantFormulaire(Formulaire):
     pays: Pays | None = None
     annees_experience: int | None = Field(default=None, ge=0, le=50)
     usage_prevu: list[UsagePrevu] = Field(default_factory=list)
-
-
-class ProfilTuteurFormulaire(Formulaire):
-    type_accompagnement: TypeAccompagnement
-    structure: str | None = Field(default=None, min_length=2, max_length=120)
-    niveaux_accompagnes: list[NiveauScolaire] = Field(min_length=1)
-    apprenants: list[Email] = Field(min_length=1, max_length=50)
-    attestation_legitimite: bool
-
-    @field_validator("attestation_legitimite")
-    @classmethod
-    def _attestation_cochee(cls, valeur: bool) -> bool:
-        if not valeur:
-            raise ValueError("L'attestation de légitimité est obligatoire.")
-        return valeur
 
 
 class ProfilConcepteurFormulaire(Formulaire):

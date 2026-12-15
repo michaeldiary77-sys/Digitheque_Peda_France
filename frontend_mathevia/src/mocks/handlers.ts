@@ -76,7 +76,6 @@ function roleDepuisEmail(email: string): Role | null {
   if (e.includes('concepteur')) return 'CONCEPTEUR'
   if (e.includes('relecteur')) return 'RELECTEUR'
   if (e.includes('enseignant')) return 'ENSEIGNANT_FORMATEUR'
-  if (e.includes('tuteur')) return 'TUTEUR'
   if (e.includes('parent')) return 'PARENT'
   return null
 }
@@ -529,7 +528,10 @@ export const handlers = [
   // ---- listes des espaces (mocks vides pour permettre la navigation sans backend)
   http.get('/api/parent/enfants', () => HttpResponse.json([])),
   http.get('/api/liens', () => HttpResponse.json({ parents: [], tuteurs: [] })),
+  http.get('/api/invitations', () => HttpResponse.json([])),
   http.get('/api/groupes', () => HttpResponse.json([])),
+  http.get('/api/enseignant/contenus', () => HttpResponse.json([])),
+  http.get('/api/enseignant/copies', () => HttpResponse.json([])),
   http.get('/api/parcours', () => HttpResponse.json([])),
   http.get('/api/tuteur/apprenants', () => HttpResponse.json([])),
   http.get('/api/orientations', () => HttpResponse.json([])),

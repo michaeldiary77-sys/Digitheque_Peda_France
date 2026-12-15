@@ -9,7 +9,6 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models import NiveauScolaire, TypeRessource
-from app.schemas.comptes import Email
 from app.services.groupes import StatutAffectation
 
 
@@ -31,10 +30,6 @@ class NouveauGroupe(Formulaire):
         if not valeur:
             raise ValueError("Le nom du groupe est vide.")
         return valeur
-
-
-class AjoutApprenant(Formulaire):
-    email: Email
 
 
 class NouvelleAffectation(Formulaire):
@@ -75,6 +70,16 @@ class MembreVue(BaseModel):
     date_ajout: datetime
 
 
+class InvitationVue(BaseModel):
+    """0019 : l'adresse est celle que l'enseignant a saisie ; rien ne dit si elle est inscrite."""
+
+    id_invitation: UUID
+    email: str
+    date_envoi: datetime
+    refusee: bool
+    expiree: bool
+
+
 class AffectationVue(BaseModel):
     id_affectation: UUID
     id_ressource: UUID | None
@@ -90,6 +95,7 @@ class AffectationVue(BaseModel):
 
 class GroupeDetail(GroupeResume):
     apprenants: list[MembreVue]
+    invitations: list[InvitationVue]
     affectations: list[AffectationVue]
 
 

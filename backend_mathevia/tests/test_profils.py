@@ -232,37 +232,9 @@ def test_enseignant_sans_niveau_422(nouveau_client):
     assert enseignant["http"].put("/profil/enseignant", json=donnees).status_code == 422
 
 
-def test_tuteur_rattache_ses_apprenants(nouveau_client, moteur):
-    apprenant = creer_compte(nouveau_client)
-    tuteur = creer_compte(nouveau_client, "TUTEUR")
-    reponse = tuteur["http"].put(
-        "/profil/tuteur",
-        json={
-            "type_accompagnement": "ASSOCIATION",
-            "niveaux_accompagnes": ["4E"],
-            "apprenants": [apprenant["email"]],
-            "attestation_legitimite": True,
-        },
-    )
-    assert reponse.status_code == 200
-    with moteur.connect() as connexion:
-        total = connexion.scalar(
-            text("SELECT count(*) FROM rattachement_tuteur_apprenant WHERE id_tuteur = :id"),
-            {"id": tuteur["id_utilisateur"]},
-        )
-    assert total == 1
-
-
-def test_tuteur_sans_attestation_422(nouveau_client):
-    apprenant = creer_compte(nouveau_client)
-    tuteur = creer_compte(nouveau_client, "TUTEUR")
-    donnees = {
-        "type_accompagnement": "AUTRE",
-        "niveaux_accompagnes": ["4E"],
-        "apprenants": [apprenant["email"]],
-        "attestation_legitimite": False,
-    }
-    assert tuteur["http"].put("/profil/tuteur", json=donnees).status_code == 422
+def test_le_role_tuteur_ne_se_choisit_plus(client):
+    reponse = client.post("/auth/inscription", json=inscription(nouvel_email(), role="TUTEUR"))
+    assert reponse.status_code == 422
 
 
 def test_routes_documentees_dans_openapi(client):
@@ -273,6 +245,5 @@ def test_routes_documentees_dans_openapi(client):
         "/profil/apprenant",
         "/profil/parent",
         "/profil/enseignant",
-        "/profil/tuteur",
     ):
         assert chemin in chemins

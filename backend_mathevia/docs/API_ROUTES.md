@@ -1,7 +1,7 @@
 # Index des routes de l'API AutoPed
 
 Fichier généré par `python -m scripts.export_openapi` : ne pas le modifier à la main.
-Contrat complet : [`openapi.json`](openapi.json). 149 opérations.
+Contrat complet : [`openapi.json`](openapi.json). 168 opérations.
 
 ## abonnements
 
@@ -120,6 +120,23 @@ Contrat complet : [`openapi.json`](openapi.json). 149 opérations.
 | `POST` | `/droits-rgpd` | Demander l'effacement, une rectification ou un autre droit |
 | `POST` | `/droits-rgpd/acces` | Droit d'accès : télécharger toutes mes données |
 
+## enseignant
+
+| Méthode | Route | Résumé |
+|---|---|---|
+| `GET` | `/enseignant/contenus` | Mes contenus de classe |
+| `POST` | `/enseignant/contenus` | Créer un cours, un exercice ou un quiz pour mes classes |
+| `GET` | `/enseignant/contenus/{id_ressource}` | Lire un contenu |
+| `PUT` | `/enseignant/contenus/{id_ressource}` | Modifier |
+| `DELETE` | `/enseignant/contenus/{id_ressource}` | Supprimer un contenu qui n'est donné à aucune classe |
+| `PUT` | `/enseignant/contenus/{id_ressource}/ordre` | Réordonner le quiz |
+| `POST` | `/enseignant/contenus/{id_ressource}/questions` | Ajouter une question (QCM ou numérique) au quiz |
+| `PUT` | `/enseignant/contenus/{id_ressource}/questions/{id_question}` | Modifier une question |
+| `DELETE` | `/enseignant/contenus/{id_ressource}/questions/{id_question}` | Supprimer une question |
+| `GET` | `/enseignant/copies` | Copies reçues, à corriger d'abord |
+| `GET` | `/enseignant/copies/{id_copie}` | Lire une copie |
+| `PUT` | `/enseignant/copies/{id_copie}/correction` | Corriger une copie (note sur 20, commentaire ou les deux) |
+
 ## gestion des abonnements
 
 | Méthode | Route | Résumé |
@@ -144,9 +161,18 @@ Contrat complet : [`openapi.json`](openapi.json). 149 opérations.
 | `DELETE` | `/groupes/{id_groupe}` | Supprimer |
 | `POST` | `/groupes/{id_groupe}/affectations` | Affecter un quiz, un exercice publié ou un parcours (échéance facultative) |
 | `DELETE` | `/groupes/{id_groupe}/affectations/{id_affectation}` | Retirer une affectation |
-| `POST` | `/groupes/{id_groupe}/apprenants` | Ajouter un apprenant par son adresse (C23) |
 | `DELETE` | `/groupes/{id_groupe}/apprenants/{id_apprenant}` | Retirer un apprenant |
+| `POST` | `/groupes/{id_groupe}/invitations` | Inviter des élèves par leur adresse (avec ou sans compte) |
+| `DELETE` | `/groupes/{id_groupe}/invitations/{id_invitation}` | Annuler une invitation |
 | `GET` | `/groupes/{id_groupe}/suivi` | Suivi de la classe par apprenant et par notion (C22) |
+
+## invitations
+
+| Méthode | Route | Résumé |
+|---|---|---|
+| `GET` | `/invitations` | Classes qui m'invitent |
+| `POST` | `/invitations/{id_invitation}/acceptation` | Rejoindre la classe |
+| `POST` | `/invitations/{id_invitation}/refus` | Refuser |
 
 ## liens
 
@@ -217,17 +243,18 @@ Contrat complet : [`openapi.json`](openapi.json). 149 opérations.
 | `GET` | `/profil` | État du compte et du profil (C66) |
 | `PUT` | `/profil/apprenant` | Profil Apprenant |
 | `PUT` | `/profil/concepteur` | Profil Concepteur (Sprint 7) |
-| `PUT` | `/profil/enseignant` | Profil Enseignant / Formateur |
+| `PUT` | `/profil/enseignant` | Profil Enseignant |
 | `PUT` | `/profil/etablissement` | Profil Administrateur d'établissement et établissement (Sprint 13) |
 | `PUT` | `/profil/parent` | Profil Parent et enfants rattachés |
 | `PUT` | `/profil/relecteur` | Profil Relecteur (Sprint 8) |
-| `PUT` | `/profil/tuteur` | Profil Tuteur et apprenants rattachés |
 
 ## progression
 
 | Méthode | Route | Résumé |
 |---|---|---|
 | `GET` | `/affectations` | Travail donné par mes groupes |
+| `GET` | `/affectations/{id_affectation}` | Ouvrir un travail donné : cours, énoncé, ma copie et sa correction |
+| `PUT` | `/affectations/{id_affectation}/copie` | Rendre ma copie, ou la modifier tant qu'elle n'est pas corrigée |
 | `GET` | `/progression` | Ma progression par notion |
 
 ## quiz
@@ -273,6 +300,8 @@ Contrat complet : [`openapi.json`](openapi.json). 149 opérations.
 | Méthode | Route | Résumé |
 |---|---|---|
 | `GET` | `/tuteur/apprenants` | Mes apprenants et leur accord |
+| `POST` | `/tuteur/apprenants` | Demander à suivre un élève (EN_ATTENTE jusqu'à son accord) |
+| `DELETE` | `/tuteur/apprenants/{id_apprenant}` | Arrêter le suivi d'un élève |
 | `GET` | `/tuteur/apprenants/{id_apprenant}/orientations` | Mes orientations pour cet apprenant |
 | `POST` | `/tuteur/apprenants/{id_apprenant}/orientations` | Orienter l'apprenant (message, ressource publiée facultative) |
 | `GET` | `/tuteur/apprenants/{id_apprenant}/suivi` | Suivi minimal : pourcentage par notion |

@@ -18,9 +18,11 @@ from app.routers import (
     consentements,
     contenus,
     droits,
+    enseignant,
     famille,
     gestion,
     groupes,
+    invitations,
     paiements,
     parcours,
     profil,
@@ -76,7 +78,11 @@ app = FastAPI(
         "connexion), sauvegarde et recette (ADR-25). "
         "Assistant IA : routes prêtes, désactivé par défaut (ADR-11). "
         "Inscription : adresse e-mail prouvée au préalable par un code à 6 chiffres "
-        "(`/auth/verification-email`)."
+        "(`/auth/verification-email`). "
+        "Espace enseignant : invitations dans une classe (`/groupes/{id}/invitations`, "
+        "`/invitations`), cours, exercices et quiz pour ses classes (`/enseignant/contenus`), "
+        "copies rendues et corrigées (`/affectations/{id}/copie`, `/enseignant/copies`) ; "
+        "l'enseignant est aussi le tuteur de ses élèves (`/tuteur`)."
     ),
     version="0.1.0",
     # Sprint 16 (ADR-25) : documentation interactive fermée en production par défaut.
@@ -111,6 +117,8 @@ app.include_router(relecture.routeur)
 app.include_router(conception_quiz.routeur)
 app.include_router(quiz.routeur)
 app.include_router(groupes.routeur)
+app.include_router(invitations.routeur)
+app.include_router(enseignant.routeur)
 app.include_router(progression.routeur)
 app.include_router(parcours.routeur)
 app.include_router(famille.routeur_parent)

@@ -123,6 +123,10 @@ class MesLiens(BaseModel):
 # ---- tuteur (H12)
 
 
+class NouvelApprenantSuivi(Formulaire):
+    email: Email
+
+
 class ApprenantSuivi(BaseModel):
     id_rattachement: UUID
     id_apprenant: UUID

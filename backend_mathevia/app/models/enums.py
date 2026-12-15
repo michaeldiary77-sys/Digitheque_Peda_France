@@ -6,10 +6,12 @@ from enum import Enum
 
 
 class RoleUtilisateur(str, Enum):
+    """L'enseignant est aussi le tuteur de ses élèves : le rôle TUTEUR a été fusionné avec
+    ENSEIGNANT_FORMATEUR (migration 0019). La valeur reste dans l'ENUM PostgreSQL, inutilisée."""
+
     APPRENANT = "APPRENANT"
     PARENT = "PARENT"
     ENSEIGNANT_FORMATEUR = "ENSEIGNANT_FORMATEUR"
-    TUTEUR = "TUTEUR"
     CONCEPTEUR = "CONCEPTEUR"
     RELECTEUR = "RELECTEUR"
     ADMINISTRATEUR = "ADMINISTRATEUR"
@@ -151,6 +153,7 @@ class TypeRessource(str, Enum):
     FICHE_METHODE = "FICHE_METHODE"
     QUIZ = "QUIZ"
     EXERCICE = "EXERCICE"
+    COURS = "COURS"  # rédigé par un enseignant pour ses classes (0019)
 
 
 class NiveauAcces(str, Enum):
@@ -163,7 +166,10 @@ class NiveauAcces(str, Enum):
 
 class StatutRessource(str, Enum):
     """Cycle C31 (Sprint 8, ADR-17) : BROUILLON → COMPILE → EN_ATTENTE_RELECTURE →
-    VALIDE | REFUSE → PUBLIE. Transitions : `app/services/cycle_ressource.py`."""
+    VALIDE | REFUSE → PUBLIE. Transitions : `app/services/cycle_ressource.py`.
+
+    CLASSE (0019) : contenu d'un enseignant, visible seulement des classes à qui il est donné.
+    Jamais au catalogue, ni en relecture, ni publiable."""
 
     BROUILLON = "BROUILLON"
     COMPILE = "COMPILE"
@@ -171,6 +177,7 @@ class StatutRessource(str, Enum):
     VALIDE = "VALIDE"
     REFUSE = "REFUSE"
     PUBLIE = "PUBLIE"
+    CLASSE = "CLASSE"
 
 
 class StatutCompilation(str, Enum):

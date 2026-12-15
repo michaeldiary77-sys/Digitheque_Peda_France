@@ -7,7 +7,7 @@ import { Chip } from '@/shared/ui/Chip'
 import { Input, Textarea } from '@/shared/ui/Field'
 import { Notice } from '@/shared/ui/Notice'
 import { ProgressBar } from '@/shared/ui/ProgressBar'
-import { MathText } from '@/shared/components/MathText'
+import { EnonceQuiz } from '@/shared/components/TexteMath'
 import { Wordmark } from '@/shared/components/Wordmark'
 import type { ReponsePayload, Retour, TentativeEtat } from '@/shared/api/types'
 import { CURRENT_ATTEMPT_KEY, quizApi, useCurrentAttempt } from './api'
@@ -107,10 +107,10 @@ export function QuizPlayPage() {
                 {retour.est_correcte === null ? 'Réponse enregistrée' : retour.est_correcte ? 'Juste' : 'À revoir'}
               </Chip>
               <p className="mt-3 text-lg">
-                <b>Bonne réponse :</b> <MathText latex={retour.bonne_reponse} />
+                <b>Bonne réponse :</b> <EnonceQuiz texte={retour.bonne_reponse} />
               </p>
               {retour.explication && (
-                <p className="mt-2 text-muted"><MathText latex={retour.explication} /></p>
+                <p className="mt-2 text-muted"><EnonceQuiz texte={retour.explication} /></p>
               )}
               <div className="mt-6 flex flex-wrap gap-3">
                 {attempt.question ? (
@@ -125,7 +125,7 @@ export function QuizPlayPage() {
           ) : question ? (
             <form onSubmit={valider}>
               <fieldset className="m-0 border-0 p-0">
-                <legend className="mb-2 p-0 text-[28px] font-extrabold"><MathText latex={question.enonce} /></legend>
+                <legend className="mb-2 p-0 text-[28px] font-extrabold"><EnonceQuiz texte={question.enonce} /></legend>
                 <p className="mb-5 text-sm text-muted">
                   {TYPE_LABELS[question.type_question]}
                   {question.type_question === 'QCM' && question.plusieurs_reponses ? ' · plusieurs réponses possibles' : ''}
@@ -143,7 +143,7 @@ export function QuizPlayPage() {
                           checked={choix.includes(k)}
                           onChange={() => basculer(k)}
                         />
-                        <span className="text-brand">{'ABCDEFGH'[k]}.</span> <MathText latex={o} />
+                        <span className="text-brand">{'ABCDEFGH'[k]}.</span> <EnonceQuiz texte={o} />
                       </label>
                     ))}
                   </div>

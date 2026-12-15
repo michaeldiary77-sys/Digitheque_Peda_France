@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, ButtonLink } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
@@ -9,16 +9,18 @@ import { Field, Input, Select } from '@/shared/ui/Field'
 import { ProgressBar } from '@/shared/ui/ProgressBar'
 import { dateCourte, STATUT_AFFECTATION_LABELS, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
 import { api } from '@/shared/api/client'
-import type { PageRessources } from '@/shared/api/types'
-import { encadrementApi, GROUPES_KEY, useParcours } from './api'
+import type { AffectationVue, PageRessources } from '@/shared/api/types'
+import { CONTENUS_KEY, encadrementApi, GROUPES_KEY, useContenus, useParcours } from './api'
+import { InvitationsCard } from './InvitationsCard'
+import { messageErreur } from './messages'
 
 const detailKey = (id: string) => ['groupes', id] as const
 
-/** Détail d'un groupe : membres, affectations, suivi (C21, C22). */
+/** Détail d'une classe : élèves, invitations, travail donné, suivi (C21, C22). */
 export function GroupeDetailPage() {
   const { id = '' } = useParams()
   const qc = useQueryClient()
-  const [email, setEmail] = useState('')
+  const navigate = useNavigate()
   const [cible, setCible] = useState('')
   const [consigne, setConsigne] = useState('')
   const [echeance, setEcheance] = useState('')
@@ -27,6 +29,7 @@ export function GroupeDetailPage() {
   const { data: groupe, isLoading } = useQuery({ queryKey: detailKey(id), queryFn: () => encadrementApi.groupe(id), enabled: !!id })
   const { data: suivi } = useQuery({ queryKey: [...detailKey(id), 'suivi'], queryFn: () => encadrementApi.suivi(id), enabled: !!id })
   const { data: parcours } = useParcours()
+  const { data: contenus } = useContenus()
   const { data: ressources } = useQuery({
     queryKey: ['ressources-affectables'],
     queryFn: () => api<PageRessources>('/ressources?limite=100'),
@@ -35,8 +38,8 @@ export function GroupeDetailPage() {
   const invalider = async () => {
     await qc.invalidateQueries({ queryKey: detailKey(id) })
     await qc.invalidateQueries({ queryKey: GROUPES_KEY })
+    await qc.invalidateQueries({ queryKey: CONTENUS_KEY })
   }
-  const ajouter = useMutation({ mutationFn: (mail: string) => encadrementApi.ajouterApprenant(id, mail), onSuccess: invalider })
   const retirer = useMutation({ mutationFn: (idApprenant: string) => encadrementApi.retirerApprenant(id, idApprenant), onSuccess: invalider })
   const affecter = useMutation({
     mutationFn: (payload: { id_ressource?: string; id_parcours?: string; date_echeance?: string | null; consigne?: string | null }) =>
@@ -47,18 +50,14 @@ export function GroupeDetailPage() {
     mutationFn: (idAffectation: string) => encadrementApi.retirerAffectation(id, idAffectation),
     onSuccess: invalider,
   })
-  const supprimer = useMutation({ mutationFn: () => encadrementApi.supprimerGroupe(id) })
-
-  async function ajouterMembre() {
-    setErreur(undefined)
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setErreur('Indiquez une adresse e-mail valide.')
-    try {
-      await ajouter.mutateAsync(email.trim())
-      setEmail('')
-    } catch (e) {
-      setErreur(e instanceof Error ? e.message : "L'ajout a échoué.")
-    }
-  }
+  const supprimer = useMutation({
+    mutationFn: () => encadrementApi.supprimerGroupe(id),
+    onSuccess: async () => {
+      navigate('/app/enseignant')
+      await qc.invalidateQueries({ queryKey: GROUPES_KEY, exact: true })
+    },
+    onError: (e) => setErreur(messageErreur(e, 'La suppression a échoué.')),
+  })
 
   async function ajouterAffectation() {
     setErreur(undefined)
@@ -68,36 +67,42 @@ export function GroupeDetailPage() {
       await affecter.mutateAsync({
         [genre === 'parcours' ? 'id_parcours' : 'id_ressource']: ref,
         consigne: consigne.trim() || null,
-        date_echeance: echeance ? new Date(echeance).toISOString() : null,
+        // Jusqu'à la fin de la journée choisie.
+        date_echeance: echeance ? new Date(`${echeance}T23:59:59`).toISOString() : null,
       })
       setCible('')
       setConsigne('')
       setEcheance('')
     } catch (e) {
-      setErreur(e instanceof Error ? e.message : "L'affectation a échoué.")
+      setErreur(e instanceof Error ? e.message : "Le travail n'a pas pu être donné.")
     }
+  }
+
+  function retirerTravail(a: AffectationVue) {
+    const rendues = a.type_ressource === 'EXERCICE' && a.faits ? ` Les ${a.faits} copie(s) rendue(s) seront effacées.` : ''
+    if (confirm(`Retirer « ${a.titre} » de la classe ?${rendues}`)) desaffecter.mutate(a.id_affectation)
   }
 
   const affectables = (ressources?.ressources ?? []).filter((r) => r.type_ressource === 'QUIZ' || r.type_ressource === 'EXERCICE')
 
   if (isLoading) return <p className="text-muted" role="status">Chargement…</p>
-  if (!groupe) return <Notice tone="warn">Ce groupe est introuvable.</Notice>
+  if (!groupe) return <Notice tone="warn">Cette classe est introuvable.</Notice>
 
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex-1">
-          <Link to="/app/enseignant" className="text-sm">← Mes groupes</Link>
+          <Link to="/app/enseignant" className="text-sm">← Mes classes</Link>
           <h1 className="mt-1 text-[32px] font-extrabold">{groupe.nom}</h1>
           <p className="text-muted">
-            {groupe.niveau ? `Niveau ${groupe.niveau} · ` : ''}{groupe.apprenants.length} apprenant{groupe.apprenants.length > 1 ? 's' : ''} · créé le {dateCourte(groupe.date_creation)}
+            {groupe.niveau ? `Niveau ${groupe.niveau} · ` : ''}{groupe.apprenants.length} élève{groupe.apprenants.length > 1 ? 's' : ''} · créée le {dateCourte(groupe.date_creation)}
           </p>
         </div>
-        <ButtonLink to="/app/enseignant" variant="secondary" size="sm">Tous les groupes</ButtonLink>
+        <ButtonLink to="/app/enseignant" variant="secondary" size="sm">Toutes les classes</ButtonLink>
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => { if (confirm('Supprimer ce groupe ?')) supprimer.mutate() }}
+          onClick={() => { if (confirm('Supprimer cette classe, son travail donné et les copies rendues ?')) supprimer.mutate() }}
           disabled={supprimer.isPending}
         >
           Supprimer
@@ -107,53 +112,57 @@ export function GroupeDetailPage() {
       {erreur && <p role="alert" className="mb-3 text-sm font-semibold text-danger-ink">{erreur}</p>}
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Apprenants">
-          {groupe.apprenants.length === 0 && <p className="text-muted">Aucun apprenant.</p>}
+        <Card title="Élèves">
+          {groupe.apprenants.length === 0 && <p className="text-muted">Aucun élève pour le moment. Invitez-les par e-mail.</p>}
           <ul className="mb-4 flex flex-col gap-2">
             {groupe.apprenants.map((a) => (
               <li key={a.id_apprenant} className="flex flex-wrap items-center gap-2 rounded-lg border border-line p-2.5">
                 <span className="flex-1 font-semibold">{a.prenom} {a.nom}</span>
-                <span className="text-sm text-muted">ajouté le {dateCourte(a.date_ajout)}</span>
+                <span className="text-sm text-muted">depuis le {dateCourte(a.date_ajout)}</span>
                 <Button variant="secondary" size="sm" disabled={retirer.isPending} onClick={() => retirer.mutate(a.id_apprenant)}>Retirer</Button>
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="min-w-[200px] flex-1">
-              <Field label="Ajouter par e-mail" htmlFor="membre-email">
-                <Input id="membre-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="apprenant@exemple.fr" />
-              </Field>
-            </div>
-            <Button size="sm" disabled={ajouter.isPending} onClick={ajouterMembre}>Ajouter</Button>
-          </div>
         </Card>
 
-        <Card title="Affectations">
-          {groupe.affectations.length === 0 && <p className="text-muted">Aucune affectation.</p>}
+        <InvitationsCard idGroupe={id} invitations={groupe.invitations} onChange={invalider} />
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+        <Card title="Travail donné">
+          {groupe.affectations.length === 0 && <p className="text-muted">Aucun travail donné.</p>}
           <ul className="mb-4 flex flex-col gap-2">
             {groupe.affectations.map((a) => (
               <li key={a.id_affectation} className="rounded-lg border border-line p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="flex-1 font-semibold">{a.titre}</span>
                   <Chip tone="plain">{a.type_ressource ? TYPE_RESSOURCE_LABELS[a.type_ressource] : 'Parcours'}</Chip>
-                  <span className="text-sm text-muted">{a.faits === null ? 'non suivi' : `${a.faits}/${a.destinataires} faits`}</span>
-                  <Button variant="secondary" size="sm" disabled={desaffecter.isPending} onClick={() => desaffecter.mutate(a.id_affectation)}>Retirer</Button>
+                  <span className="text-sm text-muted">{a.faits === null ? 'à consulter' : `${a.faits}/${a.destinataires} ${a.type_ressource === 'EXERCICE' ? 'rendus' : 'faits'}`}</span>
+                  <Button variant="secondary" size="sm" disabled={desaffecter.isPending} onClick={() => retirerTravail(a)}>Retirer</Button>
                 </div>
                 {a.consigne && <p className="mt-1 text-sm">{a.consigne}</p>}
                 <p className="mt-1 text-sm text-muted">
-                  Affectée le {dateCourte(a.date_affectation)}
+                  Donné le {dateCourte(a.date_affectation)}
                   {a.date_echeance ? ` · échéance ${dateCourte(a.date_echeance)}` : ''}
                 </p>
               </li>
             ))}
           </ul>
+        </Card>
+
+        <Card title="Donner un travail">
           <div className="flex flex-col gap-2.5">
-            <Field label="Ressource ou parcours" htmlFor="affectation-cible">
+            <Field label="Contenu, ressource ou parcours" htmlFor="affectation-cible">
               <Select id="affectation-cible" value={cible} onChange={(e) => setCible(e.target.value)}>
                 <option value="">Choisir…</option>
+                {contenus?.length ? (
+                  <optgroup label="Mes contenus">
+                    {contenus.map((c) => <option key={c.id_ressource} value={`ressource:${c.id_ressource}`}>{TYPE_RESSOURCE_LABELS[c.type_ressource]} : {c.titre}</option>)}
+                  </optgroup>
+                ) : null}
                 {affectables.length > 0 && (
-                  <optgroup label="Ressources">
-                    {affectables.map((r) => <option key={r.id_ressource} value={`ressource:${r.id_ressource}`}>{r.titre}</option>)}
+                  <optgroup label="Catalogue">
+                    {affectables.map((r) => <option key={r.id_ressource} value={`ressource:${r.id_ressource}`}>{TYPE_RESSOURCE_LABELS[r.type_ressource]} : {r.titre}</option>)}
                   </optgroup>
                 )}
                 {parcours?.length ? (
@@ -169,7 +178,8 @@ export function GroupeDetailPage() {
             <Field label="Échéance (facultatif)" htmlFor="affectation-echeance">
               <Input id="affectation-echeance" type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
             </Field>
-            <Button disabled={affecter.isPending} onClick={ajouterAffectation}>Affecter</Button>
+            <Button disabled={affecter.isPending} onClick={ajouterAffectation}>Donner à la classe</Button>
+            <p className="text-sm text-muted">Rien à donner ? <Link to="/app/contenus">Créez un cours, un exercice ou un quiz</Link>.</p>
           </div>
         </Card>
       </div>
@@ -181,7 +191,7 @@ export function GroupeDetailPage() {
               <div key={n.code}>
                 <div className="flex justify-between text-sm font-semibold">
                   <span>{n.notion}</span>
-                  <span>{n.pourcentage} % · {n.apprenants} apprenant{n.apprenants > 1 ? 's' : ''}</span>
+                  <span>{n.pourcentage} % · {n.apprenants} élève{n.apprenants > 1 ? 's' : ''}</span>
                 </div>
                 <div className="mt-1.5"><ProgressBar value={n.pourcentage} label={n.notion} /></div>
               </div>
@@ -191,15 +201,15 @@ export function GroupeDetailPage() {
       </Card>
 
       {suivi?.apprenants.length ? (
-        <Card title="Apprenants" className="mt-5">
+        <Card title="Résultats par élève" className="mt-5">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line">
-                  <th className="py-2 pr-3">Apprenant</th>
+                  <th className="py-2 pr-3">Élève</th>
                   <th className="py-2 pr-3">Quiz terminés</th>
                   <th className="py-2 pr-3">Réussite</th>
-                  <th className="py-2">Affectations</th>
+                  <th className="py-2">Travail donné</th>
                 </tr>
               </thead>
               <tbody>

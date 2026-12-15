@@ -7,6 +7,7 @@ remboursements, avoirs et litiges (S15)."""
 from .abonnement import CGV, Abonnement, AcceptationCGV, Offre, Place
 from .audit import EvenementAudit
 from .base import Base
+from .classe import Copie, InvitationClasse
 from .consentement import ConsentementParental, ConsentementRGPD, RefusConsentementRGPD
 from .document import Compilation, VersionDocument
 from .enums import (
@@ -70,6 +71,7 @@ from .relecture import DroitsAuteur, Relecture
 from .remboursement import Avoir, Litige, Remboursement
 from .ressource import (
     DETAIL_PAR_TYPE,
+    Cours,
     Exercice,
     FicheMethode,
     Livre,
@@ -110,6 +112,8 @@ __all__ = [
     "StatutLien",
     "Affectation",
     "AppartenanceGroupe",
+    "Copie",
+    "InvitationClasse",
     "Groupe",
     "DETAIL_PAR_TYPE",
     "PROFIL_PAR_ROLE",
@@ -127,6 +131,7 @@ __all__ = [
     "TypeQuestion",
     "Cycle",
     "Discipline",
+    "Cours",
     "Exercice",
     "FicheMethode",
     "Livre",

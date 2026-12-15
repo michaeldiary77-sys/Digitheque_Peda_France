@@ -35,13 +35,16 @@ ATTENDUES = {
     (S.REFUSE, E.ALIGNEMENT): S.REFUSE,
     (S.REFUSE, E.COMPILATION_REUSSIE): S.COMPILE,
     (S.VALIDE, E.PUBLICATION): S.PUBLIE,
+    # Contenu d'un enseignant pour ses classes : se modifie, ne se soumet ni ne se publie.
+    (S.CLASSE, E.NOUVELLE_VERSION): S.CLASSE,
+    (S.CLASSE, E.ALIGNEMENT): S.CLASSE,
 }
 TOUS = list(product(StatutRessource, Evenement))
 
 
 def test_table_complete_et_conforme():
     assert TRANSITIONS == ATTENDUES
-    assert len(TOUS) == 6 * 7
+    assert len(TOUS) == 7 * 7
 
 
 @pytest.mark.parametrize(("statut", "evenement"), [c for c in TOUS if c in ATTENDUES])

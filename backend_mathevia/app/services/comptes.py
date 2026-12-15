@@ -17,13 +17,12 @@ from app.models import (
 from app.schemas.comptes import EtapeSuivante, EtatCompte
 from app.services.consentements import consentement_rgpd_en_vigueur, statut_parental
 
-# C65 : seuls ces 4 rôles se choisissent à l'inscription ; les 4 autres sont attribués.
+# C65 : seuls ces 3 rôles se choisissent à l'inscription ; les autres sont attribués.
 ROLES_LIBRES = frozenset(
     {
         RoleUtilisateur.APPRENANT,
         RoleUtilisateur.PARENT,
         RoleUtilisateur.ENSEIGNANT_FORMATEUR,
-        RoleUtilisateur.TUTEUR,
     }
 )
 

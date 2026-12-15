@@ -79,7 +79,7 @@ def admin(nouveau_client, moteur):
 
 def devenir_concepteur(nouveau_client, admin) -> dict:
     """Rôle attribué par un administrateur (C65), puis profil complété : compte ACTIF."""
-    compte = creer_compte(nouveau_client, "TUTEUR")
+    compte = creer_compte(nouveau_client, "PARENT")
     route = f"/admin/comptes/{compte['id_utilisateur']}/role"
     assert admin["http"].put(route, json={"role": "CONCEPTEUR"}).status_code == 200
     http = nouveau_client()
@@ -106,7 +106,7 @@ def creer(http, **champs) -> dict:
 
 
 def test_engagement_droits_auteur_obligatoire(nouveau_client, admin):
-    compte = creer_compte(nouveau_client, "TUTEUR")
+    compte = creer_compte(nouveau_client, "PARENT")
     admin["http"].put(
         f"/admin/comptes/{compte['id_utilisateur']}/role", json={"role": "CONCEPTEUR"}
     )
@@ -120,7 +120,7 @@ def test_engagement_droits_auteur_obligatoire(nouveau_client, admin):
 
 
 def test_profil_concepteur_reserve_au_role(nouveau_client):
-    tuteur = creer_compte(nouveau_client, "TUTEUR")
+    tuteur = creer_compte(nouveau_client, "PARENT")
     assert tuteur["http"].put("/profil/concepteur", json=PROFIL_CONCEPTEUR).status_code == 403
 
 

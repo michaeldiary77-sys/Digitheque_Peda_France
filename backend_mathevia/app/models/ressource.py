@@ -209,7 +209,23 @@ class Exercice(Base):
         PGUUID(as_uuid=True), nullable=True, index=True
     )
 
+    # 0019 : corrigé de l'enseignant, montré à l'élève une fois sa copie corrigée.
+    corrige: Mapped[str | None] = mapped_column(Text, nullable=True)
+
     type_raisonnement: Mapped[TypeRaisonnement | None] = relationship()
+
+
+class Cours(Base):
+    """Cours rédigé par un enseignant pour ses classes : texte et formules `$…$` (0019)."""
+
+    __tablename__ = "cours"
+    __table_args__ = (
+        fk_ressource("cours"),
+        CheckConstraint("length(btrim(contenu)) > 0", name="contenu_non_vide"),
+    )
+
+    id_ressource: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    contenu: Mapped[str] = mapped_column(Text, nullable=False)
 
 
 DETAIL_PAR_TYPE = {
@@ -217,4 +233,5 @@ DETAIL_PAR_TYPE = {
     TypeRessource.FICHE_METHODE: FicheMethode,
     TypeRessource.QUIZ: Quiz,
     TypeRessource.EXERCICE: Exercice,
+    TypeRessource.COURS: Cours,
 }

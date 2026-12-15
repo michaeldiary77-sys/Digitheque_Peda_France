@@ -25,13 +25,11 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     droits,
   ],
   ENSEIGNANT_FORMATEUR: [
-    { label: 'Mes groupes', to: '/app/enseignant' },
+    { label: 'Mes classes', to: '/app/enseignant' },
+    { label: 'Mes contenus', to: '/app/contenus' },
+    { label: 'Copies à corriger', to: '/app/copies' },
+    { label: 'Tutorat', to: '/app/tuteur' },
     { label: 'Mes parcours', to: '/app/parcours' },
-    { label: 'Ressources', to: '/app/ressources' },
-    droits,
-  ],
-  TUTEUR: [
-    { label: 'Mes apprenants', to: '/app/tuteur' },
     { label: 'Ressources', to: '/app/ressources' },
     droits,
   ],

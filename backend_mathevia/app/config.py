@@ -164,6 +164,10 @@ class Parametres:
     verification_email_obligatoire: bool = os.getenv(
         "VERIFICATION_EMAIL_OBLIGATOIRE", "oui"
     ).strip().lower() in {"1", "oui", "true", "vrai"}
+    # Invitations dans une classe (0019) : envois par enseignant et par jour. Le compte Gmail
+    # d'envoi a lui-même un plafond quotidien, partagé avec les codes d'inscription.
+    invitations_max_par_jour: int = int(os.getenv("INVITATIONS_MAX_PAR_JOUR", "100"))
+
     # Assistant IA (ADR-11, plan de sprints B8) : désactivé tant que l'IA n'est pas intégrée.
     # IA_FOURNISSEUR : « aucun » (défaut) ou « simule » (réponses fictives, jamais en production).
     ia_fournisseur: str = os.getenv("IA_FOURNISSEUR", "aucun").strip().lower()

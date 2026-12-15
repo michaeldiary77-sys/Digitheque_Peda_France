@@ -1,6 +1,6 @@
 # Test de bout en bout contre le vrai backend
 
-`src/e2e/backend.e2e.test.ts` appelle les fonctions d'API du front (`features/*/api.ts`), comme les écrans, à travers le proxy Vite et sans aucun mock. Il couvre chaque rôle : visiteur, apprenant, enseignant, parent, tuteur, concepteur, relecteur, administrateurs, abonnement particulier et établissement. Une route, une méthode ou un nom de champ faux renvoie un 4xx et fait échouer le test.
+`src/e2e/backend.e2e.test.ts` appelle les fonctions d'API du front (`features/*/api.ts`), comme les écrans, à travers le proxy Vite et sans aucun mock. Il couvre chaque rôle : visiteur, apprenant, enseignant (classe, contenus, copies, tutorat), parent, concepteur, relecteur, administrateurs, abonnement particulier et établissement. Une route, une méthode ou un nom de champ faux renvoie un 4xx et fait échouer le test.
 
 `npm test` l'ignore tant que `E2E_URL` n'est pas défini.
 

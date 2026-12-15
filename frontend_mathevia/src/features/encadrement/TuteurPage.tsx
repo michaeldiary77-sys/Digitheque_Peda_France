@@ -1,18 +1,22 @@
 import { useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { Chip } from '@/shared/ui/Chip'
 import { Notice } from '@/shared/ui/Notice'
-import { Field, Textarea } from '@/shared/ui/Field'
+import { Field, Input, Textarea } from '@/shared/ui/Field'
 import { ProgressBar } from '@/shared/ui/ProgressBar'
 import { dateCourte, STATUT_LIEN_LABELS } from '@/shared/lib/libelles'
-import { encadrementApi, useApprenantsTuteur } from './api'
+import { encadrementApi, TUTEUR_APPRENANTS_KEY, useApprenantsTuteur } from './api'
+import { messageErreur } from './messages'
 
-/** Espace tuteur : suivi minimal et conseils (H12, C28). */
+/** Tutorat : l'enseignant suit un élève, même hors de ses classes, avec son accord (H12, C28). */
 export function TuteurPage() {
+  const qc = useQueryClient()
   const { data: apprenants, isLoading } = useApprenantsTuteur()
+  const [email, setEmail] = useState('')
+  const [erreurDemande, setErreurDemande] = useState<string>()
   const [selection, setSelection] = useState<string | null>(null)
   const [message, setMessage] = useState('')
   const [erreur, setErreur] = useState<string>()
@@ -30,8 +34,31 @@ export function TuteurPage() {
   })
   const orienter = useMutation({
     mutationFn: () => encadrementApi.orienter(selection!, { message: message.trim() }),
-    onSuccess: async () => setMessage(''),
+    onSuccess: async () => {
+      setMessage('')
+      await qc.invalidateQueries({ queryKey: ['tuteur', 'orientations', selection] })
+    },
   })
+  const actualiser = () => qc.invalidateQueries({ queryKey: TUTEUR_APPRENANTS_KEY })
+  const demander = useMutation({ mutationFn: encadrementApi.demanderSuivi, onSuccess: actualiser })
+  const arreter = useMutation({
+    mutationFn: encadrementApi.arreterSuivi,
+    onSuccess: async () => {
+      setSelection(null)
+      await actualiser()
+    },
+  })
+
+  async function envoyerDemande() {
+    setErreurDemande(undefined)
+    if (!email.trim()) return setErreurDemande("Indiquez l'adresse e-mail de l'élève.")
+    try {
+      await demander.mutateAsync(email.trim())
+      setEmail('')
+    } catch (e) {
+      setErreurDemande(messageErreur(e, 'La demande a échoué.'))
+    }
+  }
 
   async function envoyer() {
     setErreur(undefined)
@@ -45,13 +72,13 @@ export function TuteurPage() {
 
   return (
     <>
-      <h1 className="mb-1 text-[32px] font-extrabold">Mes apprenants</h1>
-      <p className="mb-4 text-muted">Vous voyez la progression par notion des apprenants qui ont accepté votre suivi.</p>
+      <h1 className="mb-1 text-[32px] font-extrabold">Tutorat</h1>
+      <p className="mb-4 text-muted">Suivez un élève en particulier et envoyez-lui des conseils. Vous voyez sa progression une fois votre demande acceptée.</p>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_1.3fr]">
-        <Card title="Apprenants suivis">
+        <Card title="Élèves suivis">
           {isLoading && <p className="text-muted" role="status">Chargement…</p>}
-          {apprenants?.length === 0 && <p className="text-muted">Aucun apprenant rattaché.</p>}
+          {apprenants?.length === 0 && <p className="text-muted">Aucun élève suivi pour le moment.</p>}
           <ul className="flex flex-col gap-2.5">
             {apprenants?.map((a) => (
               <li key={a.id_apprenant}>
@@ -68,12 +95,19 @@ export function TuteurPage() {
               </li>
             ))}
           </ul>
+          <div className="mt-4 flex flex-col gap-2.5 border-t border-line pt-4">
+            <Field label="Demander à suivre un élève" htmlFor="tutorat-email" hint="L'élève (ou son parent s'il a moins de 15 ans) accepte depuis son espace.">
+              <Input id="tutorat-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="eleve@exemple.fr" />
+            </Field>
+            {erreurDemande && <p role="alert" className="text-sm font-semibold text-danger-ink">{erreurDemande}</p>}
+            <Button size="sm" disabled={demander.isPending} onClick={envoyerDemande}>Envoyer la demande</Button>
+          </div>
         </Card>
 
         <Card title={enfant ? `Suivi de ${enfant.prenom}` : 'Suivi'}>
-          {!enfant && <p className="text-muted">Sélectionnez un apprenant.</p>}
+          {!enfant && <p className="text-muted">Sélectionnez un élève.</p>}
           {enfant && enfant.statut !== 'VERIFIE' && (
-            <Notice tone="warn">Le suivi sera visible après acceptation de l’apprenant (ou de son parent).</Notice>
+            <Notice tone="warn">Le suivi sera visible après acceptation de l’élève (ou de son parent).</Notice>
           )}
           {enfant && enfant.statut === 'VERIFIE' && (
             <>
@@ -99,6 +133,17 @@ export function TuteurPage() {
                 <Button size="sm" className="mt-2" disabled={orienter.isPending} onClick={envoyer}>Envoyer</Button>
               </div>
             </>
+          )}
+          {enfant && (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="mt-5"
+              disabled={arreter.isPending}
+              onClick={() => { if (confirm(`Arrêter le suivi de ${enfant.prenom} ?`)) arreter.mutate(enfant.id_apprenant) }}
+            >
+              {enfant.statut === 'VERIFIE' ? 'Arrêter le suivi' : 'Annuler la demande'}
+            </Button>
           )}
         </Card>
       </div>

@@ -202,6 +202,8 @@ class ProfilEnseignantFormateur(Base):
 
 
 class ProfilTuteur(Base):
+    """Ancien rôle Tuteur, fusionné avec l'enseignant (0019) : conservé, plus jamais rempli."""
+
     __tablename__ = "profil_tuteur"
     __table_args__ = (
         fk_utilisateur("profil_tuteur"),
@@ -372,7 +374,6 @@ PROFIL_PAR_ROLE = {
     "APPRENANT": ProfilApprenant,
     "PARENT": ProfilParent,
     "ENSEIGNANT_FORMATEUR": ProfilEnseignantFormateur,
-    "TUTEUR": ProfilTuteur,
     "CONCEPTEUR": ProfilConcepteur,
     "RELECTEUR": ProfilRelecteur,
     "ADMINISTRATEUR": ProfilAdministrateur,

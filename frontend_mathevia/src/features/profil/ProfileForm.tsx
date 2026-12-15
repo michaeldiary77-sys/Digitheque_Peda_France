@@ -88,10 +88,9 @@ export function ProfileForm({ role, userEmail, onSubmit }: Props) {
           </Field>
         )
       case 'textarea':
-      case 'emails':
         return (
           <Field key={f.key} label={label} htmlFor={id} hint={f.hint} error={err(f.key)}>
-            <Textarea id={id} rows={f.type === 'emails' ? 3 : 4} {...register(f.key)} />
+            <Textarea id={id} rows={4} {...register(f.key)} />
           </Field>
         )
       case 'parentEmail':

@@ -1,7 +1,8 @@
 """Groupes de l'enseignant, affectations et suivi de classe (Sprint 11, ADR-20).
 
 Réservé au rôle ENSEIGNANT_FORMATEUR, compte ACTIF ; chaque enseignant ne voit que ses
-propres groupes (403 sinon). Un mineur sans accord parental confirmé est refusé (C23).
+propres groupes (403 sinon). 0019 : l'élève est invité et choisit de rejoindre la classe ; un
+mineur sans accord parental confirmé n'y entre pas (C23).
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.dependances import SessionBD, exiger_roles
+from app.dependances import Courrier, SessionBD, exiger_roles
 from app.models import (
     Affectation,
     AppartenanceGroupe,
@@ -21,12 +22,13 @@ from app.models import (
     RoleUtilisateur,
     Utilisateur,
 )
+from app.schemas.classe import InvitationResultat, InvitationsEnvoyees, NouvellesInvitations
 from app.schemas.groupes import (
     AffectationVue,
-    AjoutApprenant,
     EtatAffectation,
     GroupeDetail,
     GroupeResume,
+    InvitationVue,
     MembreVue,
     NotionGroupe,
     NotionProgression,
@@ -36,7 +38,7 @@ from app.schemas.groupes import (
     SuiviGroupe,
 )
 from app.services import groupes as service
-from app.services import places
+from app.services import invitations, places
 from app.services.conception import ErreurConception
 
 routeur = APIRouter(prefix="/groupes", tags=["groupes"])
@@ -77,6 +79,19 @@ def resume(session: Session, groupe: Groupe) -> GroupeResume:
         nombre_affectations=compter(Affectation),
         rattache_abonnement=groupe.id_abonnement is not None,
     )
+
+
+def vues_invitations(session: Session, groupe: Groupe) -> list[InvitationVue]:
+    return [
+        InvitationVue(
+            id_invitation=i.id_invitation,
+            email=i.email,
+            date_envoi=i.date_envoi,
+            refusee=i.date_refus is not None,
+            expiree=not invitations.en_vigueur(i),
+        )
+        for i in invitations.de_la_classe(session, groupe)
+    ]
 
 
 def detail(session: Session, groupe: Groupe) -> GroupeDetail:
@@ -120,6 +135,7 @@ def detail(session: Session, groupe: Groupe) -> GroupeDetail:
             )
             for m in liste
         ],
+        invitations=vues_invitations(session, groupe),
         affectations=vues,
     )
 
@@ -165,26 +181,53 @@ def supprimer(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> Response:
 
 
 @routeur.post(
-    "/{id_groupe}/apprenants",
-    response_model=GroupeDetail,
-    status_code=status.HTTP_201_CREATED,
-    summary="Ajouter un apprenant par son adresse (C23)",
+    "/{id_groupe}/invitations",
+    response_model=InvitationsEnvoyees,
+    summary="Inviter des élèves par leur adresse (avec ou sans compte)",
 )
-def ajouter(
-    id_groupe: UUID, donnees: AjoutApprenant, moi: Enseignant, session: SessionBD
-) -> GroupeDetail:
-    """404 : aucun apprenant avec cette adresse ; 403 (`X-Code-Acces:
-    CONSENTEMENT_PARENTAL_REQUIS`) : moins de 15 ans sans accord parental confirmé ;
-    409 : compte non activé ou déjà membre."""
+def inviter(
+    id_groupe: UUID,
+    donnees: NouvellesInvitations,
+    moi: Enseignant,
+    session: SessionBD,
+    courrier: Courrier,
+) -> InvitationsEnvoyees:
+    """L'élève rejoint la classe quand il accepte (`/invitations`). Un résultat par adresse ;
+    429 au-delà de la limite quotidienne de l'enseignant."""
     groupe = mon_groupe(session, id_groupe, moi)
     try:
-        apprenant = service.ajouter_apprenant(session, groupe, donnees.email)
-        places.apres_ajout_membre(session, groupe, apprenant)  # groupe rattaché (C24)
+        resultats, a_envoyer = invitations.preparer(session, groupe, moi, donnees.emails)
     except ErreurConception as erreur:
         session.rollback()
         raise http(erreur) from None
+    courriels = [invitations.courriel_invitation(i.email, moi, groupe) for i in a_envoyer]
+    session.commit()  # aucune transaction ouverte pendant les envois
+    echecs = invitations.envoyer(courrier, courriels)
+    if echecs:
+        invitations.marquer_non_envoyees(session, [i for i in a_envoyer if i.email in echecs])
+        session.commit()
+        resultats |= dict.fromkeys(echecs, invitations.ResultatInvitation.EMAIL_NON_ENVOYE)
+    return InvitationsEnvoyees(
+        resultats=[InvitationResultat(email=e, resultat=r) for e, r in resultats.items()],
+        invitations=vues_invitations(session, groupe),
+    )
+
+
+@routeur.delete(
+    "/{id_groupe}/invitations/{id_invitation}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Annuler une invitation",
+)
+def annuler_invitation(
+    id_groupe: UUID, id_invitation: UUID, moi: Enseignant, session: SessionBD
+) -> Response:
+    groupe = mon_groupe(session, id_groupe, moi)
+    try:
+        invitations.annuler(session, groupe, id_invitation)
+    except ErreurConception as erreur:
+        raise http(erreur) from None
     session.commit()
-    return detail(session, groupe)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @routeur.delete(

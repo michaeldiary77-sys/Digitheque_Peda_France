@@ -9,7 +9,7 @@ import { NIVEAUX, libelleNiveau } from '@/shared/lib/niveaux'
 import type { NiveauCode } from '@/shared/api/types'
 import { useCreerGroupe, useGroupes } from './api'
 
-/** Espace enseignant : groupes et classes (C21, C22). */
+/** Espace enseignant : ses classes (C21, C22). */
 export function EnseignantPage() {
   const { data: groupes, isLoading } = useGroupes()
   const creer = useCreerGroupe()
@@ -19,7 +19,7 @@ export function EnseignantPage() {
 
   async function ajouter() {
     setErreur(undefined)
-    if (!nom.trim()) return setErreur('Indiquez un nom de groupe.')
+    if (!nom.trim()) return setErreur('Indiquez un nom de classe.')
     try {
       await creer.mutateAsync({ nom: nom.trim(), niveau: niveau || null })
       setNom('')
@@ -30,11 +30,11 @@ export function EnseignantPage() {
 
   return (
     <>
-      <h1 className="mb-4 text-[32px] font-extrabold">Mes groupes</h1>
+      <h1 className="mb-4 text-[32px] font-extrabold">Mes classes</h1>
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <Card title="Groupes et classes">
+        <Card title="Classes">
           {isLoading && <p className="text-muted" role="status">Chargement…</p>}
-          {groupes?.length === 0 && <p className="text-muted">Aucun groupe pour le moment.</p>}
+          {groupes?.length === 0 && <p className="text-muted">Aucune classe pour le moment.</p>}
           <ul className="flex flex-col gap-2.5">
             {groupes?.map((g) => (
               <li key={g.id_groupe}>
@@ -45,18 +45,18 @@ export function EnseignantPage() {
                   <span className="flex-1 font-semibold text-ink">{g.nom}</span>
                   {g.niveau && <Chip tone="plain">{g.niveau}</Chip>}
                   <span className="text-sm text-muted">
-                    {g.nombre_apprenants} apprenant{g.nombre_apprenants > 1 ? 's' : ''} · {g.nombre_affectations} affectation{g.nombre_affectations > 1 ? 's' : ''}
+                    {g.nombre_apprenants} élève{g.nombre_apprenants > 1 ? 's' : ''} · {g.nombre_affectations} {g.nombre_affectations > 1 ? 'travaux donnés' : 'travail donné'}
                   </span>
-                  <span className="text-sm text-muted">créé le {dateCourte(g.date_creation)}</span>
+                  <span className="text-sm text-muted">créée le {dateCourte(g.date_creation)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </Card>
 
-        <Card title="Créer un groupe">
+        <Card title="Créer une classe">
           <div className="flex flex-col gap-3">
-            <Field label="Nom du groupe" htmlFor="groupe-nom">
+            <Field label="Nom de la classe" htmlFor="groupe-nom">
               <Input id="groupe-nom" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="4e B — Collège Victor Hugo" />
             </Field>
             <Field label="Niveau (facultatif)" htmlFor="groupe-niveau">
@@ -66,12 +66,19 @@ export function EnseignantPage() {
               </Select>
             </Field>
             {erreur && <p role="alert" className="text-sm font-semibold text-danger-ink">{erreur}</p>}
-            <Button disabled={creer.isPending} onClick={ajouter}>Créer le groupe</Button>
+            <Button disabled={creer.isPending} onClick={ajouter}>Créer la classe</Button>
           </div>
         </Card>
       </div>
+      <Card title="Cours, exercices et quiz" className="mt-5">
+        <p className="text-muted">Écrivez vos propres contenus, puis donnez-les à vos classes. Vos élèves rendent leurs copies ici, et vous les corrigez.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <ButtonLink to="/app/contenus" size="sm">Gérer mes contenus</ButtonLink>
+          <ButtonLink to="/app/copies" variant="secondary" size="sm">Copies à corriger</ButtonLink>
+        </div>
+      </Card>
       <Card title="Parcours pédagogiques" className="mt-5">
-        <p className="text-muted">Enchaînez plusieurs ressources dans un ordre donné, puis affectez le parcours à un groupe.</p>
+        <p className="text-muted">Enchaînez plusieurs ressources dans un ordre donné, puis donnez le parcours à une classe.</p>
         <ButtonLink to="/app/parcours" variant="secondary" className="mt-4" size="sm">Gérer mes parcours</ButtonLink>
       </Card>
     </>
