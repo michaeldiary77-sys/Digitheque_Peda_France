@@ -239,7 +239,10 @@ def lister_mes_ressources(moi: Concepteur, session: SessionBD) -> list[Brouillon
     lignes = session.execute(
         select(Ressource, func.coalesce(nombres.c.n, 0))
         .outerjoin(nombres, nombres.c.id_ressource == Ressource.id_ressource)
-        .where(Ressource.id_auteur == moi.id_utilisateur)
+        .where(
+            Ressource.id_auteur == moi.id_utilisateur,
+            Ressource.statut != StatutRessource.CLASSE,
+        )
         .order_by(Ressource.date_creation.desc())
     ).all()
     return [BrouillonResume(**champs_resume(r, n)) for r, n in lignes]

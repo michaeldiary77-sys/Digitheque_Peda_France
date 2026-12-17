@@ -3,7 +3,6 @@ export const ROLES = [
   'APPRENANT',
   'PARENT',
   'ENSEIGNANT_FORMATEUR',
-  'TUTEUR',
   'CONCEPTEUR',
   'RELECTEUR',
   'ADMINISTRATEUR',
@@ -12,13 +11,12 @@ export const ROLES = [
 export type Role = (typeof ROLES)[number]
 
 /** Rôles que le visiteur peut choisir à l'inscription (C65). Les 4 autres sont attribués par un Administrateur. */
-export const ROLES_LIBRES: readonly Role[] = ['APPRENANT', 'PARENT', 'ENSEIGNANT_FORMATEUR', 'TUTEUR']
+export const ROLES_LIBRES: readonly Role[] = ['APPRENANT', 'PARENT', 'ENSEIGNANT_FORMATEUR']
 
 export const ROLE_LABELS: Record<Role, string> = {
   APPRENANT: 'Apprenant',
   PARENT: 'Parent',
-  ENSEIGNANT_FORMATEUR: 'Enseignant / Formateur',
-  TUTEUR: 'Tuteur',
+  ENSEIGNANT_FORMATEUR: 'Enseignant',
   CONCEPTEUR: 'Concepteur de contenu',
   RELECTEUR: 'Relecteur',
   ADMINISTRATEUR: 'Administrateur',
@@ -30,7 +28,6 @@ export const ROLE_HOME: Record<Role, string> = {
   APPRENANT: '/app/apprenant',
   PARENT: '/app/parent',
   ENSEIGNANT_FORMATEUR: '/app/enseignant',
-  TUTEUR: '/app/tuteur',
   CONCEPTEUR: '/app/atelier',
   RELECTEUR: '/app/relecture',
   ADMINISTRATEUR: '/app/admin',

@@ -248,16 +248,16 @@ def test_changement_de_role_visible_au_journal(nouveau_client, moteur, admin):
     compte = apprenant_actif(nouveau_client)
     uid = compte["id_utilisateur"]
     reponse = admin["http"].put(
-        f"/admin/comptes/{uid}/role", json={"role": "TUTEUR", "motif": "demande du compte"}
+        f"/admin/comptes/{uid}/role", json={"role": "PARENT", "motif": "demande du compte"}
     )
     assert reponse.status_code == 200
-    assert reponse.json()["role"] == "TUTEUR"
+    assert reponse.json()["role"] == "PARENT"
     assert reponse.json()["statut_compte"] == "EN_ATTENTE_ACTIVATION"
 
     (evenement,) = journal(admin["http"], action="CHANGEMENT_ROLE", id_utilisateur=uid)[
         "evenements"
     ]
-    assert evenement["details"] == "APPRENANT -> TUTEUR ; motif : demande du compte"
+    assert evenement["details"] == "APPRENANT -> PARENT ; motif : demande du compte"
     assert evenement["id_utilisateur_auteur"] == admin["id_utilisateur"]
     assert evenement["type_evenement"] == "MODIFICATION_COMPTE"
 
@@ -266,7 +266,7 @@ def test_changement_de_role_visible_au_journal(nouveau_client, moteur, admin):
     requete = "SELECT date_naissance FROM utilisateur WHERE id_utilisateur = :id"
     assert valeur(moteur, requete, id=uid) is None
     etat = connecter(nouveau_client(), compte["email"]).json()
-    assert etat["role"] == "TUTEUR" and etat["etape_suivante"] == "COMPLETER_PROFIL"
+    assert etat["role"] == "PARENT" and etat["etape_suivante"] == "COMPLETER_PROFIL"
 
 
 def test_changement_de_role_refuse(nouveau_client, admin):
@@ -275,9 +275,9 @@ def test_changement_de_role_refuse(nouveau_client, admin):
     assert admin["http"].put(route, json={"role": "APPRENANT"}).status_code == 409
     assert admin["http"].put(route, json={"role": "ADMINISTRATEUR"}).status_code == 422
     soi_meme = f"/admin/comptes/{admin['id_utilisateur']}/role"
-    assert admin["http"].put(soi_meme, json={"role": "TUTEUR"}).status_code == 403
+    assert admin["http"].put(soi_meme, json={"role": "PARENT"}).status_code == 403
     inconnu = "/admin/comptes/00000000-0000-0000-0000-000000000000/role"
-    assert admin["http"].put(inconnu, json={"role": "TUTEUR"}).status_code == 404
+    assert admin["http"].put(inconnu, json={"role": "PARENT"}).status_code == 404
 
 
 def test_recherche_de_comptes(nouveau_client, admin):

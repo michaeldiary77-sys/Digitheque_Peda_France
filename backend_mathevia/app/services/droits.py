@@ -28,10 +28,12 @@ from app.models import (
     Avoir,
     ConsentementParental,
     ConsentementRGPD,
+    Copie,
     DemandeDroitRGPD,
     EvenementAudit,
     Facture,
     Groupe,
+    InvitationClasse,
     JetonReinitialisation,
     LienParentEnfant,
     MoyenPaiement,
@@ -39,11 +41,14 @@ from app.models import (
     Paiement,
     Parcours,
     Place,
+    ProfilTuteur,
     RattachementTuteurApprenant,
     Remboursement,
+    Ressource,
     SessionUtilisateur,
     StatutCompte,
     StatutDemandeRGPD,
+    StatutRessource,
     TentativeQuiz,
     TypeDroit,
     TypeEvenementAudit,
@@ -161,6 +166,21 @@ def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, An
         # Sprint 11 : groupes (enseignant ou apprenant) et tentatives de quiz.
         "groupes_geres": lignes(Groupe, Groupe.id_enseignant == uid),
         "appartenances_groupe": lignes(AppartenanceGroupe, AppartenanceGroupe.id_apprenant == uid),
+        # 0019 : copies rendues, invitations envoyées ou reçues, contenus de classe rédigés.
+        "copies": lignes(Copie, Copie.id_apprenant == uid),
+        "invitations_classe": lignes(
+            InvitationClasse,
+            or_(
+                InvitationClasse.id_enseignant == uid,
+                InvitationClasse.email == utilisateur.email,
+            ),
+        ),
+        "contenus_classe": lignes(
+            Ressource,
+            Ressource.id_auteur == uid,
+            Ressource.statut == StatutRessource.CLASSE,
+            exclues=frozenset({"recherche"}),
+        ),
         "tentatives_quiz": lignes(TentativeQuiz, TentativeQuiz.id_apprenant == uid),
         # Sprint 12 : parcours construits et orientations (données ou reçues).
         "parcours": lignes(Parcours, Parcours.id_auteur == uid),
@@ -214,7 +234,7 @@ def anonymiser(session: Session, utilisateur: Utilisateur) -> None:
     uid = utilisateur.id_utilisateur
     ancienne_adresse = utilisateur.email
 
-    for modele in set(PROFIL_PAR_ROLE.values()):
+    for modele in {*PROFIL_PAR_ROLE.values(), ProfilTuteur}:
         session.execute(delete(modele).where(modele.id_utilisateur == uid))
     session.execute(
         delete(LienParentEnfant).where(
@@ -235,6 +255,21 @@ def anonymiser(session: Session, utilisateur: Utilisateur) -> None:
     session.execute(delete(AppartenanceGroupe).where(AppartenanceGroupe.id_apprenant == uid))
     session.execute(delete(TentativeQuiz).where(TentativeQuiz.id_apprenant == uid))
     session.execute(delete(Groupe).where(Groupe.id_enseignant == uid))
+    # 0019 : copies de l'élève, invitations envoyées ou reçues, et contenus de classe de
+    # l'enseignant, sauf les quiz auxquels des élèves ont répondu (leurs résultats restent).
+    session.execute(delete(Copie).where(Copie.id_apprenant == uid))
+    session.execute(
+        delete(InvitationClasse).where(
+            or_(InvitationClasse.id_enseignant == uid, InvitationClasse.email == ancienne_adresse)
+        )
+    )
+    session.execute(
+        delete(Ressource).where(
+            Ressource.id_auteur == uid,
+            Ressource.statut == StatutRessource.CLASSE,
+            Ressource.id_ressource.not_in(select(TentativeQuiz.id_ressource)),
+        )
+    )
     # Sprint 12 (ADR-21) : parcours de l'enseignant, orientations données ou reçues.
     session.execute(delete(Parcours).where(Parcours.id_auteur == uid))
     session.execute(

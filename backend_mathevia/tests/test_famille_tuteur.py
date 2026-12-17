@@ -14,14 +14,8 @@ from tests.test_droits_administration import apprenant_actif, creer_admin
 from tests.test_groupes import ajouter, creer_groupe, enseignant_actif, passer
 from tests.test_inscription import inscription, nouvel_email
 from tests.test_parcours_consentements import decider, eleve_de_13_ans
-from tests.test_profils import creer_compte, profil_parent
+from tests.test_profils import profil_parent
 from tests.test_quiz import Q_NUM, Q_QCM, publier
-
-PROFIL_TUTEUR = {
-    "type_accompagnement": "ASSOCIATION",
-    "niveaux_accompagnes": ["4E"],
-    "attestation_legitimite": True,
-}
 
 
 @pytest.fixture()
@@ -52,11 +46,11 @@ def parent_de(nouveau_client, *enfants: dict, email: str | None = None) -> dict:
 
 
 def tuteur_de(nouveau_client, *apprenants: dict) -> dict:
-    tuteur = creer_compte(nouveau_client, "TUTEUR")
-    reponse = tuteur["http"].put(
-        "/profil/tuteur", json={**PROFIL_TUTEUR, "apprenants": [a["email"] for a in apprenants]}
-    )
-    assert reponse.status_code == 200, reponse.text
+    """L'enseignant est le tuteur (0019) : il demande à suivre chaque élève."""
+    tuteur = enseignant_actif(nouveau_client)
+    for apprenant in apprenants:
+        demande = tuteur["http"].post("/tuteur/apprenants", json={"email": apprenant["email"]})
+        assert demande.status_code == 201, demande.text
     return tuteur
 
 
@@ -262,12 +256,11 @@ def test_acces_croises_interdits(nouveau_client):
     assert parent["http"].get(f"/tuteur/apprenants/{uid}/suivi").status_code == 403
     assert tuteur["http"].get(f"/parent/enfants/{uid}/progression").status_code == 403
     assert parent["http"].get("/groupes").status_code == 403
-    assert tuteur["http"].post("/parcours", json={"titre": "x"}).status_code == 403
     assert eleve["http"].get("/tuteur/apprenants").status_code == 403
     assert nouveau_client().get("/liens").status_code == 401
     # L'enseignant ne voit un apprenant que dans ses groupes.
     groupe = creer_groupe(enseignant)
-    ajouter(enseignant, groupe, eleve["email"])
+    ajouter(enseignant, groupe, eleve)
     autre = enseignant_actif(nouveau_client)["http"]
     assert autre.get(f"/groupes/{groupe['id_groupe']}/suivi").status_code == 403
 

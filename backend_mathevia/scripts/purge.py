@@ -5,7 +5,8 @@
     python -m scripts.purge
 
 Supprime les sessions expirées ou fermées depuis plus de `PURGE_SESSIONS_JOURS` jours (30 par
-défaut, le temps d'une enquête sur un incident) et les jetons de réinitialisation expirés.
+défaut, le temps d'une enquête sur un incident) et les jetons de réinitialisation expirés,
+ainsi que les invitations de classe de plus de 30 jours ou annulées.
 Le journal d'audit n'est pas concerné : il est immuable (ADR-14) et sa durée de conservation
 reste à décider (voir docs/VERIFICATION_RGPD_S16.md).
 """
@@ -21,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.db import moteur
 from app.models import JetonReinitialisation, SessionUtilisateur
+from app.services import invitations
 from app.services.verification_email import purger_verifications
 
 SESSIONS_JOURS = int(os.getenv("PURGE_SESSIONS_JOURS", "30"))
@@ -31,6 +33,7 @@ class Bilan:
     sessions: int
     jetons: int
     verifications: int = 0
+    invitations: int = 0
 
 
 def purger(session: Session, maintenant: datetime | None = None, jours: int = SESSIONS_JOURS):
@@ -48,8 +51,9 @@ def purger(session: Session, maintenant: datetime | None = None, jours: int = SE
         delete(JetonReinitialisation).where(JetonReinitialisation.date_expiration < maintenant)
     ).rowcount
     verifications = purger_verifications(session, maintenant)
+    invitees = invitations.purger(session, maintenant)
     session.commit()
-    return Bilan(sessions, jetons, verifications)
+    return Bilan(sessions, jetons, verifications, invitees)
 
 
 def main() -> None:
@@ -57,7 +61,8 @@ def main() -> None:
         bilan = purger(session)
     print(
         f"Sessions supprimées : {bilan.sessions} ; jetons supprimés : {bilan.jetons} ; "
-        f"vérifications d'e-mail supprimées : {bilan.verifications}."
+        f"vérifications d'e-mail supprimées : {bilan.verifications} ; "
+        f"invitations supprimées : {bilan.invitations}."
     )
 
 

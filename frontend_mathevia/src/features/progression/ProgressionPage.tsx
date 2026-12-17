@@ -65,7 +65,7 @@ export function ProgressionPage() {
                       {a.date_echeance ? ` · échéance ${new Date(a.date_echeance).toLocaleDateString('fr-FR')}` : ''}
                     </p>
                     {a.consigne && <p className="mt-1 text-sm">{a.consigne}</p>}
-                    {a.id_ressource && <Link className="mt-1 inline-block text-sm" to={`/app/ressources/${a.id_ressource}`}>Ouvrir la ressource</Link>}
+                    <Link className="mt-1 inline-block text-sm" to={`/app/travail/${a.id_affectation}`}>Ouvrir le travail</Link>
                   </li>
                 ))}
               </ul>

@@ -1,6 +1,6 @@
 """Liens parent-enfant et rattachements de tuteur vérifiés (Sprint 12, ADR-21).
 
-Règle : un lien déclaré (profil du parent ou du tuteur, Sprint 2) reste EN_ATTENTE et ne
+Règle : un lien demandé (par le parent, ou par l'enseignant tuteur, 0019) reste EN_ATTENTE et ne
 donne accès à rien tant qu'il n'est pas vérifié (T-S12-05).
 
 - **Parent** : vérifié d'office si l'enfant a un accord parental CONFIRME donné depuis
@@ -204,31 +204,44 @@ def rattachement(session: Session, id_rattachement: UUID) -> RattachementTuteurA
     return trouve
 
 
-def declarer_apprenants(
-    session: Session, tuteur: Utilisateur, apprenants: list[Utilisateur]
-) -> None:
-    """Profil du tuteur : même règle que pour le parent (vérifications conservées)."""
-    existants = {
-        r.id_apprenant: r
-        for r in session.scalars(
-            select(RattachementTuteurApprenant).where(
-                RattachementTuteurApprenant.id_tuteur == tuteur.id_utilisateur
-            )
+def rattachement_avec(
+    session: Session, tuteur: Utilisateur, id_apprenant: UUID
+) -> RattachementTuteurApprenant | None:
+    return session.scalar(
+        select(RattachementTuteurApprenant).where(
+            RattachementTuteurApprenant.id_tuteur == tuteur.id_utilisateur,
+            RattachementTuteurApprenant.id_apprenant == id_apprenant,
         )
-    }
-    voulus = {a.id_utilisateur for a in apprenants}
-    for id_apprenant, existant in existants.items():
-        if id_apprenant not in voulus:
-            session.delete(existant)
-    for apprenant in apprenants:
-        if apprenant.id_utilisateur not in existants:
-            session.add(
-                RattachementTuteurApprenant(
-                    id_tuteur=tuteur.id_utilisateur,
-                    id_apprenant=apprenant.id_utilisateur,
-                    statut=StatutLien.EN_ATTENTE,
-                )
-            )
+    )
+
+
+def demander_rattachement(session: Session, tuteur: Utilisateur, apprenant: Utilisateur) -> None:
+    """Ne donne accès à rien avant l'accord de l'élève (ou de son parent)."""
+    if rattachement_avec(session, tuteur, apprenant.id_utilisateur) is not None:
+        raise ErreurConception("Vous avez déjà demandé à suivre cet élève.", 409)
+    session.add(
+        RattachementTuteurApprenant(
+            id_tuteur=tuteur.id_utilisateur,
+            id_apprenant=apprenant.id_utilisateur,
+            statut=StatutLien.EN_ATTENTE,
+        )
+    )
+    session.flush()
+
+
+def arreter_rattachement(session: Session, tuteur: Utilisateur, id_apprenant: UUID) -> None:
+    trouve = rattachement_avec(session, tuteur, id_apprenant)
+    if trouve is None:
+        raise ErreurConception("Vous ne suivez pas cet élève.", 404)
+    journaliser(
+        session,
+        TypeEvenementAudit.MODIFICATION_COMPTE,
+        "RATTACHEMENT_TUTEUR_ARRETE",
+        session.get(Utilisateur, id_apprenant),
+        details=f"rattachement {trouve.id_rattachement}",
+        auteur=tuteur,
+    )
+    session.delete(trouve)
     session.flush()
 
 
@@ -288,12 +301,7 @@ def refuser_tuteur(
 def rattachement_verifie(
     session: Session, tuteur: Utilisateur, id_apprenant: UUID
 ) -> RattachementTuteurApprenant:
-    trouve = session.scalar(
-        select(RattachementTuteurApprenant).where(
-            RattachementTuteurApprenant.id_tuteur == tuteur.id_utilisateur,
-            RattachementTuteurApprenant.id_apprenant == id_apprenant,
-        )
-    )
+    trouve = rattachement_avec(session, tuteur, id_apprenant)
     if trouve is None or trouve.statut is not StatutLien.VERIFIE:
         raise ErreurConception("Cet apprenant n'a pas accepté votre accompagnement.", 403)
     return trouve

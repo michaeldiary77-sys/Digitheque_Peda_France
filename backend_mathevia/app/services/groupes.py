@@ -25,13 +25,14 @@ from sqlalchemy.orm import Session
 from app.models import (
     Affectation,
     AppartenanceGroupe,
+    Copie,
     ElementParcours,
     Groupe,
     Notion,
     Parcours,
+    Question,
     Ressource,
     RessourceNotion,
-    RoleUtilisateur,
     StatutCompte,
     StatutConsentementParental,
     StatutRessource,
@@ -41,7 +42,7 @@ from app.models import (
     Utilisateur,
 )
 from app.services.authentification import maintenant
-from app.services.comptes import accord_parental_requis, trouver_par_email
+from app.services.comptes import accord_parental_requis
 from app.services.conception import ErreurConception
 from app.services.consentements import consentement_rgpd_en_vigueur, statut_parental
 
@@ -63,7 +64,7 @@ class StatutAffectation(StrEnum):
     FAIT = "FAIT"
     A_FAIRE = "A_FAIRE"
     EN_RETARD = "EN_RETARD"
-    NON_SUIVI = "NON_SUIVI"  # exercice : aucune tentative enregistrée à ce jour
+    NON_SUIVI = "NON_SUIVI"  # cours ou parcours sans quiz : rien à rendre
 
 
 # ---- règles d'accès
@@ -109,10 +110,8 @@ def membres(session: Session, groupe: Groupe) -> list[Utilisateur]:
     )
 
 
-def ajouter_apprenant(session: Session, groupe: Groupe, email: str) -> Utilisateur:
-    apprenant = trouver_par_email(session, email)
-    if apprenant is None or apprenant.role is not RoleUtilisateur.APPRENANT:
-        raise ErreurConception("Aucun apprenant inscrit avec cette adresse.", 404)
+def ajouter_apprenant(session: Session, groupe: Groupe, apprenant: Utilisateur) -> None:
+    """L'élève entre dans la classe en acceptant une invitation (0019), jamais d'office."""
     if accord_parental_manquant(session, apprenant):
         raise RefusMineur()
     if apprenant.statut_compte is not StatutCompte.ACTIF:
@@ -123,7 +122,6 @@ def ajouter_apprenant(session: Session, groupe: Groupe, email: str) -> Utilisate
         AppartenanceGroupe(id_groupe=groupe.id_groupe, id_apprenant=apprenant.id_utilisateur)
     )
     session.flush()
-    return apprenant
 
 
 # ---- affectations (Sprint 11 ; parcours au Sprint 12)
@@ -137,11 +135,15 @@ class Cible:
     type_ressource: TypeRessource | None  # None : parcours
     id_ressource: UUID | None
     id_parcours: UUID | None
-    quiz: tuple[UUID, ...]  # quiz à terminer ; vide : non suivi (exercice, fiche…)
+    quiz: tuple[UUID, ...]  # quiz à terminer ; vide : exercice, cours…
+
+    @property
+    def copie_attendue(self) -> bool:
+        return self.type_ressource is TypeRessource.EXERCICE
 
     @property
     def suivie(self) -> bool:
-        return bool(self.quiz)
+        return bool(self.quiz) or self.copie_attendue
 
 
 def quiz_du_parcours(session: Session, id_parcours: UUID) -> tuple[UUID, ...]:
@@ -182,6 +184,16 @@ def verifier_affectation(session: Session, groupe: Groupe, date_echeance: dateti
         raise ErreurConception("L'échéance doit être dans le futur.", 422)
 
 
+def verifier_contenu_de_classe(session: Session, groupe: Groupe, ressource: Ressource) -> None:
+    """0019 : l'enseignant donne à sa classe ses propres cours, exercices et quiz."""
+    if ressource.id_auteur != groupe.id_enseignant:
+        raise ErreurConception("Ressource publiée introuvable.", 404)
+    if ressource.type_ressource is TypeRessource.QUIZ and not session.scalar(
+        select(Question.id_question).where(Question.id_ressource == ressource.id_ressource).limit(1)
+    ):
+        raise ErreurConception("Ajoutez au moins une question à ce quiz.", 409)
+
+
 def affecter(
     session: Session,
     groupe: Groupe,
@@ -201,9 +213,11 @@ def affecter(
         condition = Affectation.id_parcours == id_parcours
     else:
         ressource = session.get(Ressource, id_ressource)
-        if ressource is None or ressource.statut is not StatutRessource.PUBLIE:
+        if ressource is not None and ressource.statut is StatutRessource.CLASSE:
+            verifier_contenu_de_classe(session, groupe, ressource)
+        elif ressource is None or ressource.statut is not StatutRessource.PUBLIE:
             raise ErreurConception("Ressource publiée introuvable.", 404)
-        if ressource.type_ressource not in AFFECTABLES:
+        elif ressource.type_ressource not in AFFECTABLES:
             raise ErreurConception("Seuls un quiz ou un exercice peuvent être affectés.", 422)
         condition = Affectation.id_ressource == id_ressource
     verifier_affectation(session, groupe, date_echeance)
@@ -263,8 +277,18 @@ def faits(
     ids_apprenants: list[UUID],
     cible_: Cible | None = None,
 ) -> set[UUID]:
-    """Apprenants ayant terminé, depuis l'affectation, tous les quiz de la cible."""
+    """Apprenants ayant terminé, depuis l'affectation, tous les quiz de la cible ; pour un
+    exercice, ceux qui ont rendu leur copie (0019)."""
     cible_ = cible_ or cible(session, affectation)
+    if cible_.copie_attendue:
+        return set(
+            session.scalars(
+                select(Copie.id_apprenant).where(
+                    Copie.id_affectation == affectation.id_affectation,
+                    Copie.id_apprenant.in_(ids_apprenants),
+                )
+            )
+        )
     termines = quiz_termines_depuis(
         session, cible_.quiz, affectation.date_affectation, ids_apprenants
     )

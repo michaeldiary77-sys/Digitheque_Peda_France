@@ -61,7 +61,7 @@ def test_euros(centimes, texte):
         (R.PARENT, 40, False, False, CodeEligibilite.LIEN_NON_VERIFIE),
         (R.PARENT, 40, True, False, CodeEligibilite.BENEFICIAIRE_INVALIDE),
         (R.ENSEIGNANT_FORMATEUR, 40, True, False, CodeEligibilite.ROLE_NON_ELIGIBLE),
-        (R.TUTEUR, 40, False, True, CodeEligibilite.ROLE_NON_ELIGIBLE),
+        (R.ENSEIGNANT_FORMATEUR, 40, False, True, CodeEligibilite.ROLE_NON_ELIGIBLE),
         (R.ADMINISTRATEUR_ETABLISSEMENT, 40, True, False, CodeEligibilite.ROLE_NON_ELIGIBLE),
     ],
 )

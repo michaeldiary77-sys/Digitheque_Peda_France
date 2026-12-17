@@ -1,4 +1,4 @@
-// Les 8 formulaires de profil. Les clés sont celles attendues par l'API (PUT /profil/{rôle}).
+// Les 7 formulaires de profil. Les clés sont celles attendues par l'API (PUT /profil/{rôle}).
 import { NIVEAUX } from '@/shared/lib/niveaux'
 import {
   FONCTION_ETABLISSEMENT_LABELS,
@@ -7,14 +7,13 @@ import {
   OBJECTIF_LABELS,
   QUALIFICATION_LABELS,
   STATUT_ENSEIGNANT_LABELS,
-  TYPE_ACCOMPAGNEMENT_LABELS,
   TYPE_ETABLISSEMENT_LABELS,
   USAGE_PREVU_LABELS,
 } from '@/shared/lib/libelles'
 import type { Role } from '@/shared/lib/roles'
 
 export type FieldType =
-  | 'text' | 'email' | 'tel' | 'number' | 'date' | 'select' | 'multi' | 'checkbox' | 'textarea' | 'emails'
+  | 'text' | 'email' | 'tel' | 'number' | 'date' | 'select' | 'multi' | 'checkbox' | 'textarea'
   | 'parentEmail' // e-mail du parent : visible et obligatoire si moins de 15 ans
   | 'readonly' | 'cycle' | 'children'
 
@@ -68,6 +67,9 @@ const PAYS_LABELS: Record<string, string> = {
 
 export const LIENS_PARENTE = ['MERE', 'PERE', 'TUTEUR_LEGAL', 'AUTRE_RESPONSABLE'] as const
 
+/** « Formateur » n'est plus proposé : la plateforme s'adresse aux enseignants. */
+const STATUTS_ENSEIGNANT = Object.keys(STATUT_ENSEIGNANT_LABELS).filter((s) => s !== 'FORMATEUR')
+
 const TEL_HINT = 'Format international, par exemple +261340000000'
 
 export const PROFILE_FORMS: Record<Role, ProfileFormDef> = {
@@ -100,11 +102,11 @@ export const PROFILE_FORMS: Record<Role, ProfileFormDef> = {
     ],
   },
   ENSEIGNANT_FORMATEUR: {
-    note: 'Vous ne suivez que les groupes que vous gérez.',
+    note: 'Vous ne suivez que les élèves de vos classes et ceux qui vous ont accepté comme tuteur.',
     fields: [
       {
         key: 'statut_enseignant', label: 'Statut', type: 'select', required: true,
-        options: Object.keys(STATUT_ENSEIGNANT_LABELS), labels: STATUT_ENSEIGNANT_LABELS,
+        options: STATUTS_ENSEIGNANT, labels: STATUT_ENSEIGNANT_LABELS,
       },
       { key: 'niveaux_enseignes', label: 'Niveaux enseignés', type: 'multi', required: true, options: NIVEAUX },
       { key: 'discipline', label: 'Discipline', type: 'readonly', text: 'Mathématiques' },
@@ -120,19 +122,6 @@ export const PROFILE_FORMS: Record<Role, ProfileFormDef> = {
         key: 'usage_prevu', label: 'Usage prévu', type: 'multi',
         options: Object.keys(USAGE_PREVU_LABELS), labels: USAGE_PREVU_LABELS,
       },
-    ],
-  },
-  TUTEUR: {
-    note: "Vous ne voyez que les apprenants rattachés et ayant accepté. Le périmètre exact des données visibles reste à confirmer (H12).",
-    fields: [
-      {
-        key: 'type_accompagnement', label: "Type d'accompagnement", type: 'select', required: true,
-        options: Object.keys(TYPE_ACCOMPAGNEMENT_LABELS), labels: TYPE_ACCOMPAGNEMENT_LABELS,
-      },
-      { key: 'structure', label: 'Structure ou association', type: 'text', min: 2, max: 120 },
-      { key: 'niveaux_accompagnes', label: 'Niveaux accompagnés', type: 'multi', required: true, options: NIVEAUX },
-      { key: 'apprenants', label: 'Apprenants accompagnés (e-mails)', type: 'emails', required: true, hint: 'Un e-mail par ligne. Chaque compte doit exister.' },
-      { key: 'attestation_legitimite', label: 'Attestation de légitimité', type: 'checkbox', required: true, text: "Je suis autorisé à accompagner ces apprenants (ou leurs responsables légaux l'ont accepté)." },
     ],
   },
   CONCEPTEUR: {

@@ -325,7 +325,7 @@ def test_litige_perdu_suspend(abonne, admin, livre):
 
 
 def administrateur_etablissement(nouveau_client, admin) -> dict:
-    compte = creer_compte(nouveau_client, "TUTEUR")
+    compte = creer_compte(nouveau_client, "PARENT")
     route_role = f"/admin/comptes/{compte['id_utilisateur']}/role"
     admin["http"].put(route_role, json={"role": "ADMINISTRATEUR_ETABLISSEMENT"})
     http = nouveau_client()
@@ -373,13 +373,13 @@ def test_places_par_apprenant_et_par_groupe(
     enseignant = enseignant_actif(nouveau_client)["http"]
     grand = creer_groupe(enseignant, "Grand groupe")
     for eleve in (b, c):
-        assert ajouter(enseignant, grand, eleve["email"]).status_code == 201
+        assert ajouter(enseignant, grand, eleve).status_code == 204
     depassement = http.post("/etablissement/groupes", json={"id_groupe": grand["id_groupe"]})
     assert depassement.status_code == 409 and "Dépassement" in depassement.json()["detail"]
     assert http.get("/etablissement/places").json()["attribuees"] == 1  # rien d'attribué
 
     petit = creer_groupe(enseignant, "Petit groupe")
-    ajouter(enseignant, petit, b["email"])
+    ajouter(enseignant, petit, b)
     rattache = http.post("/etablissement/groupes", json={"id_groupe": petit["id_groupe"]})
     assert rattache.json() == {"places": 1}
     assert enseignant.get(f"/groupes/{petit['id_groupe']}").json()["rattache_abonnement"]
@@ -387,7 +387,7 @@ def test_places_par_apprenant_et_par_groupe(
     vue = http.get("/etablissement/places").json()
     assert vue["attribuees"] == 2 and vue["nombre_places"] == 2
     assert http.post("/etablissement/places", json={"email": d["email"]}).status_code == 409
-    assert ajouter(enseignant, petit, c["email"]).status_code == 201  # membre, sans place
+    assert ajouter(enseignant, petit, c).status_code == 204  # membre, sans place
     assert code_acces(lire(c, livre)) == "ABONNEMENT_REQUIS"
 
     # Changement vers une offre trop petite : dépassement refusé.
@@ -401,7 +401,7 @@ def test_places_par_apprenant_et_par_groupe(
     enseignant.delete(f"/groupes/{petit['id_groupe']}/apprenants/{b['id_utilisateur']}")
     assert code_acces(lire(b, livre)) == "ABONNEMENT_REQUIS"
     assert http.get("/etablissement/places").json()["attribuees"] == 1
-    ajouter(enseignant, petit, d["email"])  # nouveau membre : place libre attribuée
+    ajouter(enseignant, petit, d)  # nouveau membre : place libre attribuée
     assert lire(d, livre).status_code == 200
     assert http.delete(f"/etablissement/groupes/{petit['id_groupe']}").json() == {"places": 1}
     numero = http.get("/etablissement/places").json()["places"][0]["numero"]

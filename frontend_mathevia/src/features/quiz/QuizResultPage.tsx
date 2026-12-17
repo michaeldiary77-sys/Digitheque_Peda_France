@@ -7,6 +7,7 @@ import { ProgressBar } from '@/shared/ui/ProgressBar'
 import { Notice } from '@/shared/ui/Notice'
 import { AccessDenied } from '@/shared/components/AccessDenied'
 import { MathText } from '@/shared/components/MathText'
+import { EnonceQuiz } from '@/shared/components/TexteMath'
 import { toDecision } from '@/shared/api/client'
 import { nombre } from '@/shared/api/types'
 import { points as pointsTexte } from '@/shared/lib/libelles'
@@ -71,7 +72,7 @@ export function QuizResultPage() {
         {questions.map((q) => (
           <Card key={q.ordre}>
             <p className="flex flex-wrap items-center gap-2.5">
-              <b>{q.ordre}. <MathText latex={q.enonce} /></b>
+              <b>{q.ordre}. <EnonceQuiz texte={q.enonce} /></b>
               <Chip tone="plain">{TYPE_LABELS[q.type_question]}</Chip>
               {q.est_correcte === null ? (
                 <Chip tone="plain">{q.auto_evaluation === null ? 'À évaluer' : 'Non comptée'}</Chip>
@@ -86,17 +87,17 @@ export function QuizResultPage() {
                 {q.options.map((o, k) => (
                   <li key={k} className="flex gap-2">
                     <span className="text-brand">{'ABCDEFGH'[k]}.</span>
-                    <MathText latex={o} />
+                    <EnonceQuiz texte={o} />
                   </li>
                 ))}
               </ul>
             )}
 
-            <p className="mt-2">Votre réponse : {q.votre_reponse ?? 'aucune'}</p>
+            <p className="mt-2">Votre réponse : {q.votre_reponse ? <EnonceQuiz texte={q.votre_reponse} /> : 'aucune'}</p>
             {q.est_correcte !== true && (
-              <p className="mt-1">Bonne réponse : <b>{q.bonne_reponse}</b></p>
+              <p className="mt-1">Bonne réponse : <b><EnonceQuiz texte={q.bonne_reponse} /></b></p>
             )}
-            {q.explication && <p className="mt-1.5 text-muted">{q.explication}</p>}
+            {q.explication && <p className="mt-1.5 text-muted"><EnonceQuiz texte={q.explication} /></p>}
             {q.correction_latex && (
               <p className="mt-2 rounded-lg bg-tint px-3 py-2"><MathText latex={q.correction_latex} display /></p>
             )}

@@ -58,8 +58,20 @@ def creer_groupe(http, nom: str = "6e B", **champs) -> dict:
     return reponse.json()
 
 
-def ajouter(http, groupe: dict, email: str):
-    return http.post(f"/groupes/{groupe['id_groupe']}/apprenants", json={"email": email})
+def inviter(http, groupe: dict, *emails: str):
+    return http.post(f"/groupes/{groupe['id_groupe']}/invitations", json={"emails": emails})
+
+
+def ajouter(http, groupe: dict, eleve: dict):
+    """Invitation de l'enseignant puis acceptation de l'élève ; rend la dernière réponse."""
+    envoi = inviter(http, groupe, eleve["email"])
+    if envoi.status_code != 200:
+        return envoi
+    recues = eleve["http"].get("/invitations")
+    if recues.status_code != 200:
+        return recues
+    (invitation,) = [i for i in recues.json() if i["classe"] == groupe["nom"]]
+    return eleve["http"].post(f"/invitations/{invitation['id_invitation']}/acceptation")
 
 
 def passer(http, ident: str, *reponses: dict) -> None:
@@ -100,26 +112,19 @@ def test_ses_groupes_seulement(nouveau_client, enseignant):
     route = f"/groupes/{groupe['id_groupe']}"
     assert autre.get(route).status_code == 403
     assert autre.get(f"{route}/suivi").status_code == 403
-    assert ajouter(autre, groupe, apprenant_actif(nouveau_client)["email"]).status_code == 403
+    assert ajouter(autre, groupe, apprenant_actif(nouveau_client)).status_code == 403
     assert autre.delete(route).status_code == 403
     assert [g["nom"] for g in autre.get("/groupes").json()] == []
     assert [g["id_groupe"] for g in enseignant.get("/groupes").json()] == [groupe["id_groupe"]]
 
 
-def test_ajout_et_retrait_d_apprenants(nouveau_client, enseignant):
+def test_ajout_et_retrait_d_apprenants(nouveau_client, boite_courriel, enseignant):
     groupe = creer_groupe(enseignant)
     eleve = apprenant_actif(nouveau_client)
-    ajout = ajouter(enseignant, groupe, eleve["email"].upper())  # adresse en minuscules (ADR-09)
-    assert ajout.status_code == 201
-    membres = ajout.json()["apprenants"]
+    assert ajouter(enseignant, groupe, eleve).status_code == 204
+    membres = enseignant.get(f"/groupes/{groupe['id_groupe']}").json()["apprenants"]
     assert [m["id_apprenant"] for m in membres] == [eleve["id_utilisateur"]]
     assert "email" not in membres[0]  # données minimales
-    assert ajouter(enseignant, groupe, eleve["email"]).status_code == 409  # déjà membre
-    assert ajouter(enseignant, groupe, "personne@exemple.invalid").status_code == 404
-    tuteur = creer_compte(nouveau_client, "TUTEUR")
-    assert ajouter(enseignant, groupe, tuteur["email"]).status_code == 404  # pas un apprenant
-    sans_profil = creer_compte(nouveau_client)
-    assert ajouter(enseignant, groupe, sans_profil["email"]).status_code == 409
 
     route = f"/groupes/{groupe['id_groupe']}/apprenants/{eleve['id_utilisateur']}"
     assert enseignant.delete(route).status_code == 204
@@ -130,20 +135,20 @@ def test_ajout_et_retrait_d_apprenants(nouveau_client, enseignant):
 def test_mineur_sans_accord_parental_refuse(nouveau_client, boite_courriel, enseignant):
     groupe = creer_groupe(enseignant)
     compte, jeton, _ = eleve_de_13_ans(nouveau_client, boite_courriel)
-    refus = ajouter(enseignant, groupe, compte["email"])
-    assert refus.status_code == 403
-    assert refus.headers["x-code-acces"] == "CONSENTEMENT_PARENTAL_REQUIS"
+    assert ajouter(enseignant, groupe, compte).status_code == 403  # compte pas encore actif
     assert enseignant.get(f"/groupes/{groupe['id_groupe']}").json()["apprenants"] == []
 
     assert decider(nouveau_client(), jeton).status_code == 204  # le parent confirme
-    assert ajouter(enseignant, groupe, compte["email"]).status_code == 201
+    (invitation,) = compte["http"].get("/invitations").json()  # elle attendait
+    route = f"/invitations/{invitation['id_invitation']}/acceptation"
+    assert compte["http"].post(route).status_code == 204
 
 
 def test_mineur_dont_le_parent_refuse_reste_exclu(nouveau_client, boite_courriel, enseignant):
     groupe = creer_groupe(enseignant)
     compte, jeton, _ = eleve_de_13_ans(nouveau_client, boite_courriel)
     assert decider(nouveau_client(), jeton, "REFUSE").status_code == 204
-    assert ajouter(enseignant, groupe, compte["email"]).status_code == 403
+    assert ajouter(enseignant, groupe, compte).status_code == 403
 
 
 # ---- affectations (T-S11-06)
@@ -163,7 +168,7 @@ def test_affectation_quiz_et_exercice(nouveau_client, admin, concepteur, enseign
     exercice = exercice_publie(moteur)
     groupe = creer_groupe(enseignant)
     eleve = apprenant_actif(nouveau_client)
-    ajouter(enseignant, groupe, eleve["email"])
+    ajouter(enseignant, groupe, eleve)
     route = f"/groupes/{groupe['id_groupe']}/affectations"
 
     echeance = (maintenant() + timedelta(days=7)).isoformat()
@@ -175,10 +180,8 @@ def test_affectation_quiz_et_exercice(nouveau_client, admin, concepteur, enseign
     assert sans_echeance.status_code == 201
     affectations = {a["type_ressource"]: a for a in sans_echeance.json()["affectations"]}
     assert affectations["QUIZ"]["faits"] == 0 and affectations["QUIZ"]["destinataires"] == 1
-    assert (
-        affectations["EXERCICE"]["faits"] is None
-        and affectations["EXERCICE"]["date_echeance"] is None
-    )
+    assert affectations["EXERCICE"]["faits"] == 0  # copies rendues (0019)
+    assert affectations["EXERCICE"]["date_echeance"] is None
 
     assert enseignant.post(route, json={"id_ressource": quiz}).status_code == 409  # déjà
     passee = (maintenant() - timedelta(days=1)).isoformat()
@@ -190,7 +193,7 @@ def test_affectation_quiz_et_exercice(nouveau_client, admin, concepteur, enseign
     # Côté apprenant : le travail donné et son état.
     mes = {a["type_ressource"]: a for a in eleve["http"].get("/affectations").json()}
     assert mes["QUIZ"]["statut"] == "A_FAIRE" and mes["QUIZ"]["groupe"] == "6e B"
-    assert mes["QUIZ"]["consigne"] == "Avant lundi." and mes["EXERCICE"]["statut"] == "NON_SUIVI"
+    assert mes["QUIZ"]["consigne"] == "Avant lundi." and mes["EXERCICE"]["statut"] == "A_FAIRE"
     passer(eleve["http"], quiz, {"choix": [1]})  # fait, même faux
     mes = {a["type_ressource"]: a for a in eleve["http"].get("/affectations").json()}
     assert mes["QUIZ"]["statut"] == "FAIT"
@@ -207,7 +210,7 @@ def test_affectation_refusee_hors_quiz_exercice_ou_non_publiee(
 ):
     exercice_publie(moteur)
     groupe = creer_groupe(enseignant)
-    ajouter(enseignant, groupe, apprenant_actif(nouveau_client)["email"])
+    ajouter(enseignant, groupe, apprenant_actif(nouveau_client))
     route = f"/groupes/{groupe['id_groupe']}/affectations"
     with moteur.connect() as connexion:
         fiche = connexion.scalar(
@@ -226,7 +229,7 @@ def test_affectation_en_retard(nouveau_client, admin, concepteur, enseignant, mo
     quiz = publier(nouveau_client, admin, concepteur, Q_QCM)
     groupe = creer_groupe(enseignant)
     eleve = apprenant_actif(nouveau_client)
-    ajouter(enseignant, groupe, eleve["email"])
+    ajouter(enseignant, groupe, eleve)
     echeance = (maintenant() + timedelta(days=1)).isoformat()
     enseignant.post(
         f"/groupes/{groupe['id_groupe']}/affectations",
@@ -253,8 +256,8 @@ def test_progression_et_suivi_calcules_a_la_main(nouveau_client, admin, concepte
     quiz_b = publier(nouveau_client, admin, concepteur, Q_QCM, notions=["C3_FRACTIONS"])
     groupe = creer_groupe(enseignant)
     un, deux = apprenant_actif(nouveau_client), apprenant_actif(nouveau_client)
-    ajouter(enseignant, groupe, un["email"])
-    ajouter(enseignant, groupe, deux["email"])
+    ajouter(enseignant, groupe, un)
+    ajouter(enseignant, groupe, deux)
     assert un["http"].get("/progression").json() == []  # aucun quiz terminé
 
     passer(un["http"], quiz_a, {"choix": [1]}, {"valeur": "0,25"})  # 2/3, remplacée ensuite
@@ -298,7 +301,7 @@ def test_donnees_masquees_apres_retrait_du_consentement(
     quiz = publier(nouveau_client, admin, concepteur, Q_QCM)
     groupe = creer_groupe(enseignant)
     eleve = apprenant_actif(nouveau_client)
-    ajouter(enseignant, groupe, eleve["email"])
+    ajouter(enseignant, groupe, eleve)
     passer(eleve["http"], quiz, {"choix": [2]})
     route = f"/groupes/{groupe['id_groupe']}/suivi"
     assert enseignant.get(route).json()["apprenants"][0]["pourcentage"] == 100
@@ -315,8 +318,8 @@ def test_effacement_rgpd_retire_l_apprenant_et_ses_resultats(
     quiz = publier(nouveau_client, admin, concepteur, Q_QCM)
     groupe = creer_groupe(enseignant)
     eleve, autre = apprenant_actif(nouveau_client), apprenant_actif(nouveau_client)
-    ajouter(enseignant, groupe, eleve["email"])
-    ajouter(enseignant, groupe, autre["email"])
+    ajouter(enseignant, groupe, eleve)
+    ajouter(enseignant, groupe, autre)
     passer(eleve["http"], quiz, {"choix": [2]})  # 1/1
     passer(autre["http"], quiz, {"choix": [1]})  # 0/1
     route = f"/groupes/{groupe['id_groupe']}/suivi"
@@ -348,7 +351,7 @@ def test_effacement_d_un_enseignant_supprime_ses_groupes(
 ):
     compte = enseignant_actif(nouveau_client)
     groupe = creer_groupe(compte["http"])
-    ajouter(compte["http"], groupe, apprenant_actif(nouveau_client)["email"])
+    ajouter(compte["http"], groupe, apprenant_actif(nouveau_client))
     demande = compte["http"].post("/droits-rgpd", json={"type_droit": "EFFACEMENT"}).json()
     admin["http"].post(f"/admin/droits-rgpd/{demande['id_demande_droit_rgpd']}/traiter")
     with moteur.connect() as connexion:
@@ -371,7 +374,7 @@ def test_suppression_du_groupe(nouveau_client, admin, concepteur, enseignant):
     quiz = publier(nouveau_client, admin, concepteur, Q_QCM)
     groupe = creer_groupe(enseignant)
     eleve = apprenant_actif(nouveau_client)
-    ajouter(enseignant, groupe, eleve["email"])
+    ajouter(enseignant, groupe, eleve)
     enseignant.post(f"/groupes/{groupe['id_groupe']}/affectations", json={"id_ressource": quiz})
     assert enseignant.delete(f"/groupes/{groupe['id_groupe']}").status_code == 204
     assert enseignant.get(f"/groupes/{groupe['id_groupe']}").status_code == 404

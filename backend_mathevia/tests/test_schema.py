@@ -1,4 +1,4 @@
-"""T-S1-17 (mis à jour en S2, S6–S15, 0018) — 56 tables, aucun secret, une tête."""
+"""T-S1-17 (mis à jour en S2, S6–S15, 0018, 0019) — 59 tables, aucun secret, une tête."""
 
 from __future__ import annotations
 
@@ -81,8 +81,11 @@ TABLES_S15 = {"remboursement", "avoir", "litige"}
 # Vérification de l'adresse e-mail avant l'inscription, migration 0018.
 TABLES_VERIFICATION = {"verification_email"}
 
+# Espace de l'enseignant, migration 0019.
+TABLES_ENSEIGNANT = {"cours", "invitation_classe", "copie"}
 
-def test_cinquante_six_tables_existent(moteur):
+
+def test_cinquante_neuf_tables_existent(moteur):
     tables = set(inspect(moteur).get_table_names()) - {"alembic_version"}
     assert (
         tables
@@ -99,6 +102,7 @@ def test_cinquante_six_tables_existent(moteur):
         | TABLES_S14
         | TABLES_S15
         | TABLES_VERIFICATION
+        | TABLES_ENSEIGNANT
     )
 
 
@@ -118,8 +122,10 @@ def test_colonnes_au_total():
     #   0016)
     # + 39 du Sprint 15 (12 de remboursement, 15 d'avoir, 9 de litige,
     #   abonnement.id_offre_suivante, place.id_groupe, groupe.id_abonnement, 0017)
-    # + 9 de verification_email (0018).
-    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 419
+    # + 9 de verification_email (0018)
+    # + 17 de l'espace enseignant (exercice.corrige, 2 de cours, 6 d'invitation_classe,
+    #   8 de copie, 0019).
+    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 436
 
 
 def test_modeles_conformes_aux_migrations(moteur):
@@ -143,4 +149,4 @@ def test_aucune_colonne_de_secret_en_clair():
 
 def test_une_seule_tete_alembic():
     tetes = ScriptDirectory.from_config(config_alembic()).get_heads()
-    assert tetes == ["0018_verification_email"]
+    assert tetes == ["0019_espace_enseignant"]

@@ -18,6 +18,9 @@
   alignement, puis soumet à nouveau.
 - `PUBLIE` est final au Sprint 8 (le retrait d'une publication viendra plus tard).
 
+- `CLASSE` (contenu d'un enseignant pour ses classes) est hors du cycle : il se modifie mais
+  ne se soumet pas et n'est jamais publié au catalogue.
+
 Toute transition absente de `TRANSITIONS` est refusée (`TransitionInterdite`, 409).
 """
 
@@ -27,13 +30,14 @@ from enum import StrEnum
 
 from app.models import StatutRessource
 
-B, C, A, V, R, P = (
+B, C, A, V, R, P, K = (
     StatutRessource.BROUILLON,
     StatutRessource.COMPILE,
     StatutRessource.EN_ATTENTE_RELECTURE,
     StatutRessource.VALIDE,
     StatutRessource.REFUSE,
     StatutRessource.PUBLIE,
+    StatutRessource.CLASSE,
 )
 
 
@@ -62,6 +66,8 @@ TRANSITIONS: dict[tuple[StatutRessource, Evenement], StatutRessource] = {
     (R, E.ALIGNEMENT): R,
     (R, E.COMPILATION_REUSSIE): C,
     (V, E.PUBLICATION): P,
+    (K, E.NOUVELLE_VERSION): K,
+    (K, E.ALIGNEMENT): K,
 }
 
 MESSAGES = {

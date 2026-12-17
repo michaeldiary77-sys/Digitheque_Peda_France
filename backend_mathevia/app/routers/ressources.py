@@ -172,7 +172,8 @@ def detail_du_type(session: Session, ressource: Ressource):
         return DetailQuiz(
             duree_minutes=ligne.duree_minutes, nombre_questions=ligne.nombre_questions
         )
-    assert isinstance(ligne, Exercice)
+    if not isinstance(ligne, Exercice):
+        return None  # un cours de classe n'est jamais publié au catalogue
     return DetailExercice(
         enonce=ligne.enonce,
         difficulte=ligne.difficulte,

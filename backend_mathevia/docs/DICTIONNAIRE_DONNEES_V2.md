@@ -341,3 +341,16 @@ Paramètres (`.env`) :
   `PURGE_SESSIONS_JOURS`.
 
 Durées de conservation appliquées et écarts : `VERIFICATION_RGPD_S16.md`.
+
+## Annexe M — Espace de l'enseignant (migration `0019_espace_enseignant`, ADR-26)
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `cours` (2) | `id_ressource`, `contenu` | `ck_cours_contenu_non_vide` ; ressource CASCADE |
+| `invitation_classe` (6) | `id_invitation`, `id_enseignant`, `id_groupe` (NULL : annulée), `email`, `date_envoi`, `date_refus` | `uq_invitation_classe_groupe_email` ; enseignant CASCADE, groupe SET NULL |
+| `copie` (8) | `id_copie`, `id_affectation`, `id_apprenant`, `texte`, `date_rendu`, `note` (0 à 20), `commentaire`, `date_correction` | `uq_copie_affectation_apprenant`, `ck_copie_note_sur_20`, `ck_copie_correction_complete` ; affectation et apprenant CASCADE |
+
+Colonne ajoutée : `exercice.corrige`. Valeurs ajoutées : `type_ressource.COURS`,
+`statut_ressource.CLASSE`. `role_utilisateur.TUTEUR` et `profil_tuteur` ne sont plus utilisés.
+Paramètre : `INVITATIONS_MAX_PAR_JOUR`. Conservation : invitations effacées après 30 jours
+(`scripts/purge.py`).

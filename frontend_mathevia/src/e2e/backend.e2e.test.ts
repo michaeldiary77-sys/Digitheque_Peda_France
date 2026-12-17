@@ -20,6 +20,7 @@ import { quizApi } from '@/features/quiz/api'
 import { assistantApi } from '@/features/assistant-ia/api'
 import { rgpdApi } from '@/features/rgpd/api'
 import { encadrementApi } from '@/features/encadrement/api'
+import { travailApi } from '@/features/travail/api'
 import { familleApi } from '@/features/famille/api'
 import { conceptionApi } from '@/features/atelier/api'
 import { adminApi } from '@/features/admin/api'
@@ -27,7 +28,7 @@ import { abonnementApi } from '@/features/abonnement/api'
 import { etablissementApi } from '@/features/etablissement/api'
 import { PROFILE_FORMS, type FieldDef } from '@/features/profil/config'
 import { ROUTE_PROFIL, payloadProfil } from '@/features/profil/schema'
-import type { EtatCompte, MonAffectation, NotionProgression, ReponsePayload, TentativeEtat } from '@/shared/api/types'
+import type { EtatCompte, MonAffectation, NotionProgression, Referentiel, ReponsePayload, TentativeEtat } from '@/shared/api/types'
 import type { Role } from '@/shared/lib/roles'
 
 const URL_E2E = process.env.E2E_URL
@@ -99,7 +100,7 @@ function valeurs(role: Role, extra: Record<string, unknown>): Record<string, unk
       case 'number': return String(f.min ?? 1)
       case 'date': return '2000-01-01'
       case 'textarea': return 'Présentation de test.'
-      case 'emails': case 'children': case 'parentEmail': return undefined
+      case 'children': case 'parentEmail': return undefined
       default: return 'Valeur de test'.slice(0, f.max ?? undefined).padEnd(f.min ?? 0, '0')
     }
   }
@@ -216,7 +217,15 @@ suite('front ↔ backend réel (via le proxy Vite)', () => {
     await en('enseignant', async () => {
       const groupe = await sans4xx('créer un groupe', () => encadrementApi.creerGroupe({ nom: `4e B ${ID}`, niveau: '4E' }))
       ids.groupe = groupe.id_groupe
-      await sans4xx('ajouter un élève', () => encadrementApi.ajouterApprenant(groupe.id_groupe, email('apprenant')))
+      const envoi = await sans4xx('inviter un élève', () => encadrementApi.inviter(groupe.id_groupe, [email('apprenant')]))
+      expect(envoi.invitations.map((i) => i.email)).toContain(email('apprenant'))
+    })
+    await en('apprenant', async () => {
+      const [invitation] = await sans4xx('mes invitations', () => travailApi.invitations())
+      await sans4xx('rejoindre la classe', () => travailApi.accepterInvitation(invitation.id_invitation))
+    })
+    await en('enseignant', async () => {
+      const groupe = { id_groupe: ids.groupe }
       await sans4xx('affecter', () => encadrementApi.affecter(groupe.id_groupe, { id_ressource: ids.quiz, consigne: 'À faire' }))
       const detail = await sans4xx('détail du groupe', () => encadrementApi.groupe(groupe.id_groupe))
       expect(detail.apprenants.length).toBe(1)
@@ -227,6 +236,43 @@ suite('front ↔ backend réel (via le proxy Vite)', () => {
     })
     const affectations = await en('apprenant', () => api<MonAffectation[]>('/affectations'))
     expect(affectations.map((a) => a.id_ressource)).toContain(ids.quiz)
+  })
+
+  it('contenus de classe : cours, quiz, exercice rendu puis corrigé', async () => {
+    const commun = { resume: '', niveau: '4E' as const, texte: null, indication: null, corrige: null, duree_minutes: null }
+    await en('enseignant', async () => {
+      const { notions } = await api<Referentiel>('/referentiel')
+      const base = { ...commun, notions: [notions[0].code] }
+      const cours = await sans4xx('créer un cours', () => encadrementApi.creerContenu({ ...base, type_ressource: 'COURS', titre: `Cours ${ID}`, texte: 'Un cours avec $x^2$.' }))
+      const exercice = await sans4xx('créer un exercice', () => encadrementApi.creerContenu({ ...base, type_ressource: 'EXERCICE', titre: `Exercice ${ID}`, texte: 'Calcule 1 + 1.', corrige: '2' }))
+      const quiz = await sans4xx('créer un quiz', () => encadrementApi.creerContenu({ ...base, type_ressource: 'QUIZ', titre: `Quiz ${ID}` }))
+      const question = { type_question: 'QCM' as const, enonce: '1 + 1 ?', options: ['2', '3'], bonnes_reponses: [1], valeur_attendue: null, tolerance: null, explication: null, points: '1' }
+      const avec = await sans4xx('ajouter une question', () => encadrementApi.ajouterQuestion(quiz.id_ressource, question))
+      await sans4xx('modifier une question', () => encadrementApi.modifierQuestion(quiz.id_ressource, avec.questions[0].id_question, { ...question, points: '2' }))
+      await sans4xx('modifier un cours', () => encadrementApi.modifierContenu(cours.id_ressource, { ...base, type_ressource: 'COURS', titre: `Cours ${ID}`, texte: 'Version 2' }))
+      for (const c of [cours, exercice, quiz]) await sans4xx(`donner ${c.titre}`, () => encadrementApi.affecter(ids.groupe, { id_ressource: c.id_ressource }))
+      expect((await encadrementApi.contenus()).length).toBe(3)
+    })
+    await en('apprenant', async () => {
+      const travaux = await api<MonAffectation[]>('/affectations')
+      const de = (titre: string) => travaux.find((t) => t.titre === `${titre} ${ID}`)!
+      expect((await sans4xx('lire le cours', () => travailApi.ouvrir(de('Cours').id_affectation))).texte).toBe('Version 2')
+      const rendu = await sans4xx('rendre une copie', () => travailApi.rendre(de('Exercice').id_affectation, 'Je trouve 2.'))
+      expect(rendu.statut).toBe('FAIT')
+      expect(rendu.corrige).toBeNull()
+      let t = await sans4xx('quiz de classe', () => quizApi.start(de('Quiz').id_ressource!, 'EVALUATION'))
+      while (t.statut === 'EN_COURS' && t.question) t = await quizApi.repondre(t.id_tentative, reponse(t))
+      expect(Number((await quizApi.resultat(t.id_tentative)).score)).toBe(2)
+      ids.travail = de('Exercice').id_affectation
+    })
+    await en('enseignant', async () => {
+      const [copie] = await sans4xx('copies', () => encadrementApi.copies())
+      expect((await sans4xx('lire la copie', () => encadrementApi.copie(copie.id_copie))).texte).toBe('Je trouve 2.')
+      await sans4xx('corriger', () => encadrementApi.corriger(copie.id_copie, { note: '18.5', commentaire: 'Très bien' }))
+    })
+    const corrige = await en('apprenant', () => travailApi.ouvrir(ids.travail))
+    expect(Number(corrige.copie?.note)).toBe(18.5)
+    expect(corrige.corrige).toBe('2')
   })
 
   it("parent : enfant déclaré au profil, lien confirmé par l'enfant, progression", async () => {
@@ -246,15 +292,14 @@ suite('front ↔ backend réel (via le proxy Vite)', () => {
     })
   })
 
-  it("tuteur : apprenant déclaré, accord de l'apprenant, suivi et orientation", async () => {
-    await inscrire('tuteur', 'TUTEUR')
-    expect((await completerProfil('tuteur', 'TUTEUR', { apprenants: email('apprenant') })).etape_suivante).toBe('ESPACE')
+  it("enseignant tuteur : demande, accord de l'apprenant, suivi et orientation", async () => {
+    await en('enseignant', () => sans4xx('demander le suivi', () => encadrementApi.demanderSuivi(email('apprenant'))))
     await en('apprenant', async () => {
       const liens = await familleApi.liens()
       const demande = liens.tuteurs.find((l) => l.statut === 'EN_ATTENTE')!
       await sans4xx('accepter le tuteur', () => familleApi.accepterTuteurLien(demande.id))
     })
-    await en('tuteur', async () => {
+    await en('enseignant', async () => {
       const [suivi] = await sans4xx('mes apprenants', () => encadrementApi.apprenantsTuteur())
       expect((await sans4xx('suivi tuteur', () => encadrementApi.suiviTuteur(suivi.id_apprenant))).notions).toBeDefined()
       await sans4xx('orienter', () => encadrementApi.orienter(suivi.id_apprenant, { message: 'Revois les fractions.', id_ressource: null }))

@@ -7,6 +7,7 @@ import { useSession } from '@/features/auth/useSession'
 import { useAffectations, useProgression } from '@/features/progression/api'
 import { useAssistantStatut } from '@/features/assistant-ia/api'
 import { STATUT_AFFECTATION_LABELS } from '@/shared/lib/libelles'
+import { InvitationsRecues } from '@/features/travail/InvitationsRecues'
 import { useCurrentAttempt } from './api'
 
 /** Accueil de l'apprenant (US-40). */
@@ -24,6 +25,7 @@ export function DashboardPage() {
       <div className="flex flex-wrap items-center gap-3.5">
         <h1 className="text-[32px] font-extrabold">Bonjour {user?.prenom}</h1>
       </div>
+      <InvitationsRecues />
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
         <div className="flex flex-col gap-5">
           {attempt ? (
@@ -51,7 +53,7 @@ export function DashboardPage() {
               <ul className="flex flex-col gap-2.5">
                 {affectations.slice(0, 3).map((a) => (
                   <li key={a.id_affectation} className="flex flex-wrap items-center gap-2">
-                    <span className="flex-1 font-semibold">{a.titre}</span>
+                    <Link to={`/app/travail/${a.id_affectation}`} className="flex-1 font-semibold">{a.titre}</Link>
                     <Chip tone={a.statut === 'FAIT' ? 'ok' : a.statut === 'EN_RETARD' ? 'danger' : 'plain'}>
                       {STATUT_AFFECTATION_LABELS[a.statut]}
                     </Chip>

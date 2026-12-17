@@ -449,6 +449,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/affectations/{id_affectation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ouvrir un travail donné : cours, énoncé, ma copie et sa correction */
+        get: operations["ouvrir_travail_affectations__id_affectation__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/affectations/{id_affectation}/copie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rendre ma copie, ou la modifier tant qu'elle n'est pas corrigée */
+        put: operations["rendre_copie_affectations__id_affectation__copie_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assistant/questions": {
         parameters: {
             query?: never;
@@ -1119,6 +1153,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/enseignant/contenus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes contenus de classe */
+        get: operations["lister_enseignant_contenus_get"];
+        put?: never;
+        /** Créer un cours, un exercice ou un quiz pour mes classes */
+        post: operations["creer_enseignant_contenus_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/contenus/{id_ressource}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire un contenu */
+        get: operations["lire_enseignant_contenus__id_ressource__get"];
+        /** Modifier */
+        put: operations["modifier_enseignant_contenus__id_ressource__put"];
+        post?: never;
+        /** Supprimer un contenu qui n'est donné à aucune classe */
+        delete: operations["supprimer_enseignant_contenus__id_ressource__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/contenus/{id_ressource}/ordre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Réordonner le quiz */
+        put: operations["reordonner_enseignant_contenus__id_ressource__ordre_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/contenus/{id_ressource}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajouter une question (QCM ou numérique) au quiz */
+        post: operations["ajouter_question_enseignant_contenus__id_ressource__questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/contenus/{id_ressource}/questions/{id_question}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Modifier une question */
+        put: operations["modifier_question_enseignant_contenus__id_ressource__questions__id_question__put"];
+        post?: never;
+        /** Supprimer une question */
+        delete: operations["supprimer_question_enseignant_contenus__id_ressource__questions__id_question__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Copies reçues, à corriger d'abord */
+        get: operations["lister_copies_enseignant_copies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/copies/{id_copie}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire une copie */
+        get: operations["lire_copie_enseignant_copies__id_copie__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/copies/{id_copie}/correction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Corriger une copie (note sur 20, commentaire ou les deux) */
+        put: operations["corriger_copie_enseignant_copies__id_copie__correction_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/etablissement/groupes": {
         parameters: {
             query?: never;
@@ -1315,28 +1489,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/groupes/{id_groupe}/apprenants": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ajouter un apprenant par son adresse (C23)
-         * @description 404 : aucun apprenant avec cette adresse ; 403 (`X-Code-Acces:
-         *     CONSENTEMENT_PARENTAL_REQUIS`) : moins de 15 ans sans accord parental confirmé ;
-         *     409 : compte non activé ou déjà membre.
-         */
-        post: operations["ajouter_groupes__id_groupe__apprenants_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/groupes/{id_groupe}/apprenants/{id_apprenant}": {
         parameters: {
             query?: never;
@@ -1354,6 +1506,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groupes/{id_groupe}/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inviter des élèves par leur adresse (avec ou sans compte)
+         * @description L'élève rejoint la classe quand il accepte (`/invitations`). Un résultat par adresse ;
+         *     429 au-delà de la limite quotidienne de l'enseignant.
+         */
+        post: operations["inviter_groupes__id_groupe__invitations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groupes/{id_groupe}/invitations/{id_invitation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Annuler une invitation */
+        delete: operations["annuler_invitation_groupes__id_groupe__invitations__id_invitation__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groupes/{id_groupe}/suivi": {
         parameters: {
             query?: never;
@@ -1365,6 +1555,57 @@ export interface paths {
         get: operations["suivi_groupes__id_groupe__suivi_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Classes qui m'invitent */
+        get: operations["lister_invitations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invitations/{id_invitation}/acceptation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rejoindre la classe */
+        post: operations["accepter_invitations__id_invitation__acceptation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invitations/{id_invitation}/refus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuser */
+        post: operations["refuser_invitations__id_invitation__refus_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1755,7 +1996,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Profil Enseignant / Formateur */
+        /** Profil Enseignant */
         put: operations["completer_enseignant_profil_enseignant_put"];
         post?: never;
         delete?: never;
@@ -1817,27 +2058,6 @@ export interface paths {
         get?: never;
         /** Profil Relecteur (Sprint 8) */
         put: operations["completer_relecteur_profil_relecteur_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/profil/tuteur": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Profil Tuteur et apprenants rattachés
-         * @description Sprint 12 : chaque rattachement attend l'accord de l'apprenant (de son parent avant
-         *     15 ans) avant de donner accès à son suivi.
-         */
-        put: operations["completer_tuteur_profil_tuteur_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2382,8 +2602,29 @@ export interface paths {
         /** Mes apprenants et leur accord */
         get: operations["mes_apprenants_tuteur_apprenants_get"];
         put?: never;
-        post?: never;
+        /**
+         * Demander à suivre un élève (EN_ATTENTE jusqu'à son accord)
+         * @description L'accord est donné par l'élève à 15 ans ou plus, par son parent vérifié avant.
+         */
+        post: operations["demander_tuteur_apprenants_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tuteur/apprenants/{id_apprenant}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Arrêter le suivi d'un élève */
+        delete: operations["arreter_tuteur_apprenants__id_apprenant__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2525,14 +2766,6 @@ export interface components {
             /** Titre */
             titre: string;
             type_ressource: components["schemas"]["TypeRessource"] | null;
-        };
-        /** AjoutApprenant */
-        AjoutApprenant: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
         };
         /** Alignement */
         Alignement: {
@@ -2862,6 +3095,155 @@ export interface components {
             email: string;
             /** Mot De Passe */
             mot_de_passe: string;
+        };
+        /** ContenuDetail */
+        ContenuDetail: {
+            /** Classes */
+            classes: string[];
+            /** Corrige */
+            corrige: string | null;
+            /**
+             * Date Creation
+             * Format: date-time
+             */
+            date_creation: string;
+            /** Duree Minutes */
+            duree_minutes: number | null;
+            /**
+             * Id Ressource
+             * Format: uuid
+             */
+            id_ressource: string;
+            /** Indication */
+            indication: string | null;
+            niveau: components["schemas"]["NiveauVue"];
+            /** Nombre Questions */
+            nombre_questions: number | null;
+            /** Notions */
+            notions: components["schemas"]["CodeLibelle"][];
+            /** Questions */
+            questions: components["schemas"]["QuestionConception"][];
+            /** Questions Modifiables */
+            questions_modifiables: boolean;
+            /** Resume */
+            resume: string;
+            /** Texte */
+            texte: string | null;
+            /** Titre */
+            titre: string;
+            type_ressource: components["schemas"]["TypeRessource"];
+        };
+        /** ContenuResume */
+        ContenuResume: {
+            /** Classes */
+            classes: string[];
+            /**
+             * Date Creation
+             * Format: date-time
+             */
+            date_creation: string;
+            /**
+             * Id Ressource
+             * Format: uuid
+             */
+            id_ressource: string;
+            niveau: components["schemas"]["NiveauVue"];
+            /** Nombre Questions */
+            nombre_questions: number | null;
+            /** Notions */
+            notions: components["schemas"]["CodeLibelle"][];
+            /** Resume */
+            resume: string;
+            /** Titre */
+            titre: string;
+            type_ressource: components["schemas"]["TypeRessource"];
+        };
+        /** CopieDetail */
+        CopieDetail: {
+            /** Classe */
+            classe: string;
+            /** Commentaire */
+            commentaire: string | null;
+            /** Corrige */
+            corrige: string | null;
+            /** Date Correction */
+            date_correction: string | null;
+            /**
+             * Date Rendu
+             * Format: date-time
+             */
+            date_rendu: string;
+            /** En Retard */
+            en_retard: boolean;
+            /** Enonce */
+            enonce: string;
+            /**
+             * Id Copie
+             * Format: uuid
+             */
+            id_copie: string;
+            /** Nom */
+            nom: string;
+            /** Note */
+            note: string | null;
+            /** Prenom */
+            prenom: string;
+            /** Texte */
+            texte: string;
+            /** Titre */
+            titre: string;
+        };
+        /** CopieRecue */
+        CopieRecue: {
+            /** Classe */
+            classe: string;
+            /** Date Correction */
+            date_correction: string | null;
+            /**
+             * Date Rendu
+             * Format: date-time
+             */
+            date_rendu: string;
+            /** En Retard */
+            en_retard: boolean;
+            /**
+             * Id Copie
+             * Format: uuid
+             */
+            id_copie: string;
+            /** Nom */
+            nom: string;
+            /** Note */
+            note: string | null;
+            /** Prenom */
+            prenom: string;
+            /** Titre */
+            titre: string;
+        };
+        /** CopieVue */
+        CopieVue: {
+            /** Commentaire */
+            commentaire: string | null;
+            /** Date Correction */
+            date_correction: string | null;
+            /**
+             * Date Rendu
+             * Format: date-time
+             */
+            date_rendu: string;
+            /** En Retard */
+            en_retard: boolean;
+            /** Note */
+            note: string | null;
+            /** Texte */
+            texte: string;
+        };
+        /** CorrectionCopie */
+        CorrectionCopie: {
+            /** Commentaire */
+            commentaire?: string | null;
+            /** Note */
+            note?: number | string | null;
         };
         /** CorrectionDetaillee */
         CorrectionDetaillee: {
@@ -3370,6 +3752,8 @@ export interface components {
              * Format: uuid
              */
             id_groupe: string;
+            /** Invitations */
+            invitations: components["schemas"]["InvitationVue"][];
             niveau: components["schemas"]["NiveauScolaire"] | null;
             /** Nom */
             nom: string;
@@ -3437,6 +3821,58 @@ export interface components {
             /** Prenom */
             prenom: string;
             role: components["schemas"]["RoleInscription"];
+        };
+        /** InvitationRecue */
+        InvitationRecue: {
+            /** Classe */
+            classe: string;
+            /**
+             * Date Envoi
+             * Format: date-time
+             */
+            date_envoi: string;
+            /** Enseignant */
+            enseignant: string;
+            /**
+             * Id Invitation
+             * Format: uuid
+             */
+            id_invitation: string;
+        };
+        /** InvitationResultat */
+        InvitationResultat: {
+            /** Email */
+            email: string;
+            resultat: components["schemas"]["ResultatInvitation"];
+        };
+        /**
+         * InvitationVue
+         * @description 0019 : l'adresse est celle que l'enseignant a saisie ; rien ne dit si elle est inscrite.
+         */
+        InvitationVue: {
+            /**
+             * Date Envoi
+             * Format: date-time
+             */
+            date_envoi: string;
+            /** Email */
+            email: string;
+            /** Expiree */
+            expiree: boolean;
+            /**
+             * Id Invitation
+             * Format: uuid
+             */
+            id_invitation: string;
+            /** Refusee */
+            refusee: boolean;
+        };
+        /** InvitationsEnvoyees */
+        InvitationsEnvoyees: {
+            /** Invitations */
+            invitations: components["schemas"]["InvitationVue"][];
+            /** Resultats */
+            resultats: components["schemas"]["InvitationResultat"][];
         };
         /** LienParental */
         LienParental: {
@@ -3776,6 +4212,14 @@ export interface components {
             /** Titre */
             titre: string;
         };
+        /** NouvelApprenantSuivi */
+        NouvelApprenantSuivi: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
         /** NouvelEnfant */
         NouvelEnfant: {
             /** Attestation Autorite Parentale */
@@ -3852,6 +4296,11 @@ export interface components {
             juriste: string;
             /** Version */
             version: string;
+        };
+        /** NouvellesInvitations */
+        NouvellesInvitations: {
+            /** Emails */
+            emails: string[];
         };
         /**
          * ObjectifApprentissage
@@ -4191,18 +4640,6 @@ export interface components {
             niveaux_relus: components["schemas"]["NiveauScolaire"][];
             qualification: components["schemas"]["QualificationRelecteur"];
         };
-        /** ProfilTuteurFormulaire */
-        ProfilTuteurFormulaire: {
-            /** Apprenants */
-            apprenants: string[];
-            /** Attestation Legitimite */
-            attestation_legitimite: boolean;
-            /** Niveaux Accompagnes */
-            niveaux_accompagnes: components["schemas"]["NiveauScolaire"][];
-            /** Structure */
-            structure?: string | null;
-            type_accompagnement: components["schemas"]["TypeAccompagnement"];
-        };
         /**
          * ProgressionEnfant
          * @description C19 : la même progression que celle de l'enfant (C22), pour un lien vérifié.
@@ -4431,6 +4868,11 @@ export interface components {
             reference: string;
             statut: components["schemas"]["StatutRemboursement"];
         };
+        /** RenduCopie */
+        RenduCopie: {
+            /** Texte */
+            texte: string;
+        };
         /**
          * Reponse
          * @description Une seule forme selon le type : `choix` (QCM, numéros à partir de 1), `valeur`
@@ -4634,6 +5076,11 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * ResultatInvitation
+         * @enum {string}
+         */
+        ResultatInvitation: "ENVOYEE" | "EMAIL_NON_ENVOYE" | "DEJA_MEMBRE" | "DEJA_INVITEE" | "REFUSEE";
         /** ResultatQuestion */
         ResultatQuestion: {
             /** Est Correcte */
@@ -4667,18 +5114,45 @@ export interface components {
          * @description ADMINISTRATEUR ne s'attribue pas par l'API : script `scripts/creer_admin.py`.
          * @enum {string}
          */
-        RoleAttribuable: "APPRENANT" | "PARENT" | "ENSEIGNANT_FORMATEUR" | "TUTEUR" | "CONCEPTEUR" | "RELECTEUR" | "ADMINISTRATEUR_ETABLISSEMENT";
+        RoleAttribuable: "APPRENANT" | "PARENT" | "ENSEIGNANT_FORMATEUR" | "CONCEPTEUR" | "RELECTEUR" | "ADMINISTRATEUR_ETABLISSEMENT";
         /**
          * RoleInscription
-         * @description C65 : 4 rôles à choix libre ; tout autre rôle est refusé (422).
+         * @description C65 : 3 rôles à choix libre ; tout autre rôle est refusé (422).
          * @enum {string}
          */
-        RoleInscription: "APPRENANT" | "PARENT" | "ENSEIGNANT_FORMATEUR" | "TUTEUR";
+        RoleInscription: "APPRENANT" | "PARENT" | "ENSEIGNANT_FORMATEUR";
         /**
          * RoleUtilisateur
+         * @description L'enseignant est aussi le tuteur de ses élèves : le rôle TUTEUR a été fusionné avec
+         *     ENSEIGNANT_FORMATEUR (migration 0019). La valeur reste dans l'ENUM PostgreSQL, inutilisée.
          * @enum {string}
          */
-        RoleUtilisateur: "APPRENANT" | "PARENT" | "ENSEIGNANT_FORMATEUR" | "TUTEUR" | "CONCEPTEUR" | "RELECTEUR" | "ADMINISTRATEUR" | "ADMINISTRATEUR_ETABLISSEMENT";
+        RoleUtilisateur: "APPRENANT" | "PARENT" | "ENSEIGNANT_FORMATEUR" | "CONCEPTEUR" | "RELECTEUR" | "ADMINISTRATEUR" | "ADMINISTRATEUR_ETABLISSEMENT";
+        /**
+         * SaisieContenu
+         * @description `texte` : le cours ou l'énoncé de l'exercice (formules entre `$…$`).
+         */
+        SaisieContenu: {
+            /** Corrige */
+            corrige?: string | null;
+            /** Duree Minutes */
+            duree_minutes?: number | null;
+            /** Indication */
+            indication?: string | null;
+            niveau: components["schemas"]["NiveauScolaire"];
+            /** Notions */
+            notions: string[];
+            /**
+             * Resume
+             * @default
+             */
+            resume: string;
+            /** Texte */
+            texte?: string | null;
+            /** Titre */
+            titre: string;
+            type_ressource: components["schemas"]["TypeContenu"];
+        };
         /** SaisieDroits */
         SaisieDroits: {
             /** Justificatif */
@@ -4871,9 +5345,12 @@ export interface components {
          * StatutRessource
          * @description Cycle C31 (Sprint 8, ADR-17) : BROUILLON → COMPILE → EN_ATTENTE_RELECTURE →
          *     VALIDE | REFUSE → PUBLIE. Transitions : `app/services/cycle_ressource.py`.
+         *
+         *     CLASSE (0019) : contenu d'un enseignant, visible seulement des classes à qui il est donné.
+         *     Jamais au catalogue, ni en relecture, ni publiable.
          * @enum {string}
          */
-        StatutRessource: "BROUILLON" | "COMPILE" | "EN_ATTENTE_RELECTURE" | "VALIDE" | "REFUSE" | "PUBLIE";
+        StatutRessource: "BROUILLON" | "COMPILE" | "EN_ATTENTE_RELECTURE" | "VALIDE" | "REFUSE" | "PUBLIE" | "CLASSE";
         /**
          * StatutTentative
          * @enum {string}
@@ -5024,16 +5501,55 @@ export interface components {
             titre: string;
         };
         /**
-         * TypeAccompagnement
-         * @enum {string}
+         * TravailVue
+         * @description Travail ouvert par l'élève. Le corrigé n'apparaît qu'une fois sa copie corrigée.
          */
-        TypeAccompagnement: "SOUTIEN_BENEVOLE" | "TUTEUR_PARTICULIER" | "ASSOCIATION" | "ACCOMPAGNEMENT_FAMILIAL" | "AUTRE";
+        TravailVue: {
+            /** Consigne */
+            consigne: string | null;
+            copie: components["schemas"]["CopieVue"] | null;
+            /** Corrige */
+            corrige: string | null;
+            /**
+             * Date Affectation
+             * Format: date-time
+             */
+            date_affectation: string;
+            /** Date Echeance */
+            date_echeance: string | null;
+            /** Enseignant */
+            enseignant: string;
+            /** Groupe */
+            groupe: string;
+            /**
+             * Id Affectation
+             * Format: uuid
+             */
+            id_affectation: string;
+            /** Id Parcours */
+            id_parcours?: string | null;
+            /** Id Ressource */
+            id_ressource: string | null;
+            /** Indication */
+            indication: string | null;
+            statut: components["schemas"]["StatutAffectation"];
+            /** Texte */
+            texte: string | null;
+            /** Titre */
+            titre: string;
+            type_ressource: components["schemas"]["TypeRessource"] | null;
+        };
         /**
          * TypeConception
          * @description Types produits en LaTeX au Sprint 7 (quiz et exercices : sprints suivants).
          * @enum {string}
          */
         TypeConception: "LIVRE" | "FICHE_METHODE";
+        /**
+         * TypeContenu
+         * @enum {string}
+         */
+        TypeContenu: "COURS" | "EXERCICE" | "QUIZ";
         /**
          * TypeDroit
          * @enum {string}
@@ -5074,7 +5590,7 @@ export interface components {
          * TypeRessource
          * @enum {string}
          */
-        TypeRessource: "LIVRE" | "FICHE_METHODE" | "QUIZ" | "EXERCICE";
+        TypeRessource: "LIVRE" | "FICHE_METHODE" | "QUIZ" | "EXERCICE" | "COURS";
         /**
          * TypeTitulaire
          * @enum {string}
@@ -6090,6 +6606,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MonAffectation"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ouvrir_travail_affectations__id_affectation__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_affectation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravailVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rendre_copie_affectations__id_affectation__copie_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_affectation: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenduCopie"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravailVue"];
                 };
             };
             /** @description Validation Error */
@@ -7456,6 +8038,396 @@ export interface operations {
             };
         };
     };
+    lister_enseignant_contenus_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenuResume"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    creer_enseignant_contenus_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaisieContenu"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenuDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lire_enseignant_contenus__id_ressource__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_ressource: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenuDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    modifier_enseignant_contenus__id_ressource__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_ressource: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaisieContenu"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenuDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supprimer_enseignant_contenus__id_ressource__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_ressource: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reordonner_enseignant_contenus__id_ressource__ordre_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_ressource: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Ordre"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenuDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ajouter_question_enseignant_contenus__id_ressource__questions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_ressource: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaisieQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenuDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    modifier_question_enseignant_contenus__id_ressource__questions__id_question__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_ressource: string;
+                id_question: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaisieQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenuDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supprimer_question_enseignant_contenus__id_ressource__questions__id_question__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_ressource: string;
+                id_question: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContenuDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lister_copies_enseignant_copies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopieRecue"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lire_copie_enseignant_copies__id_copie__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_copie: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopieDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    corriger_copie_enseignant_copies__id_copie__correction_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_copie: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionCopie"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopieDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     rattacher_groupe_etablissement_groupes_post: {
         parameters: {
             query?: never;
@@ -7889,7 +8861,37 @@ export interface operations {
             };
         };
     };
-    ajouter_groupes__id_groupe__apprenants_post: {
+    retirer_groupes__id_groupe__apprenants__id_apprenant__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_groupe: string;
+                id_apprenant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inviter_groupes__id_groupe__invitations_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -7900,17 +8902,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AjoutApprenant"];
+                "application/json": components["schemas"]["NouvellesInvitations"];
             };
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GroupeDetail"];
+                    "application/json": components["schemas"]["InvitationsEnvoyees"];
                 };
             };
             /** @description Validation Error */
@@ -7924,13 +8926,13 @@ export interface operations {
             };
         };
     };
-    retirer_groupes__id_groupe__apprenants__id_apprenant__delete: {
+    annuler_invitation_groupes__id_groupe__invitations__id_invitation__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 id_groupe: string;
-                id_apprenant: string;
+                id_invitation: string;
             };
             cookie?: never;
         };
@@ -7973,6 +8975,93 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SuiviGroupe"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lister_invitations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationRecue"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accepter_invitations__id_invitation__acceptation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_invitation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refuser_invitations__id_invitation__refus_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_invitation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -8881,39 +9970,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ProfilRelecteurFormulaire"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EtatCompte"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    completer_tuteur_profil_tuteur_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProfilTuteurFormulaire"];
             };
         };
         responses: {
@@ -9914,6 +10970,68 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApprenantSuivi"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    demander_tuteur_apprenants_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NouvelApprenantSuivi"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprenantSuivi"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    arreter_tuteur_apprenants__id_apprenant__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_apprenant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

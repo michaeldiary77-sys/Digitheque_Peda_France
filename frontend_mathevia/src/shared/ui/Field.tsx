@@ -78,6 +78,8 @@ export const CheckboxCard = forwardRef<HTMLInputElement, InputHTMLAttributes<HTM
 interface MultiChoiceProps {
   legend: string
   options: readonly string[]
+  /** Libellé affiché pour chaque valeur (par défaut la valeur elle-même). */
+  labels?: Record<string, string>
   value: string[]
   onChange: (value: string[]) => void
   hint?: string
@@ -85,7 +87,7 @@ interface MultiChoiceProps {
 }
 
 /** Choix multiple : une liste de cases à cocher, valeur = tableau des options cochées. */
-export function MultiChoice({ legend, options, value, onChange, hint, error }: MultiChoiceProps) {
+export function MultiChoice({ legend, options, labels, value, onChange, hint, error }: MultiChoiceProps) {
   const toggle = (o: string) => onChange(value.includes(o) ? value.filter((v) => v !== o) : [...value, o])
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
@@ -94,7 +96,7 @@ export function MultiChoice({ legend, options, value, onChange, hint, error }: M
         {options.map((o) => (
           <label key={o} className={choiceClass}>
             <input type="checkbox" className="mt-1 h-[18px] w-[18px] accent-brand" checked={value.includes(o)} onChange={() => toggle(o)} />
-            {o}
+            {labels?.[o] ?? o}
           </label>
         ))}
       </div>

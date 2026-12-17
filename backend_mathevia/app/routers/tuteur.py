@@ -1,6 +1,7 @@
 """Tuteur : suivi minimal et orientation (Sprint 12, T-S12-07, H12, ADR-21).
 
-`/tuteur` (TUTEUR actif) : un apprenant n'est visible qu'une fois le rattachement accepté
+`/tuteur` (enseignant actif, 0019 : il peut être le tuteur d'un élève, même hors de ses
+classes) : un apprenant n'est visible qu'une fois le rattachement accepté
 (par lui à 15 ans ou plus, par son parent avant), et seulement tant que son compte est
 actif et son consentement en vigueur. Strict nécessaire : pourcentage par notion.
 `/orientations` (APPRENANT actif) : les conseils reçus, marqués lus.
@@ -11,7 +12,7 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -29,6 +30,7 @@ from app.routers.groupes import http
 from app.schemas.encadrement import (
     ApprenantSuivi,
     NotionMinimale,
+    NouvelApprenantSuivi,
     NouvelleOrientation,
     OrientationVue,
     SuiviMinimal,
@@ -36,12 +38,15 @@ from app.schemas.encadrement import (
 from app.services import groupes as groupes_service
 from app.services import liens as service
 from app.services.authentification import maintenant
+from app.services.comptes import trouver_par_email
 from app.services.conception import ErreurConception
 
 routeur_tuteur = APIRouter(prefix="/tuteur", tags=["tuteur"])
 routeur_orientations = APIRouter(prefix="/orientations", tags=["orientations"])
 
-Tuteur = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.TUTEUR, actif=True))]
+Tuteur = Annotated[
+    Utilisateur, Depends(exiger_roles(RoleUtilisateur.ENSEIGNANT_FORMATEUR, actif=True))
+]
 Apprenant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.APPRENANT, actif=True))]
 
 
@@ -93,6 +98,31 @@ def mes_apprenants(moi: Tuteur, session: SessionBD) -> list[ApprenantSuivi]:
         )
         for r, a in lignes
     ]
+
+
+@routeur_tuteur.post(
+    "/apprenants",
+    response_model=list[ApprenantSuivi],
+    status_code=status.HTTP_201_CREATED,
+    summary="Demander à suivre un élève (EN_ATTENTE jusqu'à son accord)",
+)
+def demander(donnees: NouvelApprenantSuivi, moi: Tuteur, session: SessionBD):
+    """L'accord est donné par l'élève à 15 ans ou plus, par son parent vérifié avant."""
+    apprenant = trouver_par_email(session, donnees.email)
+    if apprenant is None or apprenant.role is not RoleUtilisateur.APPRENANT:
+        raise http(ErreurConception("Aucun apprenant inscrit avec cette adresse.", 404))
+    appliquer(session, service.demander_rattachement, moi, apprenant)
+    return mes_apprenants(moi, session)
+
+
+@routeur_tuteur.delete(
+    "/apprenants/{id_apprenant}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Arrêter le suivi d'un élève",
+)
+def arreter(id_apprenant: UUID, moi: Tuteur, session: SessionBD) -> Response:
+    appliquer(session, service.arreter_rattachement, moi, id_apprenant)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @routeur_tuteur.get(

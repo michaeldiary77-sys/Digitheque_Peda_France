@@ -42,13 +42,6 @@ function fieldSchema(f: FieldDef): z.ZodTypeAny | null {
     }
     case 'checkbox':
       return req ? z.boolean().refine((v) => v === true, 'Cette case doit être cochée') : z.boolean()
-    case 'emails':
-      return z.string().trim().min(1, OBLIGATOIRE).superRefine((v, ctx) => {
-        const liste = v.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean)
-        const mauvais = liste.find((s) => !email.safeParse(s).success)
-        if (mauvais) ctx.addIssue({ code: 'custom', message: `Adresse invalide : ${mauvais}` })
-        else if (new Set(liste).size !== liste.length) ctx.addIssue({ code: 'custom', message: 'Une même adresse est indiquée deux fois' })
-      })
     case 'children':
       return z
         .array(
@@ -125,7 +118,6 @@ export function buildProfileSchema(role: Role, userEmail?: string): z.ZodTypeAny
 const texte = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 const texteOuNull = (v: unknown) => texte(v) || null
 const entierOuNull = (v: unknown) => (typeof v === 'string' && v.trim() !== '' ? Number(v) : null)
-const lignes = (v: unknown) => texte(v).split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean)
 const objet = (v: unknown) => (typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {})
 
 /** Transforme les valeurs du formulaire en corps attendu par PUT /profil/{rôle}. */
@@ -159,14 +151,6 @@ export function payloadProfil(role: Role, v: Record<string, unknown>): Record<st
         pays: texteOuNull(v.pays),
         annees_experience: entierOuNull(v.annees_experience),
         usage_prevu: (v.usage_prevu as string[] | undefined) ?? [],
-      }
-    case 'TUTEUR':
-      return {
-        type_accompagnement: texte(v.type_accompagnement),
-        structure: texteOuNull(v.structure),
-        niveaux_accompagnes: (v.niveaux_accompagnes as string[] | undefined) ?? [],
-        apprenants: lignes(v.apprenants),
-        attestation_legitimite: v.attestation_legitimite === true,
       }
     case 'CONCEPTEUR':
       return {
@@ -217,7 +201,6 @@ export const ROUTE_PROFIL: Partial<Record<Role, string>> = {
   APPRENANT: '/profil/apprenant',
   PARENT: '/profil/parent',
   ENSEIGNANT_FORMATEUR: '/profil/enseignant',
-  TUTEUR: '/profil/tuteur',
   CONCEPTEUR: '/profil/concepteur',
   RELECTEUR: '/profil/relecteur',
   ADMINISTRATEUR_ETABLISSEMENT: '/profil/etablissement',

@@ -220,5 +220,6 @@ def test_jeu_de_depart_idempotent_et_sous_licence(moteur):
         assert charger(session) == 0  # déjà chargé par la fixture
     ressources = ids_par_titre(moteur)
     assert set(ressources) >= {r["titre"] for r in RESSOURCES}
-    assert {r["type"] for r in RESSOURCES} == set(TypeRessource)
+    # Un cours n'existe que pour les classes de son enseignant (0019), jamais au catalogue.
+    assert {r["type"] for r in RESSOURCES} == set(TypeRessource) - {TypeRessource.COURS}
     assert LICENCE.startswith("CC BY-SA") and "original" in LICENCE

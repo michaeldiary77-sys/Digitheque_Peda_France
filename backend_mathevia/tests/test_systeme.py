@@ -75,7 +75,7 @@ def test_parcours_complet(nouveau_client, moteur, environnement):
     quiz = publier(nouveau_client, admin, concepteur, Q_QCM)
     enseignant = enseignant_actif(nouveau_client)["http"]
     groupe = creer_groupe(enseignant, "Terminale A")
-    assert ajouter(enseignant, groupe, eleve["email"]).status_code == 201
+    assert ajouter(enseignant, groupe, eleve).status_code == 204
     route = f"/groupes/{groupe['id_groupe']}/affectations"
     assert enseignant.post(route, json={"id_ressource": quiz}).status_code == 201
     (travail,) = eleve["http"].get("/affectations").json()

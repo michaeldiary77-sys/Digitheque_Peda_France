@@ -296,7 +296,7 @@ def test_roles_non_eligibles_et_offre_inactive(nouveau_client, admin, ouverts):
 def test_etablissement_titulaire_unique(nouveau_client, admin, moteur, ouverts):
     offre = creer_offre(admin, type_titulaire="ETABLISSEMENT", nombre_places=30)
     version = publier_cgv(admin)
-    compte = creer_compte(nouveau_client, "TUTEUR")
+    compte = creer_compte(nouveau_client, "PARENT")
     route = f"/admin/comptes/{compte['id_utilisateur']}/role"
     assert (
         admin["http"].put(route, json={"role": "ADMINISTRATEUR_ETABLISSEMENT"}).status_code == 200

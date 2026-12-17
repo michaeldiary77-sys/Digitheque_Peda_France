@@ -14,7 +14,6 @@ import type {
   StatutEnseignant,
   UsagePrevu,
   TypeEtablissement,
-  TypeAccompagnement,
   QualificationRelecteur,
   MaitriseLatex,
   ObjectifApprentissage,
@@ -36,6 +35,7 @@ export const TYPE_RESSOURCE_LABELS: Record<TypeRessource, string> = {
   FICHE_METHODE: 'Fiche méthode',
   QUIZ: 'Quiz',
   EXERCICE: 'Exercice',
+  COURS: 'Cours',
 }
 
 export const TYPE_CONCEPTION_LABELS: Record<TypeConception, string> = {
@@ -56,13 +56,14 @@ export const STATUT_RESSOURCE_LABELS: Record<StatutRessource, string> = {
   VALIDE: 'Validé',
   REFUSE: 'Refusé',
   PUBLIE: 'Publié',
+  CLASSE: 'Réservé à mes classes',
 }
 
 export const STATUT_AFFECTATION_LABELS: Record<StatutAffectation, string> = {
   FAIT: 'Fait',
   A_FAIRE: 'À faire',
   EN_RETARD: 'En retard',
-  NON_SUIVI: 'Non suivi',
+  NON_SUIVI: 'À consulter',
 }
 
 export const STATUT_COMPTE_LABELS: Record<StatutCompte, string> = {
@@ -141,14 +142,6 @@ export const TYPE_ETABLISSEMENT_LABELS: Record<TypeEtablissement, string> = {
   LYCEE: 'Lycée',
   SUPERIEUR: 'Établissement supérieur',
   ORGANISME_FORMATION: 'Organisme de formation',
-  AUTRE: 'Autre',
-}
-
-export const TYPE_ACCOMPAGNEMENT_LABELS: Record<TypeAccompagnement, string> = {
-  SOUTIEN_BENEVOLE: 'Soutien scolaire bénévole',
-  TUTEUR_PARTICULIER: 'Tuteur particulier',
-  ASSOCIATION: 'Association',
-  ACCOMPAGNEMENT_FAMILIAL: 'Accompagnement familial',
   AUTRE: 'Autre',
 }
 

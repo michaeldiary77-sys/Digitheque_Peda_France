@@ -250,7 +250,7 @@ def test_tentative_d_un_autre_apprenant_403(nouveau_client, admin, concepteur):
 def test_quiz_reserve_aux_apprenants_actifs(nouveau_client, admin, concepteur):
     ident = publier(nouveau_client, admin, concepteur, Q_QCM)
     assert nouveau_client().post(f"/quiz/{ident}/tentatives").status_code == 401
-    tuteur = creer_compte(nouveau_client, "TUTEUR")["http"]
+    tuteur = creer_compte(nouveau_client, "PARENT")["http"]
     assert tuteur.post(f"/quiz/{ident}/tentatives").status_code == 403
     en_attente = creer_compte(nouveau_client)["http"]  # profil non complété
     assert en_attente.post(f"/quiz/{ident}/tentatives").status_code == 403
