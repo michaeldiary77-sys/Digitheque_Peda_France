@@ -115,6 +115,7 @@ def test_cinq_essais_au_plus(client, boite_courriel):
         assert reponse.status_code == 400
     juste = client.post("/auth/verification-email/confirmer", json={"email": email, "code": code})
     assert juste.status_code == 400  # bloqué, même avec le bon code
+    assert "Renvoyer le code" in juste.json()["detail"]
 
 
 def test_code_expire(client, boite_courriel, moteur):
@@ -135,7 +136,7 @@ def test_code_expire(client, boite_courriel, moteur):
     assert reponse.status_code == 400
 
 
-def test_seul_le_dernier_code_compte_et_renvoi_limite(client, boite_courriel, moteur):
+def test_renvoi_limite_et_codes_encore_valables_acceptes(client, boite_courriel, moteur):
     email = nouvel_email()
     client.post("/auth/verification-email", json={"email": email})
     premier = code_recu(boite_courriel)
@@ -154,15 +155,48 @@ def test_seul_le_dernier_code_compte_et_renvoi_limite(client, boite_courriel, mo
         )
     assert client.post("/auth/verification-email", json={"email": email}).status_code == 202
     second = code_recu(boite_courriel)
-    if premier != second:
-        ancien = client.post(
-            "/auth/verification-email/confirmer", json={"email": email, "code": premier}
+    for code in (premier, second):  # les deux e-mails sont dans la boîte : chacun marche
+        reponse = client.post(
+            "/auth/verification-email/confirmer", json={"email": email, "code": code}
         )
-        assert ancien.status_code == 400
-    nouveau = client.post(
-        "/auth/verification-email/confirmer", json={"email": email, "code": second}
+        assert reponse.status_code == 200
+    jeton = reponse.json()["jeton_verification_email"]
+    assert client.post("/auth/inscription", json=inscription(email, jeton)).status_code == 201
+    # Compte créé : plus aucun code de cette adresse ne sert.
+    for code in (premier, second):
+        reponse = client.post(
+            "/auth/verification-email/confirmer", json={"email": email, "code": code}
+        )
+        assert reponse.status_code == 400 and "plus valable" in reponse.json()["detail"]
+
+
+def test_code_juste_reste_utilisable_si_la_creation_a_echoue(client, boite_courriel):
+    email = nouvel_email()
+    premier_jeton = jeton_pour(client, boite_courriel, email)
+    refuse = inscription(email, premier_jeton) | {"mot_de_passe": "court"}
+    assert client.post("/auth/inscription", json=refuse).status_code == 422
+
+    reponse = client.post(
+        "/auth/verification-email/confirmer",
+        json={"email": email, "code": code_recu(boite_courriel)},
     )
-    assert nouveau.status_code == 200
+    assert reponse.status_code == 200
+    jeton = reponse.json()["jeton_verification_email"]
+    assert (
+        client.post("/auth/inscription", json=inscription(email, premier_jeton)).status_code == 400
+    )
+    assert client.post("/auth/inscription", json=inscription(email, jeton)).status_code == 201
+
+
+def test_code_bloque_ou_confirme_n_empeche_pas_d_en_demander_un_autre(client, boite_courriel):
+    email = nouvel_email()
+    jeton_pour(client, boite_courriel, email)
+    assert client.post("/auth/verification-email", json={"email": email}).status_code == 202
+    code = code_recu(boite_courriel)
+    faux = "000000" if code != "000000" else "111111"
+    for _ in range(5):
+        client.post("/auth/verification-email/confirmer", json={"email": email, "code": faux})
+    jeton_pour(client, boite_courriel, email)  # nouveau code aussitôt, et il marche
 
 
 def test_code_mal_forme_refuse(client):

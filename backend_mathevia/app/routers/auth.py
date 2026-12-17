@@ -44,6 +44,7 @@ from app.services.verification_email import (
     DUREE_CODE,
     INSCRIPTION,
     MOT_DE_PASSE,
+    CodePerime,
     TropDeDemandes,
     confirmer_code,
     consommer_jeton,
@@ -62,7 +63,13 @@ IDENTIFIANTS_REFUSES = "E-mail ou mot de passe incorrect."
 EMAIL_NON_VERIFIE = (
     "Adresse e-mail non vérifiée, ou vérification expirée : demandez un nouveau code."
 )
-CODE_REFUSE = "Code incorrect ou expiré. Vérifiez-le, ou demandez un nouveau code."
+CODE_REFUSE = (
+    "Code incorrect. Recopiez les 6 chiffres du dernier e-mail reçu, ou demandez un nouveau code."
+)
+CODE_PERIME = (
+    "Ce code n'est plus valable (15 minutes ou 5 essais au plus). Demandez un nouveau code "
+    "avec « Renvoyer le code »."
+)
 COURRIEL_INDISPONIBLE = (
     "L'envoi d'e-mails n'est pas encore disponible : l'inscription est momentanément fermée."
 )
@@ -122,7 +129,7 @@ def creer_code(session: SessionBD, email: str, usage: str) -> str:
 def demander_code_email(
     donnees: DemandeCodeEmail, session: SessionBD, courrier: Courrier
 ) -> CodeEmailEnvoye:
-    """Le code vaut 15 minutes ; seul le dernier code demandé est accepté. La réponse est
+    """Le code vaut 15 minutes. La réponse est
     la même que l'adresse ait déjà un compte ou non (C72)."""
     if not getattr(courrier, "actif", True):
         raise HTTPException(
@@ -156,7 +163,10 @@ def demander_code_email(
     responses={400: {"description": "Code faux, expiré ou trop d'essais (5 au plus)."}},
 )
 def confirmer_code_email(donnees: ConfirmationCodeEmail, session: SessionBD) -> EmailVerifie:
-    resultat = confirmer_code(session, donnees.email, donnees.code)
+    try:
+        resultat = confirmer_code(session, donnees.email, donnees.code)
+    except CodePerime as erreur:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=CODE_PERIME) from erreur
     session.commit()  # un essai faux est décompté même en cas de refus
     if resultat is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=CODE_REFUSE)
@@ -356,7 +366,10 @@ def demander_reinitialisation(
 def reinitialiser(donnees: Reinitialisation, session: SessionBD, courrier: Courrier) -> None:
     """Vérifie le code, enregistre le nouveau mot de passe, ferme toutes les sessions du
     compte, notifie par e-mail et trace l'action ; il faut se reconnecter (C72)."""
-    code_juste = utiliser_code(session, donnees.email, donnees.code, MOT_DE_PASSE)
+    try:
+        code_juste = utiliser_code(session, donnees.email, donnees.code, MOT_DE_PASSE)
+    except CodePerime as erreur:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=CODE_PERIME) from erreur
     utilisateur = trouver_par_email(session, donnees.email) if code_juste else None
     if utilisateur is None or utilisateur.statut_compte is StatutCompte.SUSPENDU:
         session.commit()  # un essai faux est décompté même en cas de refus

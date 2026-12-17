@@ -19,7 +19,7 @@ import hmac
 import secrets
 from datetime import datetime, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.models import VerificationEmail
@@ -44,6 +44,10 @@ class TropDeDemandes(Exception):
         self.code = code
 
 
+class CodePerime(Exception):
+    """Aucun code utilisable pour cette adresse : il faut en demander un nouveau."""
+
+
 def _empreinte_code(email: str, code: str, usage: str) -> str:
     return hashlib.sha256(f"{usage}:{email}:{code}".encode()).hexdigest()
 
@@ -55,12 +59,12 @@ def nouveau_code() -> str:
 def demander_code(session: Session, email: str, usage: str = INSCRIPTION) -> str:
     """Crée un code pour l'adresse et le renvoie (à envoyer par e-mail, jamais à journaliser).
 
-    Lève `TropDeDemandes` si un code a été demandé il y a moins d'une minute, ou si
-    5 codes ont déjà été envoyés dans l'heure."""
+    Lève `TropDeDemandes` si un code encore utilisable a été demandé il y a moins d'une
+    minute, ou si 5 codes ont déjà été envoyés dans l'heure."""
     instant = maintenant()
     recentes = list(
         session.scalars(
-            select(VerificationEmail.date_creation)
+            select(VerificationEmail)
             .where(
                 VerificationEmail.email == email,
                 VerificationEmail.date_creation > instant - timedelta(hours=1),
@@ -68,11 +72,19 @@ def demander_code(session: Session, email: str, usage: str = INSCRIPTION) -> str
             .order_by(VerificationEmail.date_creation.desc())
         )
     )
-    if recentes and recentes[0] > instant - DELAI_RENVOI:
-        attente = recentes[0] + DELAI_RENVOI - instant
+    # Un code déjà confirmé, utilisé ou bloqué ne doit pas empêcher d'en recevoir un autre.
+    dernier = recentes[0] if recentes else None
+    if (
+        dernier is not None
+        and dernier.date_creation > instant - DELAI_RENVOI
+        and dernier.jeton_hash is None
+        and not dernier.utilise
+        and dernier.tentatives < ESSAIS_MAX
+    ):
+        attente = dernier.date_creation + DELAI_RENVOI - instant
         raise TropDeDemandes(max(1, int(attente.total_seconds()) + 1), "CODE_RECENT")
     if len(recentes) >= ENVOIS_PAR_HEURE:
-        attente = recentes[-1] + timedelta(hours=1) - instant
+        attente = recentes[-1].date_creation + timedelta(hours=1) - instant
         raise TropDeDemandes(max(1, int(attente.total_seconds()) + 1), "TROP_DE_CODES")
 
     code = nouveau_code()
@@ -89,37 +101,44 @@ def demander_code(session: Session, email: str, usage: str = INSCRIPTION) -> str
     return code
 
 
-def _verifier_code(session: Session, email: str, code: str, usage: str) -> VerificationEmail | None:
-    """La vérification si le code est juste ; sinon None.
+def _verifier_code(
+    session: Session, email: str, code: str, usage: str, *, dernier_seulement: bool
+) -> VerificationEmail | None:
+    """La vérification si le code est juste ; sinon None. Lève `CodePerime` si plus aucun
+    code n'est utilisable pour l'adresse (expiré, déjà utilisé ou trop d'essais).
 
-    Seul le dernier code demandé compte. Un essai faux est décompté (et enregistré). La ligne
-    est verrouillée : des essais simultanés ne contournent pas la limite."""
+    Un essai faux est décompté sur tous les codes encore valables (et enregistré). Les lignes
+    sont verrouillées : des essais simultanés ne contournent pas la limite."""
     instant = maintenant()
-    verification = session.scalars(
+    requete = (
         select(VerificationEmail)
         .where(VerificationEmail.email == email)
         .order_by(VerificationEmail.date_creation.desc())
-        .limit(1)
         .with_for_update()
-    ).first()
-    if (
-        verification is None
-        or verification.utilise
-        or verification.jeton_hash is not None
-        or verification.date_expiration <= instant
-        or verification.tentatives >= ESSAIS_MAX
-    ):
-        return None
-    if not hmac.compare_digest(verification.code_hash, _empreinte_code(email, code, usage)):
+    )
+    if dernier_seulement:
+        requete = requete.limit(1)
+    valables = [
+        v
+        for v in session.scalars(requete)
+        if not v.utilise and v.date_expiration > instant and v.tentatives < ESSAIS_MAX
+    ]
+    if not valables:
+        raise CodePerime
+    attendu = _empreinte_code(email, code, usage)
+    for verification in valables:
+        if hmac.compare_digest(verification.code_hash, attendu):
+            return verification
+    for verification in valables:
         verification.tentatives += 1
-        session.flush()
-        return None
-    return verification
+    session.flush()
+    return None
 
 
 def utiliser_code(session: Session, email: str, code: str, usage: str) -> bool:
-    """Vrai si le code est juste pour cet usage ; il ne pourra plus resservir."""
-    verification = _verifier_code(session, email, code, usage)
+    """Vrai si le code est juste pour cet usage ; il ne pourra plus resservir. Seul le
+    dernier code demandé est accepté."""
+    verification = _verifier_code(session, email, code, usage, dernier_seulement=True)
     if verification is None:
         return False
     verification.utilise = True
@@ -128,8 +147,13 @@ def utiliser_code(session: Session, email: str, code: str, usage: str) -> bool:
 
 
 def confirmer_code(session: Session, email: str, code: str) -> tuple[str, datetime] | None:
-    """Jeton d'inscription et sa date d'expiration si le code est juste ; sinon None."""
-    verification = _verifier_code(session, email, code, INSCRIPTION)
+    """Jeton d'inscription et sa date d'expiration si le code est juste ; sinon None.
+
+    Tout code encore valable est accepté, pas seulement le dernier : les e-mails peuvent
+    arriver en retard ou dans le désordre. Le même code peut être confirmé de nouveau tant que
+    le compte n'est pas créé (création refusée, réponse perdue) : un nouveau jeton remplace
+    l'ancien."""
+    verification = _verifier_code(session, email, code, INSCRIPTION, dernier_seulement=False)
     if verification is None:
         return None
     jeton = nouveau_jeton()
@@ -152,8 +176,10 @@ def consommer_jeton(session: Session, email: str, jeton: str) -> bool:
         or verification.date_expiration_jeton <= maintenant()
     ):
         return False
-    verification.utilise = True
-    session.flush()
+    # Le compte va être créé : aucun autre code de cette adresse ne doit resservir.
+    session.execute(
+        update(VerificationEmail).where(VerificationEmail.email == email).values(utilise=True)
+    )
     return True
 
 

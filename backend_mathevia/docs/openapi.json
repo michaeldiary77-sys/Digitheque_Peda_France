@@ -11078,7 +11078,7 @@
     },
     "/auth/verification-email": {
       "post": {
-        "description": "Le code vaut 15 minutes ; seul le dernier code demandé est accepté. La réponse est\nla même que l'adresse ait déjà un compte ou non (C72).",
+        "description": "Le code vaut 15 minutes. La réponse est\nla même que l'adresse ait déjà un compte ou non (C72).",
         "operationId": "demander_code_email_auth_verification_email_post",
         "requestBody": {
           "content": {

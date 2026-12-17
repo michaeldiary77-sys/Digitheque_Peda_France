@@ -276,7 +276,7 @@ export const handlers = [
   }),
   http.post('/api/auth/verification-email/confirmer', async ({ request }) => {
     const { email, code } = await corps<{ email: string; code: string }>(request)
-    if (code !== CODE_MOCK) return HttpResponse.json({ detail: 'Code incorrect ou expiré. Vérifiez-le, ou demandez un nouveau code.' }, { status: 400 })
+    if (code !== CODE_MOCK) return HttpResponse.json({ detail: 'Code incorrect. Recopiez les 6 chiffres du dernier e-mail reçu, ou demandez un nouveau code.' }, { status: 400 })
     return HttpResponse.json({ email, jeton_verification_email: `jeton-mock-${email}`, date_expiration: new Date(Date.now() + 30 * 60_000).toISOString() })
   }),
 
@@ -308,7 +308,7 @@ export const handlers = [
   ),
   http.post('/api/auth/mot-de-passe/reinitialiser', async ({ request }) => {
     const { code } = await corps<{ code: string }>(request)
-    if (code !== CODE_MOCK) return HttpResponse.json({ detail: 'Code incorrect ou expiré. Vérifiez-le, ou demandez un nouveau code.' }, { status: 400 })
+    if (code !== CODE_MOCK) return HttpResponse.json({ detail: 'Code incorrect. Recopiez les 6 chiffres du dernier e-mail reçu, ou demandez un nouveau code.' }, { status: 400 })
     return new HttpResponse(null, { status: 204 })
   }),
 
