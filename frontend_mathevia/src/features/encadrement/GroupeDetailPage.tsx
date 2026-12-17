@@ -6,12 +6,16 @@ import { Card } from '@/shared/ui/Card'
 import { Chip } from '@/shared/ui/Chip'
 import { Notice } from '@/shared/ui/Notice'
 import { Field, Input, Select } from '@/shared/ui/Field'
-import { ProgressBar } from '@/shared/ui/ProgressBar'
-import { dateCourte, STATUT_AFFECTATION_LABELS, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
+import { dateCourte, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
 import { api } from '@/shared/api/client'
-import type { AffectationVue, PageRessources } from '@/shared/api/types'
+import { libelleNiveau } from '@/shared/lib/niveaux'
+import { Evolution, ListeNotions } from '@/features/suivi/SuiviEleveVue'
+import type { PageRessources, SuiviApprenant } from '@/shared/api/types'
 import { CONTENUS_KEY, encadrementApi, GROUPES_KEY, useContenus, useParcours } from './api'
+import { ModifierClasse } from './ModifierClasse'
 import { InvitationsCard } from './InvitationsCard'
+import { finDeJournee } from './dates'
+import { TravailDonne } from './TravailDonne'
 import { messageErreur } from './messages'
 
 const detailKey = (id: string) => ['groupes', id] as const
@@ -46,10 +50,6 @@ export function GroupeDetailPage() {
       encadrementApi.affecter(id, payload),
     onSuccess: invalider,
   })
-  const desaffecter = useMutation({
-    mutationFn: (idAffectation: string) => encadrementApi.retirerAffectation(id, idAffectation),
-    onSuccess: invalider,
-  })
   const supprimer = useMutation({
     mutationFn: () => encadrementApi.supprimerGroupe(id),
     onSuccess: async () => {
@@ -67,8 +67,7 @@ export function GroupeDetailPage() {
       await affecter.mutateAsync({
         [genre === 'parcours' ? 'id_parcours' : 'id_ressource']: ref,
         consigne: consigne.trim() || null,
-        // Jusqu'à la fin de la journée choisie.
-        date_echeance: echeance ? new Date(`${echeance}T23:59:59`).toISOString() : null,
+        date_echeance: finDeJournee(echeance),
       })
       setCible('')
       setConsigne('')
@@ -76,11 +75,6 @@ export function GroupeDetailPage() {
     } catch (e) {
       setErreur(e instanceof Error ? e.message : "Le travail n'a pas pu être donné.")
     }
-  }
-
-  function retirerTravail(a: AffectationVue) {
-    const rendues = a.type_ressource === 'EXERCICE' && a.faits ? ` Les ${a.faits} copie(s) rendue(s) seront effacées.` : ''
-    if (confirm(`Retirer « ${a.titre} » de la classe ?${rendues}`)) desaffecter.mutate(a.id_affectation)
   }
 
   const affectables = (ressources?.ressources ?? []).filter((r) => r.type_ressource === 'QUIZ' || r.type_ressource === 'EXERCICE')
@@ -95,10 +89,10 @@ export function GroupeDetailPage() {
           <Link to="/app/enseignant" className="text-sm">← Mes classes</Link>
           <h1 className="mt-1 text-[32px] font-extrabold">{groupe.nom}</h1>
           <p className="text-muted">
-            {groupe.niveau ? `Niveau ${groupe.niveau} · ` : ''}{groupe.apprenants.length} élève{groupe.apprenants.length > 1 ? 's' : ''} · créée le {dateCourte(groupe.date_creation)}
+            {groupe.niveau ? `Niveau ${libelleNiveau(groupe.niveau)} · ` : ''}{groupe.apprenants.length} élève{groupe.apprenants.length > 1 ? 's' : ''} · créée le {dateCourte(groupe.date_creation)}
           </p>
         </div>
-        <ButtonLink to="/app/enseignant" variant="secondary" size="sm">Toutes les classes</ButtonLink>
+        <ModifierClasse groupe={groupe} onChange={invalider} />
         <Button
           variant="secondary"
           size="sm"
@@ -117,7 +111,7 @@ export function GroupeDetailPage() {
           <ul className="mb-4 flex flex-col gap-2">
             {groupe.apprenants.map((a) => (
               <li key={a.id_apprenant} className="flex flex-wrap items-center gap-2 rounded-lg border border-line p-2.5">
-                <span className="flex-1 font-semibold">{a.prenom} {a.nom}</span>
+                <Link to={`/app/enseignant/${id}/eleves/${a.id_apprenant}`} className="flex-1 font-semibold">{a.prenom} {a.nom}</Link>
                 <span className="text-sm text-muted">depuis le {dateCourte(a.date_ajout)}</span>
                 <Button variant="secondary" size="sm" disabled={retirer.isPending} onClick={() => retirer.mutate(a.id_apprenant)}>Retirer</Button>
               </li>
@@ -132,21 +126,7 @@ export function GroupeDetailPage() {
         <Card title="Travail donné">
           {groupe.affectations.length === 0 && <p className="text-muted">Aucun travail donné.</p>}
           <ul className="mb-4 flex flex-col gap-2">
-            {groupe.affectations.map((a) => (
-              <li key={a.id_affectation} className="rounded-lg border border-line p-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="flex-1 font-semibold">{a.titre}</span>
-                  <Chip tone="plain">{a.type_ressource ? TYPE_RESSOURCE_LABELS[a.type_ressource] : 'Parcours'}</Chip>
-                  <span className="text-sm text-muted">{a.faits === null ? 'à consulter' : `${a.faits}/${a.destinataires} ${a.type_ressource === 'EXERCICE' ? 'rendus' : 'faits'}`}</span>
-                  <Button variant="secondary" size="sm" disabled={desaffecter.isPending} onClick={() => retirerTravail(a)}>Retirer</Button>
-                </div>
-                {a.consigne && <p className="mt-1 text-sm">{a.consigne}</p>}
-                <p className="mt-1 text-sm text-muted">
-                  Donné le {dateCourte(a.date_affectation)}
-                  {a.date_echeance ? ` · échéance ${dateCourte(a.date_echeance)}` : ''}
-                </p>
-              </li>
-            ))}
+            {groupe.affectations.map((a) => <TravailDonne key={a.id_affectation} idGroupe={id} affectation={a} onChange={invalider} />)}
           </ul>
         </Card>
 
@@ -184,52 +164,73 @@ export function GroupeDetailPage() {
         </Card>
       </div>
 
-      <Card title="Suivi par notion" className="mt-5">
-        {suivi?.notions.length ? (
-          <div className="flex flex-col gap-3">
-            {suivi.notions.map((n) => (
-              <div key={n.code}>
-                <div className="flex justify-between text-sm font-semibold">
-                  <span>{n.notion}</span>
-                  <span>{n.pourcentage} % · {n.apprenants} élève{n.apprenants > 1 ? 's' : ''}</span>
-                </div>
-                <div className="mt-1.5"><ProgressBar value={n.pourcentage} label={n.notion} /></div>
-              </div>
-            ))}
+      {suivi && (
+        <>
+          <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1.3fr_1fr]">
+            <Card title="Difficultés communes">
+              {suivi.notions.length === 0 ? <p className="text-muted">Pas encore de quiz terminé dans la classe.</p> : (
+                <>
+                  <p className="mb-3 text-muted">
+                    {suivi.a_renforcer.length
+                      ? `À retravailler avec la classe : ${suivi.notions.filter((n) => suivi.a_renforcer.includes(n.code)).map((n) => n.notion).join(', ')}.`
+                      : 'Aucune notion sous 50 % de réussite.'}
+                  </p>
+                  <ListeNotions notions={suivi.notions} faibles={suivi.a_renforcer} detail={(code) => elevesDe(suivi.notions.find((n) => n.code === code)?.apprenants ?? 0)} />
+                  {suivi.a_renforcer.length > 0 && <ButtonLink to="/app/contenus" variant="secondary" size="sm" className="mt-4">Préparer un exercice ou un quiz</ButtonLink>}
+                </>
+              )}
+            </Card>
+            <Card title="Évolution de la classe"><Evolution semaines={suivi.evolution} /></Card>
           </div>
-        ) : <p className="text-muted">Pas encore de progression enregistrée.</p>}
-      </Card>
-
-      {suivi?.apprenants.length ? (
-        <Card title="Résultats par élève" className="mt-5">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-line">
-                  <th className="py-2 pr-3">Élève</th>
-                  <th className="py-2 pr-3">Quiz terminés</th>
-                  <th className="py-2 pr-3">Réussite</th>
-                  <th className="py-2">Travail donné</th>
-                </tr>
-              </thead>
-              <tbody>
-                {suivi.apprenants.map((a) => (
-                  <tr key={a.id_apprenant} className="border-b border-line last:border-0">
-                    <td className="py-2 pr-3 font-semibold">{a.prenom} {a.nom}</td>
-                    <td className="py-2 pr-3">{a.donnees_visibles ? (a.quiz_termines ?? '—') : 'Non visible'}</td>
-                    <td className="py-2 pr-3">{a.donnees_visibles && a.pourcentage !== null ? `${a.pourcentage} %` : '—'}</td>
-                    <td className="py-2">
-                      {a.affectations.length
-                        ? a.affectations.map((x) => `${x.titre} (${STATUT_AFFECTATION_LABELS[x.statut]})`).join(', ')
-                        : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      ) : null}
+          {suivi.apprenants.length > 0 && <ResultatsEleves idGroupe={id} apprenants={suivi.apprenants} />}
+        </>
+      )}
     </>
+  )
+}
+
+const elevesDe = (n: number) => ` · ${n} élève${n > 1 ? 's' : ''}`
+
+/** Élève à soutenir : travail en retard, ou moins de 50 % de réussite aux quiz. */
+const aSoutenir = (a: SuiviApprenant) =>
+  a.donnees_visibles && ((a.pourcentage !== null && a.pourcentage < 50) || a.affectations.some((x) => x.statut === 'EN_RETARD'))
+
+function ResultatsEleves({ idGroupe, apprenants }: { idGroupe: string; apprenants: SuiviApprenant[] }) {
+  const tries = [...apprenants].sort((a, b) => Number(aSoutenir(b)) - Number(aSoutenir(a)))
+  return (
+    <Card title="Résultats par élève" className="mt-5">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-line">
+              <th className="py-2 pr-3">Élève</th>
+              <th className="py-2 pr-3">Quiz terminés</th>
+              <th className="py-2 pr-3">Réussite</th>
+              <th className="py-2">Travail fait</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tries.map((a) => {
+              const suivis = a.affectations.filter((x) => x.statut !== 'NON_SUIVI')
+              const retards = suivis.filter((x) => x.statut === 'EN_RETARD').length
+              return (
+                <tr key={a.id_apprenant} className="border-b border-line last:border-0">
+                  <td className="py-2 pr-3 font-semibold">
+                    {a.donnees_visibles ? <Link to={`/app/enseignant/${idGroupe}/eleves/${a.id_apprenant}`}>{a.prenom} {a.nom}</Link> : `${a.prenom} ${a.nom}`}
+                    {aSoutenir(a) && <> <Chip tone="danger">À soutenir</Chip></>}
+                  </td>
+                  <td className="py-2 pr-3">{a.donnees_visibles ? (a.quiz_termines ?? '—') : 'Non visible'}</td>
+                  <td className="py-2 pr-3">{a.donnees_visibles && a.pourcentage !== null ? `${a.pourcentage} %` : '—'}</td>
+                  <td className="py-2">
+                    {suivis.length ? `${suivis.filter((x) => x.statut === 'FAIT').length}/${suivis.length}` : '—'}
+                    {retards > 0 && ` · ${retards} en retard`}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Card>
   )
 }

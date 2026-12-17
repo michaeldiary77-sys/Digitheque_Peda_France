@@ -9,7 +9,7 @@ import { points as pointsTexte } from '@/shared/lib/libelles'
 import { STATUT_AFFECTATION_LABELS, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
 import { useAffectations, useProgression } from './api'
 
-const SEUIL_A_RENFORCER = 30
+const SEUIL_A_RENFORCER = 50
 
 /** Progression de l'apprenant par notion (C22) et travail donné. */
 export function ProgressionPage() {
@@ -45,8 +45,8 @@ export function ProgressionPage() {
             ) : (
               <p className="text-muted">Aucune notion à renforcer.</p>
             )}
-            <p className="mb-4 mt-3 text-muted">Revoyez la ressource ou lancez un quiz sur cette notion.</p>
-            <ButtonLink to="/app/ressources" variant="secondary" size="sm">Voir les ressources</ButtonLink>
+            <p className="mb-4 mt-3 text-muted">Moins de 50 % de réussite : des exercices sur ces notions vous attendent.</p>
+            <ButtonLink to="/app/entrainement" variant="secondary" size="sm">S’entraîner</ButtonLink>
           </Card>
           <Card title="Travail donné">
             {affectations?.length ? (

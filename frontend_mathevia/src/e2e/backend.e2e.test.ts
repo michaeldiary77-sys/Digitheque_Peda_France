@@ -289,6 +289,10 @@ suite('front ↔ backend réel (via le proxy Vite)', () => {
       const lie = enfants.find((e) => e.statut === 'VERIFIE')!
       const progression = await sans4xx('progression enfant', () => familleApi.progressionEnfant(lie.id_enfant))
       expect(progression.quiz_termines).toBeGreaterThanOrEqual(1)
+      const [carte] = await sans4xx('tableau de bord', () => familleApi.tableauDeBord())
+      expect(carte.a_faire).not.toBeNull()
+      const suivi = await sans4xx('suivi enfant', () => familleApi.suiviEnfant(lie.id_enfant))
+      expect(suivi.travaux.length).toBeGreaterThanOrEqual(1)
     })
   })
 

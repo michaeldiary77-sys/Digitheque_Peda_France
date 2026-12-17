@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, ButtonLink } from '@/shared/ui/Button'
+import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { Chip } from '@/shared/ui/Chip'
 import { Notice } from '@/shared/ui/Notice'
@@ -10,9 +10,9 @@ import { AccessDenied } from '@/shared/components/AccessDenied'
 import { TexteMath } from '@/shared/components/TexteMath'
 import { ApiError, toDecision } from '@/shared/api/client'
 import { dateCourte, STATUT_AFFECTATION_LABELS, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
-import type { ModeQuiz, TravailVue } from '@/shared/api/types'
-import { CURRENT_ATTEMPT_KEY, quizApi, useCurrentAttempt } from '@/features/quiz/api'
+import type { TravailVue } from '@/shared/api/types'
 import { AFFECTATIONS_KEY, travailApi } from './api'
+import { LancerQuiz } from './LancerQuiz'
 import { noteSur20 } from './note'
 
 /** Travail donné par un enseignant : lire le cours, rendre l'exercice, faire le quiz. */
@@ -117,39 +117,6 @@ function Exercice({ travail }: { travail: TravailVue }) {
         </Button>
       </Card>
     </>
-  )
-}
-
-function LancerQuiz({ idRessource }: { idRessource: string }) {
-  const navigate = useNavigate()
-  const qc = useQueryClient()
-  const { data: tentative } = useCurrentAttempt()
-  const demarrer = useMutation({
-    mutationFn: (mode: ModeQuiz) => quizApi.start(idRessource, mode),
-    onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: CURRENT_ATTEMPT_KEY })
-      navigate('/app/quiz/jouer')
-    },
-  })
-
-  if (tentative?.id_ressource === idRessource) {
-    return <Card title="Quiz en cours"><ButtonLink to="/app/quiz/jouer">Reprendre le quiz</ButtonLink></Card>
-  }
-  return (
-    <Card title="Faire le quiz">
-      {tentative ? (
-        <p className="text-muted">Un autre quiz est en cours : <Link to="/app/quiz/jouer">terminez-le</Link> d’abord.</p>
-      ) : (
-        <>
-          <p className="mb-3 text-muted">En entraînement, la bonne réponse s’affiche après chaque question. En évaluation, elle n’apparaît qu’à la fin.</p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" disabled={demarrer.isPending} onClick={() => demarrer.mutate('ENTRAINEMENT')}>Entraînement</Button>
-            <Button disabled={demarrer.isPending} onClick={() => demarrer.mutate('EVALUATION')}>Évaluation</Button>
-          </div>
-        </>
-      )}
-      {demarrer.isError && <p role="alert" className="mt-2 text-sm font-semibold text-danger-ink">{demarrer.error instanceof Error ? demarrer.error.message : 'Le quiz n’a pas pu démarrer.'}</p>}
-    </Card>
   )
 }
 

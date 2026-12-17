@@ -153,6 +153,28 @@ def lien_verifie(session: Session, parent: Utilisateur, id_enfant: UUID) -> Lien
     return lien
 
 
+def retirer_enfant(session: Session, parent: Utilisateur, id_enfant: UUID) -> None:
+    """Le parent arrête le suivi ou annule sa demande. L'accord parental n'est pas touché."""
+    lien = session.scalar(
+        select(LienParentEnfant).where(
+            LienParentEnfant.id_parent == parent.id_utilisateur,
+            LienParentEnfant.id_enfant == id_enfant,
+        )
+    )
+    if lien is None:
+        raise ErreurConception("Cet enfant n'est pas rattaché à votre compte.", 404)
+    journaliser(
+        session,
+        TypeEvenementAudit.MODIFICATION_COMPTE,
+        "LIEN_PARENT_RETIRE",
+        session.get(Utilisateur, id_enfant),
+        details=f"lien {lien.id_lien_parent_enfant}",
+        auteur=parent,
+    )
+    session.delete(lien)
+    session.flush()
+
+
 # ---- apprenant : confirmer ou refuser
 
 

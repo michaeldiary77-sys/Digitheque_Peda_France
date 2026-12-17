@@ -11,14 +11,16 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.dependances import SessionBD, exiger_roles
 from app.models import (
     LienParentEnfant,
+    Orientation,
     RattachementTuteurApprenant,
     RoleUtilisateur,
+    StatutLien,
     Utilisateur,
 )
 from app.routers.groupes import http, vue_notion
@@ -31,10 +33,13 @@ from app.schemas.encadrement import (
     ProgressionEnfant,
 )
 from app.schemas.groupes import EtatAffectation, NotionProgression
+from app.schemas.suivi import EnfantTableau, SuiviEnfant
 from app.services import groupes as groupes_service
 from app.services import liens as service
+from app.services import suivi_eleve
 from app.services.comptes import trouver_par_email
 from app.services.conception import ErreurConception
+from app.services.groupes import StatutAffectation
 
 routeur_parent = APIRouter(prefix="/parent", tags=["parent"])
 routeur_liens = APIRouter(prefix="/liens", tags=["liens"])
@@ -128,6 +133,82 @@ def declarer(donnees: NouvelEnfant, moi: Parent, session: SessionBD) -> list[Enf
 def progression_enfant(id_enfant: UUID, moi: Parent, session: SessionBD) -> ProgressionEnfant:
     appliquer(session, service.lien_verifie, moi, id_enfant)
     return progression_de(session, session.get(Utilisateur, id_enfant))
+
+
+def carte(session: Session, enfant: EnfantVue) -> EnfantTableau:
+    if enfant.statut is not StatutLien.VERIFIE:
+        return EnfantTableau(**enfant.model_dump())
+    apprenant = session.get(Utilisateur, enfant.id_enfant)
+    uid = apprenant.id_utilisateur
+    travaux = suivi_eleve.travaux(session, apprenant)
+    a_faire = [t for t in travaux if t.statut is StatutAffectation.A_FAIRE]
+    echeances = [t.affectation.date_echeance for t in a_faire if t.affectation.date_echeance]
+    notes = [t for t in travaux if t.copie is not None and t.copie.note is not None]
+    derniere = max(notes, key=lambda t: t.copie.date_correction, default=None)
+    notions = groupes_service.progression_par_notion(session, [uid])[uid]
+    return EnfantTableau(
+        **enfant.model_dump(),
+        a_faire=len(a_faire),
+        en_retard=sum(t.statut is StatutAffectation.EN_RETARD for t in travaux),
+        prochaine_echeance=min(echeances, default=None),
+        pourcentage=groupes_service.bilans(session, [uid])[uid].pourcentage,
+        activites_7_jours=suivi_eleve.activite(session, uid)[1],
+        derniere_note=derniere.copie.note if derniere else None,
+        derniere_note_titre=derniere.cible.titre if derniere else None,
+        a_renforcer=[n.libelle for n in suivi_eleve.a_renforcer(notions)[:3]],
+        tuteurs_en_attente=session.scalar(
+            select(func.count())
+            .select_from(RattachementTuteurApprenant)
+            .where(
+                RattachementTuteurApprenant.id_apprenant == uid,
+                RattachementTuteurApprenant.statut == StatutLien.EN_ATTENTE,
+            )
+        ),
+    )
+
+
+@routeur_parent.get(
+    "/tableau-de-bord",
+    response_model=list[EnfantTableau],
+    summary="Accueil du parent : l'essentiel de chaque enfant en un appel",
+)
+def tableau_de_bord(moi: Parent, session: SessionBD) -> list[EnfantTableau]:
+    return [carte(session, enfant) for enfant in vues_enfants(session, moi)]
+
+
+@routeur_parent.delete(
+    "/enfants/{id_enfant}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Retirer un enfant de mon espace",
+)
+def retirer(id_enfant: UUID, moi: Parent, session: SessionBD) -> Response:
+    appliquer(session, service.retirer_enfant, moi, id_enfant)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@routeur_parent.get(
+    "/enfants/{id_enfant}/suivi",
+    response_model=SuiviEnfant,
+    summary="Suivi complet d'un enfant (lien vérifié) : travail, notes, notions, conseils",
+)
+def suivi_enfant(id_enfant: UUID, moi: Parent, session: SessionBD) -> SuiviEnfant:
+    # Import local : `suivi` et `tuteur` utilisent eux-mêmes des fonctions de ce module.
+    from app.routers.suivi import champs_suivi, vues_suggestions
+    from app.routers.tuteur import vue_orientation
+
+    appliquer(session, service.lien_verifie, moi, id_enfant)
+    enfant = session.get(Utilisateur, id_enfant)
+    conseils = session.scalars(
+        select(Orientation)
+        .where(Orientation.id_apprenant == id_enfant)
+        .order_by(Orientation.date_orientation.desc())
+        .limit(5)
+    )
+    return SuiviEnfant(
+        **champs_suivi(session, enfant),
+        conseils=[vue_orientation(session, o) for o in conseils],
+        suggestions=vues_suggestions(session, enfant, limite=3),
+    )
 
 
 @routeur_parent.get(

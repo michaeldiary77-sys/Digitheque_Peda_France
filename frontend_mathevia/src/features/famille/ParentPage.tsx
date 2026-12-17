@@ -1,190 +1,122 @@
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button } from '@/shared/ui/Button'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Button, ButtonLink } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { Chip } from '@/shared/ui/Chip'
 import { Notice } from '@/shared/ui/Notice'
 import { CheckboxCard, Field, Input, Select } from '@/shared/ui/Field'
-import { ProgressBar } from '@/shared/ui/ProgressBar'
-import { dateCourte, LIEN_PARENTE_LABELS, STATUT_LIEN_LABELS } from '@/shared/lib/libelles'
-import type { LienParente } from '@/shared/api/types'
-import { familleApi, useDeclarerEnfant, useEnfants } from './api'
+import { dateCourte, LIEN_PARENTE_LABELS } from '@/shared/lib/libelles'
+import type { EnfantTableau, LienParente } from '@/shared/api/types'
+import { Chiffre } from '@/features/suivi/SuiviEleveVue'
+import { noteSur20 } from '@/features/travail/note'
+import { familleApi, PARENT_KEY, useDeclarerEnfant, useTableauDeBord } from './api'
 
 const LIENS: LienParente[] = ['MERE', 'PERE', 'TUTEUR_LEGAL', 'AUTRE_RESPONSABLE']
 
-/** Espace parent : enfants rattachés, progression et demandes des tuteurs (C19, H12). */
+/** Accueil du parent : l'essentiel de chaque enfant, ce qui demande son attention d'abord. */
 export function ParentPage() {
-  const { data: enfants, isLoading } = useEnfants()
-  const declarer = useDeclarerEnfant()
+  const { data: enfants, isLoading, isError } = useTableauDeBord()
+  const [ajout, setAjout] = useState(false)
+  const formulaire = ajout || enfants?.length === 0
+
+  return (
+    <>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <div className="flex-1">
+          <h1 className="text-[32px] font-extrabold">Mes enfants</h1>
+          <p className="text-muted">Le travail donné, les notes et les progrès de vos enfants.</p>
+        </div>
+        {!formulaire && enfants && <Button variant="secondary" size="sm" onClick={() => setAjout(true)}>Ajouter un enfant</Button>}
+      </div>
+      {isLoading && <p className="text-muted" role="status">Chargement…</p>}
+      {isError && <p role="alert" className="text-danger-ink">Vos enfants n’ont pas pu être chargés. Réessayez dans un instant.</p>}
+      <div className="flex flex-col gap-5">
+        {enfants?.map((e) => (e.statut === 'VERIFIE' ? <CarteEnfant key={e.id_enfant} enfant={e} /> : <LienEnAttente key={e.id_enfant} enfant={e} />))}
+        {formulaire && <AjouterEnfant onFini={() => setAjout(false)} />}
+      </div>
+    </>
+  )
+}
+
+function CarteEnfant({ enfant: e }: { enfant: EnfantTableau }) {
+  const retards = e.en_retard ?? 0
+  return (
+    <Card title={`${e.prenom} ${e.nom}`}>
+      {retards > 0 && <div className="mb-3"><Notice tone="warn">{retards} {retards > 1 ? 'travaux sont' : 'travail est'} en retard.</Notice></div>}
+      {e.tuteurs_en_attente > 0 && (
+        <div className="mb-3"><Notice>Un enseignant demande à suivre {e.prenom} en tutorat. Ouvrez le suivi pour lui répondre.</Notice></div>
+      )}
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Chiffre libelle="Travail à faire" valeur={e.a_faire ?? 0} />
+        <Chiffre libelle="Dernière note" valeur={e.derniere_note === null ? '—' : noteSur20(e.derniere_note)} />
+        <Chiffre libelle="Réussite aux quiz" valeur={e.pourcentage === null ? '—' : `${e.pourcentage} %`} />
+        <Chiffre libelle="Activités sur 7 jours" valeur={e.activites_7_jours ?? 0} />
+      </dl>
+      <ul className="mt-3 flex flex-col gap-1 text-sm">
+        {e.prochaine_echeance && <li>Prochain travail à rendre pour le <b>{dateCourte(e.prochaine_echeance)}</b>.</li>}
+        {e.derniere_note_titre && <li>Dernier travail noté : {e.derniere_note_titre}.</li>}
+        {e.a_renforcer.length > 0 && (
+          <li className="flex flex-wrap items-center gap-1.5">À renforcer : {e.a_renforcer.map((n) => <Chip key={n} tone="danger">{n}</Chip>)}</li>
+        )}
+      </ul>
+      <ButtonLink to={`/app/parent/enfants/${e.id_enfant}`} size="sm" className="mt-4" aria-label={`Voir le suivi de ${e.prenom}`}>Voir le suivi</ButtonLink>
+    </Card>
+  )
+}
+
+function LienEnAttente({ enfant: e }: { enfant: EnfantTableau }) {
   const qc = useQueryClient()
-  const [selection, setSelection] = useState<string | null>(null)
+  const annuler = useMutation({ mutationFn: () => familleApi.retirerEnfant(e.id_enfant), onSuccess: () => qc.invalidateQueries({ queryKey: PARENT_KEY }) })
+  return (
+    <Card title={`${e.prenom} ${e.nom}`}>
+      <Chip tone="plain">En attente de confirmation</Chip>
+      <p className="mt-3">Le suivi s’ouvre dès que le lien est confirmé :</p>
+      <ul className="mt-1 list-disc pl-5 text-sm">
+        <li><b>15 ans ou plus</b> : {e.prenom} ouvre son espace, menu « Mes liens », et confirme.</li>
+        <li><b>Moins de 15 ans</b> : donnez votre accord avec le lien reçu par e-mail, à la même adresse que votre compte.</li>
+      </ul>
+      <Button variant="secondary" size="sm" className="mt-4" disabled={annuler.isPending} onClick={() => annuler.mutate()}>Annuler la demande</Button>
+    </Card>
+  )
+}
+
+function AjouterEnfant({ onFini }: { onFini: () => void }) {
+  const declarer = useDeclarerEnfant()
   const [email, setEmail] = useState('')
   const [lien, setLien] = useState<LienParente>('MERE')
   const [attestation, setAttestation] = useState(false)
   const [erreur, setErreur] = useState<string>()
-  const enfant = enfants?.find((e) => e.id_enfant === selection)
-
-  const { data: progression } = useQuery({
-    queryKey: ['parent', 'progression', selection],
-    queryFn: () => familleApi.progressionEnfant(selection!),
-    enabled: !!selection && enfant?.statut === 'VERIFIE',
-    retry: false,
-  })
-  const { data: tuteurs } = useQuery({
-    queryKey: ['parent', 'tuteurs', selection],
-    queryFn: () => familleApi.tuteursEnfant(selection!),
-    enabled: !!selection,
-  })
-
-  const accepter = useMutation({
-    mutationFn: familleApi.accepterTuteur,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['parent', 'tuteurs', selection] }),
-  })
-  const refuser = useMutation({
-    mutationFn: familleApi.refuserTuteur,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['parent', 'tuteurs', selection] }),
-  })
 
   async function ajouter() {
     setErreur(undefined)
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setErreur('Indiquez une adresse e-mail valide.')
     if (!attestation) return setErreur("L'attestation d'autorité parentale est obligatoire.")
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setErreur('Indiquez une adresse e-mail valide.')
     try {
-      await declarer.mutateAsync({
-        email: email.trim(),
-        lien_parente: lien,
-        attestation_autorite_parentale: attestation,
-      })
-      setEmail('')
-      setAttestation(false)
+      await declarer.mutateAsync({ email: email.trim(), lien_parente: lien, attestation_autorite_parentale: true })
+      onFini()
     } catch (e) {
       setErreur(e instanceof Error ? e.message : "L'ajout a échoué.")
     }
   }
 
   return (
-    <>
-      <h1 className="mb-1 text-[32px] font-extrabold">Mes enfants</h1>
-      <p className="mb-4 text-muted">Suivez la progression de vos enfants et gérez les demandes de tuteurs.</p>
-
-      <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
-        <Card title="Enfants rattachés">
-          {isLoading && <p className="text-muted" role="status">Chargement…</p>}
-          {enfants?.length === 0 && <p className="text-muted">Aucun enfant rattaché pour le moment.</p>}
-          <ul className="flex flex-col gap-2.5">
-            {enfants?.map((e) => (
-              <li key={e.id_enfant}>
-                <button
-                  type="button"
-                  onClick={() => setSelection(e.id_enfant)}
-                  className={`flex w-full flex-wrap items-center gap-2 rounded-lg border p-3 text-left ${
-                    selection === e.id_enfant ? 'border-brand bg-tint' : 'border-line bg-surface'
-                  }`}
-                >
-                  <span className="flex-1 font-semibold">{e.prenom} {e.nom}</span>
-                  <Chip tone={e.statut === 'VERIFIE' ? 'ok' : 'plain'}>{STATUT_LIEN_LABELS[e.statut]}</Chip>
-                  <span className="text-sm text-muted">{LIEN_PARENTE_LABELS[e.lien_parente]}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Card>
-
-        <Card title="Déclarer un enfant">
-          <div className="flex flex-col gap-3">
-            <Field label="Adresse e-mail de l’enfant" htmlFor="enfant-email">
-              <Input id="enfant-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="enfant@exemple.fr" />
-            </Field>
-            <Field label="Lien de parenté" htmlFor="enfant-lien">
-              <Select id="enfant-lien" value={lien} onChange={(e) => setLien(e.target.value as LienParente)}>
-                {LIENS.map((l) => <option key={l} value={l}>{LIEN_PARENTE_LABELS[l]}</option>)}
-              </Select>
-            </Field>
-            <CheckboxCard checked={attestation} onChange={(e) => setAttestation(e.target.checked)}>
-              J’atteste disposer de l’autorité parentale sur cet enfant.
-            </CheckboxCard>
-            {erreur && <p role="alert" className="text-sm font-semibold text-danger-ink">{erreur}</p>}
-            <Button disabled={declarer.isPending} onClick={ajouter}>Déclarer</Button>
-            <Notice>Le lien reste « en attente » tant que l’enfant (ou son compte) ne l’a pas confirmé.</Notice>
-          </div>
-        </Card>
+    <Card title="Ajouter un enfant">
+      <div className="flex max-w-[560px] flex-col gap-3">
+        <p className="text-muted">Votre enfant doit déjà avoir un compte. Indiquez l’adresse e-mail de ce compte.</p>
+        <Field label="Adresse e-mail de l’enfant" htmlFor="enfant-email">
+          <Input id="enfant-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="enfant@exemple.fr" />
+        </Field>
+        <Field label="Lien de parenté" htmlFor="enfant-lien">
+          <Select id="enfant-lien" value={lien} onChange={(e) => setLien(e.target.value as LienParente)}>
+            {LIENS.map((l) => <option key={l} value={l}>{LIEN_PARENTE_LABELS[l]}</option>)}
+          </Select>
+        </Field>
+        <CheckboxCard checked={attestation} onChange={(e) => setAttestation(e.target.checked)}>
+          J’atteste disposer de l’autorité parentale sur cet enfant.
+        </CheckboxCard>
+        {erreur && <p role="alert" className="text-sm font-semibold text-danger-ink">{erreur}</p>}
+        <div><Button disabled={declarer.isPending} onClick={ajouter}>Ajouter</Button></div>
       </div>
-
-      {enfant && (
-        <div className="mt-5 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-          <Card title={`Progression de ${enfant.prenom}`}>
-            {enfant.statut !== 'VERIFIE' ? (
-              <Notice tone="warn">La progression sera visible dès que le lien sera vérifié.</Notice>
-            ) : (
-              <>
-                {progression ? (
-                  <>
-                    <p className="mb-3 text-sm text-muted">
-                      {progression.quiz_termines} quiz terminé{progression.quiz_termines > 1 ? 's' : ''}
-                      {progression.pourcentage !== null ? ` · ${progression.pourcentage} % de réussite` : ''}
-                    </p>
-                    <div className="flex flex-col gap-3">
-                      {progression.notions.length === 0 && <p className="text-muted">Aucune notion travaillée.</p>}
-                      {progression.notions.map((n) => (
-                        <div key={n.code}>
-                          <div className="flex justify-between text-sm font-semibold">
-                            <span>{n.notion}</span>
-                            <span>{n.pourcentage} %</span>
-                          </div>
-                          <div className="mt-1.5"><ProgressBar value={n.pourcentage} label={n.notion} /></div>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-muted">Chargement…</p>
-                )}
-              </>
-            )}
-          </Card>
-
-          <Card title="Tuteurs de cet enfant">
-            {tuteurs?.length ? (
-              <ul className="flex flex-col gap-2.5">
-                {tuteurs.map((t) => (
-                  <li key={t.id_rattachement} className="flex flex-wrap items-center gap-2 rounded-lg border border-line p-3">
-                    <span className="flex-1 font-semibold">{t.prenom} {t.nom}</span>
-                    <Chip tone={t.statut === 'VERIFIE' ? 'ok' : 'plain'}>{STATUT_LIEN_LABELS[t.statut]}</Chip>
-                    {t.statut === 'EN_ATTENTE' && (
-                      <>
-                        <Button size="sm" disabled={accepter.isPending} onClick={() => accepter.mutate(t.id_rattachement)}>Accepter</Button>
-                        <Button variant="secondary" size="sm" disabled={refuser.isPending} onClick={() => refuser.mutate(t.id_rattachement)}>Refuser</Button>
-                      </>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted">Aucun tuteur ne suit cet enfant.</p>
-            )}
-            {enfant.statut === 'VERIFIE' && progression?.affectations.length ? (
-              <div className="mt-4">
-                <p className="mb-2 font-semibold">Travail donné</p>
-                <ul className="flex flex-col gap-1.5 text-sm">
-                  {progression.affectations.map((a) => (
-                    <li key={a.id_affectation} className="flex justify-between gap-2">
-                      <span>{a.titre}</span>
-                      <span className="text-muted">{a.statut.replaceAll('_', ' ').toLowerCase()}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            {enfant.statut === 'VERIFIE' && (
-              <p className="mt-3 text-sm text-muted">Vérifié le {dateCourte(enfant.date_verification)}.</p>
-            )}
-          </Card>
-        </div>
-      )}
-
-      {!enfant && enfants?.length ? (
-        <p className="mt-4 text-muted">Sélectionnez un enfant pour voir sa progression.</p>
-      ) : null}
-    </>
+    </Card>
   )
 }

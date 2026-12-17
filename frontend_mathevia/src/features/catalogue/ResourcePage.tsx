@@ -4,9 +4,11 @@ import { ButtonLink } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { Chip } from '@/shared/ui/Chip'
 import { AccessDenied } from '@/shared/components/AccessDenied'
+import { TexteMath } from '@/shared/components/TexteMath'
 import { toDecision } from '@/shared/api/client'
 import { useSession } from '@/features/auth/useSession'
 import { ACCES_LABELS, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
+import { LancerQuiz } from '@/features/travail/LancerQuiz'
 import { catalogueApi } from './api'
 
 /** Consultation d'une ressource (US-32). Les refus d'accès passent par AccessDenied (US-33, C56). */
@@ -55,14 +57,19 @@ export function ResourcePage() {
               )}
               {'enonce' in data.detail && (
                 <>
-                  <p className="whitespace-pre-line">{data.detail.enonce}</p>
+                  <p><TexteMath texte={data.detail.enonce} /></p>
                   <p className="mt-2 text-sm text-muted">Difficulté : {data.detail.difficulte}/5</p>
-                  {data.detail.indication && <p className="mt-2 text-sm">Indication : {data.detail.indication}</p>}
+                  {data.detail.indication && (
+                    <details className="mt-3">
+                      <summary className="cursor-pointer font-bold">Besoin d’une indication ?</summary>
+                      <p className="mt-2"><TexteMath texte={data.detail.indication} /></p>
+                    </details>
+                  )}
                 </>
               )}
               {'nombre_questions' in data.detail && (
                 <p className="text-muted">
-                  {data.detail.nombre_questions ?? '—'} questions
+                  {data.detail.nombre_questions ?? '—'} question{data.detail.nombre_questions === 1 ? '' : 's'}
                   {data.detail.duree_minutes ? ` · ${data.detail.duree_minutes} minutes` : ''}
                 </p>
               )}
@@ -76,9 +83,9 @@ export function ResourcePage() {
           )}
 
           <p className="mt-4 text-sm text-muted">Licence : {data.licence}{data.source ? ` · Source : ${data.source}` : ''}</p>
-          {user && (
+          {user?.role === 'APPRENANT' && data.type_ressource === 'QUIZ' && <div className="mt-5"><LancerQuiz idRessource={data.id_ressource} /></div>}
+          {user?.role === 'APPRENANT' && (
             <p className="mt-4 flex flex-wrap gap-3">
-              {data.type_ressource === 'QUIZ' && <ButtonLink to="/app/quiz">Ouvrir les quiz</ButtonLink>}
               <ButtonLink to="/app/assistant" variant="secondary">Poser une question à l'assistant</ButtonLink>
             </p>
           )}

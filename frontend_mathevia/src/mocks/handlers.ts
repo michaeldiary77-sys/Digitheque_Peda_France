@@ -527,6 +527,8 @@ export const handlers = [
 
   // ---- listes des espaces (mocks vides pour permettre la navigation sans backend)
   http.get('/api/parent/enfants', () => HttpResponse.json([])),
+  http.get('/api/parent/tableau-de-bord', () => HttpResponse.json([])),
+  http.get('/api/entrainement/suggestions', () => HttpResponse.json([])),
   http.get('/api/liens', () => HttpResponse.json({ parents: [], tuteurs: [] })),
   http.get('/api/invitations', () => HttpResponse.json([])),
   http.get('/api/groupes', () => HttpResponse.json([])),

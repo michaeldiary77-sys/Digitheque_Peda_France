@@ -12,6 +12,7 @@ import type {
   NiveauCode,
   ParcoursDetail,
   ParcoursResume,
+  SuiviEleve,
   SuiviGroupe,
   SuiviMinimal,
   OrientationVue,
@@ -71,6 +72,8 @@ export const encadrementApi = {
   groupe: (id: string) => api<GroupeDetail>(`/groupes/${id}`),
   creerGroupe: (payload: NouveauGroupePayload) =>
     api<GroupeDetail>('/groupes', { method: 'POST', json: payload }),
+  modifierGroupe: (id: string, payload: NouveauGroupePayload) =>
+    api<GroupeDetail>(`/groupes/${id}`, { method: 'PUT', json: payload }),
   supprimerGroupe: (id: string) => api<void>(`/groupes/${id}`, { method: 'DELETE' }),
   inviter: (idGroupe: string, emails: string[]) =>
     api<InvitationsEnvoyees>(`/groupes/${idGroupe}/invitations`, { method: 'POST', json: { emails } }),
@@ -80,8 +83,12 @@ export const encadrementApi = {
     api<void>(`/groupes/${idGroupe}/apprenants/${idApprenant}`, { method: 'DELETE' }),
   affecter: (idGroupe: string, payload: NouvelleAffectationPayload) =>
     api<GroupeDetail>(`/groupes/${idGroupe}/affectations`, { method: 'POST', json: payload }),
+  modifierAffectation: (idGroupe: string, idAffectation: string, payload: { date_echeance: string | null; consigne: string | null }) =>
+    api<GroupeDetail>(`/groupes/${idGroupe}/affectations/${idAffectation}`, { method: 'PUT', json: payload }),
   retirerAffectation: (idGroupe: string, idAffectation: string) =>
     api<void>(`/groupes/${idGroupe}/affectations/${idAffectation}`, { method: 'DELETE' }),
+  suiviEleve: (idGroupe: string, idApprenant: string) =>
+    api<SuiviEleve>(`/enseignant/classes/${idGroupe}/eleves/${idApprenant}`),
   suivi: (idGroupe: string) => api<SuiviGroupe>(`/groupes/${idGroupe}/suivi`),
 
   contenus: () => api<ContenuResume[]>('/enseignant/contenus'),
