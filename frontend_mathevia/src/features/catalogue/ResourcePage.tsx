@@ -4,7 +4,7 @@ import { ButtonLink } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { Chip } from '@/shared/ui/Chip'
 import { AccessDenied } from '@/shared/components/AccessDenied'
-import { TexteMath } from '@/shared/components/TexteMath'
+import { TexteCours, TexteMath } from '@/shared/components/TexteMath'
 import { toDecision } from '@/shared/api/client'
 import { useSession } from '@/features/auth/useSession'
 import { ACCES_LABELS, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
@@ -46,7 +46,8 @@ export function ResourcePage() {
           </Card>
 
           {data.detail && (
-            <Card title="Détail" className="mt-5">
+            <Card title={'contenu' in data.detail ? undefined : 'Détail'} className="mt-5">
+              {'contenu' in data.detail && <TexteCours texte={data.detail.contenu} />}
               {'objectif' in data.detail && (
                 <>
                   <p className="font-semibold">{data.detail.objectif}</p>
@@ -64,6 +65,15 @@ export function ResourcePage() {
                       <summary className="cursor-pointer font-bold">Besoin d’une indication ?</summary>
                       <p className="mt-2"><TexteMath texte={data.detail.indication} /></p>
                     </details>
+                  )}
+                  {data.detail.corrige && (
+                    <details className="mt-3">
+                      <summary className="cursor-pointer font-bold">Voir le corrigé</summary>
+                      <p className="mt-2 rounded-lg bg-tint px-4 py-3"><TexteMath texte={data.detail.corrige} /></p>
+                    </details>
+                  )}
+                  {data.detail.corrige_apres_copie && (
+                    <p className="mt-3 text-sm text-muted">Votre enseignant vous a donné cet exercice : le corrigé s’affichera une fois votre copie corrigée.</p>
                   )}
                 </>
               )}

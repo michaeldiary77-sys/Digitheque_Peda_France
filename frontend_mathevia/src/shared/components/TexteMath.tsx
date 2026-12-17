@@ -24,3 +24,33 @@ export function EnonceQuiz({ texte }: { texte: string }) {
   const latexSeul = !texte.includes('$') && (texte.includes('\\') || (texte.includes('^') && !/\p{L}{3,}/u.test(texte)))
   return latexSeul ? <MathText latex={texte} /> : <TexteMath texte={texte} />
 }
+
+/** Mots importants entre `**…**`, sans couper une formule. */
+function Ligne({ texte }: { texte: string }) {
+  return <>{texte.split(/\*\*([^*$]+)\*\*/).map((m, i) => (i % 2 ? <b key={i}>{m}</b> : m && <TexteMath key={i} texte={m} />))}</>
+}
+
+/** Texte d'un cours : `## Titre`, listes `- …`, `**mot important**` et formules. Le reste est du texte ordinaire. */
+export function TexteCours({ texte }: { texte: string }) {
+  const blocs: { genre: 'titre' | 'liste' | 'texte'; lignes: string[] }[] = []
+  let suite = false
+  for (const ligne of texte.split('\n')) {
+    const genre = ligne.startsWith('## ') ? 'titre' : ligne.startsWith('- ') ? 'liste' : 'texte'
+    const dernier = blocs[blocs.length - 1]
+    if (!ligne.trim()) suite = false
+    else if (suite && genre !== 'titre' && dernier?.genre === genre) dernier.lignes.push(ligne)
+    else {
+      blocs.push({ genre, lignes: [ligne] })
+      suite = true
+    }
+  }
+  return (
+    <div className="flex flex-col gap-3 leading-relaxed">
+      {blocs.map(({ genre, lignes }, i) => {
+        if (genre === 'titre') return <h2 key={i} className="mt-3 text-xl font-extrabold first:mt-0"><Ligne texte={lignes[0].slice(3)} /></h2>
+        if (genre === 'liste') return <ul key={i} className="flex list-disc flex-col gap-1.5 pl-6">{lignes.map((l, k) => <li key={k}><Ligne texte={l.slice(2)} /></li>)}</ul>
+        return <div key={i} className="overflow-x-auto"><Ligne texte={lignes.join('\n')} /></div>
+      })}
+    </div>
+  )
+}

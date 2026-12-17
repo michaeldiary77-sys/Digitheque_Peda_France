@@ -3634,8 +3634,20 @@ export interface components {
             /** @default ENTRAINEMENT */
             mode: components["schemas"]["ModeQuiz"];
         };
+        /** DetailCours */
+        DetailCours: {
+            /** Contenu */
+            contenu: string;
+        };
         /** DetailExercice */
         DetailExercice: {
+            /** Corrige */
+            corrige?: string | null;
+            /**
+             * Corrige Apres Copie
+             * @default false
+             */
+            corrige_apres_copie: boolean;
             /** Difficulte */
             difficulte: number;
             /** Enonce */
@@ -5201,7 +5213,7 @@ export interface components {
             /** Date Publication */
             date_publication: string | null;
             /** Detail */
-            detail: components["schemas"]["DetailLivre"] | components["schemas"]["DetailFicheMethode"] | components["schemas"]["DetailQuiz"] | components["schemas"]["DetailExercice"] | null;
+            detail: components["schemas"]["DetailLivre"] | components["schemas"]["DetailFicheMethode"] | components["schemas"]["DetailQuiz"] | components["schemas"]["DetailExercice"] | components["schemas"]["DetailCours"] | null;
             discipline: components["schemas"]["CodeLibelle"];
             /**
              * Id Ressource

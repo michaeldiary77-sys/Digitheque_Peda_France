@@ -17,9 +17,9 @@ from sqlalchemy.orm import Session, selectinload
 from app.dependances import SessionBD, UtilisateurFacultatif
 from app.models import (
     DETAIL_PAR_TYPE,
+    Cours,
     Cycle,
     Discipline,
-    Exercice,
     FicheMethode,
     Livre,
     NiveauScolaire,
@@ -33,6 +33,7 @@ from app.models import (
 from app.schemas.ressources import (
     CodeLibelle,
     CycleVue,
+    DetailCours,
     DetailExercice,
     DetailFicheMethode,
     DetailLivre,
@@ -53,11 +54,13 @@ from app.services.acces import (
     verifier_droits_acces,
 )
 from app.services.catalogue import Filtres, rechercher, ressource_publiee
+from app.services.copies import corrige_a_attendre
 
 routeur = APIRouter(tags=["référentiel et catalogue"])
 
 SOURCE_REFERENTIEL = (
-    "Programmes officiels de mathématiques de l'Éducation nationale (cycles 2, 3, 4 et lycée). "
+    "Programmes officiels de mathématiques de l'Éducation nationale (cycles 2, 3, 4 et lycée) "
+    "et programmes de Madagascar (4e et 2nde). "
     "Liste de notions provisoire, à faire vérifier par l'équipe pédagogique (T-S6-04)."
 )
 AUCUN_RESULTAT = "Aucune ressource ne correspond à votre recherche."
@@ -159,7 +162,7 @@ def lister_ressources(
     )
 
 
-def detail_du_type(session: Session, ressource: Ressource):
+def detail_du_type(session: Session, ressource: Ressource, utilisateur: Utilisateur | None):
     modele = DETAIL_PAR_TYPE[ressource.type_ressource]
     ligne = session.get(modele, ressource.id_ressource)
     if ligne is None:  # incohérence type / table de détail : la ressource reste lisible
@@ -172,8 +175,9 @@ def detail_du_type(session: Session, ressource: Ressource):
         return DetailQuiz(
             duree_minutes=ligne.duree_minutes, nombre_questions=ligne.nombre_questions
         )
-    if not isinstance(ligne, Exercice):
-        return None  # un cours de classe n'est jamais publié au catalogue
+    if isinstance(ligne, Cours):
+        return DetailCours(contenu=ligne.contenu)
+    attendre = ligne.corrige is not None and corrige_a_attendre(session, ressource, utilisateur)
     return DetailExercice(
         enonce=ligne.enonce,
         difficulte=ligne.difficulte,
@@ -181,6 +185,8 @@ def detail_du_type(session: Session, ressource: Ressource):
         type_raisonnement=CodeLibelle.model_validate(ligne.type_raisonnement)
         if ligne.type_raisonnement
         else None,
+        corrige=None if attendre else ligne.corrige,
+        corrige_apres_copie=attendre,
     )
 
 
@@ -219,5 +225,5 @@ def consulter_ressource(
         indexable=ressource.indexable,
         licence=ressource.licence,
         source=ressource.source,
-        detail=detail_du_type(session, ressource),
+        detail=detail_du_type(session, ressource, utilisateur),
     )

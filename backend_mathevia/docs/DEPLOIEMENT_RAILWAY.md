@@ -162,6 +162,7 @@ Une fois `backend` déployé, ouvrez un terminal dans son conteneur, avec la CLI
 
 ```bash
 python scripts/ressources_depart.py          # contenus de départ (idempotent)
+python scripts/charger_contenus.py           # cours, exercices et quiz de 4e et 2nde (à relancer après chaque ajout)
 python scripts/offres_depart.py              # offres, prix provisoires (idempotent)
 python scripts/creer_admin.py adresse@domaine.fr Nom Prénom
 ```

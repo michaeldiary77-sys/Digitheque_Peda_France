@@ -11,7 +11,7 @@ from __future__ import annotations
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -34,6 +34,32 @@ def copie_de(session: Session, affectation: Affectation, apprenant: Utilisateur)
         select(Copie).where(
             Copie.id_affectation == affectation.id_affectation,
             Copie.id_apprenant == apprenant.id_utilisateur,
+        )
+    )
+
+
+def corrige_a_attendre(
+    session: Session, ressource: Ressource, utilisateur: Utilisateur | None
+) -> bool:
+    """Exercice du catalogue donné par une classe de l'élève : son corrigé ne s'ouvre qu'une
+    fois la copie corrigée, comme dans le travail donné."""
+    if utilisateur is None:
+        return False
+    uid = utilisateur.id_utilisateur
+    corrigee = exists().where(
+        Copie.id_affectation == Affectation.id_affectation,
+        Copie.id_apprenant == uid,
+        Copie.date_correction.is_not(None),
+    )
+    return session.scalar(
+        select(
+            exists()
+            .where(
+                Affectation.id_ressource == ressource.id_ressource,
+                AppartenanceGroupe.id_groupe == Affectation.id_groupe,
+                AppartenanceGroupe.id_apprenant == uid,
+            )
+            .where(~corrigee)
         )
     )
 
