@@ -2375,6 +2375,160 @@
         "title": "EnfantRattache",
         "type": "object"
       },
+      "EnfantTableau": {
+        "description": "Carte d'un enfant sur l'accueil du parent. Chiffres absents sans lien vérifié.",
+        "properties": {
+          "a_faire": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A Faire"
+          },
+          "a_renforcer": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "A Renforcer",
+            "type": "array"
+          },
+          "activites_7_jours": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activites 7 Jours"
+          },
+          "date_verification": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Verification"
+          },
+          "derniere_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Note"
+          },
+          "derniere_note_titre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Note Titre"
+          },
+          "en_retard": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "En Retard"
+          },
+          "id_enfant": {
+            "format": "uuid",
+            "title": "Id Enfant",
+            "type": "string"
+          },
+          "id_lien": {
+            "format": "uuid",
+            "title": "Id Lien",
+            "type": "string"
+          },
+          "lien_parente": {
+            "$ref": "#/components/schemas/LienParente"
+          },
+          "moyen_verification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoyenVerificationLien"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "pourcentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pourcentage"
+          },
+          "prenom": {
+            "title": "Prenom",
+            "type": "string"
+          },
+          "prochaine_echeance": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prochaine Echeance"
+          },
+          "statut": {
+            "$ref": "#/components/schemas/StatutLien"
+          },
+          "tuteurs_en_attente": {
+            "default": 0,
+            "title": "Tuteurs En Attente",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id_lien",
+          "id_enfant",
+          "prenom",
+          "nom",
+          "lien_parente",
+          "statut",
+          "moyen_verification",
+          "date_verification"
+        ],
+        "title": "EnfantTableau",
+        "type": "object"
+      },
       "EnfantVue": {
         "properties": {
           "date_verification": {
@@ -3295,6 +3449,38 @@
         ],
         "title": "ModeQuiz",
         "type": "string"
+      },
+      "ModificationAffectation": {
+        "additionalProperties": false,
+        "description": "Remplace l'échéance et la consigne (EN-03).",
+        "properties": {
+          "consigne": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consigne"
+          },
+          "date_echeance": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Echeance"
+          }
+        },
+        "title": "ModificationAffectation",
+        "type": "object"
       },
       "MonAffectation": {
         "properties": {
@@ -5686,6 +5872,16 @@
         "title": "QuizDisponible",
         "type": "object"
       },
+      "Raison": {
+        "enum": [
+          "A_RENFORCER",
+          "OBJECTIF",
+          "NIVEAU",
+          "REVISION"
+        ],
+        "title": "Raison",
+        "type": "string"
+      },
       "RattachementGroupe": {
         "additionalProperties": false,
         "properties": {
@@ -6616,6 +6812,30 @@
         "title": "ResultatQuestion",
         "type": "object"
       },
+      "ResultatQuiz": {
+        "properties": {
+          "date_fin": {
+            "format": "date-time",
+            "title": "Date Fin",
+            "type": "string"
+          },
+          "pourcentage": {
+            "title": "Pourcentage",
+            "type": "integer"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "titre",
+          "date_fin",
+          "pourcentage"
+        ],
+        "title": "ResultatQuiz",
+        "type": "object"
+      },
       "Retour": {
         "description": "Entraînement seulement : correction de la question qui vient d'être répondue.",
         "properties": {
@@ -7074,6 +7294,30 @@
         "title": "SanteReponse",
         "type": "object"
       },
+      "SemaineSuivi": {
+        "properties": {
+          "debut": {
+            "format": "date-time",
+            "title": "Debut",
+            "type": "string"
+          },
+          "pourcentage": {
+            "title": "Pourcentage",
+            "type": "integer"
+          },
+          "quiz": {
+            "title": "Quiz",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "debut",
+          "quiz",
+          "pourcentage"
+        ],
+        "title": "SemaineSuivi",
+        "type": "object"
+      },
       "Source": {
         "properties": {
           "extrait": {
@@ -7313,6 +7557,58 @@
         "title": "StatutTentative",
         "type": "string"
       },
+      "SuggestionVue": {
+        "properties": {
+          "difficulte": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulte"
+          },
+          "id_ressource": {
+            "format": "uuid",
+            "title": "Id Ressource",
+            "type": "string"
+          },
+          "notions": {
+            "items": {
+              "$ref": "#/components/schemas/CodeLibelle"
+            },
+            "title": "Notions",
+            "type": "array"
+          },
+          "raison": {
+            "$ref": "#/components/schemas/Raison"
+          },
+          "resume": {
+            "title": "Resume",
+            "type": "string"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          },
+          "type_ressource": {
+            "$ref": "#/components/schemas/TypeRessource"
+          }
+        },
+        "required": [
+          "id_ressource",
+          "type_ressource",
+          "titre",
+          "resume",
+          "notions",
+          "difficulte",
+          "raison"
+        ],
+        "title": "SuggestionVue",
+        "type": "object"
+      },
       "SuiviApprenant": {
         "properties": {
           "affectations": {
@@ -7380,13 +7676,264 @@
         "title": "SuiviApprenant",
         "type": "object"
       },
+      "SuiviEleve": {
+        "properties": {
+          "a_renforcer": {
+            "items": {
+              "type": "string"
+            },
+            "title": "A Renforcer",
+            "type": "array"
+          },
+          "activites_7_jours": {
+            "title": "Activites 7 Jours",
+            "type": "integer"
+          },
+          "derniere_activite": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Activite"
+          },
+          "evolution": {
+            "items": {
+              "$ref": "#/components/schemas/SemaineSuivi"
+            },
+            "title": "Evolution",
+            "type": "array"
+          },
+          "id_apprenant": {
+            "format": "uuid",
+            "title": "Id Apprenant",
+            "type": "string"
+          },
+          "niveau": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NiveauScolaire"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "notions": {
+            "items": {
+              "$ref": "#/components/schemas/NotionProgression"
+            },
+            "title": "Notions",
+            "type": "array"
+          },
+          "pourcentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pourcentage"
+          },
+          "prenom": {
+            "title": "Prenom",
+            "type": "string"
+          },
+          "quiz_termines": {
+            "title": "Quiz Termines",
+            "type": "integer"
+          },
+          "resultats": {
+            "items": {
+              "$ref": "#/components/schemas/ResultatQuiz"
+            },
+            "title": "Resultats",
+            "type": "array"
+          },
+          "travaux": {
+            "items": {
+              "$ref": "#/components/schemas/TravailSuivi"
+            },
+            "title": "Travaux",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id_apprenant",
+          "prenom",
+          "nom",
+          "niveau",
+          "quiz_termines",
+          "pourcentage",
+          "derniere_activite",
+          "activites_7_jours",
+          "travaux",
+          "resultats",
+          "evolution",
+          "notions",
+          "a_renforcer"
+        ],
+        "title": "SuiviEleve",
+        "type": "object"
+      },
+      "SuiviEnfant": {
+        "description": "Vue du parent : le suivi, les conseils reçus et de quoi aider l'enfant.",
+        "properties": {
+          "a_renforcer": {
+            "items": {
+              "type": "string"
+            },
+            "title": "A Renforcer",
+            "type": "array"
+          },
+          "activites_7_jours": {
+            "title": "Activites 7 Jours",
+            "type": "integer"
+          },
+          "conseils": {
+            "items": {
+              "$ref": "#/components/schemas/OrientationVue"
+            },
+            "title": "Conseils",
+            "type": "array"
+          },
+          "derniere_activite": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derniere Activite"
+          },
+          "evolution": {
+            "items": {
+              "$ref": "#/components/schemas/SemaineSuivi"
+            },
+            "title": "Evolution",
+            "type": "array"
+          },
+          "id_apprenant": {
+            "format": "uuid",
+            "title": "Id Apprenant",
+            "type": "string"
+          },
+          "niveau": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NiveauScolaire"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "notions": {
+            "items": {
+              "$ref": "#/components/schemas/NotionProgression"
+            },
+            "title": "Notions",
+            "type": "array"
+          },
+          "pourcentage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pourcentage"
+          },
+          "prenom": {
+            "title": "Prenom",
+            "type": "string"
+          },
+          "quiz_termines": {
+            "title": "Quiz Termines",
+            "type": "integer"
+          },
+          "resultats": {
+            "items": {
+              "$ref": "#/components/schemas/ResultatQuiz"
+            },
+            "title": "Resultats",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionVue"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "travaux": {
+            "items": {
+              "$ref": "#/components/schemas/TravailSuivi"
+            },
+            "title": "Travaux",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id_apprenant",
+          "prenom",
+          "nom",
+          "niveau",
+          "quiz_termines",
+          "pourcentage",
+          "derniere_activite",
+          "activites_7_jours",
+          "travaux",
+          "resultats",
+          "evolution",
+          "notions",
+          "a_renforcer",
+          "conseils",
+          "suggestions"
+        ],
+        "title": "SuiviEnfant",
+        "type": "object"
+      },
       "SuiviGroupe": {
         "properties": {
+          "a_renforcer": {
+            "items": {
+              "type": "string"
+            },
+            "title": "A Renforcer",
+            "type": "array"
+          },
           "apprenants": {
             "items": {
               "$ref": "#/components/schemas/SuiviApprenant"
             },
             "title": "Apprenants",
+            "type": "array"
+          },
+          "evolution": {
+            "items": {
+              "$ref": "#/components/schemas/SemaineSuivi"
+            },
+            "title": "Evolution",
             "type": "array"
           },
           "id_groupe": {
@@ -7410,7 +7957,9 @@
           "id_groupe",
           "nom",
           "apprenants",
-          "notions"
+          "notions",
+          "a_renforcer",
+          "evolution"
         ],
         "title": "SuiviGroupe",
         "type": "object"
@@ -7659,6 +8208,131 @@
           "score_max"
         ],
         "title": "TentativeResume",
+        "type": "object"
+      },
+      "TravailSuivi": {
+        "properties": {
+          "classe": {
+            "title": "Classe",
+            "type": "string"
+          },
+          "commentaire": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commentaire"
+          },
+          "consigne": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consigne"
+          },
+          "date_affectation": {
+            "format": "date-time",
+            "title": "Date Affectation",
+            "type": "string"
+          },
+          "date_echeance": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Echeance"
+          },
+          "date_rendu": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Rendu"
+          },
+          "enseignant": {
+            "title": "Enseignant",
+            "type": "string"
+          },
+          "id_affectation": {
+            "format": "uuid",
+            "title": "Id Affectation",
+            "type": "string"
+          },
+          "id_copie": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Copie"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "statut": {
+            "$ref": "#/components/schemas/StatutAffectation"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          },
+          "type_ressource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TypeRessource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id_affectation",
+          "titre",
+          "type_ressource",
+          "classe",
+          "enseignant",
+          "consigne",
+          "date_affectation",
+          "date_echeance",
+          "statut",
+          "id_copie",
+          "date_rendu",
+          "note",
+          "commentaire"
+        ],
+        "title": "TravailSuivi",
         "type": "object"
       },
       "TravailVue": {
@@ -11307,6 +11981,59 @@
         ]
       }
     },
+    "/enseignant/classes/{id_groupe}/eleves/{id_apprenant}": {
+      "get": {
+        "operationId": "suivre_eleve_enseignant_classes__id_groupe__eleves__id_apprenant__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_groupe",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Groupe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_apprenant",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Apprenant",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuiviEleve"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suivi d'un élève de ma classe",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
     "/enseignant/contenus": {
       "get": {
         "operationId": "lister_enseignant_contenus_get",
@@ -11860,6 +12587,78 @@
         ]
       }
     },
+    "/entrainement/suggestions": {
+      "get": {
+        "operationId": "proposer_entrainement_suggestions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "notion",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Notion"
+            }
+          },
+          {
+            "in": "query",
+            "name": "difficulte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 5,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Difficulte"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SuggestionVue"
+                  },
+                  "title": "Response Proposer Entrainement Suggestions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exercices et quiz adaptés à mon niveau et à mes résultats",
+        "tags": [
+          "entraînement"
+        ]
+      }
+    },
     "/etablissement/groupes": {
       "post": {
         "description": "L'identifiant du groupe est communiqué par son enseignant (ADR-24).",
@@ -12316,6 +13115,57 @@
         "tags": [
           "groupes"
         ]
+      },
+      "put": {
+        "operationId": "modifier_groupes__id_groupe__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_groupe",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Groupe",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NouveauGroupe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Renommer, changer de niveau",
+        "tags": [
+          "groupes"
+        ]
       }
     },
     "/groupes/{id_groupe}/affectations": {
@@ -12413,6 +13263,67 @@
           }
         },
         "summary": "Retirer une affectation",
+        "tags": [
+          "groupes"
+        ]
+      },
+      "put": {
+        "operationId": "modifier_affectation_groupes__id_groupe__affectations__id_affectation__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_groupe",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Groupe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_affectation",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Affectation",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificationAffectation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Changer l'échéance et la consigne d'un travail",
         "tags": [
           "groupes"
         ]
@@ -13440,6 +14351,42 @@
         ]
       }
     },
+    "/parent/enfants/{id_enfant}": {
+      "delete": {
+        "operationId": "retirer_parent_enfants__id_enfant__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_enfant",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Enfant",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retirer un enfant de mon espace",
+        "tags": [
+          "parent"
+        ]
+      }
+    },
     "/parent/enfants/{id_enfant}/progression": {
       "get": {
         "operationId": "progression_enfant_parent_enfants__id_enfant__progression_get",
@@ -13478,6 +14425,49 @@
           }
         },
         "summary": "Progression d'un enfant (lien vérifié, C19)",
+        "tags": [
+          "parent"
+        ]
+      }
+    },
+    "/parent/enfants/{id_enfant}/suivi": {
+      "get": {
+        "operationId": "suivi_enfant_parent_enfants__id_enfant__suivi_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_enfant",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Enfant",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuiviEnfant"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suivi complet d'un enfant (lien vérifié) : travail, notes, notions, conseils",
         "tags": [
           "parent"
         ]
@@ -13525,6 +14515,41 @@
           }
         },
         "summary": "Tuteurs qui demandent à suivre l'enfant",
+        "tags": [
+          "parent"
+        ]
+      }
+    },
+    "/parent/tableau-de-bord": {
+      "get": {
+        "operationId": "tableau_de_bord_parent_tableau_de_bord_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EnfantTableau"
+                  },
+                  "title": "Response Tableau De Bord Parent Tableau De Bord Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accueil du parent : l'essentiel de chaque enfant en un appel",
         "tags": [
           "parent"
         ]

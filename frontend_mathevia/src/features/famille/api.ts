@@ -2,14 +2,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import type {
   ApprenantSuivi,
+  DemandeVueParParent,
+  EnfantTableau,
   EnfantVue,
   LienParente,
   MesLiens,
   OrientationVue,
   ProgressionEnfant,
+  SuiviEnfant,
 } from '@/shared/api/types'
 
-export const ENFANTS_KEY = ['parent', 'enfants'] as const
+export const PARENT_KEY = ['parent'] as const
 export const LIENS_KEY = ['liens'] as const
 export const ORIENTATIONS_KEY = ['orientations'] as const
 
@@ -23,6 +26,17 @@ export const familleApi = {
   enfants: () => api<EnfantVue[]>('/parent/enfants'),
   declarerEnfant: (payload: NouvelEnfantPayload) =>
     api<EnfantVue[]>('/parent/enfants', { method: 'POST', json: payload }),
+  tableauDeBord: () => api<EnfantTableau[]>('/parent/tableau-de-bord'),
+  suiviEnfant: (idEnfant: string) => api<SuiviEnfant>(`/parent/enfants/${idEnfant}/suivi`),
+  retirerEnfant: (idEnfant: string) => api<void>(`/parent/enfants/${idEnfant}`, { method: 'DELETE' }),
+  // Le jeton du lien reçu par e-mail voyage dans le corps, jamais dans l'adresse d'appel.
+  consulterDemande: (jeton: string) =>
+    api<DemandeVueParParent>('/consentements/parental/consulter', { method: 'POST', json: { jeton } }),
+  deciderAccord: (jeton: string, decision: 'CONFIRME' | 'REFUSE') =>
+    api<void>('/consentements/parental/decision', {
+      method: 'POST',
+      json: { jeton, decision, attestation_autorite_parentale: true },
+    }),
   progressionEnfant: (idEnfant: string) =>
     api<ProgressionEnfant>(`/parent/enfants/${idEnfant}/progression`),
   tuteursEnfant: (idEnfant: string) => api<ApprenantSuivi[]>(`/parent/enfants/${idEnfant}/tuteurs`),
@@ -44,8 +58,8 @@ export const familleApi = {
     api<OrientationVue>(`/orientations/${idOrientation}/lecture`, { method: 'POST' }),
 }
 
-export function useEnfants() {
-  return useQuery({ queryKey: ENFANTS_KEY, queryFn: familleApi.enfants })
+export function useTableauDeBord() {
+  return useQuery({ queryKey: [...PARENT_KEY, 'tableau-de-bord'], queryFn: familleApi.tableauDeBord })
 }
 
 export function useLiens() {
@@ -60,9 +74,6 @@ export function useDeclarerEnfant() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: familleApi.declarerEnfant,
-    onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ENFANTS_KEY })
-      await qc.invalidateQueries({ queryKey: LIENS_KEY })
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: PARENT_KEY }),
   })
 }

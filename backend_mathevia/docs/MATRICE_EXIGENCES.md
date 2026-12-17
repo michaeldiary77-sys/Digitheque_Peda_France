@@ -85,6 +85,23 @@ traverse F1 à F6 avec un seul jeu de comptes. Couverture :
 | Contrat d'API publié et à jour | `test_contrat_api.py` |
 | Disponibilité (`/sante`), documentation | `test_sante.py` |
 
+## Vision « École Virtuelle » v0.1 (17/12/2026, à valider)
+
+| Réf. | Exigence | Tests |
+|---|---|---|
+| EV-01 | Exercice adapté au niveau, issu de la bibliothèque | `test_suivi_eleve.py::test_suggestions_adaptees_au_niveau_et_aux_resultats` |
+| EV-04, EV-05 | QCM expliqués, erreur signalée aussitôt en entraînement | `test_quiz_reprise.py`, `test_correction.py` |
+| EN-01 | Classes et niveaux, modifiables | `test_groupes.py`, `test_suivi_eleve.py::test_modifier_une_classe` |
+| EN-02 | Inviter des élèves | `test_espace_enseignant.py` |
+| EN-03 | Donner un travail, changer échéance et consigne | `test_groupes.py`, `test_suivi_eleve.py::test_modifier_echeance_et_consigne` |
+| EN-06, NF-01 | Note et commentaire décidés par l'enseignant | `test_espace_enseignant.py::test_copie_rendue_puis_corrigee` |
+| EN-07 | Résultats individuels | `test_suivi_eleve.py::test_suivi_individuel_limite_a_sa_classe` |
+| EN-08 | Difficultés communes, évolution | `test_suivi_eleve.py::test_difficultes_communes_et_evolution_de_la_classe` |
+| NF-05 | Copie visible du seul élève et des personnes autorisées | `test_espace_enseignant.py`, `test_suivi_eleve.py::test_suivi_refuse_sans_lien_verifie` |
+
+Sans test, car non réalisés : EV-02, EV-03, EN-04, EN-05, IA-01 à IA-08, DG-01 à DG-03, BT-01 à
+BT-05, ET-01 à ET-06 (partiel), NF-06, NF-07.
+
 ## Ce qui n'est pas couvert par un test automatique
 
 | Point | Raison | Contrôle prévu |

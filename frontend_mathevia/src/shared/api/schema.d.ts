@@ -1153,6 +1153,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/enseignant/classes/{id_groupe}/eleves/{id_apprenant}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suivi d'un élève de ma classe */
+        get: operations["suivre_eleve_enseignant_classes__id_groupe__eleves__id_apprenant__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/enseignant/contenus": {
         parameters: {
             query?: never;
@@ -1286,6 +1303,23 @@ export interface paths {
         get?: never;
         /** Corriger une copie (note sur 20, commentaire ou les deux) */
         put: operations["corriger_copie_enseignant_copies__id_copie__correction_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/entrainement/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exercices et quiz adaptés à mon niveau et à mes résultats */
+        get: operations["proposer_entrainement_suggestions_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1443,7 +1477,8 @@ export interface paths {
         };
         /** Apprenants et affectations */
         get: operations["lire_groupes__id_groupe__get"];
-        put?: never;
+        /** Renommer, changer de niveau */
+        put: operations["modifier_groupes__id_groupe__put"];
         post?: never;
         /** Supprimer */
         delete: operations["supprimer_groupes__id_groupe__delete"];
@@ -1480,7 +1515,8 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
+        /** Changer l'échéance et la consigne d'un travail */
+        put: operations["modifier_affectation_groupes__id_groupe__affectations__id_affectation__put"];
         post?: never;
         /** Retirer une affectation */
         delete: operations["desaffecter_groupes__id_groupe__affectations__id_affectation__delete"];
@@ -1862,6 +1898,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/parent/enfants/{id_enfant}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Retirer un enfant de mon espace */
+        delete: operations["retirer_parent_enfants__id_enfant__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/parent/enfants/{id_enfant}/progression": {
         parameters: {
             query?: never;
@@ -1879,6 +1932,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/parent/enfants/{id_enfant}/suivi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suivi complet d'un enfant (lien vérifié) : travail, notes, notions, conseils */
+        get: operations["suivi_enfant_parent_enfants__id_enfant__suivi_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/parent/enfants/{id_enfant}/tuteurs": {
         parameters: {
             query?: never;
@@ -1888,6 +1958,23 @@ export interface paths {
         };
         /** Tuteurs qui demandent à suivre l'enfant */
         get: operations["tuteurs_de_l_enfant_parent_enfants__id_enfant__tuteurs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parent/tableau-de-bord": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accueil du parent : l'essentiel de chaque enfant en un appel */
+        get: operations["tableau_de_bord_parent_tableau_de_bord_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3576,6 +3663,55 @@ export interface components {
             email: string;
             lien_parente: components["schemas"]["LienParente"];
         };
+        /**
+         * EnfantTableau
+         * @description Carte d'un enfant sur l'accueil du parent. Chiffres absents sans lien vérifié.
+         */
+        EnfantTableau: {
+            /** A Faire */
+            a_faire?: number | null;
+            /**
+             * A Renforcer
+             * @default []
+             */
+            a_renforcer: string[];
+            /** Activites 7 Jours */
+            activites_7_jours?: number | null;
+            /** Date Verification */
+            date_verification: string | null;
+            /** Derniere Note */
+            derniere_note?: string | null;
+            /** Derniere Note Titre */
+            derniere_note_titre?: string | null;
+            /** En Retard */
+            en_retard?: number | null;
+            /**
+             * Id Enfant
+             * Format: uuid
+             */
+            id_enfant: string;
+            /**
+             * Id Lien
+             * Format: uuid
+             */
+            id_lien: string;
+            lien_parente: components["schemas"]["LienParente"];
+            moyen_verification: components["schemas"]["MoyenVerificationLien"] | null;
+            /** Nom */
+            nom: string;
+            /** Pourcentage */
+            pourcentage?: number | null;
+            /** Prenom */
+            prenom: string;
+            /** Prochaine Echeance */
+            prochaine_echeance?: string | null;
+            statut: components["schemas"]["StatutLien"];
+            /**
+             * Tuteurs En Attente
+             * @default 0
+             */
+            tuteurs_en_attente: number;
+        };
         /** EnfantVue */
         EnfantVue: {
             /** Date Verification */
@@ -3974,6 +4110,16 @@ export interface components {
          * @enum {string}
          */
         ModeQuiz: "ENTRAINEMENT" | "EVALUATION";
+        /**
+         * ModificationAffectation
+         * @description Remplace l'échéance et la consigne (EN-03).
+         */
+        ModificationAffectation: {
+            /** Consigne */
+            consigne?: string | null;
+            /** Date Echeance */
+            date_echeance?: string | null;
+        };
         /** MonAffectation */
         MonAffectation: {
             /** Consigne */
@@ -4782,6 +4928,11 @@ export interface components {
             /** Titre */
             titre: string;
         };
+        /**
+         * Raison
+         * @enum {string}
+         */
+        Raison: "A_RENFORCER" | "OBJECTIF" | "NIVEAU" | "REVISION";
         /** RattachementGroupe */
         RattachementGroupe: {
             /**
@@ -5095,6 +5246,18 @@ export interface components {
             repondue: boolean;
             type_question: components["schemas"]["TypeQuestion"];
         };
+        /** ResultatQuiz */
+        ResultatQuiz: {
+            /**
+             * Date Fin
+             * Format: date-time
+             */
+            date_fin: string;
+            /** Pourcentage */
+            pourcentage: number;
+            /** Titre */
+            titre: string;
+        };
         /**
          * Retour
          * @description Entraînement seulement : correction de la question qui vient d'être répondue.
@@ -5234,6 +5397,18 @@ export interface components {
              */
             statut: "ok";
         };
+        /** SemaineSuivi */
+        SemaineSuivi: {
+            /**
+             * Debut
+             * Format: date-time
+             */
+            debut: string;
+            /** Pourcentage */
+            pourcentage: number;
+            /** Quiz */
+            quiz: number;
+        };
         /** Source */
         Source: {
             /** Extrait */
@@ -5356,6 +5531,24 @@ export interface components {
          * @enum {string}
          */
         StatutTentative: "EN_COURS" | "TERMINEE";
+        /** SuggestionVue */
+        SuggestionVue: {
+            /** Difficulte */
+            difficulte: number | null;
+            /**
+             * Id Ressource
+             * Format: uuid
+             */
+            id_ressource: string;
+            /** Notions */
+            notions: components["schemas"]["CodeLibelle"][];
+            raison: components["schemas"]["Raison"];
+            /** Resume */
+            resume: string;
+            /** Titre */
+            titre: string;
+            type_ressource: components["schemas"]["TypeRessource"];
+        };
         /** SuiviApprenant */
         SuiviApprenant: {
             /**
@@ -5384,10 +5577,83 @@ export interface components {
             /** Quiz Termines */
             quiz_termines?: number | null;
         };
+        /** SuiviEleve */
+        SuiviEleve: {
+            /** A Renforcer */
+            a_renforcer: string[];
+            /** Activites 7 Jours */
+            activites_7_jours: number;
+            /** Derniere Activite */
+            derniere_activite: string | null;
+            /** Evolution */
+            evolution: components["schemas"]["SemaineSuivi"][];
+            /**
+             * Id Apprenant
+             * Format: uuid
+             */
+            id_apprenant: string;
+            niveau: components["schemas"]["NiveauScolaire"] | null;
+            /** Nom */
+            nom: string;
+            /** Notions */
+            notions: components["schemas"]["NotionProgression"][];
+            /** Pourcentage */
+            pourcentage: number | null;
+            /** Prenom */
+            prenom: string;
+            /** Quiz Termines */
+            quiz_termines: number;
+            /** Resultats */
+            resultats: components["schemas"]["ResultatQuiz"][];
+            /** Travaux */
+            travaux: components["schemas"]["TravailSuivi"][];
+        };
+        /**
+         * SuiviEnfant
+         * @description Vue du parent : le suivi, les conseils reçus et de quoi aider l'enfant.
+         */
+        SuiviEnfant: {
+            /** A Renforcer */
+            a_renforcer: string[];
+            /** Activites 7 Jours */
+            activites_7_jours: number;
+            /** Conseils */
+            conseils: components["schemas"]["OrientationVue"][];
+            /** Derniere Activite */
+            derniere_activite: string | null;
+            /** Evolution */
+            evolution: components["schemas"]["SemaineSuivi"][];
+            /**
+             * Id Apprenant
+             * Format: uuid
+             */
+            id_apprenant: string;
+            niveau: components["schemas"]["NiveauScolaire"] | null;
+            /** Nom */
+            nom: string;
+            /** Notions */
+            notions: components["schemas"]["NotionProgression"][];
+            /** Pourcentage */
+            pourcentage: number | null;
+            /** Prenom */
+            prenom: string;
+            /** Quiz Termines */
+            quiz_termines: number;
+            /** Resultats */
+            resultats: components["schemas"]["ResultatQuiz"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["SuggestionVue"][];
+            /** Travaux */
+            travaux: components["schemas"]["TravailSuivi"][];
+        };
         /** SuiviGroupe */
         SuiviGroupe: {
+            /** A Renforcer */
+            a_renforcer: string[];
             /** Apprenants */
             apprenants: components["schemas"]["SuiviApprenant"][];
+            /** Evolution */
+            evolution: components["schemas"]["SemaineSuivi"][];
             /**
              * Id Groupe
              * Format: uuid
@@ -5499,6 +5765,39 @@ export interface components {
             statut: components["schemas"]["StatutTentative"];
             /** Titre */
             titre: string;
+        };
+        /** TravailSuivi */
+        TravailSuivi: {
+            /** Classe */
+            classe: string;
+            /** Commentaire */
+            commentaire: string | null;
+            /** Consigne */
+            consigne: string | null;
+            /**
+             * Date Affectation
+             * Format: date-time
+             */
+            date_affectation: string;
+            /** Date Echeance */
+            date_echeance: string | null;
+            /** Date Rendu */
+            date_rendu: string | null;
+            /** Enseignant */
+            enseignant: string;
+            /**
+             * Id Affectation
+             * Format: uuid
+             */
+            id_affectation: string;
+            /** Id Copie */
+            id_copie: string | null;
+            /** Note */
+            note: string | null;
+            statut: components["schemas"]["StatutAffectation"];
+            /** Titre */
+            titre: string;
+            type_ressource: components["schemas"]["TypeRessource"] | null;
         };
         /**
          * TravailVue
@@ -8038,6 +8337,38 @@ export interface operations {
             };
         };
     };
+    suivre_eleve_enseignant_classes__id_groupe__eleves__id_apprenant__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_groupe: string;
+                id_apprenant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuiviEleve"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lister_enseignant_contenus_get: {
         parameters: {
             query?: never;
@@ -8428,6 +8759,38 @@ export interface operations {
             };
         };
     };
+    proposer_entrainement_suggestions_get: {
+        parameters: {
+            query?: {
+                notion?: string | null;
+                difficulte?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionVue"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     rattacher_groupe_etablissement_groupes_post: {
         parameters: {
             query?: never;
@@ -8767,6 +9130,41 @@ export interface operations {
             };
         };
     };
+    modifier_groupes__id_groupe__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_groupe: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NouveauGroupe"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     supprimer_groupes__id_groupe__delete: {
         parameters: {
             query?: never;
@@ -8813,6 +9211,42 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    modifier_affectation_groupes__id_groupe__affectations__id_affectation__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_groupe: string;
+                id_affectation: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModificationAffectation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9646,6 +10080,35 @@ export interface operations {
             };
         };
     };
+    retirer_parent_enfants__id_enfant__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_enfant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     progression_enfant_parent_enfants__id_enfant__progression_get: {
         parameters: {
             query?: never;
@@ -9677,6 +10140,37 @@ export interface operations {
             };
         };
     };
+    suivi_enfant_parent_enfants__id_enfant__suivi_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_enfant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuiviEnfant"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     tuteurs_de_l_enfant_parent_enfants__id_enfant__tuteurs_get: {
         parameters: {
             query?: never;
@@ -9695,6 +10189,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApprenantSuivi"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tableau_de_bord_parent_tableau_de_bord_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnfantTableau"][];
                 };
             };
             /** @description Validation Error */

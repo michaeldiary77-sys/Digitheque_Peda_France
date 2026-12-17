@@ -61,6 +61,18 @@ class GroupeResume(BaseModel):
     rattache_abonnement: bool = False
 
 
+class ModificationAffectation(Formulaire):
+    """Remplace l'échéance et la consigne (EN-03)."""
+
+    date_echeance: AwareDatetime | None = None
+    consigne: str | None = Field(default=None, max_length=500)
+
+    @field_validator("consigne")
+    @classmethod
+    def _consigne(cls, valeur: str | None) -> str | None:
+        return (valeur or "").strip() or None
+
+
 class MembreVue(BaseModel):
     """Données minimales (nom, prénom) : l'adresse n'est pas renvoyée."""
 
@@ -131,11 +143,19 @@ class SuiviApprenant(BaseModel):
     affectations: list[EtatAffectation] = []
 
 
+class SemaineSuivi(BaseModel):
+    debut: datetime
+    quiz: int
+    pourcentage: int
+
+
 class SuiviGroupe(BaseModel):
     id_groupe: UUID
     nom: str
     apprenants: list[SuiviApprenant]
     notions: list[NotionGroupe]
+    a_renforcer: list[str]  # codes de `notions` : difficultés communes (EN-08)
+    evolution: list[SemaineSuivi]
 
 
 class MonAffectation(BaseModel):

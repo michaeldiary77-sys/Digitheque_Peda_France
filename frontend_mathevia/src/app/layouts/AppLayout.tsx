@@ -36,9 +36,9 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="hidden text-sm text-[#DCE6FA] md:mt-auto md:block">
+        <div className="flex items-center justify-between gap-3 px-1.5 text-sm text-[#DCE6FA] md:mt-auto md:block md:px-0">
           <p>{user.prenom} · {ROLE_LABELS[user.role]}</p>
-          <Button variant="secondary" size="sm" className="mt-2.5" onClick={deconnecter}>Se déconnecter</Button>
+          <Button variant="secondary" size="sm" className="md:mt-2.5" onClick={deconnecter}>Se déconnecter</Button>
         </div>
       </aside>
       <main className="min-w-0 flex-1 bg-paper px-4 py-6 md:px-9 md:py-8"><Outlet /></main>

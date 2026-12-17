@@ -66,8 +66,9 @@ export function DashboardPage() {
             <p className="mt-3.5 text-sm"><Link to="/app/progression">Voir le détail</Link></p>
           </Card>
 
-          <Card title="Quiz disponibles">
-            <p className="text-muted">Retrouvez tous les quiz dans <Link to="/app/quiz">Mes quiz</Link>.</p>
+          <Card title="S’entraîner">
+            <p className="mb-3.5 text-muted">Des exercices et des quiz choisis selon votre niveau et vos résultats.</p>
+            <ButtonLink to="/app/entrainement" variant="secondary">Voir mes exercices</ButtonLink>
           </Card>
         </div>
 
@@ -78,7 +79,7 @@ export function DashboardPage() {
                 {progression.slice(0, 5).map((n) => (
                   <div key={n.code}>
                     <div className="flex justify-between text-sm font-semibold"><span>{n.notion}</span><span>{n.pourcentage} %</span></div>
-                    <div className="mt-1.5"><ProgressBar value={n.pourcentage} label={n.notion} tone={n.pourcentage < 30 ? 'danger' : 'brand'} /></div>
+                    <div className="mt-1.5"><ProgressBar value={n.pourcentage} label={n.notion} tone={n.pourcentage < 50 ? 'danger' : 'brand'} /></div>
                   </div>
                 ))}
               </div>

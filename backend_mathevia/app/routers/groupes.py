@@ -30,15 +30,18 @@ from app.schemas.groupes import (
     GroupeResume,
     InvitationVue,
     MembreVue,
+    ModificationAffectation,
     NotionGroupe,
     NotionProgression,
     NouveauGroupe,
     NouvelleAffectation,
+    SemaineSuivi,
     SuiviApprenant,
     SuiviGroupe,
 )
 from app.services import groupes as service
-from app.services import invitations, places
+from app.services import invitations, places, suivi_eleve
+from app.services.authentification import maintenant
 from app.services.conception import ErreurConception
 
 routeur = APIRouter(prefix="/groupes", tags=["groupes"])
@@ -171,6 +174,26 @@ def lire(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> GroupeDetail:
     return detail(session, mon_groupe(session, id_groupe, moi))
 
 
+@routeur.put("/{id_groupe}", response_model=GroupeDetail, summary="Renommer, changer de niveau")
+def modifier(
+    id_groupe: UUID, donnees: NouveauGroupe, moi: Enseignant, session: SessionBD
+) -> GroupeDetail:
+    groupe = mon_groupe(session, id_groupe, moi)
+    if session.scalar(
+        select(Groupe.id_groupe).where(
+            Groupe.id_enseignant == moi.id_utilisateur,
+            Groupe.nom == donnees.nom,
+            Groupe.id_groupe != groupe.id_groupe,
+        )
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Vous avez déjà une classe de ce nom."
+        )
+    groupe.nom, groupe.niveau = donnees.nom, donnees.niveau
+    session.commit()
+    return detail(session, groupe)
+
+
 @routeur.delete("/{id_groupe}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer")
 def supprimer(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> Response:
     groupe = mon_groupe(session, id_groupe, moi)
@@ -275,6 +298,30 @@ def affecter(
     return detail(session, groupe)
 
 
+@routeur.put(
+    "/{id_groupe}/affectations/{id_affectation}",
+    response_model=GroupeDetail,
+    summary="Changer l'échéance et la consigne d'un travail",
+)
+def modifier_affectation(
+    id_groupe: UUID,
+    id_affectation: UUID,
+    donnees: ModificationAffectation,
+    moi: Enseignant,
+    session: SessionBD,
+) -> GroupeDetail:
+    groupe = mon_groupe(session, id_groupe, moi)
+    affectation = mon_affectation(session, groupe, id_affectation)
+    nouvelle = donnees.date_echeance
+    if nouvelle is not None and nouvelle != affectation.date_echeance:
+        if nouvelle <= maintenant():
+            raise http(ErreurConception("L'échéance doit être dans le futur.", 422))
+    affectation.date_echeance = nouvelle
+    affectation.consigne = donnees.consigne
+    session.commit()
+    return detail(session, groupe)
+
+
 @routeur.delete(
     "/{id_groupe}/affectations/{id_affectation}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -284,14 +331,25 @@ def desaffecter(
     id_groupe: UUID, id_affectation: UUID, moi: Enseignant, session: SessionBD
 ) -> Response:
     groupe = mon_groupe(session, id_groupe, moi)
+    session.delete(mon_affectation(session, groupe, id_affectation))
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def mon_affectation(session: Session, groupe: Groupe, id_affectation: UUID) -> Affectation:
     affectation = session.get(Affectation, id_affectation)
     if affectation is None or affectation.id_groupe != groupe.id_groupe:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Affectation introuvable."
         )
-    session.delete(affectation)
-    session.commit()
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return affectation
+
+
+def vues_semaines(session: Session, ids: list) -> list[SemaineSuivi]:
+    return [
+        SemaineSuivi(debut=s.debut, quiz=s.quiz, pourcentage=s.pourcentage)
+        for s in suivi_eleve.evolution(session, ids)
+    ]
 
 
 def vue_notion(ligne: service.LigneNotion) -> dict:
@@ -342,12 +400,12 @@ def suivi(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> SuiviGroupe:
                 for a, c, faits in travaux
             ]
         apprenants.append(ligne)
+    communes = service.progression_du_groupe(par_notion)
     return SuiviGroupe(
         id_groupe=groupe.id_groupe,
         nom=groupe.nom,
         apprenants=apprenants,
-        notions=[
-            NotionGroupe(**vue_notion(n), apprenants=nombre)
-            for n, nombre in service.progression_du_groupe(par_notion)
-        ],
+        notions=[NotionGroupe(**vue_notion(n), apprenants=nombre) for n, nombre in communes],
+        a_renforcer=[n.code for n in suivi_eleve.a_renforcer([n for n, _ in communes])],
+        evolution=vues_semaines(session, visibles),
     )

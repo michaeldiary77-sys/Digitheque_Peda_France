@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/shared/ui/Button'
 import { CheckboxCard, Field, Input, PasswordInput, Select } from '@/shared/ui/Field'
@@ -20,12 +20,18 @@ import { useOuvrirSession } from '../useSession'
  */
 export function RegisterPage() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  // Rôle proposé par le lien d'origine (accord parental → compte parent).
+  const roleInitial = ROLES_LIBRES.find((r) => r === params.get('role')) ?? ''
   const ouvrirSession = useOuvrirSession()
   const [etape, setEtape] = useState<'formulaire' | 'code'>('formulaire')
   const [valeurs, setValeurs] = useState<InscriptionValues>()
   const [info, setInfo] = useState<string>()
   const [erreur, setErreur] = useState<string>()
-  const { register, handleSubmit, formState } = useForm<InscriptionValues>({ resolver: zodResolver(inscriptionSchema) })
+  const { register, handleSubmit, formState } = useForm<InscriptionValues>({
+    resolver: zodResolver(inscriptionSchema),
+    defaultValues: { role: roleInitial },
+  })
   const e = formState.errors
 
   const envoyerCode = handleSubmit(async (v) => {
@@ -91,7 +97,7 @@ export function RegisterPage() {
         <PasswordInput id="mdp" autoComplete="new-password" {...register('motDePasse')} />
       </Field>
       <Field label="Je suis" htmlFor="role" error={e.role?.message}>
-        <Select id="role" defaultValue="" {...register('role')}>
+        <Select id="role" {...register('role')}>
           <option value="" disabled>Choisir un rôle</option>
           {ROLES_LIBRES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
         </Select>

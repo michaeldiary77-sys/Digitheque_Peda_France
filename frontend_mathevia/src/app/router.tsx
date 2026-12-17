@@ -10,7 +10,7 @@ import { quizRoutes, quizFocusRoutes } from '@/features/quiz/routes'
 import { assistantRoutes } from '@/features/assistant-ia/routes'
 import { progressionRoutes } from '@/features/progression/routes'
 import { encadrementRoutes } from '@/features/encadrement/routes'
-import { familleRoutes } from '@/features/famille/routes'
+import { famillePublicRoutes, familleRoutes } from '@/features/famille/routes'
 import { rgpdRoutes } from '@/features/rgpd/routes'
 import { ConsentementPage } from '@/features/rgpd/ConsentementPage'
 import { ConfidentialitePage } from '@/features/rgpd/ConfidentialitePage'
@@ -53,6 +53,7 @@ export const router = createBrowserRouter([
       ...authPublicRoutes,
       ...cataloguePublicRoutes,
       ...abonnementPublicRoutes,
+      ...famillePublicRoutes,
       { path: 'confidentialite', element: <ConfidentialitePage /> },
       // Étapes après inscription : connecté, avant que le profil soit complet
       {

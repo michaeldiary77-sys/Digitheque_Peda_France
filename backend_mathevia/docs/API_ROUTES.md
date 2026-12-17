@@ -1,7 +1,7 @@
 # Index des routes de l'API AutoPed
 
 Fichier généré par `python -m scripts.export_openapi` : ne pas le modifier à la main.
-Contrat complet : [`openapi.json`](openapi.json). 168 opérations.
+Contrat complet : [`openapi.json`](openapi.json). 175 opérations.
 
 ## abonnements
 
@@ -124,6 +124,7 @@ Contrat complet : [`openapi.json`](openapi.json). 168 opérations.
 
 | Méthode | Route | Résumé |
 |---|---|---|
+| `GET` | `/enseignant/classes/{id_groupe}/eleves/{id_apprenant}` | Suivi d'un élève de ma classe |
 | `GET` | `/enseignant/contenus` | Mes contenus de classe |
 | `POST` | `/enseignant/contenus` | Créer un cours, un exercice ou un quiz pour mes classes |
 | `GET` | `/enseignant/contenus/{id_ressource}` | Lire un contenu |
@@ -136,6 +137,12 @@ Contrat complet : [`openapi.json`](openapi.json). 168 opérations.
 | `GET` | `/enseignant/copies` | Copies reçues, à corriger d'abord |
 | `GET` | `/enseignant/copies/{id_copie}` | Lire une copie |
 | `PUT` | `/enseignant/copies/{id_copie}/correction` | Corriger une copie (note sur 20, commentaire ou les deux) |
+
+## entraînement
+
+| Méthode | Route | Résumé |
+|---|---|---|
+| `GET` | `/entrainement/suggestions` | Exercices et quiz adaptés à mon niveau et à mes résultats |
 
 ## gestion des abonnements
 
@@ -158,8 +165,10 @@ Contrat complet : [`openapi.json`](openapi.json). 168 opérations.
 | `GET` | `/groupes` | Mes groupes |
 | `POST` | `/groupes` | Créer |
 | `GET` | `/groupes/{id_groupe}` | Apprenants et affectations |
+| `PUT` | `/groupes/{id_groupe}` | Renommer, changer de niveau |
 | `DELETE` | `/groupes/{id_groupe}` | Supprimer |
 | `POST` | `/groupes/{id_groupe}/affectations` | Affecter un quiz, un exercice publié ou un parcours (échéance facultative) |
+| `PUT` | `/groupes/{id_groupe}/affectations/{id_affectation}` | Changer l'échéance et la consigne d'un travail |
 | `DELETE` | `/groupes/{id_groupe}/affectations/{id_affectation}` | Retirer une affectation |
 | `DELETE` | `/groupes/{id_groupe}/apprenants/{id_apprenant}` | Retirer un apprenant |
 | `POST` | `/groupes/{id_groupe}/invitations` | Inviter des élèves par leur adresse (avec ou sans compte) |
@@ -221,8 +230,11 @@ Contrat complet : [`openapi.json`](openapi.json). 168 opérations.
 |---|---|---|
 | `GET` | `/parent/enfants` | Mes enfants déclarés |
 | `POST` | `/parent/enfants` | Déclarer un enfant (lien EN_ATTENTE jusqu'à sa vérification) |
+| `DELETE` | `/parent/enfants/{id_enfant}` | Retirer un enfant de mon espace |
 | `GET` | `/parent/enfants/{id_enfant}/progression` | Progression d'un enfant (lien vérifié, C19) |
+| `GET` | `/parent/enfants/{id_enfant}/suivi` | Suivi complet d'un enfant (lien vérifié) : travail, notes, notions, conseils |
 | `GET` | `/parent/enfants/{id_enfant}/tuteurs` | Tuteurs qui demandent à suivre l'enfant |
+| `GET` | `/parent/tableau-de-bord` | Accueil du parent : l'essentiel de chaque enfant en un appel |
 | `POST` | `/parent/tuteurs/{id_rattachement}/acceptation` | Accepter le tuteur d'un enfant de moins de 15 ans |
 | `POST` | `/parent/tuteurs/{id_rattachement}/refus` | Refuser le tuteur d'un enfant |
 

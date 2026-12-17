@@ -366,11 +366,81 @@ export interface SuiviApprenant {
   notions: NotionProgression[]
   affectations: EtatAffectation[]
 }
+export interface SemaineSuivi {
+  debut: string
+  quiz: number
+  pourcentage: number
+}
 export interface SuiviGroupe {
   id_groupe: string
   nom: string
   apprenants: SuiviApprenant[]
   notions: NotionGroupe[]
+  a_renforcer: string[]
+  evolution: SemaineSuivi[]
+}
+
+// ---- suivi d'un élève (parent, enseignant) et exercices adaptés
+
+export interface TravailSuivi {
+  id_affectation: string
+  titre: string
+  type_ressource: TypeRessource | null
+  classe: string
+  enseignant: string
+  consigne: string | null
+  date_affectation: string
+  date_echeance: string | null
+  statut: StatutAffectation
+  id_copie: string | null
+  date_rendu: string | null
+  note: DecimalLike | null
+  commentaire: string | null
+}
+export interface ResultatQuiz {
+  titre: string
+  date_fin: string
+  pourcentage: number
+}
+export interface SuiviEleve {
+  id_apprenant: string
+  prenom: string
+  nom: string
+  niveau: NiveauCode | null
+  quiz_termines: number
+  pourcentage: number | null
+  derniere_activite: string | null
+  activites_7_jours: number
+  travaux: TravailSuivi[]
+  resultats: ResultatQuiz[]
+  evolution: SemaineSuivi[]
+  notions: NotionProgression[]
+  a_renforcer: string[]
+}
+export type Raison = 'A_RENFORCER' | 'OBJECTIF' | 'NIVEAU' | 'REVISION'
+export interface SuggestionVue {
+  id_ressource: string
+  type_ressource: TypeRessource
+  titre: string
+  resume: string
+  notions: CodeLibelle[]
+  difficulte: number | null
+  raison: Raison
+}
+export interface SuiviEnfant extends SuiviEleve {
+  conseils: OrientationVue[]
+  suggestions: SuggestionVue[]
+}
+export interface EnfantTableau extends EnfantVue {
+  a_faire: number | null
+  en_retard: number | null
+  prochaine_echeance: string | null
+  pourcentage: number | null
+  activites_7_jours: number | null
+  derniere_note: DecimalLike | null
+  derniere_note_titre: string | null
+  a_renforcer: string[]
+  tuteurs_en_attente: number
 }
 
 // ---- espace de l'enseignant : invitations, contenus de classe, copies

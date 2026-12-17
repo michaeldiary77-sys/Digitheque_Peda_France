@@ -31,6 +31,7 @@ from app.routers import (
     relecture,
     ressources,
     sante,
+    suivi,
     tuteur,
 )
 from app.securite import EntetesSecurite, LimitationRequetes
@@ -120,6 +121,7 @@ app.include_router(groupes.routeur)
 app.include_router(invitations.routeur)
 app.include_router(enseignant.routeur)
 app.include_router(progression.routeur)
+app.include_router(suivi.routeur)
 app.include_router(parcours.routeur)
 app.include_router(famille.routeur_parent)
 app.include_router(famille.routeur_liens)

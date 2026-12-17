@@ -8,13 +8,22 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.dependances import SessionBD
-from app.models import Cours, Exercice, Quiz, Ressource, TypeRessource, Utilisateur
+from app.models import (
+    AppartenanceGroupe,
+    Cours,
+    Exercice,
+    Quiz,
+    Ressource,
+    TypeRessource,
+    Utilisateur,
+)
 from app.routers.famille import appliquer
-from app.routers.groupes import Enseignant
+from app.routers.groupes import Enseignant, mon_groupe
+from app.routers.suivi import vue_suivi_classe
 from app.schemas.classe import (
     ContenuDetail,
     ContenuResume,
@@ -25,8 +34,9 @@ from app.schemas.classe import (
 )
 from app.schemas.quiz import Ordre, QuestionConception, SaisieQuestion
 from app.schemas.ressources import CodeLibelle, NiveauVue
+from app.schemas.suivi import SuiviEleve
 from app.services import contenus_classe as contenus
-from app.services import copies, quiz
+from app.services import copies, groupes, quiz
 from app.services.copies import LigneCopie
 
 routeur = APIRouter(prefix="/enseignant", tags=["enseignant"])
@@ -233,3 +243,25 @@ def corriger_copie(
     copies.corriger(ligne[0], donnees.note, donnees.commentaire)
     session.commit()
     return vue_copie(session, ligne)
+
+
+# ---- suivi individuel (EN-07)
+
+
+@routeur.get(
+    "/classes/{id_groupe}/eleves/{id_apprenant}",
+    response_model=SuiviEleve,
+    summary="Suivi d'un élève de ma classe",
+)
+def suivre_eleve(
+    id_groupe: UUID, id_apprenant: UUID, moi: Enseignant, session: SessionBD
+) -> SuiviEleve:
+    groupe = mon_groupe(session, id_groupe, moi)
+    if session.get(AppartenanceGroupe, (groupe.id_groupe, id_apprenant)) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Cet élève n'est pas dans la classe.")
+    eleve = session.get(Utilisateur, id_apprenant)
+    if not groupes.donnees_visibles(session, eleve):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Les données de cet élève ne sont pas disponibles."
+        )
+    return vue_suivi_classe(session, eleve, groupe)
