@@ -7,7 +7,7 @@ remboursements, avoirs et litiges (S15)."""
 from .abonnement import CGV, Abonnement, AcceptationCGV, Offre, Place
 from .audit import EvenementAudit
 from .base import Base
-from .classe import Copie, InvitationClasse, PageCopie
+from .classe import Copie, InvitationClasse, MembreEtablissement, PageCopie
 from .consentement import ConsentementParental, ConsentementRGPD, RefusConsentementRGPD
 from .document import Compilation, VersionDocument
 from .enums import (
@@ -114,6 +114,7 @@ __all__ = [
     "AppartenanceGroupe",
     "Copie",
     "PageCopie",
+    "MembreEtablissement",
     "InvitationClasse",
     "Groupe",
     "DETAIL_PAR_TYPE",

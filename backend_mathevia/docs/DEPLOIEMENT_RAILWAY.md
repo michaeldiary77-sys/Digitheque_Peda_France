@@ -63,7 +63,7 @@ Fichiers du dépôt utilisés :
 
    L'adresse `postgresql://…` fournie par Railway est convertie automatiquement pour le pilote psycopg 3.
 
-À chaque déploiement, Railway construit l'image (`Dockerfile`) puis lance `alembic upgrade head`. Il démarre l'API seulement si les migrations réussissent, et ne bascule le trafic qu'une fois que `/sante` répond.
+À chaque déploiement, Railway construit l'image (`Dockerfile`) puis lance `alembic upgrade head`. Il charge ensuite les cours, exercices et quiz de `contenus/` (`scripts/charger_contenus.py`) : un échec de ce chargement est écrit dans le journal de déploiement, sans bloquer la mise en ligne. Il démarre l'API seulement si les migrations réussissent, et ne bascule le trafic qu'une fois que `/sante` répond.
 
 ## 3. Service `frontend`
 
@@ -162,7 +162,6 @@ Une fois `backend` déployé, ouvrez un terminal dans son conteneur, avec la CLI
 
 ```bash
 python scripts/ressources_depart.py          # contenus de départ (idempotent)
-python scripts/charger_contenus.py           # cours, exercices et quiz de 4e et 2nde (à relancer après chaque ajout)
 python scripts/offres_depart.py              # offres, prix provisoires (idempotent)
 python scripts/creer_admin.py adresse@domaine.fr Nom Prénom
 ```

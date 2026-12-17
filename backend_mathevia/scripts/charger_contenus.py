@@ -1,4 +1,4 @@
-"""Charge dans PostgreSQL les chapitres rédigés dans `contenus/` (ADR-29).
+"""Charge dans PostgreSQL les chapitres rédigés dans `contenus/` (ADR-30).
 
 Un fichier TOML par chapitre : un cours, des exercices corrigés et un quiz. Format et conseils
 de rédaction : `contenus/README.md`.

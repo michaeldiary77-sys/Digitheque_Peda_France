@@ -186,6 +186,45 @@
         "title": "ActionStatut",
         "type": "string"
       },
+      "ActiviteEtablissement": {
+        "additionalProperties": false,
+        "properties": {
+          "consigne": {
+            "anyOf": [
+              {
+                "maxLength": 250,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consigne"
+          },
+          "date_echeance": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Echeance"
+          },
+          "id_ressource": {
+            "format": "uuid",
+            "title": "Id Ressource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_ressource"
+        ],
+        "title": "ActiviteEtablissement",
+        "type": "object"
+      },
       "AffectationVue": {
         "properties": {
           "consigne": {
@@ -847,6 +886,88 @@
         ],
         "title": "ChoixParental",
         "type": "string"
+      },
+      "ClasseEtablissement": {
+        "properties": {
+          "a_renforcer": {
+            "items": {
+              "type": "string"
+            },
+            "title": "A Renforcer",
+            "type": "array"
+          },
+          "eleves": {
+            "title": "Eleves",
+            "type": "integer"
+          },
+          "enseignant": {
+            "title": "Enseignant",
+            "type": "string"
+          },
+          "id_groupe": {
+            "format": "uuid",
+            "title": "Id Groupe",
+            "type": "string"
+          },
+          "niveau": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NiveauScolaire"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "rattachee": {
+            "title": "Rattachee",
+            "type": "boolean"
+          },
+          "reussite": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reussite"
+          },
+          "travail_fait": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travail Fait"
+          },
+          "travaux_donnes": {
+            "title": "Travaux Donnes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id_groupe",
+          "nom",
+          "niveau",
+          "enseignant",
+          "rattachee",
+          "eleves",
+          "travaux_donnes",
+          "travail_fait",
+          "reussite",
+          "a_renforcer"
+        ],
+        "title": "ClasseEtablissement",
+        "type": "object"
       },
       "ClotureLitige": {
         "additionalProperties": false,
@@ -2629,6 +2750,102 @@
         "title": "EnfantVue",
         "type": "object"
       },
+      "EquipeInvitee": {
+        "properties": {
+          "resultats": {
+            "items": {
+              "$ref": "#/components/schemas/InvitationResultat"
+            },
+            "title": "Resultats",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resultats"
+        ],
+        "title": "EquipeInvitee",
+        "type": "object"
+      },
+      "EquipeVue": {
+        "properties": {
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClasseEtablissement"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "effectif_min": {
+            "title": "Effectif Min",
+            "type": "integer"
+          },
+          "eleves": {
+            "title": "Eleves",
+            "type": "integer"
+          },
+          "enseignants": {
+            "title": "Enseignants",
+            "type": "integer"
+          },
+          "equipe": {
+            "items": {
+              "$ref": "#/components/schemas/MembreVueEquipe"
+            },
+            "title": "Equipe",
+            "type": "array"
+          },
+          "etablissement": {
+            "title": "Etablissement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "etablissement",
+          "effectif_min",
+          "enseignants",
+          "eleves",
+          "equipe",
+          "classes"
+        ],
+        "title": "EquipeVue",
+        "type": "object"
+      },
+      "EtablissementEnseignant": {
+        "description": "Vu par l'enseignant : appartenance ou invitation en attente.",
+        "properties": {
+          "date_envoi": {
+            "format": "date-time",
+            "title": "Date Envoi",
+            "type": "string"
+          },
+          "etablissement": {
+            "title": "Etablissement",
+            "type": "string"
+          },
+          "id_membre": {
+            "format": "uuid",
+            "title": "Id Membre",
+            "type": "string"
+          },
+          "membre": {
+            "title": "Membre",
+            "type": "boolean"
+          },
+          "ville": {
+            "title": "Ville",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_membre",
+          "etablissement",
+          "ville",
+          "membre",
+          "date_envoi"
+        ],
+        "title": "EtablissementEnseignant",
+        "type": "object"
+      },
       "EtablissementFormulaire": {
         "additionalProperties": false,
         "properties": {
@@ -3444,6 +3661,59 @@
           "date_ajout"
         ],
         "title": "MembreVue",
+        "type": "object"
+      },
+      "MembreVueEquipe": {
+        "properties": {
+          "date_envoi": {
+            "format": "date-time",
+            "title": "Date Envoi",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id_membre": {
+            "format": "uuid",
+            "title": "Id Membre",
+            "type": "string"
+          },
+          "nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom"
+          },
+          "prenom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prenom"
+          },
+          "statut": {
+            "$ref": "#/components/schemas/StatutMembre"
+          }
+        },
+        "required": [
+          "id_membre",
+          "email",
+          "nom",
+          "prenom",
+          "statut",
+          "date_envoi"
+        ],
+        "title": "MembreVueEquipe",
         "type": "object"
       },
       "Mention": {
@@ -7543,6 +7813,16 @@
           "PERDU"
         ],
         "title": "StatutLitige",
+        "type": "string"
+      },
+      "StatutMembre": {
+        "enum": [
+          "MEMBRE",
+          "INVITE",
+          "REFUSE",
+          "EXPIRE"
+        ],
+        "title": "StatutMembre",
         "type": "string"
       },
       "StatutPaiement": {
@@ -12838,6 +13118,149 @@
         ]
       }
     },
+    "/enseignant/etablissements": {
+      "get": {
+        "operationId": "mes_etablissements_enseignant_etablissements_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EtablissementEnseignant"
+                  },
+                  "title": "Response Mes Etablissements Enseignant Etablissements Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mes établissements et invitations",
+        "tags": [
+          "équipe de l'établissement"
+        ]
+      }
+    },
+    "/enseignant/etablissements/{id_membre}": {
+      "delete": {
+        "operationId": "quitter_enseignant_etablissements__id_membre__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_membre",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Membre",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Quitter l'équipe",
+        "tags": [
+          "équipe de l'établissement"
+        ]
+      }
+    },
+    "/enseignant/etablissements/{id_membre}/acceptation": {
+      "post": {
+        "operationId": "accepter_enseignant_etablissements__id_membre__acceptation_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_membre",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Membre",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rejoindre l'équipe",
+        "tags": [
+          "équipe de l'établissement"
+        ]
+      }
+    },
+    "/enseignant/etablissements/{id_membre}/refus": {
+      "post": {
+        "operationId": "refuser_enseignant_etablissements__id_membre__refus_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_membre",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Membre",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refuser",
+        "tags": [
+          "équipe de l'établissement"
+        ]
+      }
+    },
     "/entrainement/suggestions": {
       "get": {
         "operationId": "proposer_entrainement_suggestions_get",
@@ -12907,6 +13330,158 @@
         "summary": "Exercices et quiz adaptés à mon niveau et à mes résultats",
         "tags": [
           "entraînement"
+        ]
+      }
+    },
+    "/etablissement/classes/{id_groupe}/affectations": {
+      "post": {
+        "operationId": "donner_etablissement_classes__id_groupe__affectations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_groupe",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Groupe",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActiviteEtablissement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Donner un quiz ou un exercice du catalogue à une classe de l'équipe",
+        "tags": [
+          "équipe de l'établissement"
+        ]
+      }
+    },
+    "/etablissement/equipe": {
+      "get": {
+        "operationId": "voir_etablissement_equipe_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipeVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enseignants, classes et indicateurs",
+        "tags": [
+          "équipe de l'établissement"
+        ]
+      },
+      "post": {
+        "operationId": "inviter_etablissement_equipe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NouvellesInvitations"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipeInvitee"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inviter des enseignants par leur adresse (avec ou sans compte)",
+        "tags": [
+          "équipe de l'établissement"
+        ]
+      }
+    },
+    "/etablissement/equipe/{id_membre}": {
+      "delete": {
+        "operationId": "retirer_etablissement_equipe__id_membre__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_membre",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Membre",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retirer un enseignant ou annuler son invitation ; ses classes sont détachées",
+        "tags": [
+          "équipe de l'établissement"
         ]
       }
     },

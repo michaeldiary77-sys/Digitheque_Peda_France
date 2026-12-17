@@ -217,7 +217,7 @@ class Exercice(Base):
 
 class Cours(Base):
     """Cours : texte et formules `$…$`. Rédigé par un enseignant pour ses classes (0019) ou
-    publié au catalogue (ADR-29)."""
+    publié au catalogue (ADR-30)."""
 
     __tablename__ = "cours"
     __table_args__ = (

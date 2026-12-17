@@ -13,6 +13,7 @@ export function ConfidentialitePage() {
             <li>Votre profil et vos consentements, dont l'accord parental pour les mineurs.</li>
             <li>Votre activité pédagogique : ressources consultées, quiz, résultats, progression et copies rendues à votre enseignant, y compris les photos de vos feuilles (leur position GPS est retirée).</li>
             <li>Si vous êtes enseignant : vos classes, les contenus que vous écrivez et les adresses e-mail des élèves que vous invitez.</li>
+            <li>Si vous rejoignez l'équipe d'un établissement : il voit vos classes et leurs résultats moyens, jamais ceux d'un élève.</li>
             <li>Les informations d'abonnement et de facturation, si vous souscrivez une offre.</li>
           </ul>
         </Card>
@@ -26,7 +27,7 @@ export function ConfidentialitePage() {
         <Card title="E-mails envoyés">
           <p className="text-muted">
             Mathévia envoie des e-mails de service (code de vérification à l'inscription,
-            réinitialisation du mot de passe, consentement parental, invitation dans une classe, notifications de suivi) depuis un compte Gmail, via l'API Gmail. Cette
+            réinitialisation du mot de passe, consentement parental, invitation dans une classe ou un établissement, notifications de suivi) depuis un compte Gmail, via l'API Gmail. Cette
             autorisation sert seulement à envoyer ces messages : Mathévia ne lit pas de boîte de
             réception et n'accède à aucune autre donnée Google.
           </p>
@@ -34,7 +35,7 @@ export function ConfidentialitePage() {
         <Card title="Conservation">
           <p className="text-muted">
             Les codes de vérification expirent après 15 minutes et sont supprimés automatiquement.
-            Une invitation dans une classe, avec l'adresse invitée, est effacée au plus tard après 30 jours.
+            Une invitation dans une classe ou un établissement, avec l'adresse invitée, est effacée au plus tard après 30 jours.
             Une photo de copie jamais rendue est effacée après 30 jours. Les sessions expirées sont effacées après 30 jours. Les données du compte sont conservées
             tant que le compte existe.
           </p>

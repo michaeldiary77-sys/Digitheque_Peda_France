@@ -1,4 +1,4 @@
-"""Chapitres des programmes de Madagascar (0021, ADR-29) : fichiers, chargement, catalogue."""
+"""Chapitres des programmes de Madagascar (0022, ADR-30) : fichiers, chargement, catalogue."""
 
 from __future__ import annotations
 

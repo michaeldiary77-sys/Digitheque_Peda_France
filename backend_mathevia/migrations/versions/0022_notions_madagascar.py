@@ -1,6 +1,6 @@
-"""0021 — notions des programmes de Madagascar, 4e (T8) et 2nde (T10) (ADR-29).
+"""0022 — notions des programmes de Madagascar, 4e (T8) et 2nde (T10) (ADR-30).
 
-Révision : 0021_notions_madagascar. Chaînée après 0020 (ADR-08).
+Révision : 0022_notions_madagascar. Chaînée après 0021 (ADR-08).
 
 Le référentiel 0008 suit les programmes français. Les notions qui existaient déjà (puissances,
 proportionnalité, second degré, vecteurs…) sont réutilisées ; seules les manquantes s'ajoutent.
@@ -11,8 +11,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0021_notions_madagascar"
-down_revision = "0020_copies_photo"
+revision = "0022_notions_madagascar"
+down_revision = "0021_equipe_etablissement"
 branch_labels = None
 depends_on = None
 

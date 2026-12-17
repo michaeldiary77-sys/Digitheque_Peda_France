@@ -386,6 +386,48 @@ export interface SuiviGroupe {
   evolution: SemaineSuivi[]
 }
 
+// ---- équipe d'un établissement
+
+export type StatutMembre = 'MEMBRE' | 'INVITE' | 'REFUSE' | 'EXPIRE'
+export interface MembreVueEquipe {
+  id_membre: string
+  email: string
+  nom: string | null
+  prenom: string | null
+  statut: StatutMembre
+  date_envoi: string
+}
+export interface ClasseEtablissement {
+  id_groupe: string
+  nom: string
+  niveau: NiveauCode | null
+  enseignant: string
+  rattachee: boolean
+  eleves: number
+  travaux_donnes: number
+  travail_fait: number | null
+  reussite: number | null
+  a_renforcer: string[]
+}
+export interface EquipeVue {
+  etablissement: string
+  effectif_min: number
+  enseignants: number
+  eleves: number
+  equipe: MembreVueEquipe[]
+  classes: ClasseEtablissement[]
+}
+export interface EquipeInvitee {
+  resultats: InvitationResultat[]
+}
+export interface EtablissementEnseignant {
+  id_membre: string
+  etablissement: string
+  ville: string
+  membre: boolean
+  date_envoi: string
+}
+
 // ---- suivi d'un élève (parent, enseignant) et exercices adaptés
 
 export interface TravailSuivi {

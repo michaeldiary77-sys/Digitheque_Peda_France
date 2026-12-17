@@ -98,10 +98,13 @@ traverse F1 à F6 avec un seul jeu de comptes. Couverture :
 | EN-06, NF-01 | Note et commentaire décidés par l'enseignant | `test_espace_enseignant.py::test_copie_rendue_puis_corrigee` |
 | EN-07 | Résultats individuels | `test_suivi_eleve.py::test_suivi_individuel_limite_a_sa_classe` |
 | EN-08 | Difficultés communes, évolution | `test_suivi_eleve.py::test_difficultes_communes_et_evolution_de_la_classe` |
+| ET-01, ET-03 | Équipe, classes, résultats moyens | `test_equipe.py`, `test_gestion.py::test_depart_d_un_enseignant_libere_les_places` |
+| ET-02 | Donner une activité | `test_equipe.py::test_activite_donnee_par_l_etablissement` |
+| ET-05 | Abonnement et places | `test_gestion.py`, `test_paiements.py` |
 | NF-05 | Copie visible du seul élève et des personnes autorisées | `test_copies_photo.py::test_photos_visibles_des_seules_personnes_autorisees`, `test_espace_enseignant.py`, `test_suivi_eleve.py::test_suivi_refuse_sans_lien_verifie` |
 
 Sans test, car non réalisés : EV-02, EN-04, EN-05 (transcription), IA-01 à IA-06, IA-08, DG-01 à DG-03, BT-01 à
-BT-05, ET-01 à ET-06 (partiel), NF-06, NF-07.
+BT-05, ET-04, ET-06, NF-06, NF-07.
 
 ## Ce qui n'est pas couvert par un test automatique
 
