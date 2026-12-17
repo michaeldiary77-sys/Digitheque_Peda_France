@@ -23,6 +23,7 @@ from app.models import (
 )
 from app.routers.famille import appliquer
 from app.routers.groupes import Enseignant, mon_groupe
+from app.routers.progression import reponse_image
 from app.routers.suivi import vue_suivi_classe
 from app.schemas.classe import (
     ContenuDetail,
@@ -36,7 +37,7 @@ from app.schemas.quiz import Ordre, QuestionConception, SaisieQuestion
 from app.schemas.ressources import CodeLibelle, NiveauVue
 from app.schemas.suivi import SuiviEleve
 from app.services import contenus_classe as contenus
-from app.services import copies, groupes, quiz
+from app.services import copies, groupes, pages_copie, quiz
 from app.services.copies import LigneCopie
 
 routeur = APIRouter(prefix="/enseignant", tags=["enseignant"])
@@ -213,6 +214,7 @@ def vue_copie(session: Session, ligne: LigneCopie) -> CopieDetail:
     return CopieDetail(
         **champs_copie(ligne),
         enonce=exercice.enonce,
+        pages=pages_copie.identifiants(session, copie.id_affectation, copie.id_apprenant),
         corrige=exercice.corrige,
         texte=copie.texte,
         commentaire=copie.commentaire,
@@ -229,6 +231,20 @@ def lister_copies(moi: Enseignant, session: SessionBD) -> list[CopieRecue]:
 @routeur.get("/copies/{id_copie}", response_model=CopieDetail, summary="Lire une copie")
 def lire_copie(id_copie: UUID, moi: Enseignant, session: SessionBD) -> CopieDetail:
     return vue_copie(session, appliquer(session, copies.copie_recue, moi, id_copie))
+
+
+@routeur.get(
+    "/copies/{id_copie}/pages/{id_page}",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}}}},
+    summary="Voir une page photographiée d'une copie reçue",
+)
+def voir_page(id_copie: UUID, id_page: UUID, moi: Enseignant, session: SessionBD) -> Response:
+    copie = appliquer(session, copies.copie_recue, moi, id_copie)[0]
+    image = appliquer(
+        session, pages_copie.image_de, copie.id_affectation, copie.id_apprenant, id_page
+    )
+    return reponse_image(image)
 
 
 @routeur.put(

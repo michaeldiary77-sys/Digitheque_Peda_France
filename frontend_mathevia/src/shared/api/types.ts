@@ -494,6 +494,7 @@ export interface TravailVue extends MonAffectation {
   indication: string | null
   corrige: string | null
   copie: CopieVue | null
+  pages: string[]
 }
 export interface CopieRecue {
   id_copie: string
@@ -507,6 +508,7 @@ export interface CopieRecue {
   date_correction: string | null
 }
 export interface CopieDetail extends CopieRecue {
+  pages: string[]
   enonce: string
   corrige: string | null
   texte: string

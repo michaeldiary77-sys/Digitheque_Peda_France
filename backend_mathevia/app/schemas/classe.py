@@ -108,7 +108,9 @@ class ContenuDetail(ContenuResume):
 
 
 class RenduCopie(Formulaire):
-    texte: Texte
+    """Texte vide accepté si la copie a au moins une photo."""
+
+    texte: Annotated[str, StringConstraints(strip_whitespace=True, max_length=20000)] = ""
 
 
 class CorrectionCopie(Formulaire):
@@ -139,6 +141,7 @@ class TravailVue(MonAffectation):
     indication: str | None
     corrige: str | None
     copie: CopieVue | None
+    pages: list[UUID]  # photos, même avant la remise
 
 
 class CopieRecue(BaseModel):
@@ -155,6 +158,7 @@ class CopieRecue(BaseModel):
 
 class CopieDetail(CopieRecue):
     enonce: str
+    pages: list[UUID]
     corrige: str | None
     texte: str
     commentaire: str | None

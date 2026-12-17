@@ -354,3 +354,13 @@ Colonne ajoutée : `exercice.corrige`. Valeurs ajoutées : `type_ressource.COURS
 `statut_ressource.CLASSE`. `role_utilisateur.TUTEUR` et `profil_tuteur` ne sont plus utilisés.
 Paramètre : `INVITATIONS_MAX_PAR_JOUR`. Conservation : invitations effacées après 30 jours
 (`scripts/purge.py`).
+
+## Annexe N — Copies en photo (migration `0020_copies_photo`, ADR-28)
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `page_copie` (5) | `id_page`, `id_affectation`, `id_apprenant`, `image` (JPEG, 900 Ko au plus), `date_ajout` | `ck_page_copie_image_non_vide` ; affectation et apprenant CASCADE |
+
+`copie.texte` peut être vide si la copie a au moins une photo (`ck_copie_texte_non_vide` est
+supprimée, la règle est dans l'application). Conservation : avec le compte ; une photo jamais
+rendue est effacée après 30 jours (`scripts/purge.py`).

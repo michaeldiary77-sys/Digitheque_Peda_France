@@ -11,7 +11,7 @@ export function ConfidentialitePage() {
           <ul className="list-disc pl-5 text-muted">
             <li>Votre compte : adresse e-mail, nom, prénom, rôle et mot de passe (conservé chiffré, jamais en clair).</li>
             <li>Votre profil et vos consentements, dont l'accord parental pour les mineurs.</li>
-            <li>Votre activité pédagogique : ressources consultées, quiz, résultats, progression et copies rendues à votre enseignant.</li>
+            <li>Votre activité pédagogique : ressources consultées, quiz, résultats, progression et copies rendues à votre enseignant, y compris les photos de vos feuilles (leur position GPS est retirée).</li>
             <li>Si vous êtes enseignant : vos classes, les contenus que vous écrivez et les adresses e-mail des élèves que vous invitez.</li>
             <li>Les informations d'abonnement et de facturation, si vous souscrivez une offre.</li>
           </ul>
@@ -35,7 +35,7 @@ export function ConfidentialitePage() {
           <p className="text-muted">
             Les codes de vérification expirent après 15 minutes et sont supprimés automatiquement.
             Une invitation dans une classe, avec l'adresse invitée, est effacée au plus tard après 30 jours.
-            Les sessions expirées sont effacées après 30 jours. Les données du compte sont conservées
+            Une photo de copie jamais rendue est effacée après 30 jours. Les sessions expirées sont effacées après 30 jours. Les données du compte sont conservées
             tant que le compte existe.
           </p>
         </Card>

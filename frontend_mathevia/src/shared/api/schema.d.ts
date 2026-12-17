@@ -483,6 +483,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/affectations/{id_affectation}/copie/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajouter la photo d'une page à ma copie (JPEG, 900 Ko au plus) */
+        post: operations["ajouter_page_affectations__id_affectation__copie_pages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/affectations/{id_affectation}/copie/pages/{id_page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Voir une page de ma copie */
+        get: operations["voir_page_affectations__id_affectation__copie_pages__id_page__get"];
+        put?: never;
+        post?: never;
+        /** Retirer une page de ma copie */
+        delete: operations["retirer_page_affectations__id_affectation__copie_pages__id_page__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assistant/questions": {
         parameters: {
             query?: never;
@@ -1303,6 +1338,23 @@ export interface paths {
         get?: never;
         /** Corriger une copie (note sur 20, commentaire ou les deux) */
         put: operations["corriger_copie_enseignant_copies__id_copie__correction_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/copies/{id_copie}/pages/{id_page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Voir une page photographiée d'une copie reçue */
+        get: operations["voir_page_enseignant_copies__id_copie__pages__id_page__get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -3273,6 +3325,8 @@ export interface components {
             nom: string;
             /** Note */
             note: string | null;
+            /** Pages */
+            pages: string[];
             /** Prenom */
             prenom: string;
             /** Texte */
@@ -5019,9 +5073,15 @@ export interface components {
             reference: string;
             statut: components["schemas"]["StatutRemboursement"];
         };
-        /** RenduCopie */
+        /**
+         * RenduCopie
+         * @description Texte vide accepté si la copie a au moins une photo.
+         */
         RenduCopie: {
-            /** Texte */
+            /**
+             * Texte
+             * @default
+             */
             texte: string;
         };
         /**
@@ -5831,6 +5891,8 @@ export interface components {
             id_ressource: string | null;
             /** Indication */
             indication: string | null;
+            /** Pages */
+            pages: string[];
             statut: components["schemas"]["StatutAffectation"];
             /** Texte */
             texte: string | null;
@@ -6963,6 +7025,105 @@ export interface operations {
                 "application/json": components["schemas"]["RenduCopie"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravailVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ajouter_page_affectations__id_affectation__copie_pages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_affectation: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravailVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    voir_page_affectations__id_affectation__copie_pages__id_page__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_affectation: string;
+                id_page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retirer_page_affectations__id_affectation__copie_pages__id_page__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_affectation: string;
+                id_page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -8746,6 +8907,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CopieDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    voir_page_enseignant_copies__id_copie__pages__id_page__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_copie: string;
+                id_page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
                 };
             };
             /** @description Validation Error */

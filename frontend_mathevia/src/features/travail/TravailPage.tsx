@@ -14,6 +14,9 @@ import type { TravailVue } from '@/shared/api/types'
 import { AFFECTATIONS_KEY, travailApi } from './api'
 import { LancerQuiz } from './LancerQuiz'
 import { noteSur20 } from './note'
+import { adressesPages } from './pages'
+import { PagesPhoto } from './PagesPhoto'
+import { PhotosCopie } from './PhotosCopie'
 
 /** Travail donné par un enseignant : lire le cours, rendre l'exercice, faire le quiz. */
 export function TravailPage() {
@@ -74,7 +77,10 @@ function Exercice({ travail }: { travail: TravailVue }) {
           {copie.note !== null && <p className="text-[28px] font-extrabold">{noteSur20(copie.note)}</p>}
           {copie.commentaire && <p className="mt-1"><TexteMath texte={copie.commentaire} /></p>}
         </Card>
-        <Card title="Votre copie"><TexteMath texte={copie.texte} /></Card>
+        <Card title="Votre copie">
+          {copie.texte && <p className="mb-3"><TexteMath texte={copie.texte} /></p>}
+          <PhotosCopie adresses={adressesPages(travail)} />
+        </Card>
         {travail.corrige && <Card title="Corrigé"><TexteMath texte={travail.corrige} /></Card>}
       </>
     )
@@ -82,7 +88,7 @@ function Exercice({ travail }: { travail: TravailVue }) {
 
   function envoyer() {
     setErreur(undefined)
-    if (!texte.trim()) return setErreur('Écrivez votre réponse.')
+    if (!texte.trim() && !travail.pages.length) return setErreur('Écrivez votre réponse ou ajoutez une photo de votre copie.')
     rendre.mutate()
   }
 
@@ -102,7 +108,8 @@ function Exercice({ travail }: { travail: TravailVue }) {
             </Notice>
           </div>
         )}
-        <Field label="Votre réponse" htmlFor="copie-texte" hint="Détaillez votre raisonnement. Pour une formule, mettez-la entre deux dollars : $\frac{1}{2}$ ou $x^2$.">
+        <PagesPhoto travail={travail} />
+        <Field label={travail.pages.length ? 'Texte (facultatif)' : 'Votre réponse'} htmlFor="copie-texte" hint="Détaillez votre raisonnement. Pour une formule, mettez-la entre deux dollars : $\frac{1}{2}$ ou $x^2$.">
           <Textarea id="copie-texte" rows={10} maxLength={20000} value={texte} onChange={(e) => setTexte(e.target.value)} />
         </Field>
         {texte.includes('$') && (

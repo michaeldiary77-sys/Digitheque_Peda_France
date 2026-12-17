@@ -9,6 +9,7 @@ import { Field, Input, Textarea } from '@/shared/ui/Field'
 import { TexteMath } from '@/shared/components/TexteMath'
 import { dateCourte } from '@/shared/lib/libelles'
 import type { CopieDetail } from '@/shared/api/types'
+import { PhotosCopie } from '@/features/travail/PhotosCopie'
 import { noteSaisie } from '@/features/travail/note'
 import { COPIES_KEY, encadrementApi } from './api'
 import { messageErreur } from './messages'
@@ -33,7 +34,12 @@ export function CopiePage() {
 
       <div className="grid items-start gap-5 lg:grid-cols-[1.3fr_1fr]">
         <div className="flex flex-col gap-5">
-          <Card title="Copie de l'élève"><TexteMath texte={data.texte} /></Card>
+          <Card title="Copie de l'élève">
+            {data.texte && <TexteMath texte={data.texte} />}
+            {data.pages.length > 0 && (
+              <div className={data.texte ? 'mt-4' : ''}><PhotosCopie adresses={data.pages.map((p) => `/api/enseignant/copies/${data.id_copie}/pages/${p}`)} /></div>
+            )}
+          </Card>
           <Card title="Énoncé"><TexteMath texte={data.enonce} /></Card>
           {data.corrige && <Card title="Corrigé"><TexteMath texte={data.corrige} /></Card>}
         </div>

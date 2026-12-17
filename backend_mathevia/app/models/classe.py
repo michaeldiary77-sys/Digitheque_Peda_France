@@ -3,6 +3,7 @@
 - `invitation_classe` : un élève est invité par son adresse ; il rejoint la classe quand il
   accepte depuis son espace. Une invitation annulée perd son groupe : la ligne reste jusqu'à
   la purge pour compter dans la limite quotidienne d'envois de l'enseignant.
+- `page_copie` (0020) : photo d'une page manuscrite ; brouillon tant que la copie n'est pas rendue.
 - `copie` : réponse rédigée d'un élève à un exercice donné à sa classe, puis correction de
   l'enseignant (note sur 20, commentaire, ou les deux).
 """
@@ -17,6 +18,8 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKeyConstraint,
+    Index,
+    LargeBinary,
     Numeric,
     Text,
     UniqueConstraint,
@@ -62,7 +65,6 @@ class InvitationClasse(Base):
 class Copie(Base):
     __tablename__ = "copie"
     __table_args__ = (
-        CheckConstraint("length(btrim(texte)) > 0", name="texte_non_vide"),
         CheckConstraint("note IS NULL OR note BETWEEN 0 AND 20", name="note_sur_20"),
         CheckConstraint(
             "(date_correction IS NOT NULL) = (note IS NOT NULL OR commentaire IS NOT NULL)",
@@ -88,6 +90,7 @@ class Copie(Base):
     )
     id_affectation: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     id_apprenant: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
+    # Vide si la copie n'a que des photos ; l'application refuse une copie sans rien.
     texte: Mapped[str] = mapped_column(Text, nullable=False)
     date_rendu: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -95,3 +98,33 @@ class Copie(Base):
     note: Mapped[Decimal | None] = mapped_column(Numeric(4, 2), nullable=True)
     commentaire: Mapped[str | None] = mapped_column(Text, nullable=True)
     date_correction: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class PageCopie(Base):
+    __tablename__ = "page_copie"
+    __table_args__ = (
+        CheckConstraint("octet_length(image) > 0", name="image_non_vide"),
+        ForeignKeyConstraint(
+            ["id_affectation"],
+            ["affectation.id_affectation"],
+            name="fk_page_copie_affectation",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["id_apprenant"],
+            ["utilisateur.id_utilisateur"],
+            name="fk_page_copie_apprenant",
+            ondelete="CASCADE",
+        ),
+        Index("ix_page_copie_affectation_apprenant", "id_affectation", "id_apprenant"),
+    )
+
+    id_page: Mapped[PyUUID] = mapped_column(
+        PGUUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid()
+    )
+    id_affectation: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    id_apprenant: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False, index=True)
+    image: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    date_ajout: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
