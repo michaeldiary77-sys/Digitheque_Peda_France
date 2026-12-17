@@ -128,3 +128,50 @@ class PageCopie(Base):
     date_ajout: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class MembreEtablissement(Base):
+    """Enseignant invité par un établissement (0021) ; membre une fois qu'il a accepté.
+
+    Un membre retiré garde sa ligne jusqu'à la purge : l'envoi compte toujours dans la limite
+    quotidienne."""
+
+    __tablename__ = "membre_etablissement"
+    __table_args__ = (
+        CheckConstraint("email = lower(email)", name="email_minuscule"),
+        CheckConstraint(
+            "date_acceptation IS NULL OR id_enseignant IS NOT NULL", name="acceptation_signee"
+        ),
+        ForeignKeyConstraint(
+            ["id_etablissement"],
+            ["etablissement.id_etablissement"],
+            name="fk_membre_etablissement_etablissement",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["id_enseignant"],
+            ["utilisateur.id_utilisateur"],
+            name="fk_membre_etablissement_enseignant",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint(
+            "id_etablissement", "email", name="uq_membre_etablissement_etablissement_email"
+        ),
+    )
+
+    id_membre: Mapped[PyUUID] = mapped_column(
+        PGUUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid()
+    )
+    id_etablissement: Mapped[PyUUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    email: Mapped[str] = mapped_column(Text, nullable=False, index=True)
+    id_enseignant: Mapped[PyUUID | None] = mapped_column(
+        PGUUID(as_uuid=True), nullable=True, index=True
+    )
+    date_envoi: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    date_acceptation: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    date_refus: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    date_retrait: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

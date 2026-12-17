@@ -25,7 +25,7 @@ def test_downgrade_puis_upgrade_reconstruit_le_schema():
 
         command.upgrade(cfg, "head")
         tables = set(inspect(moteur).get_table_names()) - {"alembic_version"}
-        assert len(tables) == 60
+        assert len(tables) == 61
         assert "evenement_audit" in tables
     finally:
         moteur.dispose()

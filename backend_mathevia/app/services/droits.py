@@ -37,6 +37,7 @@ from app.models import (
     InvitationClasse,
     JetonReinitialisation,
     LienParentEnfant,
+    MembreEtablissement,
     MoyenPaiement,
     Orientation,
     PageCopie,
@@ -189,6 +190,13 @@ def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, An
                 InvitationClasse.email == utilisateur.email,
             ),
         ),
+        "appartenances_etablissement": lignes(
+            MembreEtablissement,
+            or_(
+                MembreEtablissement.id_enseignant == uid,
+                MembreEtablissement.email == utilisateur.email,
+            ),
+        ),
         "contenus_classe": lignes(
             Ressource,
             Ressource.id_auteur == uid,
@@ -273,6 +281,14 @@ def anonymiser(session: Session, utilisateur: Utilisateur) -> None:
     # l'enseignant, sauf les quiz auxquels des élèves ont répondu (leurs résultats restent).
     session.execute(delete(PageCopie).where(PageCopie.id_apprenant == uid))
     session.execute(delete(Copie).where(Copie.id_apprenant == uid))
+    session.execute(
+        delete(MembreEtablissement).where(
+            or_(
+                MembreEtablissement.id_enseignant == uid,
+                MembreEtablissement.email == ancienne_adresse,
+            )
+        )
+    )
     session.execute(
         delete(InvitationClasse).where(
             or_(InvitationClasse.id_enseignant == uid, InvitationClasse.email == ancienne_adresse)

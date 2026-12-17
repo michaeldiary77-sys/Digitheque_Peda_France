@@ -1362,6 +1362,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/enseignant/etablissements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes établissements et invitations */
+        get: operations["mes_etablissements_enseignant_etablissements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/etablissements/{id_membre}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Quitter l'équipe */
+        delete: operations["quitter_enseignant_etablissements__id_membre__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/etablissements/{id_membre}/acceptation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rejoindre l'équipe */
+        post: operations["accepter_enseignant_etablissements__id_membre__acceptation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enseignant/etablissements/{id_membre}/refus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuser */
+        post: operations["refuser_enseignant_etablissements__id_membre__refus_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entrainement/suggestions": {
         parameters: {
             query?: never;
@@ -1374,6 +1442,58 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/etablissement/classes/{id_groupe}/affectations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Donner un quiz ou un exercice du catalogue à une classe de l'équipe */
+        post: operations["donner_etablissement_classes__id_groupe__affectations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/etablissement/equipe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Enseignants, classes et indicateurs */
+        get: operations["voir_etablissement_equipe_get"];
+        put?: never;
+        /** Inviter des enseignants par leur adresse (avec ou sans compte) */
+        post: operations["inviter_etablissement_equipe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/etablissement/equipe/{id_membre}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Retirer un enseignant ou annuler son invitation ; ses classes sont détachées */
+        delete: operations["retirer_etablissement_equipe__id_membre__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2878,6 +2998,18 @@ export interface components {
          * @enum {string}
          */
         ActionStatut: "SUSPENDRE" | "REACTIVER";
+        /** ActiviteEtablissement */
+        ActiviteEtablissement: {
+            /** Consigne */
+            consigne?: string | null;
+            /** Date Echeance */
+            date_echeance?: string | null;
+            /**
+             * Id Ressource
+             * Format: uuid
+             */
+            id_ressource: string;
+        };
         /** AffectationVue */
         AffectationVue: {
             /** Consigne */
@@ -3147,6 +3279,31 @@ export interface components {
          * @enum {string}
          */
         ChoixParental: "CONFIRME" | "REFUSE";
+        /** ClasseEtablissement */
+        ClasseEtablissement: {
+            /** A Renforcer */
+            a_renforcer: string[];
+            /** Eleves */
+            eleves: number;
+            /** Enseignant */
+            enseignant: string;
+            /**
+             * Id Groupe
+             * Format: uuid
+             */
+            id_groupe: string;
+            niveau: components["schemas"]["NiveauScolaire"] | null;
+            /** Nom */
+            nom: string;
+            /** Rattachee */
+            rattachee: boolean;
+            /** Reussite */
+            reussite: number | null;
+            /** Travail Fait */
+            travail_fait: number | null;
+            /** Travaux Donnes */
+            travaux_donnes: number;
+        };
         /** ClotureLitige */
         ClotureLitige: {
             issue: components["schemas"]["StatutLitige"];
@@ -3788,6 +3945,48 @@ export interface components {
             prenom: string;
             statut: components["schemas"]["StatutLien"];
         };
+        /** EquipeInvitee */
+        EquipeInvitee: {
+            /** Resultats */
+            resultats: components["schemas"]["InvitationResultat"][];
+        };
+        /** EquipeVue */
+        EquipeVue: {
+            /** Classes */
+            classes: components["schemas"]["ClasseEtablissement"][];
+            /** Effectif Min */
+            effectif_min: number;
+            /** Eleves */
+            eleves: number;
+            /** Enseignants */
+            enseignants: number;
+            /** Equipe */
+            equipe: components["schemas"]["MembreVueEquipe"][];
+            /** Etablissement */
+            etablissement: string;
+        };
+        /**
+         * EtablissementEnseignant
+         * @description Vu par l'enseignant : appartenance ou invitation en attente.
+         */
+        EtablissementEnseignant: {
+            /**
+             * Date Envoi
+             * Format: date-time
+             */
+            date_envoi: string;
+            /** Etablissement */
+            etablissement: string;
+            /**
+             * Id Membre
+             * Format: uuid
+             */
+            id_membre: string;
+            /** Membre */
+            membre: boolean;
+            /** Ville */
+            ville: string;
+        };
         /** EtablissementFormulaire */
         EtablissementFormulaire: {
             /** Adresse */
@@ -4143,6 +4342,26 @@ export interface components {
             nom: string;
             /** Prenom */
             prenom: string;
+        };
+        /** MembreVueEquipe */
+        MembreVueEquipe: {
+            /**
+             * Date Envoi
+             * Format: date-time
+             */
+            date_envoi: string;
+            /** Email */
+            email: string;
+            /**
+             * Id Membre
+             * Format: uuid
+             */
+            id_membre: string;
+            /** Nom */
+            nom: string | null;
+            /** Prenom */
+            prenom: string | null;
+            statut: components["schemas"]["StatutMembre"];
         };
         /**
          * Mention
@@ -5560,6 +5779,11 @@ export interface components {
          * @enum {string}
          */
         StatutLitige: "OUVERT" | "GAGNE" | "PERDU";
+        /**
+         * StatutMembre
+         * @enum {string}
+         */
+        StatutMembre: "MEMBRE" | "INVITE" | "REFUSE" | "EXPIRE";
         /**
          * StatutPaiement
          * @enum {string}
@@ -8952,6 +9176,122 @@ export interface operations {
             };
         };
     };
+    mes_etablissements_enseignant_etablissements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EtablissementEnseignant"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitter_enseignant_etablissements__id_membre__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_membre: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accepter_enseignant_etablissements__id_membre__acceptation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_membre: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refuser_enseignant_etablissements__id_membre__refus_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_membre: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     proposer_entrainement_suggestions_get: {
         parameters: {
             query?: {
@@ -8972,6 +9312,130 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SuggestionVue"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    donner_etablissement_classes__id_groupe__affectations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_groupe: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActiviteEtablissement"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    voir_etablissement_equipe_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipeVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inviter_etablissement_equipe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NouvellesInvitations"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipeInvitee"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retirer_etablissement_equipe__id_membre__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_membre: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -410,6 +410,28 @@ def test_places_par_apprenant_et_par_groupe(
     assert a["http"].get("/etablissement/places").status_code == 403  # réservé
 
 
+def test_depart_d_un_enseignant_libere_les_places(
+    nouveau_client, admin, version, ouverts, simulateur, boite_courriel
+):
+    """0021 : les classes d'un enseignant qui quitte l'équipe sont détachées."""
+    offre = creer_offre(admin, type_titulaire="ETABLISSEMENT", nombre_places=2)
+    directeur = administrateur_etablissement(nouveau_client, admin)["http"]
+    assert souscrire(directeur, offre, version).status_code == 201
+    prof = enseignant_actif(nouveau_client)
+    classe = creer_groupe(prof["http"], "6e B")
+    ajouter(prof["http"], classe, apprenant_actif(nouveau_client))
+    directeur.post("/etablissement/equipe", json={"emails": [prof["email"]]})
+    (invitation,) = prof["http"].get("/enseignant/etablissements").json()
+    route_membre = f"/enseignant/etablissements/{invitation['id_membre']}"
+    prof["http"].post(f"{route_membre}/acceptation")
+
+    rattache = directeur.post("/etablissement/groupes", json={"id_groupe": classe["id_groupe"]})
+    assert rattache.json() == {"places": 1}
+    assert directeur.get("/etablissement/equipe").json()["classes"][0]["rattachee"] is True
+    assert prof["http"].delete(route_membre).status_code == 204
+    assert directeur.get("/etablissement/places").json()["attribuees"] == 0
+
+
 # ---- tableau de bord (T-S15-07)
 
 

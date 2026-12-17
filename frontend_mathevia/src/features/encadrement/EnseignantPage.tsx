@@ -7,6 +7,7 @@ import { Field, Input, Select } from '@/shared/ui/Field'
 import { dateCourte } from '@/shared/lib/libelles'
 import { NIVEAUX, libelleNiveau } from '@/shared/lib/niveaux'
 import type { NiveauCode } from '@/shared/api/types'
+import { MesEtablissements } from './MesEtablissements'
 import { useCreerGroupe, useGroupes } from './api'
 
 /** Espace enseignant : ses classes (C21, C22). */
@@ -31,6 +32,7 @@ export function EnseignantPage() {
   return (
     <>
       <h1 className="mb-4 text-[32px] font-extrabold">Mes classes</h1>
+      <MesEtablissements />
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <Card title="Classes">
           {isLoading && <p className="text-muted" role="status">Chargement…</p>}
