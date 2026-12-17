@@ -6,6 +6,7 @@ import type {
   ContenuResume,
   CopieDetail,
   CopieRecue,
+  EtablissementEnseignant,
   GroupeDetail,
   GroupeResume,
   InvitationsEnvoyees,
@@ -90,6 +91,11 @@ export const encadrementApi = {
   suiviEleve: (idGroupe: string, idApprenant: string) =>
     api<SuiviEleve>(`/enseignant/classes/${idGroupe}/eleves/${idApprenant}`),
   suivi: (idGroupe: string) => api<SuiviGroupe>(`/groupes/${idGroupe}/suivi`),
+
+  etablissements: () => api<EtablissementEnseignant[]>('/enseignant/etablissements'),
+  rejoindreEtablissement: (idMembre: string) => api<void>(`/enseignant/etablissements/${idMembre}/acceptation`, { method: 'POST' }),
+  refuserEtablissement: (idMembre: string) => api<void>(`/enseignant/etablissements/${idMembre}/refus`, { method: 'POST' }),
+  quitterEtablissement: (idMembre: string) => api<void>(`/enseignant/etablissements/${idMembre}`, { method: 'DELETE' }),
 
   contenus: () => api<ContenuResume[]>('/enseignant/contenus'),
   contenu: (id: string) => api<ContenuDetail>(`/enseignant/contenus/${id}`),

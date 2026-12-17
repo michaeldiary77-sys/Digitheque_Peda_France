@@ -364,3 +364,12 @@ Paramètre : `INVITATIONS_MAX_PAR_JOUR`. Conservation : invitations effacées ap
 `copie.texte` peut être vide si la copie a au moins une photo (`ck_copie_texte_non_vide` est
 supprimée, la règle est dans l'application). Conservation : avec le compte ; une photo jamais
 rendue est effacée après 30 jours (`scripts/purge.py`).
+
+## Annexe O — Équipe d'un établissement (migration `0021_equipe_etablissement`, ADR-29)
+
+| Table | Colonnes | Contraintes principales |
+|---|---|---|
+| `membre_etablissement` (8) | `id_membre`, `id_etablissement`, `email`, `id_enseignant` (NULL : pas encore accepté), `date_envoi`, `date_acceptation`, `date_refus`, `date_retrait` | `uq_membre_etablissement_etablissement_email`, `ck_membre_etablissement_acceptation_signee` ; établissement et enseignant CASCADE |
+
+Conservation : une invitation sans suite ou un membre parti est effacé 30 jours après l'envoi
+(`scripts/purge.py`).

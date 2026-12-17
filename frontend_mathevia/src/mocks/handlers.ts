@@ -531,6 +531,10 @@ export const handlers = [
   http.get('/api/entrainement/suggestions', () => HttpResponse.json([])),
   http.get('/api/liens', () => HttpResponse.json({ parents: [], tuteurs: [] })),
   http.get('/api/invitations', () => HttpResponse.json([])),
+  http.get('/api/enseignant/etablissements', () => HttpResponse.json([])),
+  http.get('/api/etablissement/equipe', () =>
+    HttpResponse.json({ etablissement: 'Collège de démonstration', effectif_min: 3, enseignants: 0, eleves: 0, equipe: [], classes: [] }),
+  ),
   http.get('/api/groupes', () => HttpResponse.json([])),
   http.get('/api/enseignant/contenus', () => HttpResponse.json([])),
   http.get('/api/enseignant/copies', () => HttpResponse.json([])),

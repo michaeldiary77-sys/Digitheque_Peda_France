@@ -19,6 +19,7 @@ from app.routers import (
     contenus,
     droits,
     enseignant,
+    equipe,
     famille,
     gestion,
     groupes,
@@ -133,6 +134,8 @@ app.include_router(paiements.routeur)
 app.include_router(paiements.routeur_admin)
 app.include_router(gestion.routeur)
 app.include_router(gestion.routeur_etablissement)
+app.include_router(equipe.routeur)
+app.include_router(equipe.routeur_enseignant)
 app.include_router(gestion.routeur_admin)
 app.include_router(contenus.routeur)
 app.include_router(assistant.routeur)

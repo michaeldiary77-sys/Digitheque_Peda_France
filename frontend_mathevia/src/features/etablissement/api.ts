@@ -1,10 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
-import type { BilanPlaces, PlacesVue } from '@/shared/api/types'
+import type { BilanPlaces, EquipeInvitee, EquipeVue, PageRessources, PlacesVue } from '@/shared/api/types'
 
-export const PLACES_KEY = ['etablissement', 'places'] as const
+const ETABLISSEMENT_KEY = ['etablissement'] as const
 
 export const etablissementApi = {
+  equipe: () => api<EquipeVue>('/etablissement/equipe'),
+  inviter: (emails: string[]) => api<EquipeInvitee>('/etablissement/equipe', { method: 'POST', json: { emails } }),
+  retirer: (idMembre: string) => api<void>(`/etablissement/equipe/${idMembre}`, { method: 'DELETE' }),
+  activites: async () =>
+    (await api<PageRessources>('/ressources?limite=100')).ressources.filter((r) => r.type_ressource === 'QUIZ' || r.type_ressource === 'EXERCICE'),
+  donner: (idGroupe: string, payload: { id_ressource: string; date_echeance: string | null; consigne: string | null }) =>
+    api<void>(`/etablissement/classes/${idGroupe}/affectations`, { method: 'POST', json: payload }),
   places: () => api<PlacesVue>('/etablissement/places'),
   attribuer: (email: string) =>
     api<PlacesVue['places'][number]>('/etablissement/places', { method: 'POST', json: { email } }),
@@ -17,13 +24,19 @@ export const etablissementApi = {
 }
 
 export function usePlaces() {
-  return useQuery({ queryKey: PLACES_KEY, queryFn: etablissementApi.places })
+  return useQuery({ queryKey: [...ETABLISSEMENT_KEY, 'places'], queryFn: etablissementApi.places, retry: false })
 }
 
-export function usePlacesActions() {
+export function useEquipe() {
+  return useQuery({ queryKey: [...ETABLISSEMENT_KEY, 'equipe'], queryFn: etablissementApi.equipe })
+}
+
+export function useActions() {
   const qc = useQueryClient()
-  const invalider = () => qc.invalidateQueries({ queryKey: PLACES_KEY })
+  const invalider = () => qc.invalidateQueries({ queryKey: ETABLISSEMENT_KEY })
   return {
+    inviter: useMutation({ mutationFn: etablissementApi.inviter, onSuccess: invalider }),
+    retirer: useMutation({ mutationFn: etablissementApi.retirer, onSuccess: invalider }),
     attribuer: useMutation({ mutationFn: etablissementApi.attribuer, onSuccess: invalider }),
     liberer: useMutation({ mutationFn: etablissementApi.liberer, onSuccess: invalider }),
     rattacher: useMutation({ mutationFn: etablissementApi.rattacherGroupe, onSuccess: invalider }),
