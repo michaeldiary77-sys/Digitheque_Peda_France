@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.dependances import SessionBD, exiger_roles
@@ -27,7 +27,7 @@ from app.routers.famille import appliquer
 from app.routers.groupes import vue_notion
 from app.schemas.classe import CopieVue, RenduCopie, TravailVue
 from app.schemas.groupes import MonAffectation, NotionProgression
-from app.services import copies
+from app.services import copies, pages_copie
 from app.services import groupes as service
 from app.services.acces import etat_abonnement, verifier_droits_acces
 from app.services.groupes import Cible
@@ -112,6 +112,7 @@ def vue_travail(
             commentaire=copie.commentaire,
             date_correction=copie.date_correction,
         ),
+        pages=pages_copie.identifiants(session, affectation.id_affectation, moi.id_utilisateur),
     )
 
 
@@ -136,4 +137,70 @@ def rendre_copie(
 ) -> TravailVue:
     affectation, groupe = appliquer(session, copies.affectation_de, moi, id_affectation)
     appliquer(session, copies.rendre, affectation, moi, donnees.texte)
+    return vue_travail(session, moi, affectation, groupe)
+
+
+# ---- photos de la copie (0020)
+
+
+async def corps_image(requete: Request) -> bytes:
+    """Corps brut, lu par morceaux : on s'arrête dès que la photo est trop lourde."""
+    image = bytearray()
+    async for morceau in requete.stream():
+        image += morceau
+        if len(image) > pages_copie.OCTETS_MAX:
+            raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "Cette photo est trop lourde.")
+    return bytes(image)
+
+
+def reponse_image(image: bytes) -> Response:
+    return Response(image, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+@routeur.post(
+    "/affectations/{id_affectation}/copie/pages",
+    response_model=TravailVue,
+    status_code=status.HTTP_201_CREATED,
+    summary="Ajouter la photo d'une page à ma copie (JPEG, 900 Ko au plus)",
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {"image/jpeg": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
+)
+def ajouter_page(
+    id_affectation: UUID,
+    moi: Apprenant,
+    session: SessionBD,
+    image: Annotated[bytes, Depends(corps_image)],
+) -> TravailVue:
+    affectation, groupe = appliquer(session, copies.affectation_de, moi, id_affectation)
+    appliquer(session, pages_copie.ajouter, affectation, moi, image)
+    return vue_travail(session, moi, affectation, groupe)
+
+
+@routeur.get(
+    "/affectations/{id_affectation}/copie/pages/{id_page}",
+    response_class=Response,
+    responses={200: {"content": {"image/jpeg": {}}}},
+    summary="Voir une page de ma copie",
+)
+def voir_page(id_affectation: UUID, id_page: UUID, moi: Apprenant, session: SessionBD) -> Response:
+    appliquer(session, copies.affectation_de, moi, id_affectation)
+    return reponse_image(
+        appliquer(session, pages_copie.image_de, id_affectation, moi.id_utilisateur, id_page)
+    )
+
+
+@routeur.delete(
+    "/affectations/{id_affectation}/copie/pages/{id_page}",
+    response_model=TravailVue,
+    summary="Retirer une page de ma copie",
+)
+def retirer_page(
+    id_affectation: UUID, id_page: UUID, moi: Apprenant, session: SessionBD
+) -> TravailVue:
+    affectation, groupe = appliquer(session, copies.affectation_de, moi, id_affectation)
+    appliquer(session, pages_copie.retirer, affectation, moi, id_page)
     return vue_travail(session, moi, affectation, groupe)

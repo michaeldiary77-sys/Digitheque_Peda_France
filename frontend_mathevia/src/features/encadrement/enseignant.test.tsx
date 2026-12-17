@@ -72,7 +72,7 @@ describe('questions du quiz', () => {
 describe('correction', () => {
   const COPIE: CopieDetail = {
     id_copie: '1', classe: '6e B', titre: 'Tarte', prenom: 'Aina', nom: 'R.', date_rendu: '2026-12-01T10:00:00Z', en_retard: false,
-    note: null, date_correction: null, enonce: 'Calcule.', corrige: '3/4', texte: 'Je trouve 3/4', commentaire: null,
+    note: null, date_correction: null, pages: [], enonce: 'Calcule.', corrige: '3/4', texte: 'Je trouve 3/4', commentaire: null,
   }
   it('contrôle la note et envoie la virgule en point', async () => {
     vi.spyOn(encadrementApi, 'copie').mockResolvedValue(COPIE)
@@ -94,7 +94,7 @@ describe("travail de l'élève", () => {
   const TRAVAIL: TravailVue = {
     id_affectation: '1', groupe: '6e B', id_ressource: 'e1', id_parcours: null, titre: 'Tarte', type_ressource: 'EXERCICE', consigne: null,
     date_affectation: '2026-12-01T00:00:00Z', date_echeance: null, statut: 'A_FAIRE', enseignant: 'Mme N.', texte: 'Calcule.',
-    indication: null, corrige: null, copie: null,
+    indication: null, corrige: null, pages: [], copie: null,
   }
   it('rend une copie', async () => {
     vi.spyOn(travailApi, 'ouvrir').mockResolvedValue(TRAVAIL)

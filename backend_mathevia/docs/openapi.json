@@ -1315,6 +1315,14 @@
             ],
             "title": "Note"
           },
+          "pages": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
           "prenom": {
             "title": "Prenom",
             "type": "string"
@@ -1339,6 +1347,7 @@
           "note",
           "date_correction",
           "enonce",
+          "pages",
           "corrige",
           "texte",
           "commentaire"
@@ -6129,17 +6138,15 @@
       },
       "RenduCopie": {
         "additionalProperties": false,
+        "description": "Texte vide accepté si la copie a au moins une photo.",
         "properties": {
           "texte": {
+            "default": "",
             "maxLength": 20000,
-            "minLength": 1,
             "title": "Texte",
             "type": "string"
           }
         },
-        "required": [
-          "texte"
-        ],
         "title": "RenduCopie",
         "type": "object"
       },
@@ -8435,6 +8442,14 @@
             ],
             "title": "Indication"
           },
+          "pages": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
           "statut": {
             "$ref": "#/components/schemas/StatutAffectation"
           },
@@ -8478,7 +8493,8 @@
           "texte",
           "indication",
           "corrige",
-          "copie"
+          "copie",
+          "pages"
         ],
         "title": "TravailVue",
         "type": "object"
@@ -10340,6 +10356,160 @@
           }
         },
         "summary": "Rendre ma copie, ou la modifier tant qu'elle n'est pas corrigée",
+        "tags": [
+          "progression"
+        ]
+      }
+    },
+    "/affectations/{id_affectation}/copie/pages": {
+      "post": {
+        "operationId": "ajouter_page_affectations__id_affectation__copie_pages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_affectation",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Affectation",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravailVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ajouter la photo d'une page à ma copie (JPEG, 900 Ko au plus)",
+        "tags": [
+          "progression"
+        ]
+      }
+    },
+    "/affectations/{id_affectation}/copie/pages/{id_page}": {
+      "delete": {
+        "operationId": "retirer_page_affectations__id_affectation__copie_pages__id_page__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_affectation",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Affectation",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_page",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Page",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravailVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retirer une page de ma copie",
+        "tags": [
+          "progression"
+        ]
+      },
+      "get": {
+        "operationId": "voir_page_affectations__id_affectation__copie_pages__id_page__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_affectation",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Affectation",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_page",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Page",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Voir une page de ma copie",
         "tags": [
           "progression"
         ]
@@ -12582,6 +12752,55 @@
           }
         },
         "summary": "Corriger une copie (note sur 20, commentaire ou les deux)",
+        "tags": [
+          "enseignant"
+        ]
+      }
+    },
+    "/enseignant/copies/{id_copie}/pages/{id_page}": {
+      "get": {
+        "operationId": "voir_page_enseignant_copies__id_copie__pages__id_page__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_copie",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Copie",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_page",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Page",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Voir une page photographiée d'une copie reçue",
         "tags": [
           "enseignant"
         ]

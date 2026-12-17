@@ -19,6 +19,7 @@ from app.models import (
     AppartenanceGroupe,
     Copie,
     Groupe,
+    PageCopie,
     Ressource,
     TypeRessource,
     Utilisateur,
@@ -59,13 +60,16 @@ def affectation_de(
     return ligne.tuple()
 
 
-def rendre(session: Session, affectation: Affectation, apprenant: Utilisateur, texte: str) -> Copie:
+def copie_modifiable(
+    session: Session, affectation: Affectation, apprenant: Utilisateur
+) -> Copie | None:
+    """Copie déjà rendue mais non corrigée, ou None ; les envois simultanés se suivent."""
     ressource = (
         session.get(Ressource, affectation.id_ressource) if affectation.id_ressource else None
     )
     if ressource is None or ressource.type_ressource is not TypeRessource.EXERCICE:
         raise ErreurConception("Seul un exercice se rend par une copie.", 422)
-    # Verrou de la ligne de l'élève dans la classe : deux envois simultanés se suivent.
+    # Verrou de la ligne de l'élève dans la classe.
     session.execute(
         select(AppartenanceGroupe.id_apprenant)
         .where(
@@ -75,13 +79,29 @@ def rendre(session: Session, affectation: Affectation, apprenant: Utilisateur, t
         .with_for_update()
     )
     copie = copie_de(session, affectation, apprenant)
+    if copie is not None:
+        session.refresh(copie)
+        if copie.date_correction is not None:
+            raise ErreurConception("Votre copie est déjà corrigée : elle ne change plus.", 409)
+    return copie
+
+
+def rendre(session: Session, affectation: Affectation, apprenant: Utilisateur, texte: str) -> Copie:
+    copie = copie_modifiable(session, affectation, apprenant)
+    if not texte and not session.scalar(
+        select(PageCopie.id_page)
+        .where(
+            PageCopie.id_affectation == affectation.id_affectation,
+            PageCopie.id_apprenant == apprenant.id_utilisateur,
+        )
+        .limit(1)
+    ):
+        raise ErreurConception("Écrivez votre réponse ou ajoutez une photo de votre copie.", 422)
     if copie is None:
         copie = Copie(
             id_affectation=affectation.id_affectation, id_apprenant=apprenant.id_utilisateur
         )
         session.add(copie)
-    elif copie.date_correction is not None:
-        raise ErreurConception("Votre copie est déjà corrigée : elle ne change plus.", 409)
     copie.texte = texte
     copie.date_rendu = maintenant()
     session.flush()

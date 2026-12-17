@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import secrets
+from base64 import b64encode
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -38,6 +39,7 @@ from app.models import (
     LienParentEnfant,
     MoyenPaiement,
     Orientation,
+    PageCopie,
     Paiement,
     Parcours,
     Place,
@@ -168,6 +170,18 @@ def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, An
         "appartenances_groupe": lignes(AppartenanceGroupe, AppartenanceGroupe.id_apprenant == uid),
         # 0019 : copies rendues, invitations envoyées ou reçues, contenus de classe rédigés.
         "copies": lignes(Copie, Copie.id_apprenant == uid),
+        "photos_de_copies": [  # images JPEG, en base64
+            {
+                "id_affectation": p.id_affectation,
+                "date_ajout": p.date_ajout,
+                "image_jpeg_base64": b64encode(p.image).decode(),
+            }
+            for p in session.scalars(
+                select(PageCopie)
+                .where(PageCopie.id_apprenant == uid)
+                .order_by(PageCopie.date_ajout)
+            )
+        ],
         "invitations_classe": lignes(
             InvitationClasse,
             or_(
@@ -257,6 +271,7 @@ def anonymiser(session: Session, utilisateur: Utilisateur) -> None:
     session.execute(delete(Groupe).where(Groupe.id_enseignant == uid))
     # 0019 : copies de l'élève, invitations envoyées ou reçues, et contenus de classe de
     # l'enseignant, sauf les quiz auxquels des élèves ont répondu (leurs résultats restent).
+    session.execute(delete(PageCopie).where(PageCopie.id_apprenant == uid))
     session.execute(delete(Copie).where(Copie.id_apprenant == uid))
     session.execute(
         delete(InvitationClasse).where(

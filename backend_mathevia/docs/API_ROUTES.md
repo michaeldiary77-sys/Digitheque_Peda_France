@@ -1,7 +1,7 @@
 # Index des routes de l'API AutoPed
 
 Fichier généré par `python -m scripts.export_openapi` : ne pas le modifier à la main.
-Contrat complet : [`openapi.json`](openapi.json). 175 opérations.
+Contrat complet : [`openapi.json`](openapi.json). 179 opérations.
 
 ## abonnements
 
@@ -137,6 +137,7 @@ Contrat complet : [`openapi.json`](openapi.json). 175 opérations.
 | `GET` | `/enseignant/copies` | Copies reçues, à corriger d'abord |
 | `GET` | `/enseignant/copies/{id_copie}` | Lire une copie |
 | `PUT` | `/enseignant/copies/{id_copie}/correction` | Corriger une copie (note sur 20, commentaire ou les deux) |
+| `GET` | `/enseignant/copies/{id_copie}/pages/{id_page}` | Voir une page photographiée d'une copie reçue |
 
 ## entraînement
 
@@ -267,6 +268,9 @@ Contrat complet : [`openapi.json`](openapi.json). 175 opérations.
 | `GET` | `/affectations` | Travail donné par mes groupes |
 | `GET` | `/affectations/{id_affectation}` | Ouvrir un travail donné : cours, énoncé, ma copie et sa correction |
 | `PUT` | `/affectations/{id_affectation}/copie` | Rendre ma copie, ou la modifier tant qu'elle n'est pas corrigée |
+| `POST` | `/affectations/{id_affectation}/copie/pages` | Ajouter la photo d'une page à ma copie (JPEG, 900 Ko au plus) |
+| `GET` | `/affectations/{id_affectation}/copie/pages/{id_page}` | Voir une page de ma copie |
+| `DELETE` | `/affectations/{id_affectation}/copie/pages/{id_page}` | Retirer une page de ma copie |
 | `GET` | `/progression` | Ma progression par notion |
 
 ## quiz
