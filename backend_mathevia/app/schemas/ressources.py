@@ -94,10 +94,17 @@ class DetailExercice(BaseModel):
     difficulte: int
     indication: str | None
     type_raisonnement: CodeLibelle | None
+    corrige: str | None = None
+    # Exercice donné par sa classe : le corrigé attend la correction de sa copie.
+    corrige_apres_copie: bool = False
+
+
+class DetailCours(BaseModel):
+    contenu: str
 
 
 class RessourceDetail(RessourceResume):
     indexable: bool = False  # Sprint 8 : marqueur posé à la publication
     licence: str
     source: str | None
-    detail: DetailLivre | DetailFicheMethode | DetailQuiz | DetailExercice | None
+    detail: DetailLivre | DetailFicheMethode | DetailQuiz | DetailExercice | DetailCours | None

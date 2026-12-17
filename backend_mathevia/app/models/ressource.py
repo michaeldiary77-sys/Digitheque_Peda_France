@@ -209,14 +209,15 @@ class Exercice(Base):
         PGUUID(as_uuid=True), nullable=True, index=True
     )
 
-    # 0019 : corrigé de l'enseignant, montré à l'élève une fois sa copie corrigée.
+    # 0019 : corrigé. Travail donné : montré une fois la copie corrigée ; catalogue : à la demande.
     corrige: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     type_raisonnement: Mapped[TypeRaisonnement | None] = relationship()
 
 
 class Cours(Base):
-    """Cours rédigé par un enseignant pour ses classes : texte et formules `$…$` (0019)."""
+    """Cours : texte et formules `$…$`. Rédigé par un enseignant pour ses classes (0019) ou
+    publié au catalogue (ADR-30)."""
 
     __tablename__ = "cours"
     __table_args__ = (

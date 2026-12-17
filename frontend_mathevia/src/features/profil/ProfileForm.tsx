@@ -7,7 +7,7 @@ import { CheckboxCard, Field, Input, MultiChoice, Select, Textarea } from '@/sha
 import { Chip } from '@/shared/ui/Chip'
 import { calculerAge, cycleDuNiveau, type Niveau } from '@/shared/lib/niveaux'
 import type { Role } from '@/shared/lib/roles'
-import { LIENS_PARENTE, PROFILE_FORMS, libelleOption, type FieldDef } from './config'
+import { LIENS_PARENTE, PROFILE_FORMS, libelleOption, notionsDuNiveau, type FieldDef } from './config'
 import { LIEN_PARENTE_LABELS } from '@/shared/lib/libelles'
 import { buildProfileSchema } from './schema'
 
@@ -46,6 +46,10 @@ export function ProfileForm({ role, userEmail, onSubmit }: Props) {
 
   const surErreur = () => requestAnimationFrame(() => document.querySelector('[role=alert]')?.scrollIntoView({ block: 'center' }))
 
+  /** Le niveau a pu changer après le choix des notions : on n'envoie que celles de son programme. */
+  const envoyer = (v: FieldValues) =>
+    onSubmit(v.notions_a_renforcer ? { ...v, notions_a_renforcer: (v.notions_a_renforcer as string[]).filter((n) => notionsDuNiveau(v.niveau).includes(n)) } : v)
+
   function renderField(f: FieldDef) {
     const id = `f_${f.key.replaceAll('.', '_')}`
     const label = f.label + (f.required || f.type === 'checkbox' ? '' : ' (facultatif)')
@@ -54,7 +58,8 @@ export function ProfileForm({ role, userEmail, onSubmit }: Props) {
         return <p key={f.key}><b>{f.label} : </b>{f.text} <span className="text-sm text-muted">(lecture seule)</span></p>
       case 'cycle':
         return <p key={f.key}><b>{f.label} : </b><Chip>{niveau ? cycleDuNiveau(niveau as Niveau) : '—'}</Chip></p>
-      case 'multi':
+      case 'multi': {
+        const options = f.key === 'notions_a_renforcer' ? notionsDuNiveau(niveau) : (f.options ?? [])
         return (
           <Controller
             key={f.key}
@@ -63,15 +68,16 @@ export function ProfileForm({ role, userEmail, onSubmit }: Props) {
             render={({ field }) => (
               <MultiChoice
                 legend={label}
-                options={(f.options ?? []).map((o) => libelleOption(f, o))}
-                value={((field.value as string[]) ?? []).map((o) => libelleOption(f, o))}
-                onChange={(libelles) => field.onChange((f.options ?? []).filter((o) => libelles.includes(libelleOption(f, o))))}
+                options={options.map((o) => libelleOption(f, o))}
+                value={((field.value as string[]) ?? []).filter((o) => options.includes(o)).map((o) => libelleOption(f, o))}
+                onChange={(libelles) => field.onChange(options.filter((o) => libelles.includes(libelleOption(f, o))))}
                 hint={f.hint}
                 error={err(f.key)}
               />
             )}
           />
         )
+      }
       case 'checkbox':
         return (
           <CheckboxCard key={f.key} error={err(f.key)} {...register(f.key)}>
@@ -147,7 +153,7 @@ export function ProfileForm({ role, userEmail, onSubmit }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit, surErreur)} noValidate className="flex flex-col gap-[18px]">
+    <form onSubmit={handleSubmit(envoyer, surErreur)} noValidate className="flex flex-col gap-[18px]">
       {def.fields.map(renderField)}
       {submitCount > 0 && Object.keys(errors).length > 0 && (
         <p role="alert" className="text-sm font-semibold text-danger-ink">Corrigez les champs signalés avant d'enregistrer.</p>

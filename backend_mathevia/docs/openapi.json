@@ -2261,8 +2261,37 @@
         "title": "Demarrage",
         "type": "object"
       },
+      "DetailCours": {
+        "properties": {
+          "contenu": {
+            "title": "Contenu",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contenu"
+        ],
+        "title": "DetailCours",
+        "type": "object"
+      },
       "DetailExercice": {
         "properties": {
+          "corrige": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrige"
+          },
+          "corrige_apres_copie": {
+            "default": false,
+            "title": "Corrige Apres Copie",
+            "type": "boolean"
+          },
           "difficulte": {
             "title": "Difficulte",
             "type": "integer"
@@ -6804,6 +6833,9 @@
               },
               {
                 "$ref": "#/components/schemas/DetailExercice"
+              },
+              {
+                "$ref": "#/components/schemas/DetailCours"
               },
               {
                 "type": "null"

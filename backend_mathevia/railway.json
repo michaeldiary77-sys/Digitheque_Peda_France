@@ -6,7 +6,7 @@
     "watchPatterns": ["/backend_mathevia/**"]
   },
   "deploy": {
-    "preDeployCommand": ["alembic upgrade head"],
+    "preDeployCommand": ["sh -c 'alembic upgrade head && (python scripts/charger_contenus.py || echo Contenus non charges)'"],
     "healthcheckPath": "/sante",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",

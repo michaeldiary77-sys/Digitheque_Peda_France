@@ -45,6 +45,24 @@ export const NOTIONS = [
   'calcul_numerique', 'fractions', 'proportionnalite', 'calcul_litteral', 'equations',
   'geometrie_plane', 'pythagore', 'statistiques', 'probabilites', 'fonctions',
 ] as const
+
+/**
+ * Programmes de Madagascar : le code est celui du référentiel sans son préfixe
+ * (`C4_TRANSLATION` → `translation`), c'est ainsi que le backend propose les exercices.
+ */
+const NOTIONS_PAR_NIVEAU: Partial<Record<string, readonly string[]>> = {
+  '4E': [
+    'puissances_de_10', 'relatifs', 'rapports_taux', 'proportionnalite', 'puissances', 'priorites', 'calcul_mental',
+    'fractions', 'fonctions_affines', 'calcul_litteral', 'equations', 'symetrie_centrale', 'symetrie_axiale',
+    'translation', 'homothetie', 'pyramide_cone', 'conversions', 'statistiques', 'probabilites',
+  ],
+  '2NDE': [
+    'ensembles_nombres', 'valeur_absolue', 'encadrements', 'second_degre', 'troisieme_degre', 'fonctions_reference',
+    'logique', 'algorithmique', 'droites_cercles', 'vecteurs', 'produit_scalaire', 'trigonometrie', 'statistiques',
+  ],
+}
+export const notionsDuNiveau = (niveau?: string): readonly string[] => NOTIONS_PAR_NIVEAU[niveau ?? ''] ?? NOTIONS
+
 export const NOTION_LABELS: Record<string, string> = {
   calcul_numerique: 'Calcul numérique',
   fractions: 'Fractions',
@@ -56,6 +74,31 @@ export const NOTION_LABELS: Record<string, string> = {
   statistiques: 'Statistiques',
   probabilites: 'Probabilités',
   fonctions: 'Fonctions',
+  puissances_de_10: 'Puissances de 10',
+  relatifs: 'Nombres relatifs',
+  rapports_taux: 'Rapports et taux',
+  puissances: 'Puissances',
+  priorites: 'Priorités des opérations',
+  calcul_mental: 'Calcul mental',
+  fonctions_affines: 'Relations y = ax et y = ax + b',
+  symetrie_centrale: 'Symétrie centrale',
+  symetrie_axiale: 'Symétrie axiale',
+  translation: 'Translation',
+  homothetie: 'Homothétie',
+  pyramide_cone: 'Pyramide et cône',
+  conversions: 'Conversions',
+  ensembles_nombres: 'Nombres réels et calcul',
+  valeur_absolue: 'Intervalles et valeur absolue',
+  encadrements: 'Encadrements',
+  second_degre: 'Second degré',
+  troisieme_degre: 'Troisième degré',
+  fonctions_reference: 'Fonctions de référence',
+  logique: 'Logique',
+  algorithmique: 'Algorithmique',
+  droites_cercles: 'Droites et cercles',
+  vecteurs: 'Vecteurs',
+  produit_scalaire: 'Produit scalaire',
+  trigonometrie: 'Cercle trigonométrique',
 }
 
 /** Codes ISO 3166-1 à deux lettres (format attendu par l'API). */

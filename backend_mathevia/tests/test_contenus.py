@@ -1,0 +1,148 @@
+"""Chapitres des programmes de Madagascar (0022, ADR-30) : fichiers, chargement, catalogue."""
+
+from __future__ import annotations
+
+import shutil
+
+import pytest
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.models import Question, Ressource, TentativeQuiz
+from scripts.charger_contenus import DOSSIER, ContenuInvalide, charger, lire_chapitres
+from tests.test_droits_administration import apprenant_actif
+from tests.test_groupes import ajouter, creer_groupe, enseignant_actif
+
+COURS = "Puissances de 10 et notation scientifique"
+EXERCICE = "La lumière du Soleil"
+QUIZ = "Quiz : puissances de 10 et notation scientifique"
+NOTION = "C4_PUISSANCES_DE_10"
+
+
+def charger_tout(moteur, dossier=DOSSIER):
+    with Session(moteur) as session:
+        chargeur = charger(session, dossier)
+        session.commit()
+        return chargeur
+
+
+@pytest.fixture(scope="module", autouse=True)
+def contenus(moteur):
+    charger_tout(moteur)
+
+
+@pytest.fixture()
+def eleve(nouveau_client, boite_courriel):
+    return apprenant_actif(nouveau_client)
+
+
+def identifiant(moteur, titre: str) -> str:
+    with Session(moteur) as session:
+        return str(session.scalars(select(Ressource.id_ressource).filter_by(titre=titre)).one())
+
+
+def copie_du_dossier(tmp_path, ancien: str, nouveau: str):
+    dossier = tmp_path / "contenus"
+    shutil.copytree(DOSSIER, dossier)
+    fichier = dossier / "4e" / "01-puissances-de-10.toml"
+    texte = fichier.read_text("utf-8")
+    assert ancien in texte
+    fichier.write_text(texte.replace(ancien, nouveau, 1), "utf-8")
+    return dossier
+
+
+# ---- fichiers et chargement
+
+
+def test_chargement_relance_sans_doublon(moteur):
+    attendu = sum(2 + len(c.exercices) for c in lire_chapitres())
+    with Session(moteur) as session:
+        avant = session.scalar(select(func.count()).select_from(Question))
+    bilan = charger_tout(moteur).bilan
+    assert bilan["ajoutées"] == 0 and bilan["déjà présentes"] == attendu
+    with Session(moteur) as session:
+        assert session.scalar(select(func.count()).select_from(Question)) == avant
+
+
+@pytest.mark.parametrize(
+    ("ancien", "nouveau", "message"),
+    [
+        ("bonnes_reponses = [3]", "bonnes_reponses = [9]", "numéros des options"),
+        ("difficulte = 1", "dificulte = 1", "dificulte"),
+        ("a) $10^6$", "a) $10^6", "nombre impair"),
+        (f'titre = "{EXERCICE}"', 'titre = "Écrire un nombre en notation scientifique"', "déjà"),
+        (NOTION, "C4_INCONNUE", "C4_INCONNUE"),
+    ],
+)
+def test_fichier_faux_refuse_sans_rien_ecrire(moteur, tmp_path, ancien, nouveau, message):
+    dossier = copie_du_dossier(tmp_path, ancien, nouveau)
+    with Session(moteur) as session, pytest.raises(ContenuInvalide, match=message):
+        charger(session, dossier)
+
+
+def test_texte_corrige_mais_questions_figees_apres_une_tentative(moteur, tmp_path, eleve):
+    dossier = copie_du_dossier(tmp_path, "La lumière parcourt environ", "La lumière fait environ")
+    assert charger_tout(moteur, dossier).avertissements == []
+    ident = identifiant(moteur, EXERCICE)
+    detail = eleve["http"].get(f"/ressources/{ident}").json()["detail"]
+    assert detail["enonce"].startswith("La lumière fait environ")
+
+    quiz = identifiant(moteur, QUIZ)
+    assert eleve["http"].post(f"/quiz/{quiz}/tentatives").status_code == 201
+    dossier = copie_du_dossier(tmp_path / "b", "À quoi est égal $10^5$ ?", "Que vaut $10^5$ ?")
+    chargeur = charger_tout(moteur, dossier)
+    assert len(chargeur.avertissements) == 1 and QUIZ in chargeur.avertissements[0]
+    with Session(moteur) as session:
+        enonces = session.scalars(select(Question.enonce).where(Question.id_ressource == quiz))
+        assert "À quoi est égal $10^5$ ?" in list(enonces)
+        assert session.scalar(select(func.count()).where(TentativeQuiz.id_ressource == quiz)) == 1
+    charger_tout(moteur)
+
+
+# ---- ce que voit l'élève
+
+
+def test_cours_et_corrige_au_catalogue(moteur, eleve, client):
+    cours = identifiant(moteur, COURS)
+    assert client.get(f"/ressources/{cours}").status_code == 401  # gratuit, avec un compte
+    vue = eleve["http"].get(f"/ressources/{cours}").json()
+    assert vue["niveau"]["code"] == "4E" and [n["code"] for n in vue["notions"]] == [NOTION]
+    assert "## 3. La notation scientifique" in vue["detail"]["contenu"]
+    liste = eleve["http"].get("/ressources", params={"type_ressource": "COURS", "niveau": "2NDE"})
+    assert "Équations et inéquations du second degré" in [
+        r["titre"] for r in liste.json()["ressources"]
+    ]
+    exercice = eleve["http"].get(f"/ressources/{identifiant(moteur, EXERCICE)}").json()["detail"]
+    assert "8$ minutes" in exercice["corrige"] and exercice["corrige_apres_copie"] is False
+
+
+def test_corrige_cache_jusqu_a_la_correction_de_la_copie(
+    moteur, nouveau_client, boite_courriel, eleve
+):
+    prof = enseignant_actif(nouveau_client)["http"]
+    classe = creer_groupe(prof, niveau="4E")
+    assert ajouter(prof, classe, eleve).status_code == 204
+    route = f"/groupes/{classe['id_groupe']}/affectations"
+    for titre in (EXERCICE, COURS):
+        donne = prof.post(route, json={"id_ressource": identifiant(moteur, titre)})
+        assert donne.status_code == 201, donne.text
+
+    page = f"/ressources/{identifiant(moteur, EXERCICE)}"
+    detail = eleve["http"].get(page).json()["detail"]
+    assert detail["corrige"] is None and detail["corrige_apres_copie"] is True
+    assert prof.get(page).json()["detail"]["corrige"]  # l'enseignant le voit
+
+    travaux = {t["titre"]: t["id_affectation"] for t in eleve["http"].get("/affectations").json()}
+    cours = eleve["http"].get(f"/affectations/{travaux[COURS]}").json()
+    assert "notation scientifique" in cours["texte"]
+
+    copie = f"/affectations/{travaux[EXERCICE]}/copie"
+    assert eleve["http"].put(copie, json={"texte": "500 s"}).status_code == 200
+    (recue,) = prof.get("/enseignant/copies").json()
+    corriger = prof.put(
+        f"/enseignant/copies/{recue['id_copie']}/correction",
+        json={"note": 16, "commentaire": "Bien."},
+    )
+    assert corriger.status_code == 200, corriger.text
+    detail = eleve["http"].get(page).json()["detail"]
+    assert detail["corrige"] and detail["corrige_apres_copie"] is False

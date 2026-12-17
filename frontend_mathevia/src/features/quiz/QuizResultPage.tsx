@@ -6,7 +6,6 @@ import { Chip } from '@/shared/ui/Chip'
 import { ProgressBar } from '@/shared/ui/ProgressBar'
 import { Notice } from '@/shared/ui/Notice'
 import { AccessDenied } from '@/shared/components/AccessDenied'
-import { MathText } from '@/shared/components/MathText'
 import { EnonceQuiz } from '@/shared/components/TexteMath'
 import { toDecision } from '@/shared/api/client'
 import { nombre } from '@/shared/api/types'
@@ -97,9 +96,9 @@ export function QuizResultPage() {
             {q.est_correcte !== true && (
               <p className="mt-1">Bonne réponse : <b><EnonceQuiz texte={q.bonne_reponse} /></b></p>
             )}
-            {q.explication && <p className="mt-1.5 text-muted"><EnonceQuiz texte={q.explication} /></p>}
+            {q.explication && q.explication !== q.correction_latex && <p className="mt-1.5 text-muted"><EnonceQuiz texte={q.explication} /></p>}
             {q.correction_latex && (
-              <p className="mt-2 rounded-lg bg-tint px-3 py-2"><MathText latex={q.correction_latex} display /></p>
+              <p className="mt-2 rounded-lg bg-tint px-3 py-2"><EnonceQuiz texte={q.correction_latex} /></p>
             )}
             {!q.correction_validee && <p className="mt-1 text-sm text-muted">Correction en attente de validation.</p>}
 

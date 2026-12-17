@@ -30,6 +30,21 @@ describe('ProfileForm', () => {
     expect(screen.getByText('Cycle 4')).toBeInTheDocument()
   })
 
+  it('Apprenant : les notions proposées et envoyées sont celles du niveau choisi', async () => {
+    const onSubmit = vi.fn()
+    render(<ProfileForm role="APPRENANT" onSubmit={onSubmit} />)
+    await userEvent.type(screen.getByLabelText('Date de naissance'), `${new Date().getFullYear() - 17}-06-15`)
+    await userEvent.selectOptions(screen.getByLabelText('Niveau scolaire'), '4E')
+    await userEvent.click(screen.getByText('Translation'))
+    await userEvent.click(screen.getByText('Statistiques'))
+    await userEvent.selectOptions(screen.getByLabelText('Niveau scolaire'), '2NDE')
+    expect(screen.queryByText('Translation')).not.toBeInTheDocument()
+    expect(screen.getByText('Second degré')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer mon profil' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+    expect(onSubmit.mock.calls[0][0].notions_a_renforcer).toEqual(['statistiques'])
+  })
+
   it('Enseignant : la discipline est en lecture seule', () => {
     render(<ProfileForm role="ENSEIGNANT_FORMATEUR" onSubmit={vi.fn()} />)
     expect(screen.getByText('Mathématiques')).toBeInTheDocument()

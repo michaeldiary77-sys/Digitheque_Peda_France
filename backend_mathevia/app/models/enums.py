@@ -153,7 +153,7 @@ class TypeRessource(str, Enum):
     FICHE_METHODE = "FICHE_METHODE"
     QUIZ = "QUIZ"
     EXERCICE = "EXERCICE"
-    COURS = "COURS"  # rédigé par un enseignant pour ses classes (0019)
+    COURS = "COURS"  # d'un enseignant pour ses classes (0019) ou du catalogue (ADR-30)
 
 
 class NiveauAcces(str, Enum):

@@ -77,7 +77,7 @@ export function GroupeDetailPage() {
     }
   }
 
-  const affectables = (ressources?.ressources ?? []).filter((r) => r.type_ressource === 'QUIZ' || r.type_ressource === 'EXERCICE')
+  const affectables = (ressources?.ressources ?? []).filter((r) => ['COURS', 'EXERCICE', 'QUIZ'].includes(r.type_ressource))
 
   if (isLoading) return <p className="text-muted" role="status">Chargement…</p>
   if (!groupe) return <Notice tone="warn">Cette classe est introuvable.</Notice>

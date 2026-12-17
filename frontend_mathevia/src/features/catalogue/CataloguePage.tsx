@@ -11,7 +11,7 @@ import type { NiveauCode, TypeRessource } from '@/shared/api/types'
 import { catalogueApi } from './api'
 
 const TAILLE_PAGE = 12
-const TYPES: TypeRessource[] = ['LIVRE', 'FICHE_METHODE', 'QUIZ', 'EXERCICE']
+const TYPES: TypeRessource[] = ['COURS', 'EXERCICE', 'QUIZ', 'FICHE_METHODE', 'LIVRE']
 
 /** Recherche et filtres (US-30, US-31). Le visiteur ne voit que les ressources publiques (C30). */
 export function CataloguePage() {

@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react'
-import { EnonceQuiz, TexteMath } from './TexteMath'
+import { EnonceQuiz, TexteCours, TexteMath } from './TexteMath'
 
 const formules = (c: HTMLElement) => c.querySelectorAll('.katex').length
 
@@ -27,5 +27,21 @@ describe('EnonceQuiz', () => {
 
   it.each(['\\frac{1}{2}', 'x^2'])('affiche le LaTeX seul « %s » en formule', (texte) => {
     expect(formules(render(<EnonceQuiz texte={texte} />).container)).toBe(1)
+  })
+})
+
+describe('TexteCours', () => {
+  it('met en forme titres, listes, mots importants et formules', () => {
+    const { container } = render(<TexteCours texte={'## 1. Titre\nUn **mot** et $x^2$.\n\n- un\n- deux\n\n$$y$$'} />)
+    expect(container.querySelector('h2')?.textContent).toBe('1. Titre')
+    expect(container.querySelector('b')?.textContent).toBe('mot')
+    expect(container.querySelectorAll('li')).toHaveLength(2)
+    expect(formules(container)).toBe(2)
+    expect(container.textContent).not.toMatch(/\*\*|##/)
+  })
+
+  it('garde un texte ordinaire et ses retours à la ligne', () => {
+    const { container } = render(<TexteCours texte={'Ligne 1\nLigne 2\n<b>non</b>'} />)
+    expect(container.textContent).toBe('Ligne 1\nLigne 2\n<b>non</b>')
   })
 })

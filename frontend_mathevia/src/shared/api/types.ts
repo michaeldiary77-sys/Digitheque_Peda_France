@@ -147,12 +147,18 @@ export interface DetailExercice {
   difficulte: number
   indication: string | null
   type_raisonnement: CodeLibelle | null
+  corrige: string | null
+  /** Exercice donné par sa classe : le corrigé attend la correction de sa copie. */
+  corrige_apres_copie: boolean
+}
+export interface DetailCours {
+  contenu: string
 }
 export interface RessourceDetail extends RessourceResume {
   indexable: boolean
   licence: string
   source: string | null
-  detail: DetailLivre | DetailFicheMethode | DetailQuiz | DetailExercice | null
+  detail: DetailLivre | DetailFicheMethode | DetailQuiz | DetailExercice | DetailCours | null
 }
 
 // ---- quiz

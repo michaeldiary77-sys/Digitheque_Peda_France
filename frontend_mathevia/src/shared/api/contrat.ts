@@ -38,6 +38,7 @@ export type Verifie_DetailLivre = Verifier<Conforme<Complet<S['DetailLivre']>, T
 export type Verifie_DetailFicheMethode = Verifier<Conforme<Complet<S['DetailFicheMethode']>, T.DetailFicheMethode>>
 export type Verifie_DetailQuiz = Verifier<Conforme<Complet<S['DetailQuiz']>, T.DetailQuiz>>
 export type Verifie_DetailExercice = Verifier<Conforme<Complet<S['DetailExercice']>, T.DetailExercice>>
+export type Verifie_DetailCours = Verifier<Conforme<Complet<S['DetailCours']>, T.DetailCours>>
 export type Verifie_RessourceDetail = Verifier<Conforme<Complet<S['RessourceDetail']>, T.RessourceDetail>>
 export type Verifie_ModeQuiz = Verifier<Conforme<Complet<S['ModeQuiz']>, T.ModeQuiz>>
 export type Verifie_StatutTentative = Verifier<Conforme<Complet<S['StatutTentative']>, T.StatutTentative>>

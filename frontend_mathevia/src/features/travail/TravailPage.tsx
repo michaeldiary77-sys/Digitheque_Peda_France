@@ -7,7 +7,7 @@ import { Chip } from '@/shared/ui/Chip'
 import { Notice } from '@/shared/ui/Notice'
 import { Field, Textarea } from '@/shared/ui/Field'
 import { AccessDenied } from '@/shared/components/AccessDenied'
-import { TexteMath } from '@/shared/components/TexteMath'
+import { TexteCours, TexteMath } from '@/shared/components/TexteMath'
 import { ApiError, toDecision } from '@/shared/api/client'
 import { dateCourte, STATUT_AFFECTATION_LABELS, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
 import type { TravailVue } from '@/shared/api/types'
@@ -43,7 +43,7 @@ export function TravailPage() {
       {data.consigne && <div className="mt-4"><Notice><b>Consigne :</b> {data.consigne}</Notice></div>}
 
       <div className="mt-5 flex flex-col gap-5">
-        {data.texte && <Card title={data.type_ressource === 'COURS' ? undefined : 'Énoncé'}><TexteMath texte={data.texte} /></Card>}
+        {data.texte && <Card title={data.type_ressource === 'COURS' ? undefined : 'Énoncé'}>{data.type_ressource === 'COURS' ? <TexteCours texte={data.texte} /> : <TexteMath texte={data.texte} />}</Card>}
         {data.type_ressource === 'EXERCICE' && <Exercice key={data.id_affectation} travail={data} />}
         {data.type_ressource === 'QUIZ' && data.id_ressource && <LancerQuiz idRessource={data.id_ressource} />}
         {data.id_parcours && <Parcours id={data.id_parcours} />}

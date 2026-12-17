@@ -159,4 +159,4 @@ def test_aucune_colonne_de_secret_en_clair():
 
 def test_une_seule_tete_alembic():
     tetes = ScriptDirectory.from_config(config_alembic()).get_heads()
-    assert tetes == ["0021_equipe_etablissement"]
+    assert tetes == ["0022_notions_madagascar"]

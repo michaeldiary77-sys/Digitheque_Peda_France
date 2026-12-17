@@ -373,3 +373,9 @@ rendue est effacée après 30 jours (`scripts/purge.py`).
 
 Conservation : une invitation sans suite ou un membre parti est effacé 30 jours après l'envoi
 (`scripts/purge.py`).
+
+## Annexe P — Programmes de Madagascar (migration `0022_notions_madagascar`, ADR-30)
+
+Aucune table ni colonne nouvelle : 17 lignes ajoutées à `notion` (9 en cycle 4, 8 au lycée). Les
+chapitres de `contenus/` remplissent `ressource`, `ressource_notion`, `cours`, `exercice`, `quiz`,
+`question`, `correction` et `droits_auteur` par `scripts/charger_contenus.py`.

@@ -46,7 +46,7 @@ from app.services.comptes import accord_parental_requis
 from app.services.conception import ErreurConception
 from app.services.consentements import consentement_rgpd_en_vigueur, statut_parental
 
-AFFECTABLES = (TypeRessource.QUIZ, TypeRessource.EXERCICE)
+AFFECTABLES = (TypeRessource.QUIZ, TypeRessource.EXERCICE, TypeRessource.COURS)
 
 
 class RefusMineur(ErreurConception):
@@ -218,7 +218,9 @@ def affecter(
         elif ressource is None or ressource.statut is not StatutRessource.PUBLIE:
             raise ErreurConception("Ressource publiée introuvable.", 404)
         elif ressource.type_ressource not in AFFECTABLES:
-            raise ErreurConception("Seuls un quiz ou un exercice peuvent être affectés.", 422)
+            raise ErreurConception(
+                "Seuls un cours, un exercice ou un quiz peuvent être affectés.", 422
+            )
         condition = Affectation.id_ressource == id_ressource
     verifier_affectation(session, groupe, date_echeance)
     if session.scalar(

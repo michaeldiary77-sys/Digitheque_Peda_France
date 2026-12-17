@@ -1,0 +1,223 @@
+# Programme de Madagascar, 4e (T8), thème « Nombre ».
+# Objectif : utiliser la puissance de 10 à l'écriture de nombre décimal.
+
+niveau = "4E"
+notions = ["C4_PUISSANCES_DE_10"]
+
+[cours]
+titre = "Puissances de 10 et notation scientifique"
+resume = "Écrire simplement les nombres très grands et très petits, et décomposer un nombre avec des puissances de 10."
+contenu = '''
+## 1. Les puissances de 10
+
+Pour un entier $n$ positif, $10^n$ est le produit de $n$ facteurs égaux à $10$. Il s'écrit avec un $1$ suivi de $n$ zéros.
+
+$$10^3 = 10 \times 10 \times 10 = 1\,000$$
+
+Avec un exposant négatif, on obtient un nombre plus petit que $1$ : $10^{-n}$ est l'inverse de $10^n$.
+
+$$10^{-n} = \dfrac{1}{10^n} \qquad 10^{-3} = \dfrac{1}{1\,000} = 0{,}001$$
+
+**À retenir**
+- $10^0 = 1$ et $10^1 = 10$.
+- $10^{-n}$ a $n$ chiffres après la virgule, et le dernier est $1$.
+- Attention : $10^{-3}$ n'est pas un nombre négatif.
+
+## 2. Multiplier par une puissance de 10
+
+- Multiplier par $10^n$ déplace la virgule de $n$ rangs vers la droite : $3{,}25 \times 10^2 = 325$.
+- Multiplier par $10^{-n}$ déplace la virgule de $n$ rangs vers la gauche : $47 \times 10^{-3} = 0{,}047$.
+
+Pour multiplier ou diviser deux puissances de 10, on ajoute ou on soustrait les exposants :
+
+$$10^m \times 10^p = 10^{m+p} \qquad \dfrac{10^m}{10^p} = 10^{m-p}$$
+
+Exemple : $10^5 \times 10^{-2} = 10^{5-2} = 10^3$.
+
+## 3. La notation scientifique
+
+Tout nombre décimal strictement positif s'écrit d'une seule façon sous la forme
+
+$$a \times 10^n \quad \text{avec } 1 \leq a < 10 \text{ et } n \text{ entier relatif.}$$
+
+C'est sa **notation scientifique**. Le nombre $a$ a donc un seul chiffre avant la virgule, et ce chiffre n'est pas $0$.
+
+**Méthode**
+- On place la virgule juste après le premier chiffre différent de $0$ : on obtient $a$.
+- On compte de combien de rangs la virgule s'est déplacée : c'est $n$, au signe près.
+- Si le nombre de départ est au moins égal à $10$, $n$ est positif. S'il est plus petit que $1$, $n$ est négatif.
+
+**Exemples**
+- $62\,000 = 6{,}2 \times 10^4$ : la virgule se déplace de $4$ rangs.
+- $0{,}0058 = 5{,}8 \times 10^{-3}$ : la virgule se déplace de $3$ rangs et le nombre est plus petit que $1$.
+- $25 \times 10^3$ n'est pas une notation scientifique, car $25$ est plus grand que $10$. On écrit $2{,}5 \times 10^4$.
+
+## 4. Comparer deux nombres en notation scientifique
+
+On compare d'abord les exposants : le plus grand exposant donne le plus grand nombre. Si les exposants sont égaux, on compare les nombres $a$.
+
+- $3 \times 10^7 > 9 \times 10^6$, car $7 > 6$.
+- $4{,}2 \times 10^5 < 4{,}8 \times 10^5$, car $4{,}2 < 4{,}8$.
+
+## 5. Le développement décimal d'un nombre
+
+Chaque chiffre d'un nombre est multiplié par la puissance de 10 de son rang.
+
+$$4\,507 = 4 \times 10^3 + 5 \times 10^2 + 0 \times 10^1 + 7 \times 10^0$$
+
+Cela marche aussi après la virgule, avec des exposants négatifs :
+
+$$26{,}35 = 2 \times 10^1 + 6 \times 10^0 + 3 \times 10^{-1} + 5 \times 10^{-2}$$
+'''
+
+[[exercices]]
+titre = "Passer d'une puissance de 10 à l'écriture décimale"
+resume = "Écrire des puissances de 10 sous forme décimale, et l'inverse."
+difficulte = 1
+enonce = '''
+1) Donner l'écriture décimale de chaque nombre :
+a) $10^6$
+b) $10^{-4}$
+c) $7{,}3 \times 10^3$
+d) $85 \times 10^{-2}$
+
+2) Écrire sous la forme d'une puissance de 10 :
+a) $100\,000$
+b) $0{,}01$
+c) $10^3 \times 10^4$
+'''
+indication = "$10^6$ s'écrit avec un $1$ suivi de $6$ zéros. Pour un exposant négatif, la virgule se déplace vers la gauche."
+corrige = '''
+1) Écriture décimale :
+a) $10^6 = 1\,000\,000$
+b) $10^{-4} = 0{,}0001$
+c) $7{,}3 \times 10^3 = 7\,300$ : la virgule se déplace de $3$ rangs vers la droite.
+d) $85 \times 10^{-2} = 0{,}85$ : la virgule se déplace de $2$ rangs vers la gauche.
+
+2) Puissances de 10 :
+a) $100\,000 = 10^5$
+b) $0{,}01 = 10^{-2}$
+c) $10^3 \times 10^4 = 10^{3+4} = 10^7$
+'''
+
+[[exercices]]
+titre = "Écrire un nombre en notation scientifique"
+resume = "Quatre nombres, grands et petits, à mettre sous la forme a × 10ⁿ."
+difficulte = 2
+enonce = '''
+Écrire chaque nombre en notation scientifique :
+a) $45\,000$
+b) $0{,}0032$
+c) $587\,000\,000$
+d) $340 \times 10^{-5}$
+'''
+indication = "Placer la virgule juste après le premier chiffre différent de $0$, puis compter les rangs. Pour d), commencer par écrire $340$ en notation scientifique."
+corrige = '''
+a) $45\,000 = 4{,}5 \times 10^4$
+b) $0{,}0032 = 3{,}2 \times 10^{-3}$
+c) $587\,000\,000 = 5{,}87 \times 10^8$
+d) $340 = 3{,}4 \times 10^2$, donc $340 \times 10^{-5} = 3{,}4 \times 10^2 \times 10^{-5} = 3{,}4 \times 10^{-3}$.
+'''
+
+[[exercices]]
+titre = "Décomposer un nombre avec des puissances de 10"
+resume = "Développement décimal d'un nombre, puis retour à l'écriture décimale."
+difficulte = 2
+enonce = '''
+1) Décomposer chaque nombre à l'aide de puissances de 10 :
+a) $7\,085$
+b) $30{,}46$
+
+2) Quel nombre est égal à $5 \times 10^4 + 2 \times 10^2 + 9 \times 10^{-1}$ ?
+'''
+indication = "Le chiffre des unités est multiplié par $10^0$, celui des dixièmes par $10^{-1}$."
+corrige = '''
+1) Chaque chiffre est multiplié par la puissance de 10 de son rang.
+a) $7\,085 = 7 \times 10^3 + 0 \times 10^2 + 8 \times 10^1 + 5 \times 10^0$
+b) $30{,}46 = 3 \times 10^1 + 0 \times 10^0 + 4 \times 10^{-1} + 6 \times 10^{-2}$
+
+2) $5 \times 10^4 = 50\,000$, $2 \times 10^2 = 200$ et $9 \times 10^{-1} = 0{,}9$.
+La somme vaut $50\,000 + 200 + 0{,}9 = 50\,200{,}9$.
+'''
+
+[[exercices]]
+titre = "La lumière du Soleil"
+resume = "Un problème de durée avec de très grands nombres."
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+La lumière parcourt environ $300\,000$ km en une seconde. Le Soleil est à environ $150\,000\,000$ km de la Terre.
+
+1) Écrire ces deux nombres en notation scientifique.
+2) Calculer le temps, en secondes, que met la lumière du Soleil pour arriver jusqu'à la Terre.
+3) Exprimer ce temps en minutes et secondes.
+'''
+indication = "Le temps est égal à la distance divisée par la vitesse. Diviser d'abord les nombres $a$, puis les puissances de 10."
+corrige = '''
+1) $300\,000 = 3 \times 10^5$ et $150\,000\,000 = 1{,}5 \times 10^8$.
+
+2) Temps = distance ÷ vitesse :
+$$\dfrac{1{,}5 \times 10^8}{3 \times 10^5} = \dfrac{1{,}5}{3} \times 10^{8-5} = 0{,}5 \times 10^3 = 500$$
+La lumière met environ $500$ secondes, soit $5 \times 10^2$ s.
+
+3) $500 = 8 \times 60 + 20$ : la lumière met environ $8$ minutes et $20$ secondes.
+'''
+
+[quiz]
+titre = "Quiz : puissances de 10 et notation scientifique"
+resume = "Huit questions pour vérifier les puissances de 10, la notation scientifique et le développement décimal."
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $10^5$ ?'
+options = ['$50$', '$10\,000$', '$100\,000$', '$1\,000\,000$']
+bonnes_reponses = [3]
+correction = '$10^5$ est le produit de $5$ facteurs égaux à $10$ : un $1$ suivi de $5$ zéros, soit $100\,000$. Attention : $10^5$ n’est pas $10 \times 5$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Donne l’écriture décimale de $10^{-2}$.'
+valeur_attendue = "0.01"
+correction = '$10^{-2} = \dfrac{1}{10^2} = \dfrac{1}{100} = 0{,}01$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle est la notation scientifique de $52\,000$ ?'
+options = ['$52 \times 10^3$', '$5{,}2 \times 10^4$', '$0{,}52 \times 10^5$', '$5{,}2 \times 10^3$']
+bonnes_reponses = [2]
+correction = 'On place la virgule après le $5$ : elle se déplace de $4$ rangs, donc $52\,000 = 5{,}2 \times 10^4$. Les écritures $52 \times 10^3$ et $0{,}52 \times 10^5$ sont égales à $52\,000$, mais $52$ et $0{,}52$ ne sont pas compris entre $1$ et $10$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels nombres sont écrits en notation scientifique ? (plusieurs réponses)'
+options = ['$3{,}7 \times 10^{-5}$', '$12 \times 10^4$', '$10 \times 10^2$', '$9{,}99 \times 10^8$']
+bonnes_reponses = [1, 4]
+points = "2"
+correction = 'Il faut $1 \leq a < 10$. C’est vrai pour $3{,}7$ et $9{,}99$. C’est faux pour $12$ et pour $10$, car $a$ doit être strictement plus petit que $10$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'On écrit $0{,}00071 = 7{,}1 \times 10^n$. Quelle est la valeur de $n$ ?'
+valeur_attendue = "-4"
+correction = 'Pour passer de $0{,}00071$ à $7{,}1$, la virgule se déplace de $4$ rangs. Le nombre est plus petit que $1$, donc l’exposant est négatif : $n = -4$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $3 \times 10^3 + 4 \times 10^1 + 8 \times 10^0$.'
+valeur_attendue = "3048"
+correction = '$3 \times 10^3 = 3\,000$, $4 \times 10^1 = 40$ et $8 \times 10^0 = 8$. La somme vaut $3\,048$. Il n’y a pas de centaines : le chiffre des centaines est $0$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $10^4 \times 10^{-7}$ ?'
+options = ['$10^{-28}$', '$10^{11}$', '$10^{3}$', '$10^{-3}$']
+bonnes_reponses = [4]
+correction = 'On ajoute les exposants : $10^4 \times 10^{-7} = 10^{4 + (-7)} = 10^{-3}$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel est le plus grand de ces nombres ?'
+options = ['$2{,}1 \times 10^6$', '$9{,}8 \times 10^5$', '$5{,}4 \times 10^6$', '$7 \times 10^{-8}$']
+bonnes_reponses = [3]
+correction = 'On compare d’abord les exposants : les deux nombres en $10^6$ sont les plus grands. On compare ensuite $2{,}1$ et $5{,}4$ : $5{,}4 \times 10^6$ est le plus grand.'
