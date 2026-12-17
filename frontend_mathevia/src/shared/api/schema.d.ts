@@ -674,7 +674,7 @@ export interface paths {
         put?: never;
         /**
          * Recevoir un code à 6 chiffres pour prouver son adresse e-mail
-         * @description Le code vaut 15 minutes ; seul le dernier code demandé est accepté. La réponse est
+         * @description Le code vaut 15 minutes. La réponse est
          *     la même que l'adresse ait déjà un compte ou non (C72).
          */
         post: operations["demander_code_email_auth_verification_email_post"];

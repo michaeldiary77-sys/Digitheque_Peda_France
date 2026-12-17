@@ -48,7 +48,7 @@ it("après l'inscription, l'utilisateur arrive sur le formulaire de profil de so
   expect(cases()).toHaveLength(6)
   await user.type(cases()[0], '000000') // le curseur avance de case en case
   await user.click(screen.getByRole('button', { name: 'Valider et créer mon compte' }))
-  expect(await screen.findByText(/Code incorrect ou expiré/)).toBeInTheDocument()
+  expect(await screen.findByText(/Code incorrect/)).toBeInTheDocument()
   expect(cases().map((c) => (c as HTMLInputElement).value).join('')).toBe('000000')
   // Coller le code entier le répartit dans les six cases.
   await user.click(cases()[0])
@@ -102,7 +102,7 @@ it('mot de passe oublié : code reçu par e-mail, nouveau mot de passe, puis con
   await user.clear(screen.getByLabelText('Confirmez le mot de passe'))
   await user.type(screen.getByLabelText('Confirmez le mot de passe'), 'nouveau-solide-1')
   await user.click(screen.getByRole('button', { name: 'Changer mon mot de passe' }))
-  expect(await screen.findByText(/Code incorrect ou expiré/)).toBeInTheDocument()
+  expect(await screen.findByText(/Code incorrect/)).toBeInTheDocument()
 
   await user.click(within(groupe).getAllByRole('textbox')[0])
   await user.paste(CODE_MOCK)
