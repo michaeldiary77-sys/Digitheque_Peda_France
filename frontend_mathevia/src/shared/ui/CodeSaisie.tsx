@@ -32,7 +32,7 @@ export function CodeSaisie({
   function ecrire(depart: number, saisis: string) {
     const nouveaux = saisis.replace(/\D/g, '')
     if (!nouveaux) return
-    const entier = saisis.match(/(?<!\d)\d{6}(?!\d)/)?.[0] ?? (nouveaux.length >= LONGUEUR ? nouveaux.slice(0, LONGUEUR) : undefined)
+    const entier = saisis.match(/\d+/g)?.find((n) => n.length === LONGUEUR) ?? (nouveaux.length >= LONGUEUR ? nouveaux.slice(0, LONGUEUR) : undefined)
     if (entier) {
       onChange(entier)
       return aller(LONGUEUR - 1)
