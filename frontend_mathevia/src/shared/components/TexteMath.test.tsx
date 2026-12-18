@@ -25,6 +25,21 @@ describe('TexteMath', () => {
   })
 })
 
+describe('tableaux', () => {
+  const hauteur = (cellule: string) => {
+    const texte = `$$\\begin{array}{|c|} \\hline ${cellule} \\\\ \\hline 1 \\\\ \\hline \\end{array}$$`
+    const { container } = render(<TexteMath texte={texte} />)
+    expect(container.querySelector('.katex-error')).toBeNull()
+    expect(container.querySelectorAll('.hline')).toHaveLength(3)
+    return parseFloat(container.querySelector<HTMLElement>('.katex .strut')!.style.height)
+  }
+
+  it('agrandit les lignes seulement quand il y a des fractions', () => {
+    expect(hauteur('2')).toBeLessThan(3)
+    expect(hauteur('\\dfrac{1}{2}')).toBeGreaterThan(4.5)
+  })
+})
+
 describe('EnonceQuiz', () => {
   it.each(['Quelle fraction vaut 0,5 ?', 'Combien vaut 2^3 ?'])('garde les espaces de « %s »', (texte) => {
     const { container } = render(<EnonceQuiz texte={texte} />)
