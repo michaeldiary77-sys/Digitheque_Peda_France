@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, ButtonLink } from '@/shared/ui/Button'
@@ -11,7 +11,7 @@ import { libelleNiveau } from '@/shared/lib/niveaux'
 import { parNiveau, toutLeCatalogue } from '@/shared/lib/ressources'
 import { ErreursClasse } from '@/features/suivi/Erreurs'
 import { Evolution, ListeNotions } from '@/features/suivi/SuiviEleveVue'
-import type { SuiviApprenant } from '@/shared/api/types'
+import type { SuiviApprenant, SuiviGroupe } from '@/shared/api/types'
 import { CONTENUS_KEY, encadrementApi, GROUPES_KEY, useContenus, useParcours } from './api'
 import { BattlesCard } from './BattlesCard'
 import { ModifierClasse } from './ModifierClasse'
@@ -104,6 +104,7 @@ export function GroupeDetailPage() {
 
       {erreur && <p role="alert" className="mb-3 text-sm font-semibold text-danger-ink">{erreur}</p>}
 
+      {/* Ordre du téléphone : élèves, résultats, puis invitations. Sur ordinateur, les invitations sont à côté des élèves. */}
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Élèves">
           {groupe.apprenants.length === 0 && <p className="text-muted">Aucun élève pour le moment. Invitez-les par e-mail.</p>}
@@ -118,7 +119,11 @@ export function GroupeDetailPage() {
           </ul>
         </Card>
 
-        <InvitationsCard idGroupe={id} invitations={groupe.invitations} onChange={invalider} />
+        {suivi && suivi.apprenants.length > 0 && <div className="min-w-0 lg:col-span-2 lg:row-start-2"><SuiviClasse idGroupe={id} suivi={suivi} /></div>}
+
+        <div className="grid min-w-0 lg:col-start-2 lg:row-start-1">
+          <InvitationsCard idGroupe={id} invitations={groupe.invitations} onChange={invalider} />
+        </div>
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
@@ -168,30 +173,34 @@ export function GroupeDetailPage() {
         mesQuiz={(contenus ?? []).filter((c) => c.type_ressource === 'QUIZ').map((c) => ({ id: c.id_ressource, titre: c.titre }))}
         catalogue={affectables.filter((r) => r.type_ressource === 'QUIZ' && r.acces !== 'ABONNE').map((r) => ({ id: r.id_ressource, titre: r.titre }))}
       />
-
-      {suivi && (
-        <>
-          <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1.3fr_1fr]">
-            <Card title="Difficultés communes">
-              {suivi.notions.length === 0 ? <p className="text-muted">Pas encore de quiz terminé dans la classe.</p> : (
-                <>
-                  <p className="mb-3 text-muted">
-                    {suivi.a_renforcer.length
-                      ? `À retravailler avec la classe : ${suivi.notions.filter((n) => suivi.a_renforcer.includes(n.code)).map((n) => n.notion).join(', ')}.`
-                      : 'Aucune notion sous 50 % de réussite.'}
-                  </p>
-                  <ListeNotions notions={suivi.notions} faibles={suivi.a_renforcer} detail={(code) => elevesDe(suivi.notions.find((n) => n.code === code)?.apprenants ?? 0)} />
-                  {suivi.a_renforcer.length > 0 && <ButtonLink to="/app/contenus" variant="secondary" size="sm" className="mt-4">Préparer un exercice ou un quiz</ButtonLink>}
-                </>
-              )}
-            </Card>
-            <Card title="Évolution de la classe"><Evolution semaines={suivi.evolution} /></Card>
-          </div>
-          <Card title="Erreurs qui reviennent dans la classe" className="mt-5"><ErreursClasse erreurs={suivi.erreurs} /></Card>
-          {suivi.apprenants.length > 0 && <ResultatsEleves idGroupe={id} apprenants={suivi.apprenants} />}
-        </>
-      )}
     </>
+  )
+}
+
+/** Erreurs, résultats et difficultés de la classe (EN-07, EN-08, DG-03). */
+function SuiviClasse({ idGroupe, suivi }: { idGroupe: string; suivi: SuiviGroupe }) {
+  if (!suivi.notions.length)
+    return (
+      <ResultatsEleves idGroupe={idGroupe} apprenants={suivi.apprenants}>
+        <p className="mt-3 text-sm text-muted">Les difficultés et les erreurs de la classe s’affichent après le premier quiz terminé.</p>
+      </ResultatsEleves>
+    )
+  const fragiles = suivi.notions.filter((n) => suivi.a_renforcer.includes(n.code))
+  return (
+    <div className="flex flex-col gap-5">
+      <Card title="Erreurs qui reviennent dans la classe"><ErreursClasse erreurs={suivi.erreurs} /></Card>
+      <ResultatsEleves idGroupe={idGroupe} apprenants={suivi.apprenants} />
+      <div className="grid items-start gap-5 lg:grid-cols-[1.3fr_1fr]">
+        <Card title="Difficultés communes">
+          <p className="mb-3 text-muted">
+            {fragiles.length ? `À retravailler avec la classe : ${fragiles.map((n) => n.notion).join(', ')}.` : 'Aucune notion sous 50 % de réussite.'}
+          </p>
+          <ListeNotions notions={suivi.notions} faibles={suivi.a_renforcer} detail={(code) => elevesDe(suivi.notions.find((n) => n.code === code)?.apprenants ?? 0)} />
+          {fragiles.length > 0 && <ButtonLink to="/app/contenus" variant="secondary" size="sm" className="mt-4">Préparer un exercice ou un quiz</ButtonLink>}
+        </Card>
+        <Card title="Évolution de la classe"><Evolution semaines={suivi.evolution} /></Card>
+      </div>
+    </div>
   )
 }
 
@@ -201,18 +210,18 @@ const elevesDe = (n: number) => ` · ${n} élève${n > 1 ? 's' : ''}`
 const aSoutenir = (a: SuiviApprenant) =>
   a.donnees_visibles && ((a.pourcentage !== null && a.pourcentage < 50) || a.affectations.some((x) => x.statut === 'EN_RETARD'))
 
-function ResultatsEleves({ idGroupe, apprenants }: { idGroupe: string; apprenants: SuiviApprenant[] }) {
+function ResultatsEleves({ idGroupe, apprenants, children }: { idGroupe: string; apprenants: SuiviApprenant[]; children?: ReactNode }) {
   const tries = [...apprenants].sort((a, b) => Number(aSoutenir(b)) - Number(aSoutenir(a)))
   return (
-    <Card title="Résultats par élève" className="mt-5">
+    <Card title="Résultats par élève">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-line">
-              <th className="py-2 pr-3">Élève</th>
-              <th className="py-2 pr-3">Quiz terminés</th>
-              <th className="py-2 pr-3">Réussite</th>
-              <th className="py-2">Travail fait</th>
+              <th className="py-2 pr-2 sm:pr-3">Élève</th>
+              <th className="py-2 pr-2 sm:pr-3">Quiz<span className="hidden sm:inline"> terminés</span></th>
+              <th className="py-2 pr-2 sm:pr-3">Réussite</th>
+              <th className="py-2">Travail<span className="hidden sm:inline"> fait</span></th>
             </tr>
           </thead>
           <tbody>
@@ -221,12 +230,12 @@ function ResultatsEleves({ idGroupe, apprenants }: { idGroupe: string; apprenant
               const retards = suivis.filter((x) => x.statut === 'EN_RETARD').length
               return (
                 <tr key={a.id_apprenant} className="border-b border-line last:border-0">
-                  <td className="py-2 pr-3 font-semibold">
+                  <td className="py-2 pr-2 font-semibold [overflow-wrap:anywhere] sm:pr-3">
                     {a.donnees_visibles ? <Link to={`/app/enseignant/${idGroupe}/eleves/${a.id_apprenant}`}>{a.prenom} {a.nom}</Link> : `${a.prenom} ${a.nom}`}
                     {aSoutenir(a) && <> <Chip tone="danger">À soutenir</Chip></>}
                   </td>
-                  <td className="py-2 pr-3">{a.donnees_visibles ? (a.quiz_termines ?? '—') : 'Non visible'}</td>
-                  <td className="py-2 pr-3">{a.donnees_visibles && a.pourcentage !== null ? `${a.pourcentage} %` : '—'}</td>
+                  <td className="py-2 pr-2 sm:pr-3">{a.donnees_visibles ? (a.quiz_termines ?? '—') : 'Non visible'}</td>
+                  <td className="py-2 pr-2 sm:pr-3">{a.donnees_visibles && a.pourcentage !== null ? `${a.pourcentage} %` : '—'}</td>
                   <td className="py-2">
                     {suivis.length ? `${suivis.filter((x) => x.statut === 'FAIT').length}/${suivis.length}` : '—'}
                     {retards > 0 && ` · ${retards} en retard`}
@@ -237,6 +246,7 @@ function ResultatsEleves({ idGroupe, apprenants }: { idGroupe: string; apprenant
           </tbody>
         </table>
       </div>
+      {children}
     </Card>
   )
 }
