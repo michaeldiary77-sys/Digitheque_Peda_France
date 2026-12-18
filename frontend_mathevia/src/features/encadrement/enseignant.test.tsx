@@ -3,11 +3,12 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import type { ContenuDetail, CopieDetail, TravailVue } from '@/shared/api/types'
+import type { ContenuDetail, CopieDetail, GroupeDetail, SuiviGroupe, TravailVue } from '@/shared/api/types'
 import { TravailPage } from '@/features/travail/TravailPage'
 import { travailApi } from '@/features/travail/api'
 import { encadrementApi } from './api'
 import { CopiePage } from './CopiePage'
+import { GroupeDetailPage } from './GroupeDetailPage'
 import { InvitationsCard } from './InvitationsCard'
 import { lireAdresses } from './messages'
 import { QuestionsQuiz } from './QuestionsQuiz'
@@ -39,6 +40,41 @@ describe('invitations', () => {
     await user.click(screen.getByRole('button', { name: 'Envoyer les invitations' }))
     expect(await screen.findByText(/déjà dans la classe/)).toBeInTheDocument()
     expect(inviter).toHaveBeenCalledWith('g1', ['a@ecole.fr', 'b@ecole.fr'])
+  })
+})
+
+describe('page de la classe', () => {
+  const eleve = { id_apprenant: 'e1', nom: 'Rabe', prenom: 'Lina' }
+  const notion = { code: 'C3_FRACTIONS', notion: 'Fractions', pourcentage: 33, score: '1', score_max: '3', quiz: 1 }
+  const SUIVI: SuiviGroupe = {
+    id_groupe: '1', nom: '6e B', notions: [{ ...notion, apprenants: 1 }], a_renforcer: ['C3_FRACTIONS'], evolution: [],
+    apprenants: [{ ...eleve, donnees_visibles: true, quiz_termines: 1, pourcentage: 33, notions: [notion], affectations: [] }],
+    erreurs: { habitudes: [], questions: [] },
+  }
+  const titres = async (suivi: SuiviGroupe) => {
+    vi.spyOn(encadrementApi, 'groupe').mockResolvedValue({
+      id_groupe: '1', nom: '6e B', niveau: '6E', date_creation: '2026-12-01T00:00:00Z', invitations: [], affectations: [],
+      apprenants: [{ ...eleve, date_ajout: '2026-12-01T00:00:00Z' }],
+    } as unknown as GroupeDetail)
+    vi.spyOn(encadrementApi, 'suivi').mockResolvedValue(suivi)
+    vi.spyOn(encadrementApi, 'contenus').mockResolvedValue([])
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json([]))
+    afficher(<GroupeDetailPage />)
+    await screen.findByText('Résultats par élève')
+    return screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+  }
+
+  it('montre les erreurs et les résultats juste après les élèves', async () => {
+    expect(await titres(SUIVI)).toEqual([
+      'Élèves', 'Erreurs qui reviennent dans la classe', 'Résultats par élève', 'Difficultés communes', 'Évolution de la classe',
+      'Inviter des élèves', 'Travail donné', 'Donner un travail', 'Battles de la classe',
+    ])
+  })
+
+  it('reste courte avant le premier quiz', async () => {
+    const t = await titres({ ...SUIVI, notions: [], a_renforcer: [] })
+    expect(t.slice(0, 3)).toEqual(['Élèves', 'Résultats par élève', 'Inviter des élèves'])
+    expect(screen.getByText(/après le premier quiz terminé/)).toBeInTheDocument()
   })
 })
 
