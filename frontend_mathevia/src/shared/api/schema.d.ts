@@ -752,6 +752,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/battles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes Battles, mon bilan et mes badges */
+        get: operations["espace_battles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/battles/classement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Classement du mois de mon niveau */
+        get: operations["classement_battles_classement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/battles/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rejoindre le duel d'un camarade */
+        post: operations["rejoindre_par_code_battles_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/battles/duels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lancer un duel : adversaire de mon niveau, ou code pour un camarade */
+        post: operations["lancer_battles_duels_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/battles/joueur": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Participer aux Battles, ou changer de pseudonyme (tiré au hasard) */
+        post: operations["participer_battles_joueur_post"];
+        /** Ne plus participer : pseudonyme, participations et points effacés */
+        delete: operations["quitter_battles_joueur_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/battles/{id_battle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Une de mes Battles */
+        get: operations["lire_battles__id_battle__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/battles/{id_battle}/participation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rejoindre une Battle de ma classe */
+        post: operations["rejoindre_classe_battles__id_battle__participation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/battles/{id_battle}/question": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Afficher la question en cours (le temps part au premier affichage) */
+        post: operations["question_battles__id_battle__question_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/battles/{id_battle}/reponses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Répondre, ou passer la question */
+        post: operations["repondre_battles__id_battle__reponses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cgv": {
         parameters: {
             query?: never;
@@ -1743,6 +1897,41 @@ export interface paths {
         post?: never;
         /** Retirer un apprenant */
         delete: operations["retirer_groupes__id_groupe__apprenants__id_apprenant__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groupes/{id_groupe}/battles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Battles de ma classe */
+        get: operations["battles_de_classe_groupes__id_groupe__battles_get"];
+        put?: never;
+        /** Lancer une Battle dans ma classe, sur un quiz */
+        post: operations["lancer_en_classe_groupes__id_groupe__battles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groupes/{id_groupe}/battles/{id_battle}/cloture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terminer la Battle maintenant */
+        post: operations["terminer_groupes__id_groupe__battles__id_battle__cloture_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3158,6 +3347,68 @@ export interface components {
             /** Taux Tva */
             taux_tva: string;
         };
+        /** BadgeVue */
+        BadgeVue: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Objectif */
+            objectif: number;
+            /** Obtenu */
+            obtenu: boolean;
+            /** Titre */
+            titre: string;
+            /** Valeur */
+            valeur: number;
+        };
+        /** BattleVue */
+        BattleVue: {
+            /** Classe */
+            classe: string | null;
+            /** Classement */
+            classement: components["schemas"]["ParticipantBattle"][];
+            /** Code */
+            code: string | null;
+            /** Corrections */
+            corrections: components["schemas"]["CorrectionBattle"][];
+            /**
+             * Date Limite
+             * Format: date-time
+             */
+            date_limite: string;
+            /** Equipes */
+            equipes: components["schemas"]["EquipeBattle"][];
+            etat: components["schemas"]["EtatJoueur"] | null;
+            format: components["schemas"]["FormatBattle"];
+            /**
+             * Id Battle
+             * Format: uuid
+             */
+            id_battle: string;
+            /** Joueurs */
+            joueurs: number;
+            /** Mon Equipe */
+            mon_equipe: number | null;
+            niveau: components["schemas"]["NiveauScolaire"];
+            /** Questions */
+            questions: number;
+            /** Terminee */
+            terminee: boolean;
+            /** Titre */
+            titre: string;
+            /** Victoire */
+            victoire: boolean | null;
+        };
+        /** BilanBattles */
+        BilanBattles: {
+            /** Jouees */
+            jouees: number;
+            /** Reussite */
+            reussite: number | null;
+            /** Victoires */
+            victoires: number;
+        };
         /** BilanEcheancesVue */
         BilanEcheancesVue: {
             /** Echecs */
@@ -3361,9 +3612,27 @@ export interface components {
             /** Travaux Donnes */
             travaux_donnes: number;
         };
+        /** ClassementNiveau */
+        ClassementNiveau: {
+            /**
+             * Depuis
+             * Format: date-time
+             */
+            depuis: string;
+            /** Joueurs */
+            joueurs: number;
+            /** Lignes */
+            lignes: components["schemas"]["LigneClassementVue"][];
+            niveau: components["schemas"]["NiveauScolaire"];
+        };
         /** ClotureLitige */
         ClotureLitige: {
             issue: components["schemas"]["StatutLitige"];
+        };
+        /** CodeDuel */
+        CodeDuel: {
+            /** Code */
+            code: string;
         };
         /** CodeEmailEnvoye */
         CodeEmailEnvoye: {
@@ -3592,6 +3861,17 @@ export interface components {
             note: string | null;
             /** Texte */
             texte: string;
+        };
+        /** CorrectionBattle */
+        CorrectionBattle: {
+            /** Bonne Reponse */
+            bonne_reponse: string;
+            /** Enonce */
+            enonce: string;
+            /** Est Correcte */
+            est_correcte: boolean | null;
+            /** Explication */
+            explication: string | null;
         };
         /** CorrectionCopie */
         CorrectionCopie: {
@@ -4014,6 +4294,15 @@ export interface components {
             prenom: string;
             statut: components["schemas"]["StatutLien"];
         };
+        /** EquipeBattle */
+        EquipeBattle: {
+            /** Equipe */
+            equipe: number;
+            /** Joueurs */
+            joueurs: number;
+            /** Points Moyens */
+            points_moyens: number;
+        };
         /** EquipeInvitee */
         EquipeInvitee: {
             /** Resultats */
@@ -4033,6 +4322,23 @@ export interface components {
             equipe: components["schemas"]["MembreVueEquipe"][];
             /** Etablissement */
             etablissement: string;
+        };
+        /** EspaceBattles */
+        EspaceBattles: {
+            /** A Rejoindre */
+            a_rejoindre: components["schemas"]["BattleVue"][];
+            /** Badges */
+            badges: components["schemas"]["BadgeVue"][];
+            bilan: components["schemas"]["BilanBattles"];
+            /** Duel Possible */
+            duel_possible: boolean;
+            /** En Cours */
+            en_cours: components["schemas"]["BattleVue"][];
+            niveau: components["schemas"]["NiveauScolaire"];
+            /** Pseudonyme */
+            pseudonyme: string | null;
+            /** Terminees */
+            terminees: components["schemas"]["BattleVue"][];
         };
         /**
          * EtablissementEnseignant
@@ -4146,6 +4452,11 @@ export interface components {
             /** Historique Rgpd */
             historique_rgpd: components["schemas"]["DecisionRGPD"][];
         };
+        /**
+         * EtatJoueur
+         * @enum {string}
+         */
+        EtatJoueur: "A_JOUER" | "EN_COURS" | "FINI";
         /** FactureVue */
         FactureVue: {
             /** Client */
@@ -4194,6 +4505,12 @@ export interface components {
          * @enum {string}
          */
         FonctionEtablissement: "CHEF_ETABLISSEMENT" | "DIRECTEUR" | "GESTIONNAIRE" | "RESPONSABLE_NUMERIQUE" | "AUTRE";
+        /**
+         * FormatBattle
+         * @description 0023 : duel entre deux élèves, ou Battle d'une classe (chacun pour soi, ou deux équipes).
+         * @enum {string}
+         */
+        FormatBattle: "DUEL" | "CLASSE" | "EQUIPES";
         /** GroupeDetail */
         GroupeDetail: {
             /** Affectations */
@@ -4332,6 +4649,11 @@ export interface components {
             /** Resultats */
             resultats: components["schemas"]["InvitationResultat"][];
         };
+        /** JoueurBattleVue */
+        JoueurBattleVue: {
+            /** Pseudonyme */
+            pseudonyme: string;
+        };
         /** LienParental */
         LienParental: {
             /** Jeton */
@@ -4359,6 +4681,19 @@ export interface components {
             /** Prenom */
             prenom: string;
             statut: components["schemas"]["StatutLien"];
+        };
+        /** LigneClassementVue */
+        LigneClassementVue: {
+            /** Moi */
+            moi: boolean;
+            /** Points */
+            points: number;
+            /** Pseudonyme */
+            pseudonyme: string;
+            /** Rang */
+            rang: number;
+            /** Victoires */
+            victoires: number;
         };
         /** LitigeVue */
         LitigeVue: {
@@ -4660,6 +4995,14 @@ export interface components {
             titre: string;
             type_ressource: components["schemas"]["TypeConception"];
         };
+        /** NouveauDuel */
+        NouveauDuel: {
+            /**
+             * Prive
+             * @default false
+             */
+            prive: boolean;
+        };
         /** NouveauGroupe */
         NouveauGroupe: {
             niveau?: components["schemas"]["NiveauScolaire"] | null;
@@ -4750,6 +5093,24 @@ export interface components {
             id_parcours?: string | null;
             /** Id Ressource */
             id_ressource?: string | null;
+        };
+        /** NouvelleBattleClasse */
+        NouvelleBattleClasse: {
+            /**
+             * Equipes
+             * @default false
+             */
+            equipes: boolean;
+            /**
+             * Id Ressource
+             * Format: uuid
+             */
+            id_ressource: string;
+            /**
+             * Jours
+             * @default 7
+             */
+            jours: number;
         };
         /** NouvelleDemandeDroit */
         NouvelleDemandeDroit: {
@@ -5013,6 +5374,27 @@ export interface components {
             /** Titre */
             titre: string;
         };
+        /** ParticipantBattle */
+        ParticipantBattle: {
+            /** Duree Ms */
+            duree_ms: number;
+            /** Equipe */
+            equipe: number | null;
+            /** Fini */
+            fini: boolean;
+            /** Justes */
+            justes: number;
+            /** Moi */
+            moi: boolean;
+            /** Nom */
+            nom: string | null;
+            /** Points */
+            points: number;
+            /** Pseudonyme */
+            pseudonyme: string;
+            /** Rang */
+            rang: number | null;
+        };
         /**
          * Periodicite
          * @enum {string}
@@ -5178,6 +5560,16 @@ export interface components {
             niveau?: string | null;
             /** Question */
             question: string;
+        };
+        /** QuestionBattleVue */
+        QuestionBattleVue: {
+            /** Ordre */
+            ordre: number;
+            question: components["schemas"]["QuestionPosee"] | null;
+            /** Restant Ms */
+            restant_ms: number;
+            /** Total */
+            total: number;
         };
         /** QuestionConception */
         QuestionConception: {
@@ -5446,6 +5838,21 @@ export interface components {
             sources: components["schemas"]["Source"][];
             statut: components["schemas"]["StatutQuestionIA"];
         };
+        /**
+         * ReponseBattleFormulaire
+         * @description Ni choix ni valeur : question passée.
+         */
+        ReponseBattleFormulaire: {
+            /** Choix */
+            choix?: number[] | null;
+            /**
+             * Id Question
+             * Format: uuid
+             */
+            id_question: string;
+            /** Valeur */
+            valeur?: string | null;
+        };
         /** RessourceARelire */
         RessourceARelire: {
             /** Dans Mes Niveaux */
@@ -5667,6 +6074,20 @@ export interface components {
             explication: string | null;
             /** Ordre */
             ordre: number;
+        };
+        /**
+         * RetourBattle
+         * @description La bonne réponse n'est montrée qu'à la fin de la Battle.
+         */
+        RetourBattle: {
+            /** Est Correcte */
+            est_correcte: boolean;
+            /** Fini */
+            fini: boolean;
+            /** Points */
+            points: number;
+            /** Total Points */
+            total_points: number;
         };
         /**
          * RoleAttribuable
@@ -7522,6 +7943,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Battle en cours : pas d'aide de l'IA (BT-05). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -7938,6 +8366,314 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    espace_battles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EspaceBattles"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    classement_battles_classement_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassementNiveau"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rejoindre_par_code_battles_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeDuel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lancer_battles_duels_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NouveauDuel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    participer_battles_joueur_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoueurBattleVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quitter_battles_joueur_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lire_battles__id_battle__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_battle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rejoindre_classe_battles__id_battle__participation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_battle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    question_battles__id_battle__question_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_battle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionBattleVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    repondre_battles__id_battle__reponses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_battle: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReponseBattleFormulaire"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetourBattle"];
                 };
             };
             /** @description Validation Error */
@@ -10155,6 +10891,104 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    battles_de_classe_groupes__id_groupe__battles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_groupe: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleVue"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lancer_en_classe_groupes__id_groupe__battles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_groupe: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NouvelleBattleClasse"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    terminer_groupes__id_groupe__battles__id_battle__cloture_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_groupe: string;
+                id_battle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BattleVue"];
+                };
             };
             /** @description Validation Error */
             422: {

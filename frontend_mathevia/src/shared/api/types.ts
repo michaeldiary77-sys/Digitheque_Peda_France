@@ -1143,3 +1143,101 @@ export interface RapportVue {
   mesures: MesuresRapport
   classes: ClasseRapport[]
 }
+
+/** Battles de mathématiques (BT-01 à BT-05). */
+export type FormatBattle = 'DUEL' | 'CLASSE' | 'EQUIPES'
+export type EtatJoueur = 'A_JOUER' | 'EN_COURS' | 'FINI'
+export interface ParticipantBattle {
+  rang: number | null
+  pseudonyme: string
+  nom: string | null
+  moi: boolean
+  equipe: number | null
+  points: number
+  justes: number
+  duree_ms: number
+  fini: boolean
+}
+export interface EquipeBattle {
+  equipe: number
+  joueurs: number
+  points_moyens: number
+}
+export interface CorrectionBattle {
+  enonce: string
+  bonne_reponse: string
+  explication: string | null
+  est_correcte: boolean | null
+}
+export interface BattleVue {
+  id_battle: string
+  format: FormatBattle
+  titre: string
+  niveau: NiveauCode
+  classe: string | null
+  code: string | null
+  date_limite: string
+  terminee: boolean
+  questions: number
+  joueurs: number
+  etat: EtatJoueur | null
+  mon_equipe: number | null
+  victoire: boolean | null
+  classement: ParticipantBattle[]
+  equipes: EquipeBattle[]
+  corrections: CorrectionBattle[]
+}
+export interface BadgeVue {
+  code: string
+  titre: string
+  description: string
+  valeur: number
+  objectif: number
+  obtenu: boolean
+}
+export interface BilanBattles {
+  jouees: number
+  victoires: number
+  reussite: number | null
+}
+export interface EspaceBattles {
+  pseudonyme: string | null
+  niveau: NiveauCode
+  duel_possible: boolean
+  bilan: BilanBattles
+  badges: BadgeVue[]
+  a_rejoindre: BattleVue[]
+  en_cours: BattleVue[]
+  terminees: BattleVue[]
+}
+export interface QuestionBattleVue {
+  question: QuestionPosee | null
+  ordre: number
+  total: number
+  restant_ms: number
+}
+/** Ni choix ni valeur : question passée. */
+export interface ReponseBattleFormulaire {
+  id_question: string
+  choix?: number[]
+  valeur?: string
+}
+export interface RetourBattle {
+  est_correcte: boolean
+  points: number
+  total_points: number
+  fini: boolean
+}
+export interface LigneClassementVue {
+  rang: number
+  pseudonyme: string
+  points: number
+  victoires: number
+  moi: boolean
+}
+export interface ClassementNiveau {
+  niveau: NiveauCode
+  depuis: string
+  joueurs: number
+  lignes: LigneClassementVue[]
+}

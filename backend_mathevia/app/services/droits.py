@@ -36,6 +36,7 @@ from app.models import (
     Groupe,
     InvitationClasse,
     JetonReinitialisation,
+    JoueurBattle,
     LienParentEnfant,
     MembreEtablissement,
     MoyenPaiement,
@@ -43,6 +44,7 @@ from app.models import (
     PageCopie,
     Paiement,
     Parcours,
+    ParticipationBattle,
     Place,
     ProfilTuteur,
     RattachementTuteurApprenant,
@@ -204,6 +206,11 @@ def exporter_donnees(session: Session, utilisateur: Utilisateur) -> dict[str, An
             exclues=frozenset({"recherche"}),
         ),
         "tentatives_quiz": lignes(TentativeQuiz, TentativeQuiz.id_apprenant == uid),
+        # 0023 : Battles (pseudonyme, points et temps).
+        "joueur_battle": lignes(JoueurBattle, JoueurBattle.id_apprenant == uid),
+        "participations_battle": lignes(
+            ParticipationBattle, ParticipationBattle.id_apprenant == uid
+        ),
         # Sprint 12 : parcours construits et orientations (données ou reçues).
         "parcours": lignes(Parcours, Parcours.id_auteur == uid),
         # Sprint 13 : abonnements souscrits ou reçus, acceptations des CGV (conservés à
@@ -277,6 +284,7 @@ def anonymiser(session: Session, utilisateur: Utilisateur) -> None:
     session.execute(delete(AppartenanceGroupe).where(AppartenanceGroupe.id_apprenant == uid))
     session.execute(delete(TentativeQuiz).where(TentativeQuiz.id_apprenant == uid))
     session.execute(delete(Groupe).where(Groupe.id_enseignant == uid))
+    session.execute(delete(JoueurBattle).where(JoueurBattle.id_apprenant == uid))  # 0023
     # 0019 : copies de l'élève, invitations envoyées ou reçues, et contenus de classe de
     # l'enseignant, sauf les quiz auxquels des élèves ont répondu (leurs résultats restent).
     session.execute(delete(PageCopie).where(PageCopie.id_apprenant == uid))

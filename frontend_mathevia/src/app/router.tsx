@@ -7,6 +7,7 @@ import { RequireAuth, RequireProfile } from './guards/guards'
 import { authPublicRoutes, authSplitRoutes } from '@/features/auth/routes'
 import { cataloguePublicRoutes, catalogueAppRoutes } from '@/features/catalogue/routes'
 import { quizRoutes, quizFocusRoutes } from '@/features/quiz/routes'
+import { battleRoutes, battleFocusRoutes } from '@/features/battle/routes'
 import { assistantRoutes } from '@/features/assistant-ia/routes'
 import { progressionRoutes } from '@/features/progression/routes'
 import { encadrementRoutes } from '@/features/encadrement/routes'
@@ -33,6 +34,7 @@ function RoleHomeRedirect() {
 /** Écrans de l'espace connecté, avec menu latéral. */
 const appRoutes: RouteObject[] = [
   ...quizRoutes,
+  ...battleRoutes,
   ...assistantRoutes,
   ...progressionRoutes,
   ...familleRoutes,
@@ -74,7 +76,7 @@ export const router = createBrowserRouter([
         element: <RequireProfile />,
         children: [
           { element: <AppLayout />, children: [{ index: true, element: <RoleHomeRedirect /> }, ...appRoutes] },
-          { element: <FocusLayout />, children: quizFocusRoutes },
+          { element: <FocusLayout />, children: [...quizFocusRoutes, ...battleFocusRoutes] },
         ],
       },
     ],

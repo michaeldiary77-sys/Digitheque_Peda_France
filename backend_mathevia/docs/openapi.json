@@ -499,6 +499,205 @@
         "title": "AvoirVue",
         "type": "object"
       },
+      "BadgeVue": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "objectif": {
+            "title": "Objectif",
+            "type": "integer"
+          },
+          "obtenu": {
+            "title": "Obtenu",
+            "type": "boolean"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          },
+          "valeur": {
+            "title": "Valeur",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "titre",
+          "description",
+          "valeur",
+          "objectif",
+          "obtenu"
+        ],
+        "title": "BadgeVue",
+        "type": "object"
+      },
+      "BattleVue": {
+        "properties": {
+          "classe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classe"
+          },
+          "classement": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipantBattle"
+            },
+            "title": "Classement",
+            "type": "array"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionBattle"
+            },
+            "title": "Corrections",
+            "type": "array"
+          },
+          "date_limite": {
+            "format": "date-time",
+            "title": "Date Limite",
+            "type": "string"
+          },
+          "equipes": {
+            "items": {
+              "$ref": "#/components/schemas/EquipeBattle"
+            },
+            "title": "Equipes",
+            "type": "array"
+          },
+          "etat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EtatJoueur"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "format": {
+            "$ref": "#/components/schemas/FormatBattle"
+          },
+          "id_battle": {
+            "format": "uuid",
+            "title": "Id Battle",
+            "type": "string"
+          },
+          "joueurs": {
+            "title": "Joueurs",
+            "type": "integer"
+          },
+          "mon_equipe": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mon Equipe"
+          },
+          "niveau": {
+            "$ref": "#/components/schemas/NiveauScolaire"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "terminee": {
+            "title": "Terminee",
+            "type": "boolean"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          },
+          "victoire": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Victoire"
+          }
+        },
+        "required": [
+          "id_battle",
+          "format",
+          "titre",
+          "niveau",
+          "classe",
+          "code",
+          "date_limite",
+          "terminee",
+          "questions",
+          "joueurs",
+          "etat",
+          "mon_equipe",
+          "victoire",
+          "classement",
+          "equipes",
+          "corrections"
+        ],
+        "title": "BattleVue",
+        "type": "object"
+      },
+      "BilanBattles": {
+        "properties": {
+          "jouees": {
+            "title": "Jouees",
+            "type": "integer"
+          },
+          "reussite": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reussite"
+          },
+          "victoires": {
+            "title": "Victoires",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "jouees",
+          "victoires",
+          "reussite"
+        ],
+        "title": "BilanBattles",
+        "type": "object"
+      },
       "BilanEcheancesVue": {
         "properties": {
           "echecs": {
@@ -1026,6 +1225,37 @@
         "title": "ClasseRapport",
         "type": "object"
       },
+      "ClassementNiveau": {
+        "properties": {
+          "depuis": {
+            "format": "date-time",
+            "title": "Depuis",
+            "type": "string"
+          },
+          "joueurs": {
+            "title": "Joueurs",
+            "type": "integer"
+          },
+          "lignes": {
+            "items": {
+              "$ref": "#/components/schemas/LigneClassementVue"
+            },
+            "title": "Lignes",
+            "type": "array"
+          },
+          "niveau": {
+            "$ref": "#/components/schemas/NiveauScolaire"
+          }
+        },
+        "required": [
+          "niveau",
+          "depuis",
+          "joueurs",
+          "lignes"
+        ],
+        "title": "ClassementNiveau",
+        "type": "object"
+      },
       "ClotureLitige": {
         "additionalProperties": false,
         "properties": {
@@ -1037,6 +1267,21 @@
           "issue"
         ],
         "title": "ClotureLitige",
+        "type": "object"
+      },
+      "CodeDuel": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 20,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "CodeDuel",
         "type": "object"
       },
       "CodeEmailEnvoye": {
@@ -1662,6 +1907,48 @@
           "date_correction"
         ],
         "title": "CopieVue",
+        "type": "object"
+      },
+      "CorrectionBattle": {
+        "properties": {
+          "bonne_reponse": {
+            "title": "Bonne Reponse",
+            "type": "string"
+          },
+          "enonce": {
+            "title": "Enonce",
+            "type": "string"
+          },
+          "est_correcte": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Correcte"
+          },
+          "explication": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explication"
+          }
+        },
+        "required": [
+          "enonce",
+          "bonne_reponse",
+          "explication",
+          "est_correcte"
+        ],
+        "title": "CorrectionBattle",
         "type": "object"
       },
       "CorrectionCopie": {
@@ -2807,6 +3094,29 @@
         "title": "EnfantVue",
         "type": "object"
       },
+      "EquipeBattle": {
+        "properties": {
+          "equipe": {
+            "title": "Equipe",
+            "type": "integer"
+          },
+          "joueurs": {
+            "title": "Joueurs",
+            "type": "integer"
+          },
+          "points_moyens": {
+            "title": "Points Moyens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "equipe",
+          "joueurs",
+          "points_moyens"
+        ],
+        "title": "EquipeBattle",
+        "type": "object"
+      },
       "EquipeInvitee": {
         "properties": {
           "resultats": {
@@ -2865,6 +3175,71 @@
           "classes"
         ],
         "title": "EquipeVue",
+        "type": "object"
+      },
+      "EspaceBattles": {
+        "properties": {
+          "a_rejoindre": {
+            "items": {
+              "$ref": "#/components/schemas/BattleVue"
+            },
+            "title": "A Rejoindre",
+            "type": "array"
+          },
+          "badges": {
+            "items": {
+              "$ref": "#/components/schemas/BadgeVue"
+            },
+            "title": "Badges",
+            "type": "array"
+          },
+          "bilan": {
+            "$ref": "#/components/schemas/BilanBattles"
+          },
+          "duel_possible": {
+            "title": "Duel Possible",
+            "type": "boolean"
+          },
+          "en_cours": {
+            "items": {
+              "$ref": "#/components/schemas/BattleVue"
+            },
+            "title": "En Cours",
+            "type": "array"
+          },
+          "niveau": {
+            "$ref": "#/components/schemas/NiveauScolaire"
+          },
+          "pseudonyme": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pseudonyme"
+          },
+          "terminees": {
+            "items": {
+              "$ref": "#/components/schemas/BattleVue"
+            },
+            "title": "Terminees",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pseudonyme",
+          "niveau",
+          "duel_possible",
+          "bilan",
+          "badges",
+          "a_rejoindre",
+          "en_cours",
+          "terminees"
+        ],
+        "title": "EspaceBattles",
         "type": "object"
       },
       "EtablissementEnseignant": {
@@ -3156,6 +3531,15 @@
         "title": "EtatConsentements",
         "type": "object"
       },
+      "EtatJoueur": {
+        "enum": [
+          "A_JOUER",
+          "EN_COURS",
+          "FINI"
+        ],
+        "title": "EtatJoueur",
+        "type": "string"
+      },
       "FactureVue": {
         "properties": {
           "client": {
@@ -3247,6 +3631,16 @@
           "AUTRE"
         ],
         "title": "FonctionEtablissement",
+        "type": "string"
+      },
+      "FormatBattle": {
+        "description": "0023 : duel entre deux élèves, ou Battle d'une classe (chacun pour soi, ou deux équipes).",
+        "enum": [
+          "DUEL",
+          "CLASSE",
+          "EQUIPES"
+        ],
+        "title": "FormatBattle",
         "type": "string"
       },
       "GroupeDetail": {
@@ -3554,6 +3948,19 @@
         "title": "InvitationsEnvoyees",
         "type": "object"
       },
+      "JoueurBattleVue": {
+        "properties": {
+          "pseudonyme": {
+            "title": "Pseudonyme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pseudonyme"
+        ],
+        "title": "JoueurBattleVue",
+        "type": "object"
+      },
       "LienParental": {
         "additionalProperties": false,
         "properties": {
@@ -3620,6 +4027,39 @@
           "date_verification"
         ],
         "title": "LienVue",
+        "type": "object"
+      },
+      "LigneClassementVue": {
+        "properties": {
+          "moi": {
+            "title": "Moi",
+            "type": "boolean"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "pseudonyme": {
+            "title": "Pseudonyme",
+            "type": "string"
+          },
+          "rang": {
+            "title": "Rang",
+            "type": "integer"
+          },
+          "victoires": {
+            "title": "Victoires",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rang",
+          "pseudonyme",
+          "points",
+          "victoires",
+          "moi"
+        ],
+        "title": "LigneClassementVue",
         "type": "object"
       },
       "LitigeVue": {
@@ -4413,6 +4853,18 @@
         "title": "NouveauBrouillon",
         "type": "object"
       },
+      "NouveauDuel": {
+        "additionalProperties": false,
+        "properties": {
+          "prive": {
+            "default": false,
+            "title": "Prive",
+            "type": "boolean"
+          }
+        },
+        "title": "NouveauDuel",
+        "type": "object"
+      },
       "NouveauGroupe": {
         "additionalProperties": false,
         "properties": {
@@ -4699,6 +5151,33 @@
           }
         },
         "title": "NouvelleAffectation",
+        "type": "object"
+      },
+      "NouvelleBattleClasse": {
+        "additionalProperties": false,
+        "properties": {
+          "equipes": {
+            "default": false,
+            "title": "Equipes",
+            "type": "boolean"
+          },
+          "id_ressource": {
+            "format": "uuid",
+            "title": "Id Ressource",
+            "type": "string"
+          },
+          "jours": {
+            "default": 7,
+            "maximum": 14.0,
+            "minimum": 1.0,
+            "title": "Jours",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id_ressource"
+        ],
+        "title": "NouvelleBattleClasse",
         "type": "object"
       },
       "NouvelleDemandeDroit": {
@@ -5419,6 +5898,80 @@
         "title": "ParcoursResume",
         "type": "object"
       },
+      "ParticipantBattle": {
+        "properties": {
+          "duree_ms": {
+            "title": "Duree Ms",
+            "type": "integer"
+          },
+          "equipe": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equipe"
+          },
+          "fini": {
+            "title": "Fini",
+            "type": "boolean"
+          },
+          "justes": {
+            "title": "Justes",
+            "type": "integer"
+          },
+          "moi": {
+            "title": "Moi",
+            "type": "boolean"
+          },
+          "nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "pseudonyme": {
+            "title": "Pseudonyme",
+            "type": "string"
+          },
+          "rang": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rang"
+          }
+        },
+        "required": [
+          "rang",
+          "pseudonyme",
+          "nom",
+          "moi",
+          "equipe",
+          "points",
+          "justes",
+          "duree_ms",
+          "fini"
+        ],
+        "title": "ParticipantBattle",
+        "type": "object"
+      },
       "Periodicite": {
         "enum": [
           "MENSUELLE",
@@ -5989,6 +6542,40 @@
           "question"
         ],
         "title": "QuestionAssistant",
+        "type": "object"
+      },
+      "QuestionBattleVue": {
+        "properties": {
+          "ordre": {
+            "title": "Ordre",
+            "type": "integer"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionPosee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "restant_ms": {
+            "title": "Restant Ms",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question",
+          "ordre",
+          "total",
+          "restant_ms"
+        ],
+        "title": "QuestionBattleVue",
         "type": "object"
       },
       "QuestionConception": {
@@ -6751,6 +7338,51 @@
         "title": "ReponseAssistant",
         "type": "object"
       },
+      "ReponseBattleFormulaire": {
+        "additionalProperties": false,
+        "description": "Ni choix ni valeur : question passée.",
+        "properties": {
+          "choix": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 10,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choix"
+          },
+          "id_question": {
+            "format": "uuid",
+            "title": "Id Question",
+            "type": "string"
+          },
+          "valeur": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valeur"
+          }
+        },
+        "required": [
+          "id_question"
+        ],
+        "title": "ReponseBattleFormulaire",
+        "type": "object"
+      },
       "RessourceARelire": {
         "properties": {
           "dans_mes_niveaux": {
@@ -7405,6 +8037,35 @@
           "explication"
         ],
         "title": "Retour",
+        "type": "object"
+      },
+      "RetourBattle": {
+        "description": "La bonne réponse n'est montrée qu'à la fin de la Battle.",
+        "properties": {
+          "est_correcte": {
+            "title": "Est Correcte",
+            "type": "boolean"
+          },
+          "fini": {
+            "title": "Fini",
+            "type": "boolean"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "total_points": {
+            "title": "Total Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "est_correcte",
+          "points",
+          "total_points",
+          "fini"
+        ],
+        "title": "RetourBattle",
         "type": "object"
       },
       "RoleAttribuable": {
@@ -11076,6 +11737,9 @@
           "403": {
             "description": "Réservé aux apprenants au compte actif (C14, C8)."
           },
+          "409": {
+            "description": "Battle en cours : pas d'aide de l'IA (BT-05)."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -11533,6 +12197,385 @@
         "summary": "Avoir au format PDF",
         "tags": [
           "gestion des abonnements"
+        ]
+      }
+    },
+    "/battles": {
+      "get": {
+        "operationId": "espace_battles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EspaceBattles"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mes Battles, mon bilan et mes badges",
+        "tags": [
+          "battles"
+        ]
+      }
+    },
+    "/battles/classement": {
+      "get": {
+        "operationId": "classement_battles_classement_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassementNiveau"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Classement du mois de mon niveau",
+        "tags": [
+          "battles"
+        ]
+      }
+    },
+    "/battles/code": {
+      "post": {
+        "operationId": "rejoindre_par_code_battles_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeDuel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rejoindre le duel d'un camarade",
+        "tags": [
+          "battles"
+        ]
+      }
+    },
+    "/battles/duels": {
+      "post": {
+        "operationId": "lancer_battles_duels_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NouveauDuel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lancer un duel : adversaire de mon niveau, ou code pour un camarade",
+        "tags": [
+          "battles"
+        ]
+      }
+    },
+    "/battles/joueur": {
+      "delete": {
+        "operationId": "quitter_battles_joueur_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ne plus participer : pseudonyme, participations et points effacés",
+        "tags": [
+          "battles"
+        ]
+      },
+      "post": {
+        "operationId": "participer_battles_joueur_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoueurBattleVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Participer aux Battles, ou changer de pseudonyme (tiré au hasard)",
+        "tags": [
+          "battles"
+        ]
+      }
+    },
+    "/battles/{id_battle}": {
+      "get": {
+        "operationId": "lire_battles__id_battle__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_battle",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Battle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Une de mes Battles",
+        "tags": [
+          "battles"
+        ]
+      }
+    },
+    "/battles/{id_battle}/participation": {
+      "post": {
+        "operationId": "rejoindre_classe_battles__id_battle__participation_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_battle",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Battle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rejoindre une Battle de ma classe",
+        "tags": [
+          "battles"
+        ]
+      }
+    },
+    "/battles/{id_battle}/question": {
+      "post": {
+        "operationId": "question_battles__id_battle__question_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_battle",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Battle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionBattleVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Afficher la question en cours (le temps part au premier affichage)",
+        "tags": [
+          "battles"
+        ]
+      }
+    },
+    "/battles/{id_battle}/reponses": {
+      "post": {
+        "operationId": "repondre_battles__id_battle__reponses_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_battle",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Battle",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReponseBattleFormulaire"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetourBattle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Répondre, ou passer la question",
+        "tags": [
+          "battles"
         ]
       }
     },
@@ -14555,6 +15598,157 @@
         "summary": "Retirer un apprenant",
         "tags": [
           "groupes"
+        ]
+      }
+    },
+    "/groupes/{id_groupe}/battles": {
+      "get": {
+        "operationId": "battles_de_classe_groupes__id_groupe__battles_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_groupe",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Groupe",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BattleVue"
+                  },
+                  "title": "Response Battles De Classe Groupes  Id Groupe  Battles Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Battles de ma classe",
+        "tags": [
+          "battles"
+        ]
+      },
+      "post": {
+        "operationId": "lancer_en_classe_groupes__id_groupe__battles_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_groupe",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Groupe",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NouvelleBattleClasse"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lancer une Battle dans ma classe, sur un quiz",
+        "tags": [
+          "battles"
+        ]
+      }
+    },
+    "/groupes/{id_groupe}/battles/{id_battle}/cloture": {
+      "post": {
+        "operationId": "terminer_groupes__id_groupe__battles__id_battle__cloture_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id_groupe",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Groupe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id_battle",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id Battle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BattleVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Terminer la Battle maintenant",
+        "tags": [
+          "battles"
         ]
       }
     },

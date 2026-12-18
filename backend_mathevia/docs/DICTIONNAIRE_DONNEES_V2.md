@@ -379,3 +379,15 @@ Conservation : une invitation sans suite ou un membre parti est effacé 30 jours
 Aucune table ni colonne nouvelle : 17 lignes ajoutées à `notion` (9 en cycle 4, 8 au lycée). Les
 chapitres de `contenus/` remplissent `ressource`, `ressource_notion`, `cours`, `exercice`, `quiz`,
 `question`, `correction` et `droits_auteur` par `scripts/charger_contenus.py`.
+
+## Annexe Q — Battles (migration `0023_battles`, ADR-32)
+
+Cinq tables, 32 colonnes, aucune clé vers la progression scolaire.
+
+| Table | Contenu | Effacement |
+| --- | --- | --- |
+| `joueur_battle` | Élève volontaire et son pseudonyme | Quand l'élève quitte les Battles ou efface son compte |
+| `battle` | Format, titre, niveau, classe, code d'un duel privé, dates | Un an après la date limite |
+| `question_battle` | Questions jouées, dans l'ordre | Avec la Battle |
+| `participation_battle` | Équipe, dates, points, réponses justes, temps, victoire | Avec le joueur ou la Battle |
+| `reponse_battle` | Juste ou faux, points et temps par question ; la réponse elle-même n'est pas gardée | Avec la participation |
