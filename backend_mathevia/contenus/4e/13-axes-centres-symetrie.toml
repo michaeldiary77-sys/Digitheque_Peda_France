@@ -1,0 +1,171 @@
+niveau = "4E"
+notions = ["C4_SYMETRIE_CENTRALE", "C3_SYMETRIE_AXIALE"]
+
+[cours]
+titre = '''Reconnaître les symétries d'une figure'''
+resume = 'Trouver les axes et le centre de symétrie des figures usuelles et des motifs.'
+contenu = '''
+## 1. Axe de symétrie
+
+Une droite $(d)$ est un **axe de symétrie** d'une figure si la figure se superpose à elle-même quand on la plie le long de $(d)$.
+
+Une figure peut avoir aucun, un ou plusieurs axes de symétrie.
+
+## 2. Centre de symétrie
+
+Un point $O$ est le **centre de symétrie** d'une figure si la figure se superpose à elle-même après un **demi-tour** autour de $O$.
+
+Pour tester : on tourne la feuille à l'envers. Si la figure paraît inchangée, elle a un centre de symétrie.
+
+## 3. Les figures usuelles
+
+$$\begin{array}{|l|c|c|} \hline \text{Figure} & \text{Axes de symétrie} & \text{Centre de symétrie} \\ \hline \text{Triangle isocèle} & 1 & \text{non} \\ \hline \text{Triangle équilatéral} & 3 & \text{non} \\ \hline \text{Parallélogramme} & 0 & \text{oui} \\ \hline \text{Rectangle} & 2 & \text{oui} \\ \hline \text{Losange} & 2 & \text{oui} \\ \hline \text{Carré} & 4 & \text{oui} \\ \hline \text{Cercle} & \text{une infinité} & \text{oui} \\ \hline \end{array}$$
+
+Pour les quadrilatères de ce tableau, le centre de symétrie est le point d'intersection des **diagonales**.
+
+**Attention** : les diagonales d'un rectangle qui n'est pas un carré ne sont **pas** des axes de symétrie. Ses axes sont les médiatrices de ses côtés. Pour le losange, au contraire, les axes sont les deux diagonales.
+
+## 4. Reconnaître une transformation entre deux figures
+
+On compare un point et son image :
+- si les segments qui joignent les points à leurs images ont tous le **même milieu**, c'est une symétrie centrale ;
+- s'ils ont tous la **même médiatrice**, c'est une symétrie axiale.
+
+On peut aussi regarder le sens : une symétrie axiale **retourne** la figure, comme un miroir. Une symétrie centrale la fait seulement tourner.
+
+## 5. Dans la vie courante
+
+On trouve des symétries dans les motifs de tissage, les nattes, les logos et les façades. Les lettres aussi en ont : A a un axe vertical, B un axe horizontal, S un centre, et H a deux axes et un centre.
+'''
+
+[[exercices]]
+titre = 'Les symétries des lettres'
+resume = 'Chercher les axes et le centre de lettres majuscules.'
+difficulte = 1
+enonce = '''
+On considère les lettres majuscules, sans ornement : M, E, N, O, Z, X, F.
+Pour chaque lettre, dire si elle a un axe vertical, un axe horizontal, un centre de symétrie, ou rien.
+On prend O de forme ovale et X formé de deux barres qui se croisent en leur milieu.
+'''
+indication = '''Pour le centre, imaginer la lettre retournée d'un demi-tour.'''
+corrige = '''
+M : un axe vertical.
+E : un axe horizontal.
+N : un centre de symétrie, pas d'axe.
+O : un axe vertical, un axe horizontal et un centre.
+Z : un centre de symétrie, pas d'axe.
+X : un axe vertical, un axe horizontal et un centre.
+F : rien.
+'''
+
+[[exercices]]
+titre = 'Vrai ou faux sur les figures usuelles'
+resume = 'Justifier chaque réponse.'
+difficulte = 1
+enonce = '''
+Dire si chaque affirmation est vraie ou fausse, et justifier.
+a) Un triangle équilatéral a un centre de symétrie.
+b) Un carré a quatre axes de symétrie.
+c) Les diagonales d'un rectangle sont toujours des axes de symétrie.
+d) Un parallélogramme a un centre de symétrie.
+'''
+indication = 'Essayer avec une figure en papier : la plier ou la tourner.'
+corrige = '''
+a) Faux. Après un demi-tour, le triangle a la pointe en bas : il ne se superpose pas.
+b) Vrai. Ce sont les deux diagonales et les deux médiatrices des côtés.
+c) Faux. Si on plie un rectangle qui n'est pas un carré le long d'une diagonale, les bords ne se superposent pas.
+d) Vrai. C'est le point d'intersection des diagonales, car elles se coupent en leur milieu.
+'''
+
+[[exercices]]
+titre = 'Quelle symétrie ?'
+resume = 'Identifier une transformation grâce aux coordonnées.'
+difficulte = 2
+enonce = '''
+Dans un repère, $A(1\,;\,1)$, $B(4\,;\,1)$ et $C(1\,;\,3)$.
+1) La figure 1 a pour sommets $A'(-1\,;\,1)$, $B'(-4\,;\,1)$ et $C'(-1\,;\,3)$. Quelle symétrie transforme $ABC$ en $A'B'C'$ ?
+2) La figure 2 a pour sommets $A''(5\,;\,3)$, $B''(2\,;\,3)$ et $C''(5\,;\,1)$. Calculer les milieux de $[AA'']$, $[BB'']$ et $[CC'']$. Conclure.
+'''
+indication = 'Le milieu de $[MN]$ a pour coordonnées les moyennes des coordonnées de $M$ et de $N$.'
+corrige = '''
+1) L'ordonnée est la même et l'abscisse a changé de signe : c'est la symétrie par rapport à l'axe des ordonnées.
+2) Milieu de $[AA'']$ : $\left(\dfrac{1+5}{2}\,;\,\dfrac{1+3}{2}\right) = (3\,;\,2)$. Milieu de $[BB'']$ : $(3\,;\,2)$. Milieu de $[CC'']$ : $(3\,;\,2)$. Les trois milieux sont confondus : c'est la symétrie centrale de centre $(3\,;\,2)$.
+'''
+
+[[exercices]]
+titre = 'Compléter un motif de tissage'
+resume = 'Utiliser deux axes pour compléter une figure.'
+difficulte = 3
+enonce = '''
+Un motif carré de $6$ cases sur $6$ a pour axes de symétrie les deux médiatrices de ses côtés. Les cases sont repérées par (ligne ; colonne), de $1$ à $6$. Dans le quart en haut à gauche, les cases $(1\,;\,1)$, $(2\,;\,2)$ et $(3\,;\,1)$ sont noires.
+1) Donner les cases noires du quart en haut à droite.
+2) Donner toutes les autres cases noires.
+3) Combien de cases sont noires en tout ?
+4) Le motif a-t-il un centre de symétrie ?
+'''
+indication = '''La symétrie d'axe vertical échange les colonnes $1$ et $6$, $2$ et $5$, $3$ et $4$.'''
+corrige = '''
+1) La ligne ne change pas et la colonne $c$ devient $7 - c$ : $(1\,;\,6)$, $(2\,;\,5)$ et $(3\,;\,6)$.
+2) Par la symétrie d'axe horizontal, la ligne $l$ devient $7 - l$. En bas à gauche : $(6\,;\,1)$, $(5\,;\,2)$ et $(4\,;\,1)$. En bas à droite : $(6\,;\,6)$, $(5\,;\,5)$ et $(4\,;\,6)$.
+3) $4 \times 3 = 12$ cases noires.
+4) Oui. Deux symétries d'axes perpendiculaires, l'une après l'autre, donnent un demi-tour : le centre du carré est un centre de symétrie.
+'''
+
+[quiz]
+titre = 'Quiz : axes et centres de symétrie'
+resume = 'Huit questions sur les figures usuelles et les motifs.'
+duree_minutes = 10
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Combien d'axes de symétrie un carré a-t-il ?'''
+valeur_attendue = "4"
+correction = 'Les deux diagonales et les deux médiatrices des côtés.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle figure a un centre de symétrie mais aucun axe, en général ?'
+options = ['Le triangle isocèle', 'Le rectangle', 'Le losange', 'Le parallélogramme']
+bonnes_reponses = [4]
+correction = 'Le parallélogramme quelconque se superpose à lui-même par un demi-tour, mais pas par pliage.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Combien d'axes de symétrie un rectangle qui n'est pas un carré a-t-il ?'''
+valeur_attendue = "2"
+correction = 'Ce sont les médiatrices de ses côtés. Ses diagonales ne sont pas des axes.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle lettre a un centre de symétrie ?'
+options = ['A', 'S', 'T', 'E']
+bonnes_reponses = [2]
+correction = '''La lettre S se superpose à elle-même après un demi-tour. Les autres n'ont qu'un axe.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Où se trouve le centre de symétrie d'un losange ?'''
+options = ['Sur un sommet', '''Au milieu d'un côté''', '''Au point d'intersection des diagonales''', '''À l'extérieur de la figure''']
+bonnes_reponses = [3]
+correction = 'Les diagonales se coupent en leur milieu : ce point est le centre de symétrie.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Combien d'axes de symétrie un triangle équilatéral a-t-il ?'''
+valeur_attendue = "3"
+correction = '''Ce sont les trois médiatrices de ses côtés. Il n'a pas de centre de symétrie.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Les segments qui joignent chaque point à son image ont tous le même milieu. De quelle transformation s'agit-il ?'''
+options = ['Une symétrie centrale', 'Une symétrie axiale', 'Un agrandissement', 'Un pliage']
+bonnes_reponses = [1]
+correction = 'Ce milieu commun est le centre de la symétrie centrale.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles figures ont au moins un axe de symétrie et aussi un centre de symétrie ? (plusieurs réponses)'
+options = ['Le cercle', 'Le triangle équilatéral', 'Le rectangle', 'Le parallélogramme quelconque']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '''Le triangle équilatéral n'a pas de centre, et le parallélogramme quelconque n'a pas d'axe.'''

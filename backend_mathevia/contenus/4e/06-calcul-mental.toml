@@ -1,0 +1,187 @@
+niveau = "4E"
+notions = ["C4_CALCUL_MENTAL"]
+
+[cours]
+titre = 'Stratégies de calcul mental'
+resume = 'Multiplier et diviser de tête en choisissant la bonne méthode.'
+contenu = '''
+## 1. Décomposer un facteur
+
+On remplace un nombre par une somme ou une différence facile, puis on **distribue** :
+
+$$25 \times 12 = 25 \times 10 + 25 \times 2 = 250 + 50 = 300$$
+
+$$35 \times 99 = 35 \times 100 - 35 = 3\,500 - 35 = 3\,465$$
+
+- Multiplier par $11$ : multiplier par $10$ et ajouter le nombre. $43 \times 11 = 430 + 43 = 473$.
+- Multiplier par $9$ : multiplier par $10$ et enlever le nombre. $26 \times 9 = 260 - 26 = 234$.
+
+## 2. Regrouper les facteurs
+
+Dans un produit, on peut changer l'ordre. On cherche des paires faciles :
+
+$$2 \times 5 = 10 \qquad 4 \times 25 = 100 \qquad 8 \times 125 = 1\,000$$
+
+Exemple : $4 \times 17 \times 25 = (4 \times 25) \times 17 = 1\,700$.
+
+## 3. Multiplier ou diviser par 5, 25, 50 ou 0,5
+
+- Multiplier par $5$, c'est multiplier par $10$ puis diviser par $2$ : $68 \times 5 = 680 \div 2 = 340$.
+- Multiplier par $25$, c'est multiplier par $100$ puis diviser par $4$ : $36 \times 25 = 3\,600 \div 4 = 900$.
+- Multiplier par $0{,}5$, c'est diviser par $2$. Diviser par $0{,}5$, c'est multiplier par $2$.
+- Diviser par $5$, c'est multiplier par $2$ puis diviser par $10$ : $130 \div 5 = 260 \div 10 = 26$.
+
+## 4. Doubler et prendre la moitié
+
+On double un facteur et on prend la moitié de l'autre : le produit ne change pas.
+
+$$16 \times 15 = 8 \times 30 = 240$$
+
+## 5. Diviser en plusieurs étapes
+
+Diviser par $4$, c'est diviser deux fois par $2$ : $148 \div 4 = 74 \div 2 = 37$.
+
+On peut aussi **partager** le nombre en morceaux faciles :
+
+$$92 \div 4 = (80 + 12) \div 4 = 20 + 3 = 23$$
+
+Si on multiplie ou divise les deux nombres par le même nombre, le quotient ne change pas : $450 \div 15 = 900 \div 30 = 30$.
+'''
+
+[[exercices]]
+titre = 'Choisir la bonne stratégie'
+resume = 'Huit multiplications à faire de tête.'
+difficulte = 1
+enonce = '''
+Calculer de tête, en écrivant l'étape intermédiaire :
+a) $34 \times 11$
+b) $47 \times 9$
+c) $18 \times 5$
+d) $24 \times 25$
+e) $15 \times 102$
+f) $25 \times 13 \times 4$
+'''
+indication = '''Pour e), écrire $102 = 100 + 2$. Pour f), changer l'ordre des facteurs.'''
+corrige = '''
+a) $340 + 34 = 374$
+b) $470 - 47 = 423$
+c) $180 \div 2 = 90$
+d) $2\,400 \div 4 = 600$
+e) $1\,500 + 30 = 1\,530$
+f) $100 \times 13 = 1\,300$
+'''
+
+[[exercices]]
+titre = 'Diviser de tête'
+resume = 'Découper ou transformer une division.'
+difficulte = 2
+enonce = '''
+Calculer de tête :
+a) $96 \div 4$
+b) $135 \div 5$
+c) $7 \div 0{,}5$
+d) $84 \div 12$
+e) $714 \div 7$
+f) $360 \div 15$
+'''
+indication = 'Pour f), doubler les deux nombres.'
+corrige = '''
+a) $48 \div 2 = 24$
+b) $270 \div 10 = 27$
+c) Diviser par $0{,}5$ revient à multiplier par $2$ : $14$
+d) $42 \div 6 = 7$, en divisant les deux nombres par $2$
+e) $(700 + 14) \div 7 = 100 + 2 = 102$
+f) $720 \div 30 = 24$
+'''
+
+[[exercices]]
+titre = 'Plusieurs chemins pour un calcul'
+resume = 'Trouver deux stratégies différentes pour un même produit.'
+difficulte = 2
+enonce = '''
+1) Calculer $16 \times 25$ de deux façons différentes.
+2) Calculer $12 \times 35$ en doublant un facteur et en prenant la moitié de l'autre.
+3) Calculer $98 \times 6$ de tête.
+'''
+indication = 'Écrire $98$ sous la forme $100 - 2$.'
+corrige = '''
+1) Première façon : $16 \times 25 = 4 \times (4 \times 25) = 4 \times 100 = 400$. Deuxième façon : $1\,600 \div 4 = 400$.
+2) $12 \times 35 = 6 \times 70 = 420$.
+3) $100 \times 6 - 2 \times 6 = 600 - 12 = 588$.
+'''
+
+[[exercices]]
+titre = 'Au marché, sans calculatrice'
+resume = 'Un problème à résoudre entièrement de tête.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Une marchande vend des bananes $250$ ariary l'une.
+1) Elle en vend $36$ le matin. Combien reçoit-elle ?
+2) L'après-midi, elle reçoit $11\,000$ ariary. Combien de bananes a-t-elle vendues ?
+3) Elle partage le total de la journée en $4$ parts égales. Combien vaut chaque part ?
+Expliquer la stratégie utilisée à chaque étape.
+'''
+indication = '$4 \times 250 = 1\,000$. Chercher combien il y a de groupes de $4$ bananes.'
+corrige = '''
+1) $36 \times 250 = 9 \times (4 \times 250) = 9 \times 1\,000 = 9\,000$ ariary.
+2) Avec $1\,000$ ariary, on a $4$ bananes. Avec $11\,000$ ariary : $11 \times 4 = 44$ bananes.
+3) Total : $9\,000 + 11\,000 = 20\,000$. On divise deux fois par $2$ : $10\,000$, puis $5\,000$ ariary par part.
+'''
+
+[quiz]
+titre = 'Quiz : calcul mental'
+resume = '''Huit calculs à faire de tête, sans poser l'opération.'''
+duree_minutes = 10
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule de tête $52 \times 11$.'
+valeur_attendue = "572"
+correction = '$520 + 52 = 572$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle est la façon la plus rapide de calculer $48 \times 25$ ?'
+options = ['$48 \times 20 + 5$', '$4\,800 \div 4$', '$4\,800 \div 2$', '$480 \div 4$']
+bonnes_reponses = [2]
+correction = '$25 = 100 \div 4$, donc on multiplie par $100$ puis on divise par $4$ : $4\,800 \div 4 = 1\,200$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule de tête $4 \times 37 \times 25$.'
+valeur_attendue = "3700"
+correction = 'On regroupe $4 \times 25 = 100$, puis $100 \times 37 = 3\,700$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule de tête $9 \div 0{,}5$.'
+valeur_attendue = "18"
+correction = 'Diviser par $0{,}5$ revient à multiplier par $2$ : il y a $18$ demis dans $9$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $63 \times 99$ ?'
+options = ['$6\,200$', '$6\,363$', '$6\,237$', '$6\,291$']
+bonnes_reponses = [3]
+correction = '$63 \times 100 - 63 = 6\,300 - 63 = 6\,237$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule de tête $145 \div 5$.'
+valeur_attendue = "29"
+correction = 'On double, puis on divise par $10$ : $290 \div 10 = 29$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels produits sont égaux à $14 \times 15$ ? (plusieurs réponses)'
+options = ['$7 \times 30$', '$28 \times 30$', '$14 \times 10 + 14 \times 5$', '$7 \times 7{,}5$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = 'On peut doubler $15$ et prendre la moitié de $14$, ou décomposer $15 = 10 + 5$. Les deux donnent $210$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule de tête $128 \div 4$.'
+valeur_attendue = "32"
+correction = 'On divise deux fois par $2$ : $64$, puis $32$.'

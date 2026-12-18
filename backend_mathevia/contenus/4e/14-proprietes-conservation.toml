@@ -1,0 +1,172 @@
+niveau = "4E"
+notions = ["C4_SYMETRIE_CENTRALE", "C3_SYMETRIE_AXIALE"]
+
+[cours]
+titre = 'Propriétés de conservation des symétries'
+resume = '''Ce qui ne change pas par une symétrie, et comment s'en servir pour démontrer.'''
+contenu = '''
+## 1. Ce que conservent les deux symétries
+
+La symétrie axiale et la symétrie centrale conservent :
+- les **longueurs** : $A'B' = AB$ ;
+- les **mesures d'angles** : $\widehat{A'B'C'} = \widehat{ABC}$ ;
+- l'**alignement** : si $A$, $B$ et $C$ sont alignés, leurs images le sont aussi ;
+- le **parallélisme** et la **perpendicularité** ;
+- les **milieux**, les **périmètres** et les **aires**.
+
+Une figure et son image sont donc **superposables**.
+
+## 2. Images des figures simples
+
+- L'image d'un segment est un segment de même longueur.
+- L'image d'une droite est une droite.
+- L'image d'un cercle est un cercle de même rayon. Son centre est l'image du centre.
+
+## 3. Une propriété propre à la symétrie centrale
+
+L'image d'une droite par une symétrie centrale est une droite **parallèle** à la première.
+
+Donc, si $A'$ et $B'$ sont les symétriques de $A$ et de $B$ par rapport à $O$ (avec $A$, $B$ et $O$ non alignés), alors $(A'B') \parallel (AB)$ et $A'B' = AB$ : $ABA'B'$ est un parallélogramme de centre $O$.
+
+**Attention** : ce n'est pas vrai, en général, pour une symétrie axiale. L'image d'une droite y est parallèle à la première seulement si la droite est parallèle ou perpendiculaire à l'axe.
+
+## 4. Justifier avec une propriété de conservation
+
+Pour démontrer, on écrit trois phrases :
+- **On sait que** $A'$, $B'$ sont les symétriques de $A$, $B$ par rapport à $O$ et que $AB = 4$ cm.
+- **Or** une symétrie centrale conserve les longueurs.
+- **Donc** $A'B' = AB = 4$ cm.
+'''
+
+[[exercices]]
+titre = 'Calculer sans mesurer'
+resume = 'Utiliser la conservation des longueurs, des angles et des aires.'
+difficulte = 1
+enonce = '''
+Le triangle $ABC$ est rectangle en $A$, avec $AB = 6$ cm, $AC = 8$ cm, $BC = 10$ cm et $\widehat{ABC} \approx 53°$. $A'B'C'$ est son symétrique par rapport à une droite $(d)$.
+1) Donner $A'B'$, $B'C'$ et $\widehat{A'B'C'}$.
+2) Quelle est la nature de $A'B'C'$ ?
+3) Calculer le périmètre et l'aire de $A'B'C'$.
+'''
+indication = 'Chaque réponse se justifie par « la symétrie axiale conserve… ».'
+corrige = '''
+1) La symétrie conserve les longueurs et les angles : $A'B' = 6$ cm, $B'C' = 10$ cm et $\widehat{A'B'C'} \approx 53°$.
+2) L'angle droit est conservé : $A'B'C'$ est rectangle en $A'$.
+3) Périmètre : $6 + 8 + 10 = 24$ cm. Aire : $\dfrac{6 \times 8}{2} = 24$ cm².
+'''
+
+[[exercices]]
+titre = 'Démontrer un alignement'
+resume = 'Rédiger une démonstration courte.'
+difficulte = 2
+raisonnement = "DEDUCTIF"
+enonce = '''
+$M$ est le milieu du segment $[AB]$. $A'$, $B'$ et $M'$ sont les symétriques de $A$, $B$ et $M$ par rapport à un point $O$. On donne $AB = 9$ cm.
+1) Démontrer que $A'$, $M'$ et $B'$ sont alignés.
+2) Calculer $A'M'$.
+3) Que représente $M'$ pour le segment $[A'B']$ ?
+'''
+indication = 'Utiliser « On sait que… Or… Donc… ».'
+corrige = '''
+1) On sait que $A$, $M$ et $B$ sont alignés. Or la symétrie centrale conserve l'alignement. Donc $A'$, $M'$ et $B'$ sont alignés.
+2) $AM = 9 \div 2 = 4{,}5$ cm. La symétrie conserve les longueurs, donc $A'M' = 4{,}5$ cm.
+3) De même, $M'B' = MB = 4{,}5$ cm. $M'$ est sur $[A'B']$ et à égale distance de ses extrémités : c'est son milieu.
+'''
+
+[[exercices]]
+titre = 'Droites parallèles'
+resume = 'Utiliser la propriété propre à la symétrie centrale.'
+difficulte = 2
+raisonnement = "DEDUCTIF"
+enonce = '''
+$ABC$ est un triangle et $O$ est le milieu de $[BC]$. $D$ est le symétrique de $A$ par rapport à $O$.
+1) Quel est le symétrique de $B$ par rapport à $O$ ?
+2) Démontrer que $(AB)$ et $(CD)$ sont parallèles.
+3) Quelle est la nature de $ABDC$ ?
+'''
+indication = '''Chercher l'image de la droite $(AB)$ par la symétrie de centre $O$.'''
+corrige = '''
+1) $O$ est le milieu de $[BC]$, donc le symétrique de $B$ est $C$.
+2) On sait que $D$ et $C$ sont les symétriques de $A$ et de $B$ par rapport à $O$. Or l'image d'une droite par une symétrie centrale est une droite parallèle. Donc $(DC)$ est parallèle à $(AB)$.
+3) Les diagonales $[AD]$ et $[BC]$ se coupent en leur milieu $O$ : $ABDC$ est un parallélogramme.
+'''
+
+[[exercices]]
+titre = 'Vrai ou faux ?'
+resume = 'Tester une propriété avec la symétrie axiale.'
+difficulte = 3
+raisonnement = "CONTRE_EXEMPLE"
+enonce = '''
+Un élève affirme : « L'image d'une droite par une symétrie axiale est toujours parallèle à cette droite. »
+Dans un repère, on considère la droite $(OA)$ avec $O(0\,;\,0)$ et $A(2\,;\,2)$, et la symétrie par rapport à l'axe des abscisses.
+1) Donner les images de $O$ et de $A$.
+2) Les droites $(OA)$ et $(OA')$ sont-elles parallèles ?
+3) L'affirmation de l'élève est-elle vraie ?
+4) Dans quels cas l'image est-elle parallèle à la droite de départ ?
+'''
+indication = 'Deux droites distinctes qui ont un point commun ne sont pas parallèles.'
+corrige = '''
+1) $O$ est sur l'axe : son image est $O$. L'image de $A$ est $A'(2\,;\,-2)$.
+2) Non. Elles sont distinctes et se coupent en $O$.
+3) Elle est fausse : un contre-exemple suffit.
+4) Quand la droite est parallèle à l'axe, ou perpendiculaire à l'axe (elle est alors sa propre image).
+'''
+
+[quiz]
+titre = 'Quiz : propriétés de conservation'
+resume = 'Huit questions sur ce qui change et ne change pas par une symétrie.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''$A'B'$ est l'image de $[AB]$ par une symétrie, et $AB = 7{,}2$ cm. Combien mesure $A'B'$, en cm ?'''
+valeur_attendue = "7.2"
+correction = 'Une symétrie conserve les longueurs.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''L'image d'un angle de $35°$ par une symétrie axiale mesure…'''
+options = ['$145°$', '$55°$', '$70°$', '$35°$']
+bonnes_reponses = [4]
+correction = '''Une symétrie conserve les mesures d'angles.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''L'image d'une droite $(d)$ par une symétrie centrale est toujours…'''
+options = ['une droite parallèle à $(d)$', 'une droite perpendiculaire à $(d)$', 'un segment', 'un cercle']
+bonnes_reponses = [1]
+correction = '''C'est la propriété propre à la symétrie centrale.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Un rectangle a une aire de $32$ cm². Quelle est l'aire de son image par une symétrie centrale, en cm² ?'''
+valeur_attendue = "32"
+correction = 'Une symétrie conserve les aires.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''$A$, $B$ et $C$ sont alignés dans cet ordre, avec $AB = 3$ cm et $BC = 5$ cm. Quelle est la longueur $A'C'$, en cm, après une symétrie ?'''
+valeur_attendue = "8"
+correction = '''$AC = 3 + 5 = 8$ cm. L'alignement et les longueurs sont conservés, donc $A'C' = 8$ cm.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Deux droites perpendiculaires ont pour images, par une symétrie axiale…'
+options = ['deux droites parallèles', 'deux droites perpendiculaires', 'deux droites confondues', 'On ne peut pas savoir.']
+bonnes_reponses = [2]
+correction = '''L'angle droit est conservé, comme tous les angles.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Que conserve une symétrie axiale ? (plusieurs réponses)'
+options = ['Les longueurs', 'Les milieux', 'La position de tous les points', 'La direction de toutes les droites']
+bonnes_reponses = [1, 2]
+points = "2"
+correction = '''Elle conserve les longueurs et les milieux. Les points hors de l'axe se déplacent, et une droite change en général de direction.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Dans une démonstration, quel mot introduit la propriété utilisée ?'
+options = ['« On sait que »', '« Donc »', '« Or »', '« Peut-être »']
+bonnes_reponses = [3]
+correction = '« On sait que » introduit les données, « Or » la propriété et « Donc » la conclusion.'

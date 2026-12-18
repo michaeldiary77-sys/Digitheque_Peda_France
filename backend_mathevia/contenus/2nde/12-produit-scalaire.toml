@@ -1,0 +1,190 @@
+niveau = "2NDE"
+notions = ["LY_PRODUIT_SCALAIRE", "LY_VECTEURS"]
+
+[cours]
+titre = 'Produit scalaire et orthogonalité'
+resume = 'Calculer un produit scalaire de plusieurs façons et démontrer une orthogonalité.'
+contenu = '''
+## 1. Définition
+
+Le **produit scalaire** de deux vecteurs non nuls $\vec{u}$ et $\vec{v}$ est le **nombre** :
+
+$$\vec{u} \cdot \vec{v} = \|\vec{u}\| \times \|\vec{v}\| \times \cos(\vec{u}, \vec{v})$$
+
+Si l'un des vecteurs est nul, le produit scalaire est $0$.
+
+- Angle aigu : produit scalaire positif.
+- Angle droit : produit scalaire nul.
+- Angle obtus : produit scalaire négatif.
+
+Exemple : $AB = 4$, $AC = 5$ et $\widehat{BAC} = 60°$. Alors $\overrightarrow{AB} \cdot \overrightarrow{AC} = 4 \times 5 \times \dfrac{1}{2} = 10$.
+
+## 2. Avec un projeté orthogonal
+
+Si $H$ est le projeté orthogonal de $C$ sur la droite $(AB)$ :
+
+$$\overrightarrow{AB} \cdot \overrightarrow{AC} = \overrightarrow{AB} \cdot \overrightarrow{AH}$$
+
+Il vaut $AB \times AH$ si $\overrightarrow{AB}$ et $\overrightarrow{AH}$ ont le même sens, et $-AB \times AH$ s'ils sont de sens contraires.
+
+## 3. Avec les coordonnées
+
+Dans un repère **orthonormé**, pour $\vec{u}(x\,;\,y)$ et $\vec{v}(x'\,;\,y')$ :
+
+$$\vec{u} \cdot \vec{v} = xx' + yy'$$
+
+En particulier, $\vec{u} \cdot \vec{u} = \|\vec{u}\|^2 = x^2 + y^2$.
+
+## 4. Propriétés
+
+$$\vec{u} \cdot \vec{v} = \vec{v} \cdot \vec{u} \qquad \vec{u} \cdot (\vec{v} + \vec{w}) = \vec{u} \cdot \vec{v} + \vec{u} \cdot \vec{w} \qquad (k\vec{u}) \cdot \vec{v} = k(\vec{u} \cdot \vec{v})$$
+
+$$\|\vec{u} + \vec{v}\|^2 = \|\vec{u}\|^2 + 2\,\vec{u} \cdot \vec{v} + \|\vec{v}\|^2$$
+
+## 5. Orthogonalité
+
+$$\vec{u} \perp \vec{v} \iff \vec{u} \cdot \vec{v} = 0$$
+
+Donc $(AB) \perp (CD)$ si et seulement si $\overrightarrow{AB} \cdot \overrightarrow{CD} = 0$.
+
+**Exemple** : $A(1\,;\,1)$, $B(4\,;\,2)$ et $C(0\,;\,4)$. $\overrightarrow{AB}(3\,;\,1)$ et $\overrightarrow{AC}(-1\,;\,3)$. $\overrightarrow{AB} \cdot \overrightarrow{AC} = -3 + 3 = 0$ : le triangle $ABC$ est rectangle en $A$.
+
+## 6. Calculer un angle
+
+$$\cos(\vec{u}, \vec{v}) = \dfrac{\vec{u} \cdot \vec{v}}{\|\vec{u}\| \times \|\vec{v}\|}$$
+
+On calcule d'abord le produit scalaire avec les coordonnées, puis les normes.
+'''
+
+[[exercices]]
+titre = 'Calculer des produits scalaires'
+resume = 'Choisir la bonne formule.'
+difficulte = 1
+enonce = '''
+1) $\|\vec{u}\| = 6$, $\|\vec{v}\| = 3$ et l'angle entre les deux vecteurs est $60°$. Calculer $\vec{u} \cdot \vec{v}$.
+2) Même question pour un angle de $120°$.
+3) Calculer $\vec{u} \cdot \vec{v}$ pour $\vec{u}(2\,;\,-5)$ et $\vec{v}(4\,;\,3)$ dans un repère orthonormé.
+4) $ABCD$ est un carré de côté $4$. Calculer $\overrightarrow{AB} \cdot \overrightarrow{AC}$ et $\overrightarrow{AB} \cdot \overrightarrow{AD}$.
+'''
+indication = '$\cos 120° = -\dfrac{1}{2}$. Dans le carré, le projeté orthogonal de $C$ sur $(AB)$ est $B$.'
+corrige = '''
+1) $6 \times 3 \times \dfrac{1}{2} = 9$.
+2) $6 \times 3 \times \left(-\dfrac{1}{2}\right) = -9$.
+3) $2 \times 4 + (-5) \times 3 = 8 - 15 = -7$.
+4) $\overrightarrow{AB} \cdot \overrightarrow{AC} = \overrightarrow{AB} \cdot \overrightarrow{AB} = 16$. $\overrightarrow{AB} \cdot \overrightarrow{AD} = 0$, car l'angle est droit.
+'''
+
+[[exercices]]
+titre = 'Orthogonal ou non ?'
+resume = '''Utiliser le critère d'orthogonalité.'''
+difficulte = 2
+enonce = '''
+Dans un repère orthonormé :
+1) Les vecteurs $\vec{u}(6\,;\,-4)$ et $\vec{v}(2\,;\,3)$ sont-ils orthogonaux ?
+2) Trouver $m$ pour que $\vec{a}(m\,;\,2)$ et $\vec{b}(5\,;\,-10)$ soient orthogonaux.
+3) On donne $A(2\,;\,1)$, $B(6\,;\,3)$, $C(5\,;\,0)$ et $D(3\,;\,4)$. Les droites $(AB)$ et $(CD)$ sont-elles perpendiculaires ?
+'''
+indication = 'Deux vecteurs sont orthogonaux si et seulement si leur produit scalaire est nul.'
+corrige = '''
+1) $6 \times 2 + (-4) \times 3 = 0$ : oui.
+2) $5m - 20 = 0$, donc $m = 4$.
+3) $\overrightarrow{AB}(4\,;\,2)$ et $\overrightarrow{CD}(-2\,;\,4)$. $4 \times (-2) + 2 \times 4 = 0$ : oui.
+'''
+
+[[exercices]]
+titre = 'Calculer un angle'
+resume = 'Combiner coordonnées et cosinus.'
+difficulte = 2
+enonce = '''
+Dans un repère orthonormé, $A(1\,;\,0)$, $B(4\,;\,0)$ et $C(3\,;\,2)$.
+1) Calculer $\overrightarrow{AB} \cdot \overrightarrow{AC}$.
+2) Calculer $AB$ et $AC$.
+3) En déduire $\cos \widehat{BAC}$, puis la mesure de l'angle $\widehat{BAC}$.
+4) L'angle $\widehat{ACB}$ est-il aigu, droit ou obtus ?
+'''
+indication = 'Pour la question 4, regarder le signe de $\overrightarrow{CA} \cdot \overrightarrow{CB}$.'
+corrige = '''
+1) $\overrightarrow{AB}(3\,;\,0)$ et $\overrightarrow{AC}(2\,;\,2)$ : $3 \times 2 + 0 \times 2 = 6$.
+2) $AB = 3$ et $AC = \sqrt{8} = 2\sqrt{2}$.
+3) $\cos \widehat{BAC} = \dfrac{6}{3 \times 2\sqrt{2}} = \dfrac{1}{\sqrt{2}} = \dfrac{\sqrt{2}}{2}$, donc $\widehat{BAC} = 45°$.
+4) $\overrightarrow{CA}(-2\,;\,-2)$ et $\overrightarrow{CB}(1\,;\,-2)$ : $-2 + 4 = 2 > 0$, donc l'angle est aigu.
+'''
+
+[[exercices]]
+titre = '''Les diagonales d'un losange'''
+resume = 'Démontrer avec le produit scalaire.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+$ABCD$ est un parallélogramme. On pose $\vec{u} = \overrightarrow{AB}$ et $\vec{v} = \overrightarrow{AD}$.
+1) Exprimer $\overrightarrow{AC}$ et $\overrightarrow{BD}$ en fonction de $\vec{u}$ et de $\vec{v}$.
+2) Montrer que $\overrightarrow{AC} \cdot \overrightarrow{BD} = AD^2 - AB^2$.
+3) En déduire : les diagonales d'un parallélogramme sont perpendiculaires si et seulement si c'est un losange.
+4) Montrer que $AC^2 + BD^2 = 2(AB^2 + AD^2)$.
+'''
+indication = '$(\vec{u} + \vec{v}) \cdot (\vec{v} - \vec{u})$ se développe comme un produit de nombres.'
+corrige = '''
+1) $\overrightarrow{AC} = \vec{u} + \vec{v}$ et $\overrightarrow{BD} = \overrightarrow{BA} + \overrightarrow{AD} = \vec{v} - \vec{u}$.
+2) $(\vec{u} + \vec{v}) \cdot (\vec{v} - \vec{u}) = \vec{u} \cdot \vec{v} - \|\vec{u}\|^2 + \|\vec{v}\|^2 - \vec{v} \cdot \vec{u} = AD^2 - AB^2$.
+3) Les diagonales sont perpendiculaires si et seulement si $AD^2 - AB^2 = 0$, c'est-à-dire $AD = AB$, car ce sont des longueurs. Un parallélogramme qui a deux côtés consécutifs égaux est un losange.
+4) $AC^2 = \|\vec{u}\|^2 + 2\,\vec{u} \cdot \vec{v} + \|\vec{v}\|^2$ et $BD^2 = \|\vec{v}\|^2 - 2\,\vec{u} \cdot \vec{v} + \|\vec{u}\|^2$. En additionnant, on obtient $2\|\vec{u}\|^2 + 2\|\vec{v}\|^2 = 2(AB^2 + AD^2)$.
+'''
+
+[quiz]
+titre = 'Quiz : produit scalaire'
+resume = '''Huit questions de calcul et d'orthogonalité.'''
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Dans un repère orthonormé, calcule $\vec{u} \cdot \vec{v}$ pour $\vec{u}(3\,;\,2)$ et $\vec{v}(-1\,;\,5)$.'
+valeur_attendue = "7"
+correction = '$3 \times (-1) + 2 \times 5 = -3 + 10 = 7$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle est la nature du produit scalaire de deux vecteurs ?'
+options = ['Un vecteur', 'Un nombre réel', 'Un point', 'Un angle']
+bonnes_reponses = [2]
+correction = 'Le mot « scalaire » signifie justement « nombre ».'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Que signifie $\overrightarrow{AB} \cdot \overrightarrow{AC} = 0$ quand $A$, $B$ et $C$ sont distincts ?'
+options = ['$A$, $B$ et $C$ sont alignés.', '$AB = AC$', 'Le triangle $ABC$ est rectangle en $A$.', 'Le triangle $ABC$ est rectangle en $B$.']
+bonnes_reponses = [3]
+correction = '''Les vecteurs $\overrightarrow{AB}$ et $\overrightarrow{AC}$ sont orthogonaux : l'angle en $A$ est droit.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''$\|\vec{u}\| = 5$, $\|\vec{v}\| = 8$ et l'angle est $60°$. Calcule $\vec{u} \cdot \vec{v}$.'''
+valeur_attendue = "20"
+correction = '$5 \times 8 \times \dfrac{1}{2} = 20$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels vecteurs sont orthogonaux à $\vec{u}(3\,;\,-6)$ ? (plusieurs réponses)'
+options = ['$(2\,;\,1)$', '$(-3\,;\,6)$', '$(6\,;\,3)$', '$(1\,;\,-2)$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '$3 \times 2 - 6 \times 1 = 0$ et $3 \times 6 - 6 \times 3 = 0$. Les deux autres vecteurs sont colinéaires à $\vec{u}$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Pour quelle valeur de $m$ les vecteurs $(m\,;\,3)$ et $(2\,;\,-4)$ sont-ils orthogonaux ?'
+valeur_attendue = "6"
+correction = '$2m - 12 = 0$, donc $m = 6$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Le produit scalaire de deux vecteurs est négatif. Que peut-on dire de leur angle ?'
+options = ['Il est aigu.', 'Il est droit.', 'Il est nul.', 'Il est obtus ou plat.']
+bonnes_reponses = [4]
+correction = '''Les normes sont positives, donc le cosinus est négatif : l'angle dépasse $90°$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $\vec{u} \cdot \vec{u}$ ?'
+options = ['$\|\vec{u}\|^2$', '$\|\vec{u}\|$', '$0$', '$2\vec{u}$']
+bonnes_reponses = [1]
+correction = '''L'angle est nul et $\cos 0 = 1$, donc $\vec{u} \cdot \vec{u} = \|\vec{u}\|^2$.'''

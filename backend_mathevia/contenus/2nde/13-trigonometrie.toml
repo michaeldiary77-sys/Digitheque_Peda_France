@@ -1,0 +1,184 @@
+niveau = "2NDE"
+notions = ["LY_TRIGONOMETRIE"]
+
+[cours]
+titre = 'Trigonométrie'
+resume = 'Cercle trigonométrique, radian, valeurs remarquables, parité et périodicité.'
+contenu = '''
+## 1. Le cercle trigonométrique
+
+C'est le cercle de centre $O$ et de rayon $1$, dans un repère orthonormé, orienté dans le **sens direct** (le contraire des aiguilles d'une montre).
+
+À chaque réel $x$, on associe un point $M$ du cercle : on part de $I(1\,;\,0)$ et on parcourt un arc de longueur $|x|$, dans le sens direct si $x > 0$ et dans l'autre sens si $x < 0$.
+
+## 2. Le radian
+
+Un tour complet mesure $2\pi$ radians, soit $360°$. Donc $\pi$ rad $= 180°$.
+
+$$\text{radians} = \text{degrés} \times \dfrac{\pi}{180}$$
+
+$$\begin{array}{|c|c|c|c|c|c|c|} \hline \text{Degrés} & 0 & 30 & 45 & 60 & 90 & 180 \\ \hline \text{Radians} & 0 & \dfrac{\pi}{6} & \dfrac{\pi}{4} & \dfrac{\pi}{3} & \dfrac{\pi}{2} & \pi \\ \hline \end{array}$$
+
+Deux réels qui diffèrent d'un multiple de $2\pi$ donnent le même point du cercle.
+
+## 3. Cosinus, sinus et tangente
+
+Si $M$ est le point associé à $x$ : $M(\cos x\,;\,\sin x)$. Donc, pour tout réel $x$ :
+
+$$-1 \leq \cos x \leq 1 \qquad -1 \leq \sin x \leq 1 \qquad \cos^2 x + \sin^2 x = 1$$
+
+Si $\cos x \neq 0$ : $\tan x = \dfrac{\sin x}{\cos x}$.
+
+## 4. Valeurs remarquables
+
+$$\begin{array}{|c|c|c|c|c|c|} \hline x & 0 & \dfrac{\pi}{6} & \dfrac{\pi}{4} & \dfrac{\pi}{3} & \dfrac{\pi}{2} \\ \hline \cos x & 1 & \dfrac{\sqrt{3}}{2} & \dfrac{\sqrt{2}}{2} & \dfrac{1}{2} & 0 \\ \hline \sin x & 0 & \dfrac{1}{2} & \dfrac{\sqrt{2}}{2} & \dfrac{\sqrt{3}}{2} & 1 \\ \hline \tan x & 0 & \dfrac{\sqrt{3}}{3} & 1 & \sqrt{3} & \text{non définie} \\ \hline \end{array}$$
+
+## 5. Parité et périodicité
+
+**Périodicité** : pour tout $x$ et tout entier relatif $k$, $\cos(x + 2k\pi) = \cos x$ et $\sin(x + 2k\pi) = \sin x$. Cosinus et sinus sont **périodiques** de période $2\pi$.
+
+**Parité** : $\cos(-x) = \cos x$ (le cosinus est **pair**) et $\sin(-x) = -\sin x$ (le sinus est **impair**).
+
+## 6. Angles associés
+
+$$\cos(\pi - x) = -\cos x \qquad \sin(\pi - x) = \sin x$$
+
+$$\cos(\pi + x) = -\cos x \qquad \sin(\pi + x) = -\sin x$$
+
+$$\cos\left(\dfrac{\pi}{2} - x\right) = \sin x \qquad \sin\left(\dfrac{\pi}{2} - x\right) = \cos x$$
+
+On retrouve ces formules avec les symétries du cercle.
+
+**Exemple** : $\cos \dfrac{5\pi}{6} = \cos\left(\pi - \dfrac{\pi}{6}\right) = -\cos \dfrac{\pi}{6} = -\dfrac{\sqrt{3}}{2}$.
+'''
+
+[[exercices]]
+titre = 'Degrés et radians'
+resume = 'Convertir et placer sur le cercle trigonométrique.'
+difficulte = 1
+enonce = '''
+1) Convertir en radians : $120°$ ; $225°$ ; $-60°$ ; $15°$.
+2) Convertir en degrés : $\dfrac{5\pi}{6}$ ; $\dfrac{3\pi}{2}$ ; $\dfrac{\pi}{5}$.
+3) Les réels $\dfrac{\pi}{3}$ et $\dfrac{13\pi}{3}$ donnent-ils le même point du cercle ? Et $\dfrac{\pi}{4}$ et $-\dfrac{3\pi}{4}$ ?
+'''
+indication = 'Deux réels donnent le même point si leur différence est un multiple de $2\pi$.'
+corrige = '''
+1) $120° = \dfrac{2\pi}{3}$ ; $225° = \dfrac{5\pi}{4}$ ; $-60° = -\dfrac{\pi}{3}$ ; $15° = \dfrac{\pi}{12}$.
+2) $150°$ ; $270°$ ; $36°$.
+3) $\dfrac{13\pi}{3} - \dfrac{\pi}{3} = 4\pi = 2 \times 2\pi$ : oui. $\dfrac{\pi}{4} + \dfrac{3\pi}{4} = \pi$, qui n'est pas un multiple de $2\pi$ : non. Les deux points sont diamétralement opposés.
+'''
+
+[[exercices]]
+titre = 'Valeurs exactes'
+resume = 'Utiliser les angles associés et la périodicité.'
+difficulte = 2
+enonce = '''
+Donner la valeur exacte de :
+a) $\cos \dfrac{2\pi}{3}$
+b) $\sin \dfrac{5\pi}{4}$
+c) $\cos\left(-\dfrac{\pi}{6}\right)$
+d) $\sin \dfrac{25\pi}{6}$
+e) $\tan \dfrac{3\pi}{4}$
+'''
+indication = '''Écrire chaque angle à l'aide de $\pi$ ou de $2\pi$ et d'un angle remarquable.'''
+corrige = '''
+a) $\cos\left(\pi - \dfrac{\pi}{3}\right) = -\cos \dfrac{\pi}{3} = -\dfrac{1}{2}$
+b) $\sin\left(\pi + \dfrac{\pi}{4}\right) = -\sin \dfrac{\pi}{4} = -\dfrac{\sqrt{2}}{2}$
+c) $\cos \dfrac{\pi}{6} = \dfrac{\sqrt{3}}{2}$
+d) $\dfrac{25\pi}{6} = \dfrac{\pi}{6} + 4\pi$, donc $\sin \dfrac{\pi}{6} = \dfrac{1}{2}$
+e) $\sin \dfrac{3\pi}{4} = \dfrac{\sqrt{2}}{2}$ et $\cos \dfrac{3\pi}{4} = -\dfrac{\sqrt{2}}{2}$, donc $\tan \dfrac{3\pi}{4} = -1$
+'''
+
+[[exercices]]
+titre = 'Trouver le sinus quand on connaît le cosinus'
+resume = 'Utiliser la relation fondamentale.'
+difficulte = 2
+enonce = '''
+1) On donne $\cos x = \dfrac{3}{5}$ et $x \in \left[0\,;\,\dfrac{\pi}{2}\right]$. Calculer $\sin x$ et $\tan x$.
+2) On donne $\sin x = \dfrac{1}{3}$ et $x \in \left[\dfrac{\pi}{2}\,;\,\pi\right]$. Calculer $\cos x$.
+3) Simplifier $A = (\cos x + \sin x)^2 + (\cos x - \sin x)^2$.
+'''
+indication = 'Regarder dans quelle partie du cercle se trouve le point pour connaître le signe.'
+corrige = '''
+1) $\sin^2 x = 1 - \dfrac{9}{25} = \dfrac{16}{25}$. Sur $\left[0\,;\,\dfrac{\pi}{2}\right]$, $\sin x \geq 0$, donc $\sin x = \dfrac{4}{5}$. $\tan x = \dfrac{4}{5} \div \dfrac{3}{5} = \dfrac{4}{3}$.
+2) $\cos^2 x = 1 - \dfrac{1}{9} = \dfrac{8}{9}$. Sur $\left[\dfrac{\pi}{2}\,;\,\pi\right]$, $\cos x \leq 0$, donc $\cos x = -\dfrac{\sqrt{8}}{3} = -\dfrac{2\sqrt{2}}{3}$.
+3) En développant, les doubles produits s'annulent : $A = 2\cos^2 x + 2\sin^2 x = 2$.
+'''
+
+[[exercices]]
+titre = 'Équations trigonométriques simples'
+resume = 'Lire les solutions sur le cercle.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+1) Résoudre dans $[0\,;\,2\pi[$ : $\cos x = \dfrac{1}{2}$.
+2) Résoudre dans $[0\,;\,2\pi[$ : $\sin x = -\dfrac{\sqrt{2}}{2}$.
+3) Donner toutes les solutions dans $\mathbb{R}$ de l'équation de la question 1.
+4) Résoudre dans $[0\,;\,2\pi[$ : $2\sin^2 x - \sin x = 0$.
+'''
+indication = 'Pour la question 4, factoriser par $\sin x$.'
+corrige = '''
+1) $\cos \dfrac{\pi}{3} = \dfrac{1}{2}$. L'autre point de même abscisse est symétrique par rapport à l'axe horizontal : $2\pi - \dfrac{\pi}{3} = \dfrac{5\pi}{3}$. $S = \left\{\dfrac{\pi}{3}\,;\,\dfrac{5\pi}{3}\right\}$.
+2) $\sin \dfrac{\pi}{4} = \dfrac{\sqrt{2}}{2}$. Les points d'ordonnée opposée sont $\pi + \dfrac{\pi}{4} = \dfrac{5\pi}{4}$ et $2\pi - \dfrac{\pi}{4} = \dfrac{7\pi}{4}$. $S = \left\{\dfrac{5\pi}{4}\,;\,\dfrac{7\pi}{4}\right\}$.
+3) $x = \dfrac{\pi}{3} + 2k\pi$ ou $x = -\dfrac{\pi}{3} + 2k\pi$, avec $k \in \mathbb{Z}$.
+4) $\sin x (2\sin x - 1) = 0$, donc $\sin x = 0$ ou $\sin x = \dfrac{1}{2}$. $S = \left\{0\,;\,\dfrac{\pi}{6}\,;\,\dfrac{5\pi}{6}\,;\,\pi\right\}$.
+'''
+
+[quiz]
+titre = 'Quiz : trigonométrie'
+resume = 'Huit questions sur le cercle, les radians et les valeurs remarquables.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'À combien de degrés correspondent $\dfrac{3\pi}{4}$ radians ?'
+valeur_attendue = "135"
+correction = '$\dfrac{3 \times 180}{4} = 135$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle est la valeur de $\cos \dfrac{\pi}{3}$ ?'
+options = ['$\dfrac{\sqrt{3}}{2}$', '$\dfrac{1}{2}$', '$\dfrac{\sqrt{2}}{2}$', '$0$']
+bonnes_reponses = [2]
+correction = '''C'est une valeur remarquable : $\cos 60° = \dfrac{1}{2}$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quel nombre ne peut pas être le sinus d'un réel ?'''
+options = ['$-1$', '$\dfrac{\sqrt{3}}{2}$', '$0{,}99$', '$1{,}2$']
+bonnes_reponses = [4]
+correction = 'Un sinus est toujours compris entre $-1$ et $1$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $\sin \dfrac{7\pi}{6}$.'
+valeur_attendue = "-0.5"
+correction = '$\sin\left(\pi + \dfrac{\pi}{6}\right) = -\sin \dfrac{\pi}{6} = -\dfrac{1}{2}$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles égalités sont vraies pour tout réel $x$ ? (plusieurs réponses)'
+options = ['$\cos(-x) = \cos x$', '$\sin(-x) = \sin x$', '$\sin(x + 2\pi) = \sin x$', '$\cos(\pi - x) = \cos x$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = 'Le cosinus est pair et le sinus a pour période $2\pi$. Mais $\sin(-x) = -\sin x$ et $\cos(\pi - x) = -\cos x$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel est le point du cercle trigonométrique associé à $\dfrac{\pi}{2}$ ?'
+options = ['$(1\,;\,0)$', '$(0\,;\,-1)$', '$(0\,;\,1)$', '$(-1\,;\,0)$']
+bonnes_reponses = [3]
+correction = '$\cos \dfrac{\pi}{2} = 0$ et $\sin \dfrac{\pi}{2} = 1$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '$\sin x = 0{,}6$ et $x \in \left[0\,;\,\dfrac{\pi}{2}\right]$. Combien vaut $\cos x$ ?'
+valeur_attendue = "0.8"
+correction = '$\cos^2 x = 1 - 0{,}36 = 0{,}64$, et $\cos x \geq 0$ sur cet intervalle : $\cos x = 0{,}8$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $\cos\left(\dfrac{\pi}{2} - x\right)$ ?'
+options = ['$\sin x$', '$-\sin x$', '$\cos x$', '$-\cos x$']
+bonnes_reponses = [1]
+correction = '''Les points associés à $x$ et à $\dfrac{\pi}{2} - x$ sont symétriques par rapport à la droite $y = x$ : cosinus et sinus s'échangent.'''

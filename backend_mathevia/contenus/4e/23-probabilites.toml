@@ -1,0 +1,186 @@
+niveau = "4E"
+notions = ["C4_PROBABILITES"]
+
+[cours]
+titre = '''Probabilité d'un évènement'''
+resume = '''Décrire une expérience aléatoire et mesurer les chances d'un évènement.'''
+contenu = '''
+## 1. Expérience aléatoire
+
+Une **expérience aléatoire** est une expérience dont on connaît tous les résultats possibles, mais pas celui qui va arriver. Exemples : lancer un dé, tirer une carte, lancer une pièce.
+
+- Une **issue** est un résultat possible.
+- Un **évènement** est formé d'une ou de plusieurs issues.
+
+Pour un dé, les issues sont $1$, $2$, $3$, $4$, $5$ et $6$. L'évènement « obtenir un nombre pair » est formé des issues $2$, $4$ et $6$.
+
+## 2. Probabilité
+
+La **probabilité** d'un évènement est un nombre compris entre $0$ et $1$ qui mesure ses chances de se réaliser.
+
+- Un évènement **impossible** a pour probabilité $0$.
+- Un évènement **certain** a pour probabilité $1$.
+
+Plus la probabilité est proche de $1$, plus l'évènement a de chances de se réaliser.
+
+## 3. Calculer une probabilité
+
+Quand toutes les issues ont **la même chance** d'arriver (équiprobabilité) :
+
+$$P(A) = \dfrac{\text{nombre d'issues favorables}}{\text{nombre total d'issues}}$$
+
+Exemple : avec un dé équilibré, $P(\text{pair}) = \dfrac{3}{6} = \dfrac{1}{2}$.
+
+La somme des probabilités de toutes les issues est $1$.
+
+## 4. Trois écritures
+
+Une probabilité s'écrit sous la forme d'une fraction, d'un nombre décimal ou d'un pourcentage :
+
+$$\dfrac{3}{4} = 0{,}75 = 75\,\%$$
+
+On dit aussi « $3$ chances sur $4$ ».
+
+## 5. Probabilité et fréquence
+
+Si on lance un dé $6$ fois, on n'obtient pas forcément une fois chaque face. Mais si on recommence un **très grand nombre** de fois, la fréquence de chaque face se rapproche de sa probabilité, $\dfrac{1}{6}$.
+
+Le dé n'a pas de mémoire : après trois « $6$ » de suite, la probabilité d'obtenir encore un « $6$ » reste $\dfrac{1}{6}$.
+'''
+
+[[exercices]]
+titre = 'Lancer un dé'
+resume = 'Trouver des issues et calculer des probabilités.'
+difficulte = 1
+enonce = '''
+On lance un dé équilibré à six faces. Pour chaque évènement, donner les issues favorables et la probabilité.
+a) « Obtenir $5$ »
+b) « Obtenir un nombre plus grand que $4$ »
+c) « Obtenir un multiple de $3$ »
+d) « Obtenir $7$ »
+e) « Obtenir un nombre plus petit que $10$ »
+'''
+indication = 'Compter les issues favorables, puis diviser par $6$.'
+corrige = '''
+a) Issue : $5$. Probabilité : $\dfrac{1}{6}$.
+b) Issues : $5$ et $6$. Probabilité : $\dfrac{2}{6} = \dfrac{1}{3}$.
+c) Issues : $3$ et $6$. Probabilité : $\dfrac{1}{3}$.
+d) Aucune issue : évènement impossible, probabilité $0$.
+e) Toutes les issues : évènement certain, probabilité $1$.
+'''
+
+[[exercices]]
+titre = 'Les boules du sac'
+resume = '''Trois écritures d'une probabilité.'''
+difficulte = 2
+enonce = '''
+Un sac contient $10$ boules rouges, $6$ vertes et $4$ jaunes, identiques au toucher. On en tire une au hasard.
+1) Combien y a-t-il d'issues ?
+2) Calculer la probabilité de tirer une boule de chaque couleur : en fraction simplifiée, en décimal et en pourcentage.
+3) Calculer la somme des trois probabilités.
+4) Quelle est la probabilité de tirer une boule qui n'est pas rouge ?
+'''
+indication = 'Il y a $20$ boules en tout.'
+corrige = '''
+1) $10 + 6 + 4 = 20$ issues.
+2) Rouge : $\dfrac{10}{20} = \dfrac{1}{2} = 0{,}5 = 50\,\%$. Verte : $\dfrac{6}{20} = \dfrac{3}{10} = 0{,}3 = 30\,\%$. Jaune : $\dfrac{4}{20} = \dfrac{1}{5} = 0{,}2 = 20\,\%$.
+3) $0{,}5 + 0{,}3 + 0{,}2 = 1$.
+4) $6 + 4 = 10$ boules ne sont pas rouges : $\dfrac{10}{20} = \dfrac{1}{2}$.
+'''
+
+[[exercices]]
+titre = 'Deux pièces de monnaie'
+resume = 'Faire la liste des issues.'
+difficulte = 2
+enonce = '''
+On lance deux pièces équilibrées, une de $100$ ariary et une de $200$ ariary. On note pile (P) ou face (F) pour chacune.
+1) Écrire toutes les issues possibles.
+2) Quelle est la probabilité d'obtenir deux fois pile ?
+3) Quelle est la probabilité d'obtenir une fois pile et une fois face ?
+4) Un élève dit : « Il y a trois résultats possibles, donc chacun a une chance sur trois. » Expliquer son erreur.
+'''
+indication = 'Distinguer les deux pièces : PF et FP sont deux issues différentes.'
+corrige = '''
+1) PP, PF, FP et FF : il y a $4$ issues, qui ont la même chance d'arriver.
+2) $\dfrac{1}{4}$.
+3) Les issues PF et FP conviennent : $\dfrac{2}{4} = \dfrac{1}{2}$.
+4) Les trois résultats « deux piles », « deux faces » et « une de chaque » n'ont pas la même chance : le dernier peut arriver de deux façons.
+'''
+
+[[exercices]]
+titre = 'La tombola'
+resume = 'Comparer des chances et compléter un tirage.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Une tombola compte $200$ billets, dont $8$ gagnants.
+1) Quelle est la probabilité de gagner avec un billet, en pourcentage ?
+2) Une autre tombola compte $150$ billets, dont $9$ gagnants. Laquelle choisir ?
+3) Combien de billets gagnants faudrait-il dans la première pour avoir $10\,\%$ de chances de gagner ?
+4) Dans un sac de $30$ jetons, la probabilité de tirer un jeton bleu est $0{,}4$. Combien y a-t-il de jetons bleus ?
+'''
+indication = 'Comparer les probabilités, pas le nombre de billets gagnants.'
+corrige = '''
+1) $\dfrac{8}{200} = 0{,}04 = 4\,\%$.
+2) $\dfrac{9}{150} = 0{,}06 = 6\,\%$ : la seconde donne plus de chances.
+3) $0{,}1 \times 200 = 20$ billets gagnants.
+4) $0{,}4 \times 30 = 12$ jetons bleus.
+'''
+
+[quiz]
+titre = '''Quiz : probabilité d'un évènement'''
+resume = 'Huit questions sur les issues et le calcul des probabilités.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''On lance un dé équilibré. Quelle est la probabilité d'obtenir $2$ ?'''
+options = ['$\dfrac{1}{2}$', '$\dfrac{2}{6}$', '$\dfrac{1}{6}$', '$2$']
+bonnes_reponses = [3]
+correction = 'Il y a une issue favorable sur six.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Quelle est la probabilité d'un évènement certain ?'''
+valeur_attendue = "1"
+correction = 'Un évènement certain se réalise toujours : sa probabilité est $1$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel nombre ne peut pas être une probabilité ?'
+options = ['$0$', '$0{,}99$', '$\dfrac{5}{7}$', '$\dfrac{7}{5}$']
+bonnes_reponses = [4]
+correction = '$\dfrac{7}{5} = 1{,}4$, et une probabilité ne dépasse jamais $1$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Un sac contient $3$ boules noires et $7$ blanches. Quelle est la probabilité de tirer une noire, en écriture décimale ?'
+valeur_attendue = "0.3"
+correction = '$\dfrac{3}{10} = 0{,}3$, car il y a $10$ boules en tout.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Écris $\dfrac{1}{5}$ sous la forme d'un pourcentage. Quel nombre place-t-on devant le signe $\%$ ?'''
+valeur_attendue = "20"
+correction = '$\dfrac{1}{5} = \dfrac{20}{100} = 20\,\%$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'On a obtenu quatre fois « pile » de suite avec une pièce équilibrée. Au prochain lancer, la probabilité de « pile » est…'
+options = ['plus petite que $\dfrac{1}{2}$', 'plus grande que $\dfrac{1}{2}$', 'égale à $\dfrac{1}{2}$', 'nulle']
+bonnes_reponses = [3]
+correction = '''La pièce n'a pas de mémoire : chaque lancer est indépendant des précédents.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'On tire au hasard un nombre entier de $1$ à $10$. Quels évènements ont pour probabilité $\dfrac{1}{2}$ ? (plusieurs réponses)'
+options = ['« Le nombre est pair »', '« Le nombre est un multiple de $3$ »', '« Le nombre est plus grand que $7$ »', '« Le nombre est plus petit que $6$ »']
+bonnes_reponses = [1, 4]
+points = "2"
+correction = '''Il y a $5$ nombres pairs et $5$ nombres plus petits que $6$. Il n'y a que trois multiples de $3$ et trois nombres plus grands que $7$.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'La probabilité de gagner à un jeu est $0{,}15$. Sur $200$ parties, combien de victoires peut-on prévoir, environ ?'
+valeur_attendue = "30"
+correction = '''$0{,}15 \times 200 = 30$. C'est une prévision : le nombre réel sera proche de $30$, pas forcément égal.'''

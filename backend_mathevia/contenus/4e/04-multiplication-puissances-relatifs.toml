@@ -1,0 +1,202 @@
+niveau = "4E"
+notions = ["C4_PUISSANCES", "C4_RELATIFS"]
+
+[cours]
+titre = 'Multiplication, division et puissances des relatifs'
+resume = 'La règle des signes, le lien entre multiplication et division, et les puissances entières.'
+contenu = '''
+## 1. Multiplier deux entiers relatifs
+
+On multiplie les distances à zéro, puis on applique la **règle des signes** :
+
+- Le produit de deux nombres de **même signe** est positif.
+- Le produit de deux nombres de **signes contraires** est négatif.
+
+$$(-4) \times (-3) = 12 \qquad (-4) \times 3 = -12 \qquad 4 \times (-3) = -12$$
+
+**Plusieurs facteurs** : on compte les facteurs négatifs. Si leur nombre est pair, le produit est positif. S'il est impair, le produit est négatif.
+
+Exemple : $(-2) \times 5 \times (-1) \times (-3)$ a trois facteurs négatifs, donc il vaut $-30$.
+
+Multiplier par $-1$ donne l'opposé. Multiplier par $0$ donne $0$.
+
+## 2. Diviser deux entiers relatifs
+
+La division est l'opération inverse de la multiplication :
+
+$$a \times b = c \quad \text{donc} \quad c \div b = a \quad (b \neq 0)$$
+
+Comme $(-5) \times 4 = -20$, on a $(-20) \div 4 = -5$ et $(-20) \div (-5) = 4$.
+
+La règle des signes est donc **la même** pour la division. On ne peut jamais diviser par $0$.
+
+## 3. Puissances d'un entier relatif
+
+Pour un entier $n \geq 1$, $a^n$ est le produit de $n$ facteurs égaux à $a$ :
+
+$$a^n = a \times a \times \cdots \times a \qquad a^1 = a \qquad a^0 = 1 \ (a \neq 0)$$
+
+Le nombre $n$ est l'**exposant**. On lit « $a$ au carré » pour $a^2$ et « $a$ au cube » pour $a^3$.
+
+**Signe d'une puissance d'un nombre négatif**
+- Exposant pair : le résultat est positif. $(-2)^4 = 16$.
+- Exposant impair : le résultat est négatif. $(-2)^3 = -8$.
+
+**Attention aux parenthèses**
+- $(-3)^2 = (-3) \times (-3) = 9$
+- $-3^2 = -(3 \times 3) = -9$ : l'exposant ne porte que sur $3$.
+
+## 4. Calculer avec des puissances du même nombre
+
+$$a^m \times a^p = a^{m+p} \qquad \dfrac{a^m}{a^p} = a^{m-p} \ (m > p) \qquad (a^m)^p = a^{m \times p}$$
+
+Exemple : $(-2)^3 \times (-2)^2 = (-2)^5 = -32$.
+'''
+
+[[exercices]]
+titre = 'Produits et quotients de relatifs'
+resume = 'Appliquer la règle des signes.'
+difficulte = 1
+enonce = '''
+Calculer :
+a) $(-7) \times 6$
+b) $(-9) \times (-8)$
+c) $(-45) \div 5$
+d) $(-56) \div (-7)$
+e) $(-2) \times 3 \times (-5)$
+f) $(-1) \times (-4) \times (-6)$
+'''
+indication = '''Chercher d'abord le signe, puis calculer avec les distances à zéro.'''
+corrige = '''
+a) Signes contraires : $(-7) \times 6 = -42$.
+b) Même signe : $(-9) \times (-8) = 72$.
+c) $(-45) \div 5 = -9$.
+d) $(-56) \div (-7) = 8$.
+e) Deux facteurs négatifs, donc positif : $2 \times 3 \times 5 = 30$.
+f) Trois facteurs négatifs, donc négatif : $-(1 \times 4 \times 6) = -24$.
+'''
+
+[[exercices]]
+titre = 'Calculer des puissances'
+resume = 'Carrés, cubes et pièges de signes.'
+difficulte = 2
+enonce = '''
+1) Calculer :
+a) $5^3$
+b) $(-4)^2$
+c) $-4^2$
+d) $(-1)^{15}$
+e) $(-10)^4$
+2) Écrire sous la forme d'une seule puissance :
+a) $(-3)^2 \times (-3)^5$
+b) $\dfrac{7^8}{7^5}$
+c) $(2^3)^4$
+'''
+indication = '''Dans $-4^2$, l'exposant ne porte que sur $4$.'''
+corrige = '''
+1) a) $5^3 = 5 \times 5 \times 5 = 125$.
+b) $(-4)^2 = 16$.
+c) $-4^2 = -(4 \times 4) = -16$.
+d) L'exposant $15$ est impair : $(-1)^{15} = -1$.
+e) L'exposant $4$ est pair : $(-10)^4 = 10\,000$.
+2) a) $(-3)^{2+5} = (-3)^7$.
+b) $7^{8-5} = 7^3$.
+c) $2^{3 \times 4} = 2^{12}$.
+'''
+
+[[exercices]]
+titre = 'Trouver le nombre manquant'
+resume = '''Passer d'une multiplication à une division.'''
+difficulte = 2
+enonce = '''
+Trouver l'entier relatif qui convient :
+a) $(-6) \times \ldots = 54$
+b) $\ldots \times 8 = -72$
+c) $\ldots \div (-3) = 11$
+d) $\ldots^3 = -27$
+'''
+indication = '''Utiliser l'opération inverse : si $a \times b = c$, alors $b = c \div a$.'''
+corrige = '''
+a) $54 \div (-6) = -9$, donc $(-6) \times (-9) = 54$.
+b) $(-72) \div 8 = -9$, donc $(-9) \times 8 = -72$.
+c) $11 \times (-3) = -33$, donc $(-33) \div (-3) = 11$.
+d) $(-3) \times (-3) \times (-3) = -27$, donc le nombre est $-3$.
+'''
+
+[[exercices]]
+titre = 'La feuille pliée'
+resume = 'Une situation qui double à chaque étape.'
+difficulte = 3
+raisonnement = "INDUCTIF"
+enonce = '''
+On plie une feuille de papier en deux, puis encore en deux, et ainsi de suite.
+1) Combien d'épaisseurs obtient-on après $1$, $2$ et $3$ plis ?
+2) Exprimer le nombre d'épaisseurs après $n$ plis à l'aide d'une puissance.
+3) Combien d'épaisseurs après $7$ plis ?
+4) Une feuille a une épaisseur de $0{,}1$ mm. Quelle serait l'épaisseur, en mètres, après $14$ plis, si c'était possible ?
+'''
+indication = '''À chaque pli, le nombre d'épaisseurs est multiplié par $2$.'''
+corrige = '''
+1) On obtient $2$, puis $4$, puis $8$ épaisseurs.
+2) Après $n$ plis, il y a $2^n$ épaisseurs.
+3) $2^7 = 128$ épaisseurs.
+4) $2^{14} = 2^7 \times 2^7 = 128 \times 128 = 16\,384$ épaisseurs. Cela fait $16\,384 \times 0{,}1 = 1\,638{,}4$ mm, soit environ $1{,}64$ m.
+'''
+
+[quiz]
+titre = 'Quiz : multiplication, division et puissances des relatifs'
+resume = 'Huit questions sur la règle des signes et les puissances.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $(-8) \times 7$.'
+valeur_attendue = "-56"
+correction = 'Les signes sont contraires, donc le produit est négatif : $-56$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel est le signe de $(-2) \times (-5) \times 3 \times (-1)$ ?'
+options = ['Positif', 'Négatif', 'Le produit est nul.']
+bonnes_reponses = [2]
+correction = 'Il y a trois facteurs négatifs, un nombre impair : le produit est négatif. Il vaut $-30$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $(-63) \div (-9)$.'
+valeur_attendue = "7"
+correction = 'Le quotient de deux nombres de même signe est positif : $63 \div 9 = 7$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $-5^2$ ?'
+options = ['$25$', '$-10$', '$-25$', '$10$']
+bonnes_reponses = [3]
+correction = '''L'exposant ne porte que sur $5$ : $-5^2 = -(5 \times 5) = -25$. C'est $(-5)^2$ qui vaut $25$.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $(-2)^5$.'
+valeur_attendue = "-32"
+correction = '''L'exposant est impair, donc le résultat est négatif : $-(2 \times 2 \times 2 \times 2 \times 2) = -32$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels calculs donnent un résultat positif ? (plusieurs réponses)'
+options = ['$(-7)^4$', '$(-3)^{11}$', '$-2^6$', '$(-12) \div (-4)$']
+bonnes_reponses = [1, 4]
+points = "2"
+correction = '$(-7)^4$ a un exposant pair et $(-12) \div (-4) = 3$. En revanche $(-3)^{11}$ a un exposant impair, et $-2^6 = -64$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $6^4 \times 6^3$ ?'
+options = ['$6^{12}$', '$36^7$', '$36^{12}$', '$6^7$']
+bonnes_reponses = [4]
+correction = 'On ajoute les exposants : $6^{4+3} = 6^7$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Quel nombre faut-il multiplier par $-4$ pour obtenir $36$ ?'
+valeur_attendue = "-9"
+correction = '$36 \div (-4) = -9$. On vérifie : $(-4) \times (-9) = 36$.'

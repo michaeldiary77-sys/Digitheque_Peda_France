@@ -1,0 +1,174 @@
+niveau = "4E"
+notions = ["C4_STATISTIQUES"]
+
+[cours]
+titre = 'Fréquence et moyenne'
+resume = '''Calculer une moyenne, simple ou pondérée, et l'interpréter.'''
+contenu = '''
+## 1. Moyenne simple
+
+La **moyenne** d'une série est la somme de toutes les valeurs divisée par l'effectif total :
+
+$$m = \dfrac{\text{somme des valeurs}}{\text{effectif total}}$$
+
+Exemple : les notes $8$, $12$, $15$ et $9$ ont pour moyenne $\dfrac{8 + 12 + 15 + 9}{4} = \dfrac{44}{4} = 11$.
+
+La moyenne est la valeur qu'auraient tous les individus si on partageait le total en parts égales.
+
+## 2. Moyenne pondérée par les effectifs
+
+Quand une valeur est répétée, on la multiplie par son effectif :
+
+$$m = \dfrac{n_1 x_1 + n_2 x_2 + \cdots + n_p x_p}{n_1 + n_2 + \cdots + n_p}$$
+
+$$\begin{array}{|l|c|c|c|c|} \hline \text{Note} & 8 & 10 & 13 & 16 \\ \hline \text{Effectif} & 5 & 10 & 8 & 2 \\ \hline \end{array}$$
+
+Somme des produits : $8 \times 5 + 10 \times 10 + 13 \times 8 + 16 \times 2 = 276$. Effectif total : $25$. Moyenne : $276 \div 25 = 11{,}04$.
+
+## 3. Moyenne avec les fréquences
+
+Si on connaît les fréquences $f_1, f_2, \ldots$ en écriture décimale :
+
+$$m = f_1 x_1 + f_2 x_2 + \cdots + f_p x_p$$
+
+C'est le même calcul, car chaque effectif est déjà divisé par l'effectif total.
+
+## 4. Données en classes
+
+On remplace chaque classe par son **centre** : le centre de $[140\,;\,150[$ est $145$. La moyenne obtenue est alors une valeur **approchée**.
+
+## 5. Propriétés et pièges
+
+- La moyenne est toujours comprise entre la plus petite et la plus grande valeur.
+- La moyenne n'est pas forcément une valeur de la série.
+- Une valeur très grande ou très petite change beaucoup la moyenne.
+- On ne peut pas faire la moyenne de deux moyennes si les groupes n'ont pas le même effectif.
+'''
+
+[[exercices]]
+titre = 'Moyennes simples'
+resume = 'Calculer la moyenne de petites séries.'
+difficulte = 1
+enonce = '''
+1) Calculer la moyenne des notes $14$ ; $7$ ; $11$ ; $10$ et $13$.
+2) Il est tombé en cinq jours $12$ ; $0$ ; $25$ ; $8$ et $30$ mm de pluie. Quelle est la moyenne par jour ?
+3) La moyenne de quatre nombres est $9$. Quelle est leur somme ?
+'''
+indication = 'Somme $=$ moyenne $\times$ effectif.'
+corrige = '''
+1) $\dfrac{14 + 7 + 11 + 10 + 13}{5} = \dfrac{55}{5} = 11$.
+2) $\dfrac{12 + 0 + 25 + 8 + 30}{5} = \dfrac{75}{5} = 15$ mm par jour. Le jour sans pluie compte aussi.
+3) $9 \times 4 = 36$.
+'''
+
+[[exercices]]
+titre = 'Moyenne pondérée'
+resume = '''Utiliser un tableau d'effectifs.'''
+difficulte = 2
+enonce = '''
+Voici le nombre de buts marqués par une équipe lors de ses $20$ matchs :
+$0$ but : $4$ matchs ; $1$ but : $7$ matchs ; $2$ buts : $5$ matchs ; $3$ buts : $3$ matchs ; $5$ buts : $1$ match.
+1) Calculer le nombre total de buts.
+2) Calculer le nombre moyen de buts par match.
+3) Calculer la fréquence des matchs où l'équipe a marqué au moins $2$ buts.
+'''
+indication = 'Multiplier chaque nombre de buts par le nombre de matchs.'
+corrige = '''
+1) $0 \times 4 + 1 \times 7 + 2 \times 5 + 3 \times 3 + 5 \times 1 = 31$ buts.
+2) $31 \div 20 = 1{,}55$ but par match.
+3) $\dfrac{5 + 3 + 1}{20} = \dfrac{9}{20} = 45\,\%$.
+'''
+
+[[exercices]]
+titre = 'La note manquante'
+resume = 'Trouver une valeur à partir de la moyenne.'
+difficulte = 2
+enonce = '''
+Rado a eu $9$, $13$ et $10$ à trois contrôles.
+1) Quelle est sa moyenne actuelle, arrondie au dixième ?
+2) Quelle note doit-il obtenir au quatrième contrôle pour avoir $12$ de moyenne ?
+3) Peut-il obtenir $14$ de moyenne avec ce quatrième contrôle noté sur $20$ ?
+'''
+indication = 'Pour quatre notes, la somme doit être égale à $4$ fois la moyenne voulue.'
+corrige = '''
+1) $\dfrac{32}{3} \approx 10{,}7$.
+2) La somme doit être $4 \times 12 = 48$. La note est $48 - 32 = 16$.
+3) Il faudrait une somme de $56$, donc une note de $24$. C'est impossible, car la note maximale est $20$.
+'''
+
+[[exercices]]
+titre = 'Tailles en classes et groupes réunis'
+resume = 'Calculer une moyenne approchée, puis la moyenne de deux groupes.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Tailles des $25$ élèves de la classe A :
+$[140\,;\,150[$ : $8$ élèves ; $[150\,;\,160[$ : $12$ élèves ; $[160\,;\,170[$ : $5$ élèves.
+1) Calculer une valeur approchée de la taille moyenne.
+2) La classe B compte $35$ élèves, de taille moyenne $156$ cm. Calculer la taille moyenne des $60$ élèves réunis.
+3) Pourquoi le résultat n'est-il pas la moyenne des deux moyennes ?
+'''
+indication = 'Remplacer chaque classe par son centre : $145$, $155$ et $165$.'
+corrige = '''
+1) $\dfrac{145 \times 8 + 155 \times 12 + 165 \times 5}{25} = \dfrac{3\,845}{25} = 153{,}8$ cm.
+2) $\dfrac{3\,845 + 35 \times 156}{60} = \dfrac{3\,845 + 5\,460}{60} = \dfrac{9\,305}{60} \approx 155{,}1$ cm.
+3) La moyenne des moyennes serait $154{,}9$. Elle donnerait le même poids aux deux classes, alors que la classe B a plus d'élèves.
+'''
+
+[quiz]
+titre = 'Quiz : fréquence et moyenne'
+resume = '''Huit questions de calcul et d'interprétation.'''
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule la moyenne de $6$ ; $10$ ; $14$.'
+valeur_attendue = "10"
+correction = '$\dfrac{6 + 10 + 14}{3} = \dfrac{30}{3} = 10$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'La moyenne de $5$ notes est $12$. Quelle est la somme de ces notes ?'
+valeur_attendue = "60"
+correction = 'Somme $=$ moyenne $\times$ effectif $= 12 \times 5 = 60$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Une série a pour plus petite valeur $4$ et pour plus grande valeur $17$. Quelle moyenne est impossible ?'
+options = ['$5$', '$11{,}3$', '$16$', '$18$']
+bonnes_reponses = [4]
+correction = 'La moyenne est toujours comprise entre la plus petite et la plus grande valeur.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '$3$ élèves ont $10$ et $1$ élève a $18$. Quelle est la moyenne ?'
+options = ['$14$', '$12$', '$13$', '$10$']
+bonnes_reponses = [2]
+correction = '$\dfrac{10 \times 3 + 18 \times 1}{4} = \dfrac{48}{4} = 12$. La moyenne de $10$ et $18$ ne tiendrait pas compte des effectifs.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Quel est le centre de la classe $[20\,;\,30[$ ?'
+valeur_attendue = "25"
+correction = '$\dfrac{20 + 30}{2} = 25$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'La valeur $2$ a une fréquence de $0{,}4$ et la valeur $7$ une fréquence de $0{,}6$. Quelle est la moyenne ?'
+valeur_attendue = "5"
+correction = '$0{,}4 \times 2 + 0{,}6 \times 7 = 0{,}8 + 4{,}2 = 5$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''On ajoute $2$ points à toutes les notes d'une classe. Que devient la moyenne ?'''
+options = ['Elle augmente de $2$ points.', 'Elle double.', 'Elle ne change pas.', 'On ne peut pas savoir.']
+bonnes_reponses = [1]
+correction = 'La somme augmente de $2$ points par élève : après division, la moyenne augmente de $2$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles affirmations sont vraies ? (plusieurs réponses)'
+options = ['La moyenne est toujours une des valeurs de la série.', 'Une valeur très grande peut faire beaucoup monter la moyenne.', 'Les valeurs égales à $0$ ne comptent pas dans la moyenne.', 'Avec des classes, la moyenne obtenue est approchée.']
+bonnes_reponses = [2, 4]
+points = "2"
+correction = '''La moyenne de $1$ et $2$ est $1{,}5$, qui n'est pas dans la série. Les zéros comptent dans l'effectif total.'''
