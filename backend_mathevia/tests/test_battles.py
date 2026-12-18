@@ -114,7 +114,9 @@ def catalogue(nouveau_client, moteur):
     """Six questions publiées en 4e, niveau des élèves de test."""
     admin = creer_admin(nouveau_client, moteur)
     concepteur = devenir_concepteur(nouveau_client, admin)["http"]
-    publier(nouveau_client, admin, concepteur, *[Q_QCM, Q_NUM] * 3, niveau="4E", notions=NOTIONS)
+    champs = {"titre": "Quiz des duels", "resume": "Six questions.", "acces": "CONNECTE"}
+    champs |= {"niveau": "4E", "notions": NOTIONS}  # hors du catalogue public de test_catalogue
+    publier(nouveau_client, admin, concepteur, *[Q_QCM, Q_NUM] * 3, **champs)
 
 
 def test_participation_volontaire_et_pseudonyme(nouveau_client, catalogue):
