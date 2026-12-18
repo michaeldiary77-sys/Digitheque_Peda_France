@@ -1,4 +1,4 @@
-"""T-S1-17 (mis à jour en S2, S6–S15, 0018 à 0023) — 66 tables, aucun secret, une tête."""
+"""T-S1-17 (mis à jour en S2, S6–S15, 0018 à 0024) — 66 tables, aucun secret, une tête."""
 
 from __future__ import annotations
 
@@ -146,8 +146,9 @@ def test_colonnes_au_total():
     # + 5 de page_copie (0020)
     # + 8 de membre_etablissement (0021)
     # + 32 des Battles (3 de joueur, 9 de battle, 3 de question, 12 de participation,
-    #   5 de reponse, 0023).
-    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 481
+    #   5 de reponse, 0023)
+    # + 3 appréciations de copie (0024).
+    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 484
 
 
 def test_modeles_conformes_aux_migrations(moteur):
@@ -171,4 +172,4 @@ def test_aucune_colonne_de_secret_en_clair():
 
 def test_une_seule_tete_alembic():
     tetes = ScriptDirectory.from_config(config_alembic()).get_heads()
-    assert tetes == ["0023_battles"]
+    assert tetes == ["0024_criteres_copie"]

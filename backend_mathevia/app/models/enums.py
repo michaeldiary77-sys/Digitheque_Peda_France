@@ -216,6 +216,14 @@ class StatutTentative(str, Enum):
     TERMINEE = "TERMINEE"
 
 
+class AppreciationCopie(str, Enum):
+    """0024 : avis de l'enseignant sur un critère d'une copie."""
+
+    A_REVOIR = "A_REVOIR"
+    ASSEZ_BIEN = "ASSEZ_BIEN"
+    BIEN = "BIEN"
+
+
 class FormatBattle(str, Enum):
     """0023 : duel entre deux élèves, ou Battle d'une classe (chacun pour soi, ou deux équipes)."""
 

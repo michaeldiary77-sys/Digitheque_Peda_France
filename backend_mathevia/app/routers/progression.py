@@ -26,9 +26,10 @@ from app.models import (
 from app.routers.famille import appliquer
 from app.routers.groupes import vue_notion
 from app.schemas.classe import CopieVue, RenduCopie, TravailVue
+from app.schemas.criteres import SuiviCritereVue
 from app.schemas.erreurs import ErreursEleveVue
 from app.schemas.groupes import MonAffectation, NotionProgression
-from app.services import copies, erreurs, pages_copie
+from app.services import copies, criteres, erreurs, pages_copie
 from app.services import groupes as service
 from app.services.acces import etat_abonnement, verifier_droits_acces
 from app.services.groupes import Cible
@@ -53,6 +54,17 @@ def ma_progression(moi: Apprenant, session: SessionBD) -> list[NotionProgression
 )
 def mes_erreurs(moi: Apprenant, session: SessionBD) -> ErreursEleveVue:
     return ErreursEleveVue.model_validate(erreurs.d_un_eleve(session, moi.id_utilisateur))
+
+
+@routeur.get(
+    "/progression/criteres",
+    response_model=list[SuiviCritereVue],
+    summary="Raisonnement, rédaction et calculs dans mes copies corrigées (DG-02)",
+)
+def mes_criteres(moi: Apprenant, session: SessionBD) -> list[SuiviCritereVue]:
+    return [
+        SuiviCritereVue.model_validate(c) for c in criteres.d_un_eleve(session, moi.id_utilisateur)
+    ]
 
 
 @routeur.get(
@@ -120,6 +132,9 @@ def vue_travail(
             en_retard=copies.en_retard(copie, affectation),
             note=copie.note,
             commentaire=copie.commentaire,
+            raisonnement=copie.raisonnement,
+            redaction=copie.redaction,
+            calculs=copie.calculs,
             date_correction=copie.date_correction,
         ),
         pages=pages_copie.identifiants(session, affectation.id_affectation, moi.id_utilisateur),

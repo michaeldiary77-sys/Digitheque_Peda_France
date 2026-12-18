@@ -5,12 +5,13 @@ import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { Chip } from '@/shared/ui/Chip'
 import { Notice } from '@/shared/ui/Notice'
-import { Field, Input, Textarea } from '@/shared/ui/Field'
+import { Field, Input, Select, Textarea } from '@/shared/ui/Field'
 import { TexteMath } from '@/shared/components/TexteMath'
 import { dateCourte } from '@/shared/lib/libelles'
-import type { CopieDetail } from '@/shared/api/types'
+import type { Appreciations, AppreciationCopie, CopieDetail } from '@/shared/api/types'
 import { PhotosCopie } from '@/features/travail/PhotosCopie'
 import { noteSaisie } from '@/features/travail/note'
+import { APPRECIATION_LABELS, CRITERES } from '@/features/suivi/appreciations'
 import { COPIES_KEY, encadrementApi } from './api'
 import { messageErreur } from './messages'
 
@@ -53,9 +54,10 @@ function Correction({ copie }: { copie: CopieDetail }) {
   const qc = useQueryClient()
   const [note, setNote] = useState(noteSaisie(copie.note))
   const [commentaire, setCommentaire] = useState(copie.commentaire ?? '')
+  const [avis, setAvis] = useState<Appreciations>({ raisonnement: copie.raisonnement, redaction: copie.redaction, calculs: copie.calculs })
   const [erreur, setErreur] = useState<string>()
   const corriger = useMutation({
-    mutationFn: () => encadrementApi.corriger(copie.id_copie, { note: note.trim().replace(',', '.') || null, commentaire: commentaire.trim() || null }),
+    mutationFn: () => encadrementApi.corriger(copie.id_copie, { note: note.trim().replace(',', '.') || null, commentaire: commentaire.trim() || null, ...avis }),
     onSuccess: async (c) => {
       qc.setQueryData([...COPIES_KEY, copie.id_copie], c)
       await qc.invalidateQueries({ queryKey: COPIES_KEY, exact: true })
@@ -67,7 +69,7 @@ function Correction({ copie }: { copie: CopieDetail }) {
     setErreur(undefined)
     const valeur = note.trim().replace(',', '.')
     if (valeur && !(/^\d{1,2}(\.\d{1,2})?$/.test(valeur) && Number(valeur) <= 20)) return setErreur('La note va de 0 à 20, par exemple 14,5.')
-    if (!valeur && !commentaire.trim()) return setErreur('Donnez une note, un commentaire ou les deux.')
+    if (!valeur && !commentaire.trim() && !Object.values(avis).some(Boolean)) return setErreur('Donnez une note, un commentaire ou une appréciation.')
     corriger.mutate()
   }
 
@@ -77,6 +79,14 @@ function Correction({ copie }: { copie: CopieDetail }) {
         <Field label="Note sur 20 (facultatif)" htmlFor="correction-note">
           <Input id="correction-note" inputMode="decimal" value={note} onChange={(e) => setNote(e.target.value)} placeholder="14,5" />
         </Field>
+        {CRITERES.map(({ champ, libelle }) => (
+          <Field key={champ} label={`${libelle} (facultatif)`} htmlFor={`avis-${champ}`}>
+            <Select id={`avis-${champ}`} value={avis[champ] ?? ''} onChange={(e) => setAvis({ ...avis, [champ]: (e.target.value || null) as AppreciationCopie | null })}>
+              <option value="">Pas d’avis</option>
+              {Object.entries(APPRECIATION_LABELS).map(([code, texte]) => <option key={code} value={code}>{texte}</option>)}
+            </Select>
+          </Field>
+        ))}
         <Field label="Commentaire (facultatif)" htmlFor="correction-commentaire">
           <Textarea id="correction-commentaire" rows={5} maxLength={2000} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} placeholder="Ce qui est réussi, ce qu'il faut revoir…" />
         </Field>

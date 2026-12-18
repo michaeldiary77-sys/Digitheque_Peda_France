@@ -35,10 +35,15 @@ from app.models import (
 from app.services import groupes
 from app.services.acces import EtatAbonnement, verifier_droits_acces
 from app.services.authentification import maintenant
-from app.services.groupes import Cible, LigneNotion, StatutAffectation, pourcentage
+from app.services.groupes import (
+    SEUIL_A_RENFORCER,
+    SEUIL_ACQUIS,
+    Cible,
+    LigneNotion,
+    StatutAffectation,
+    pourcentage,
+)
 
-SEUIL_A_RENFORCER = 50  # % de réussite : en dessous, la notion est à renforcer
-SEUIL_ACQUIS = 80  # un quiz réussi à ce niveau n'est plus proposé
 SEMAINES = 6
 RESULTATS_RECENTS = 8
 
