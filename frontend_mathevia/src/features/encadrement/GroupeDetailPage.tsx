@@ -7,10 +7,10 @@ import { Chip } from '@/shared/ui/Chip'
 import { Notice } from '@/shared/ui/Notice'
 import { Field, Input, Select } from '@/shared/ui/Field'
 import { dateCourte, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
-import { api } from '@/shared/api/client'
 import { libelleNiveau } from '@/shared/lib/niveaux'
+import { parNiveau, toutLeCatalogue } from '@/shared/lib/ressources'
 import { Evolution, ListeNotions } from '@/features/suivi/SuiviEleveVue'
-import type { PageRessources, SuiviApprenant } from '@/shared/api/types'
+import type { SuiviApprenant } from '@/shared/api/types'
 import { CONTENUS_KEY, encadrementApi, GROUPES_KEY, useContenus, useParcours } from './api'
 import { ModifierClasse } from './ModifierClasse'
 import { InvitationsCard } from './InvitationsCard'
@@ -34,10 +34,7 @@ export function GroupeDetailPage() {
   const { data: suivi } = useQuery({ queryKey: [...detailKey(id), 'suivi'], queryFn: () => encadrementApi.suivi(id), enabled: !!id })
   const { data: parcours } = useParcours()
   const { data: contenus } = useContenus()
-  const { data: ressources } = useQuery({
-    queryKey: ['ressources-affectables'],
-    queryFn: () => api<PageRessources>('/ressources?limite=100'),
-  })
+  const { data: ressources = [] } = useQuery({ queryKey: ['ressources-affectables'], queryFn: toutLeCatalogue })
 
   const invalider = async () => {
     await qc.invalidateQueries({ queryKey: detailKey(id) })
@@ -77,7 +74,7 @@ export function GroupeDetailPage() {
     }
   }
 
-  const affectables = (ressources?.ressources ?? []).filter((r) => ['COURS', 'EXERCICE', 'QUIZ'].includes(r.type_ressource))
+  const affectables = ressources.filter((r) => ['COURS', 'EXERCICE', 'QUIZ'].includes(r.type_ressource))
 
   if (isLoading) return <p className="text-muted" role="status">Chargement…</p>
   if (!groupe) return <Notice tone="warn">Cette classe est introuvable.</Notice>
@@ -140,11 +137,11 @@ export function GroupeDetailPage() {
                     {contenus.map((c) => <option key={c.id_ressource} value={`ressource:${c.id_ressource}`}>{TYPE_RESSOURCE_LABELS[c.type_ressource]} : {c.titre}</option>)}
                   </optgroup>
                 ) : null}
-                {affectables.length > 0 && (
-                  <optgroup label="Catalogue">
-                    {affectables.map((r) => <option key={r.id_ressource} value={`ressource:${r.id_ressource}`}>{TYPE_RESSOURCE_LABELS[r.type_ressource]} : {r.titre}</option>)}
+                {parNiveau(affectables, groupe.niveau).map((n) => (
+                  <optgroup key={n.code} label={`Catalogue, ${n.libelle}`}>
+                    {n.ressources.map((r) => <option key={r.id_ressource} value={`ressource:${r.id_ressource}`}>{TYPE_RESSOURCE_LABELS[r.type_ressource]} : {r.titre}</option>)}
                   </optgroup>
-                )}
+                ))}
                 {parcours?.length ? (
                   <optgroup label="Parcours">
                     {parcours.map((p) => <option key={p.id_parcours} value={`parcours:${p.id_parcours}`}>{p.titre}</option>)}

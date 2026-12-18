@@ -2382,7 +2382,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Quiz publiés */
+        /**
+         * Quiz publiés
+         * @description Les quiz du niveau de l'élève d'abord, puis les autres niveaux, dans l'ordre du catalogue.
+         */
         get: operations["lister_quiz_get"];
         put?: never;
         post?: never;

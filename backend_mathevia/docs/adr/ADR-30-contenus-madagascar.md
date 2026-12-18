@@ -25,7 +25,13 @@ français. Il faut des cours, exercices et quiz des deux classes pour essayer la
 
 ## Conséquences
 - Avant une ouverture à de vrais élèves, faire relire les contenus.
-- Pilote : « Puissances de 10 » (4e) et « Second degré » (2nde). Restent 23 objectifs en 4e et 9
-  en 2nde, plus la fin de l'objectif « équations » de 2nde (troisième degré, rationnelles).
-- La liste « Donner un travail » ne charge que 100 ressources : la filtrer par niveau et par type
-  avant de charger tous les chapitres.
+- Le pilote (« Puissances de 10 » en 4e, « Second degré » en 2nde) est complété le 18/12/2026 :
+  24 chapitres en 4e et 14 en 2nde couvrent tous les objectifs des deux programmes. Les
+  résultats ont été contrôlés par calcul formel, pas par un enseignant.
+- Quand un chargement ajoute des ressources, toutes sont redatées à une seconde d'écart : le
+  catalogue, trié du plus récent au plus ancien, suit alors l'ordre des chapitres.
+- `GET /ressources` accepte jusqu'à 500 ressources. Les listes de choix (travail d'une classe,
+  parcours, établissement) sont rangées par niveau, et la page des quiz s'ouvre sur le niveau
+  de l'élève.
+- La plateforme n'affiche que du texte et des formules : les chapitres de géométrie décrivent
+  les figures ou utilisent un repère.

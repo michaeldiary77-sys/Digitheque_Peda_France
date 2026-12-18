@@ -121,7 +121,7 @@ resume = '''Démontrer par l'absurde que √2 n'est pas une fraction.'''
 difficulte = 3
 raisonnement = "ABSURDE"
 enonce = '''
-On suppose que $\sqrt{2}$ est rationnel. On l'écrit donc $\sqrt{2} = \dfrac{p}{q}$, avec $p$ et $q$ entiers naturels non nuls et $\dfrac{p}{q}$ **irréductible**.
+On suppose que $\sqrt{2}$ est rationnel. On l'écrit donc $\sqrt{2} = \dfrac{p}{q}$, avec $p$ et $q$ entiers naturels non nuls et $\dfrac{p}{q}$ irréductible.
 1) Montrer que $p^2 = 2q^2$. Qu'en déduit-on sur la parité de $p^2$ ?
 2) Montrer que le carré d'un nombre impair est impair. En déduire que $p$ est pair.
 3) On pose $p = 2k$. Montrer que $q$ est pair aussi.

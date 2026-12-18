@@ -19,6 +19,8 @@ from sqlalchemy.orm import Session
 from app.dependances import SessionBD, exiger_roles
 from app.models import (
     ModeQuiz,
+    Niveau,
+    ProfilApprenant,
     Question,
     Quiz,
     Ressource,
@@ -140,13 +142,21 @@ def etat(
 
 @routeur.get("", response_model=list[QuizDisponible], summary="Quiz publiés")
 def lister(moi: Apprenant, session: SessionBD) -> list[QuizDisponible]:
+    """Les quiz du niveau de l'élève d'abord, puis les autres niveaux, dans l'ordre du catalogue."""
+    profil = session.get(ProfilApprenant, moi.id_utilisateur)
     ressources = session.scalars(
         select(Ressource)
         .where(
             Ressource.type_ressource == TypeRessource.QUIZ,
             Ressource.statut == StatutRessource.PUBLIE,
         )
-        .order_by(Ressource.titre)
+        .join(Niveau, Niveau.id_niveau == Ressource.id_niveau)
+        .order_by(
+            (Niveau.code == profil.niveau).desc() if profil else Niveau.ordre,
+            Niveau.ordre,
+            Ressource.date_publication.desc(),
+            Ressource.titre,
+        )
     )
     abonnement = etat_abonnement(session, moi)
     resultat = []

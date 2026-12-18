@@ -5,11 +5,10 @@ import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { Chip } from '@/shared/ui/Chip'
 import { Notice } from '@/shared/ui/Notice'
-import { Field, Input, MultiChoice, Textarea } from '@/shared/ui/Field'
+import { Field, Input, Textarea } from '@/shared/ui/Field'
 import { TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
-import { api } from '@/shared/api/client'
-import type { PageRessources } from '@/shared/api/types'
 import { encadrementApi, PARCOURS_KEY } from './api'
+import { ChoixRessources } from './ChoixRessources'
 
 /** Édition d'un parcours : titre, description et étapes ordonnées. */
 export function ParcoursDetailPage() {
@@ -17,10 +16,6 @@ export function ParcoursDetailPage() {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const { data, isLoading } = useQuery({ queryKey: [...PARCOURS_KEY, id], queryFn: () => encadrementApi.parcoursDetail(id), enabled: !!id })
-  const { data: ressources } = useQuery({
-    queryKey: ['ressources-parcours'],
-    queryFn: () => api<PageRessources>('/ressources?limite=100'),
-  })
   const [titre, setTitre] = useState('')
   const [description, setDescription] = useState('')
   const [etapes, setEtapes] = useState<string[]>([])
@@ -49,8 +44,6 @@ export function ParcoursDetailPage() {
     mutationFn: () => encadrementApi.supprimerParcours(id),
     onSuccess: async () => { await invalider(); navigate('/app/parcours') },
   })
-
-  const options = (ressources?.ressources ?? []).map((r) => `${r.id_ressource}|${r.titre}`)
 
   if (isLoading) return <p className="text-muted" role="status">Chargement…</p>
   if (!data) return <Notice tone="warn">Ce parcours est introuvable.</Notice>
@@ -84,9 +77,8 @@ export function ParcoursDetailPage() {
               </li>
             ))}
           </ol>
-          <MultiChoice
+          <ChoixRessources
             legend="Ressources du parcours (dans l’ordre choisi)"
-            options={options}
             value={etapes}
             onChange={setEtapes}
             hint="Remplace l’ordre actuel : une seule ressource par étape."
