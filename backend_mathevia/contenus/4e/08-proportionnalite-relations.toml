@@ -3,7 +3,7 @@ notions = ["C3_PROPORTIONNALITE", "C4_FONCTIONS_AFFINES"]
 
 [cours]
 titre = 'Proportionnalité et relations y = ax et y = ax + b'
-resume = '''Reconnaître une situation de proportionnalité, l'écrire avec une formule et compléter un tableau.'''
+resume = '''Trois tableaux : proportionnels ou non ?, l'écrire avec une formule et compléter un tableau.'''
 contenu = '''
 ## 1. Grandeurs proportionnelles
 
@@ -44,7 +44,7 @@ Avec la formule du taxi : pour $7$ km (interpolation), $1\,500 \times 7 + 2\,000
 '''
 
 [[exercices]]
-titre = 'Reconnaître une situation de proportionnalité'
+titre = 'Trois tableaux : proportionnels ou non ?'
 resume = 'Comparer les quotients dans trois tableaux.'
 difficulte = 1
 enonce = '''
