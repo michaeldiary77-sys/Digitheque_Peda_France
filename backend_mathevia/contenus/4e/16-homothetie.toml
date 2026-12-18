@@ -1,0 +1,180 @@
+niveau = "4E"
+notions = ["C4_HOMOTHETIE"]
+
+[cours]
+titre = '''L'homothétie'''
+resume = '''Agrandir ou réduire une figure à partir d'un centre et d'un rapport.'''
+contenu = '''
+## 1. Définition
+
+L'**homothétie** de centre $O$ et de rapport $k$ (avec $k > 0$) transforme un point $M$ en un point $M'$ tel que :
+- $O$, $M$ et $M'$ sont alignés, avec $M$ et $M'$ du même côté de $O$ ;
+- $OM' = k \times OM$.
+
+Le centre $O$ est sa propre image.
+
+- Si $k > 1$, c'est un **agrandissement** : la figure s'éloigne du centre et grandit.
+- Si $0 < k < 1$, c'est une **réduction** : la figure se rapproche du centre et rapetisse.
+- Si $k = 1$, rien ne change.
+
+Il existe aussi des homothéties de rapport négatif : $M'$ est alors de l'autre côté de $O$. Le rapport $-1$ donne la symétrie centrale de centre $O$.
+
+## 2. Construire une image
+
+Pour l'homothétie de centre $O$ et de rapport $3$ :
+- Tracer la demi-droite $[OM)$.
+- Reporter $3$ fois la longueur $OM$ à partir de $O$ : on obtient $M'$.
+
+Pour un polygone, on construit l'image de chaque sommet, puis on relie. Pour un cercle de rayon $r$, on construit l'image du centre et on prend un rayon $k \times r$.
+
+## 3. Propriétés
+
+Par une homothétie de rapport $k > 0$ :
+- les **longueurs** sont multipliées par $k$ : $A'B' = k \times AB$ ;
+- les **angles** sont conservés ;
+- l'alignement, les milieux et le parallélisme sont conservés ;
+- l'image d'une droite est une droite **parallèle** ;
+- les **aires** sont multipliées par $k^2$.
+
+La figure image a la même forme, mais pas la même taille.
+
+## 4. Trouver le rapport
+
+$$k = \dfrac{OM'}{OM} = \dfrac{A'B'}{AB} = \dfrac{\text{longueur image}}{\text{longueur de départ}}$$
+
+Exemple : $AB = 8$ cm et $A'B' = 6$ cm. Alors $k = \dfrac{6}{8} = 0{,}75$ : c'est une réduction.
+
+## 5. Dans un repère de centre O
+
+L'image de $M(x\,;\,y)$ par l'homothétie de centre l'origine et de rapport $k$ est $M'(kx\,;\,ky)$. Pour $k = 2$, $(3\,;\,1)$ devient $(6\,;\,2)$.
+'''
+
+[[exercices]]
+titre = 'Agrandir et réduire'
+resume = 'Calculer des longueurs après une homothétie.'
+difficulte = 1
+enonce = '''
+Un triangle $ABC$ a pour côtés $AB = 6$ cm, $BC = 9$ cm et $AC = 4{,}5$ cm.
+1) Calculer les côtés de son image par une homothétie de rapport $2$.
+2) Même question pour le rapport $\dfrac{1}{3}$.
+3) Dans quel cas s'agit-il d'une réduction ?
+'''
+indication = 'Multiplier chaque longueur par le rapport.'
+corrige = '''
+1) $12$ cm, $18$ cm et $9$ cm.
+2) $2$ cm, $3$ cm et $1{,}5$ cm.
+3) Pour le rapport $\dfrac{1}{3}$, car il est plus petit que $1$.
+'''
+
+[[exercices]]
+titre = 'Trouver le rapport'
+resume = '''Retrouver k à partir des longueurs, puis l'utiliser.'''
+difficulte = 2
+enonce = '''
+Une homothétie de centre $O$ transforme $A$ en $A'$ et $B$ en $B'$. On donne $OA = 4$ cm, $OA' = 10$ cm et $AB = 6$ cm.
+1) Calculer le rapport $k$.
+2) Calculer $A'B'$.
+3) On donne $OB' = 12{,}5$ cm. Calculer $OB$.
+4) Que peut-on dire des droites $(AB)$ et $(A'B')$ ?
+'''
+indication = '''Le rapport est égal à $\dfrac{OA'}{OA}$.'''
+corrige = '''
+1) $k = \dfrac{10}{4} = 2{,}5$.
+2) $A'B' = 2{,}5 \times 6 = 15$ cm.
+3) $OB = 12{,}5 \div 2{,}5 = 5$ cm.
+4) Elles sont parallèles (ou confondues si $O$ est sur $(AB)$).
+'''
+
+[[exercices]]
+titre = 'Homothétie dans un repère'
+resume = 'Construire une image avec les coordonnées et comparer les aires.'
+difficulte = 2
+enonce = '''
+Dans un repère d'origine $O$, on donne $A(1\,;\,1)$, $B(4\,;\,1)$ et $C(1\,;\,3)$.
+1) Donner les images $A'$, $B'$ et $C'$ par l'homothétie de centre $O$ et de rapport $2$.
+2) Calculer $AB$, $AC$, $A'B'$ et $A'C'$.
+3) Calculer l'aire des triangles rectangles $ABC$ et $A'B'C'$. Par combien l'aire est-elle multipliée ?
+'''
+indication = 'Multiplier les deux coordonnées par $2$.'
+corrige = '''
+1) $A'(2\,;\,2)$, $B'(8\,;\,2)$ et $C'(2\,;\,6)$.
+2) $AB = 3$, $AC = 2$, $A'B' = 6$ et $A'C' = 4$.
+3) Aire de $ABC$ : $\dfrac{3 \times 2}{2} = 3$. Aire de $A'B'C'$ : $\dfrac{6 \times 4}{2} = 12$. L'aire est multipliée par $4 = 2^2$.
+'''
+
+[[exercices]]
+titre = 'Le plan de la maison'
+resume = 'Un plan est une réduction de la réalité.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Sur le plan d'une maison, une longueur réelle de $5$ m est représentée par $10$ cm.
+1) Quel est le rapport de réduction entre la réalité et le plan ?
+2) Une chambre mesure $4$ m sur $3{,}5$ m. Quelles sont ses dimensions sur le plan ?
+3) Sur le plan, la cuisine a une aire de $48$ cm². Quelle est son aire réelle, en m² ?
+'''
+indication = 'Mettre les longueurs dans la même unité. Les aires sont multipliées par le carré du rapport.'
+corrige = '''
+1) $5$ m $= 500$ cm. $k = \dfrac{10}{500} = \dfrac{1}{50}$.
+2) $400 \div 50 = 8$ cm et $350 \div 50 = 7$ cm.
+3) Pour revenir à la réalité, on multiplie les longueurs par $50$, donc les aires par $50^2 = 2\,500$. L'aire réelle est $48 \times 2\,500 = 120\,000$ cm², soit $12$ m².
+'''
+
+[quiz]
+titre = '''Quiz : l'homothétie'''
+resume = 'Huit questions sur les agrandissements et les réductions.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Par une homothétie de rapport $3$, un segment de $4$ cm devient un segment de combien de cm ?'
+valeur_attendue = "12"
+correction = 'Les longueurs sont multipliées par $3$ : $3 \times 4 = 12$ cm.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Une homothétie de rapport $0{,}4$ est…'
+options = ['un agrandissement', 'une réduction', 'une translation', 'une symétrie axiale']
+bonnes_reponses = [2]
+correction = '''$0 < 0{,}4 < 1$ : les longueurs diminuent, c'est une réduction.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''$OM = 5$ cm et $OM' = 20$ cm, avec $M$ et $M'$ du même côté de $O$. Quel est le rapport de l'homothétie de centre $O$ ?'''
+valeur_attendue = "4"
+correction = '''$k = \dfrac{OM'}{OM} = \dfrac{20}{5} = 4$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Un angle mesure $50°$. Quelle est la mesure de son image par une homothétie de rapport $2$ ?'
+options = ['$100°$', '$25°$', '$50°$', '$200°$']
+bonnes_reponses = [3]
+correction = 'Une homothétie conserve les angles. Seules les longueurs changent.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Par une homothétie de rapport $3$, par combien l'aire d'une figure est-elle multipliée ?'''
+valeur_attendue = "9"
+correction = '''L'aire est multipliée par $k^2 = 3^2 = 9$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Un cercle de rayon $6$ cm devient un cercle de rayon $2$ cm. Quel est le rapport ?'
+options = ['$3$', '$4$', '$\dfrac{1}{2}$', '$\dfrac{1}{3}$']
+bonnes_reponses = [4]
+correction = '''$k = \dfrac{2}{6} = \dfrac{1}{3}$ : c'est une réduction.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Que conserve une homothétie de rapport $2$ ? (plusieurs réponses)'
+options = ['Les angles', 'Les longueurs', 'Le parallélisme', 'Les aires']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = 'Les longueurs sont multipliées par $2$ et les aires par $4$. Les angles et le parallélisme sont conservés.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Dans un repère d'origine $O$, quelle est l'image de $(6\,;\,-4)$ par l'homothétie de centre $O$ et de rapport $\dfrac{1}{2}$ ?'''
+options = ['$(12\,;\,-8)$', '$(3\,;\,-2)$', '$(-3\,;\,2)$', '$(5{,}5\,;\,-4{,}5)$']
+bonnes_reponses = [2]
+correction = 'On multiplie chaque coordonnée par $\dfrac{1}{2}$ : $(3\,;\,-2)$.'

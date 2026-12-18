@@ -1,0 +1,176 @@
+niveau = "4E"
+notions = ["C4_FONCTIONS_AFFINES"]
+
+[cours]
+titre = 'Représenter une relation'
+resume = '''Passer d'une situation à un tableau, une formule ou un graphique.'''
+contenu = '''
+## 1. Quatre façons de représenter une relation
+
+Une même relation entre deux grandeurs peut être donnée par :
+- une **phrase** : « le plein coûte $5\,000$ ariary par litre » ;
+- un **tableau** de valeurs ;
+- une **formule** : $y = 5\,000x$ ;
+- un **graphique** dans un repère.
+
+## 2. De la formule au tableau
+
+On choisit des valeurs de $x$ et on calcule $y$. Pour $y = 2x + 1$ :
+
+$$\begin{array}{|c|c|c|c|c|} \hline x & 0 & 1 & 2 & 3 \\ \hline y & 1 & 3 & 5 & 7 \\ \hline \end{array}$$
+
+## 3. Du tableau au graphique
+
+On trace deux axes gradués perpendiculaires. L'axe horizontal porte $x$ (**abscisses**), l'axe vertical porte $y$ (**ordonnées**).
+
+Chaque colonne du tableau donne un point de coordonnées $(x\,;\,y)$ : ici $(0\,;\,1)$, $(1\,;\,3)$, $(2\,;\,5)$ et $(3\,;\,7)$. On place les points, puis on les relie.
+
+**À retenir**
+- Pour $y = ax$, les points sont alignés sur une droite qui **passe par l'origine** $(0\,;\,0)$. C'est le graphique d'une situation de proportionnalité.
+- Pour $y = ax + b$, les points sont alignés sur une droite qui coupe l'axe vertical en $(0\,;\,b)$.
+
+## 4. Lire un graphique
+
+- Pour trouver $y$ connaissant $x$ : on part de $x$ sur l'axe horizontal, on rejoint la droite à la verticale, puis on lit $y$ sur l'axe vertical.
+- Pour trouver $x$ connaissant $y$ : on fait le chemin inverse.
+
+## 5. Retrouver la formule y = ax + b à partir d'un tableau
+
+- La valeur de $y$ pour $x = 0$ donne $b$.
+- Quand $x$ augmente de $1$, $y$ augmente de $a$.
+
+Exemple : si $y$ vaut $4$ ; $7$ ; $10$ ; $13$ pour $x = 0$ ; $1$ ; $2$ ; $3$, alors $b = 4$ et $a = 3$. La formule est $y = 3x + 4$.
+'''
+
+[[exercices]]
+titre = 'De la formule au graphique'
+resume = 'Remplir un tableau de valeurs et décrire la droite obtenue.'
+difficulte = 1
+enonce = '''
+On donne la relation $y = 3x - 2$.
+1) Calculer $y$ pour $x = 0$ ; $1$ ; $2$ et $4$.
+2) Écrire les coordonnées des quatre points obtenus, puis les placer dans un repère.
+3) Les points sont-ils alignés ? La droite passe-t-elle par l'origine ?
+'''
+indication = 'Remplacer $x$ par chaque valeur dans la formule.'
+corrige = '''
+1) Les valeurs de $y$ sont $-2$ ; $1$ ; $4$ et $10$.
+2) Les points sont $(0\,;\,-2)$, $(1\,;\,1)$, $(2\,;\,4)$ et $(4\,;\,10)$.
+3) Oui, ils sont alignés, car la relation est de la forme $y = ax + b$. La droite coupe l'axe vertical en $(0\,;\,-2)$ : elle ne passe pas par l'origine.
+'''
+
+[[exercices]]
+titre = 'Retrouver la formule'
+resume = 'Lire a et b dans un tableau.'
+difficulte = 2
+enonce = '''
+Pour chaque tableau, écrire $y$ en fonction de $x$.
+a) $x$ : $0$ ; $1$ ; $2$ ; $3$ et $y$ : $5$ ; $7$ ; $9$ ; $11$
+b) $x$ : $0$ ; $1$ ; $2$ ; $3$ et $y$ : $0$ ; $6$ ; $12$ ; $18$
+c) $x$ : $0$ ; $2$ ; $4$ ; $6$ et $y$ : $1$ ; $9$ ; $17$ ; $25$
+'''
+indication = 'Dans c), $x$ augmente de $2$ à chaque fois.'
+corrige = '''
+a) $b = 5$ et $y$ augmente de $2$ quand $x$ augmente de $1$ : $y = 2x + 5$.
+b) $b = 0$ et $a = 6$ : $y = 6x$. C'est une situation de proportionnalité.
+c) $b = 1$. Quand $x$ augmente de $2$, $y$ augmente de $8$, donc $a = 8 \div 2 = 4$ : $y = 4x + 1$.
+'''
+
+[[exercices]]
+titre = 'La bougie'
+resume = 'De la situation à la formule, puis au graphique.'
+difficulte = 2
+enonce = '''
+Une bougie mesure $20$ cm. Quand elle brûle, elle perd $2$ cm par heure.
+1) Quelle est sa hauteur après $1$ h, $3$ h et $5$ h ?
+2) Écrire la hauteur $y$ en fonction du temps $x$, en heures.
+3) Décrire la représentation graphique.
+4) Au bout de combien de temps la bougie est-elle entièrement brûlée ? Comment le voit-on sur le graphique ?
+'''
+indication = 'La hauteur diminue : on enlève $2$ cm à chaque heure.'
+corrige = '''
+1) $18$ cm, $14$ cm et $10$ cm.
+2) $y = 20 - 2x$.
+3) Les points sont alignés sur une droite qui part de $(0\,;\,20)$ et qui descend.
+4) $20 - 2x = 0$ pour $x = 10$ : la bougie est brûlée après $10$ h. Sur le graphique, la droite coupe l'axe horizontal en $(10\,;\,0)$.
+'''
+
+[[exercices]]
+titre = 'Deux forfaits de téléphone'
+resume = 'Comparer deux relations avec un tableau et un graphique.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Forfait A : $300$ ariary par minute.
+Forfait B : $4\,000$ ariary fixes, puis $100$ ariary par minute.
+1) Écrire le prix $y$ de chaque forfait en fonction du nombre de minutes $x$.
+2) Calculer le prix des deux forfaits pour $10$ ; $20$ et $30$ minutes.
+3) Pour quelle durée les deux prix sont-ils égaux ? Que voit-on alors sur le graphique ?
+4) Quel forfait choisir selon la durée ?
+'''
+indication = 'Regarder dans le tableau pour quelle durée les deux prix sont les mêmes.'
+corrige = '''
+1) A : $y = 300x$. B : $y = 100x + 4\,000$.
+2) Pour $10$ min : A $3\,000$, B $5\,000$. Pour $20$ min : A $6\,000$, B $6\,000$. Pour $30$ min : A $9\,000$, B $7\,000$.
+3) Les prix sont égaux pour $20$ minutes. Les deux droites se coupent au point $(20\,;\,6\,000)$.
+4) Pour moins de $20$ minutes, A est moins cher. Pour plus de $20$ minutes, B est moins cher.
+'''
+
+[quiz]
+titre = 'Quiz : représenter une relation'
+resume = 'Huit questions sur les tableaux, les formules et les graphiques.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quel point appartient à la droite d'équation $y = 2x + 3$ ?'''
+options = ['$(1\,;\,3)$', '$(2\,;\,7)$', '$(3\,;\,2)$', '$(0\,;\,5)$']
+bonnes_reponses = [2]
+correction = 'Pour $x = 2$, $y = 2 \times 2 + 3 = 7$. Les autres points ne vérifient pas la formule.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Dans le repère, que porte l'axe vertical ?'''
+options = ['Les abscisses', 'Les ordonnées', 'Les origines', 'Les coefficients']
+bonnes_reponses = [2]
+correction = '''L'axe vertical porte les ordonnées, l'axe horizontal porte les abscisses.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Le graphique d'une situation de proportionnalité est une droite qui…'''
+options = ['est horizontale', 'ne coupe aucun axe', 'descend toujours', '''passe par l'origine''']
+bonnes_reponses = [4]
+correction = 'Pour $y = ax$, quand $x = 0$, $y = 0$ : la droite passe par $(0\,;\,0)$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''On donne $y = 4x - 1$. Quelle est l'ordonnée du point d'abscisse $3$ ?'''
+valeur_attendue = "11"
+correction = 'On remplace $x$ par $3$ : $4 \times 3 - 1 = 11$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Pour $x = 0$ ; $1$ ; $2$, on a $y = 6$ ; $11$ ; $16$. Quelle est la formule ?'
+options = ['$y = 6x + 5$', '$y = 11x$', '$y = 5x + 6$', '$y = x + 6$']
+bonnes_reponses = [3]
+correction = '$b = 6$ (valeur pour $x = 0$) et $y$ augmente de $5$ à chaque fois : $y = 5x + 6$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''En quelle ordonnée la droite $y = 7x + 9$ coupe-t-elle l'axe vertical ?'''
+valeur_attendue = "9"
+correction = '''Sur l'axe vertical, $x = 0$, donc $y = 9$. Le point est $(0\,;\,9)$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quelles relations sont représentées par une droite passant par l'origine ? (plusieurs réponses)'''
+options = ['$y = 8x$', '$y = 8x + 8$', '$y = x + 1$', '$y = 0{,}5x$']
+bonnes_reponses = [1, 4]
+points = "2"
+correction = 'Ce sont les relations de la forme $y = ax$, sans nombre ajouté.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Une droite passe par $(0\,;\,2)$ et $(1\,;\,5)$. Quelle est l'ordonnée du point d'abscisse $4$ ?'''
+valeur_attendue = "14"
+correction = '$b = 2$ et $a = 5 - 2 = 3$, donc $y = 3x + 2$. Pour $x = 4$, $y = 14$.'

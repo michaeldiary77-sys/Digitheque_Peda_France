@@ -1,0 +1,180 @@
+niveau = "4E"
+notions = ["C4_TRANSLATION"]
+
+[cours]
+titre = 'La translation'
+resume = 'Faire glisser une figure sans la tourner, et connaître les propriétés conservées.'
+contenu = '''
+## 1. Le principe : un glissement
+
+Une **translation** fait **glisser** une figure en ligne droite, sans la tourner ni la retourner.
+
+Un glissement est défini par :
+- une **direction** : celle d'une droite ;
+- un **sens** : vers la droite ou vers la gauche, vers le haut ou vers le bas ;
+- une **longueur**.
+
+On la donne souvent par deux points : la translation qui transforme $A$ en $B$. La flèche qui va de $A$ vers $B$ montre le glissement.
+
+Exemples : un tiroir qu'on ouvre, un téléphérique, un ascenseur.
+
+## 2. Image d'un point
+
+Par la translation qui transforme $A$ en $B$, l'image d'un point $M$ est le point $M'$ tel que le glissement de $M$ à $M'$ a la même direction, le même sens et la même longueur que celui de $A$ à $B$.
+
+Quand $M$ n'est pas sur $(AB)$, le quadrilatère $ABM'M$ est un **parallélogramme**.
+
+**Construction au compas**
+- Tracer un arc de centre $M$ et de rayon $AB$.
+- Tracer un arc de centre $B$ et de rayon $AM$.
+- $M'$ est le point d'intersection qui forme le parallélogramme $ABM'M$.
+
+## 3. Sur un quadrillage
+
+On compte les carreaux. Si on va de $A$ à $B$ en avançant de $4$ carreaux vers la droite et de $2$ vers le haut, **tous** les points font le même déplacement.
+
+Dans un repère, si $A(1\,;\,1)$ devient $B(5\,;\,3)$, on ajoute $4$ à l'abscisse et $2$ à l'ordonnée. L'image de $M(2\,;\,-1)$ est $M'(6\,;\,1)$.
+
+## 4. Images de figures
+
+- **Trois points alignés** ont des images alignées, dans le même ordre.
+- L'image d'un **segment** est un segment parallèle et de même longueur.
+- L'image d'une **droite** est une droite parallèle.
+- L'image d'un **cercle** est un cercle de même rayon. Son centre est l'image du centre.
+
+## 5. Propriétés de conservation
+
+La translation conserve les longueurs, les angles, l'alignement, le parallélisme, les milieux, les périmètres et les aires. La figure et son image sont superposables et **tournées dans le même sens**.
+
+Si la longueur du glissement n'est pas nulle, aucun point ne reste immobile.
+'''
+
+[[exercices]]
+titre = 'Translations dans un repère'
+resume = '''Calculer les coordonnées d'images.'''
+difficulte = 1
+enonce = '''
+Une translation transforme $A(1\,;\,2)$ en $B(4\,;\,1)$.
+1) Décrire le déplacement : combien ajoute-t-on à l'abscisse ? À l'ordonnée ?
+2) Donner les images de $C(0\,;\,0)$, $D(-5\,;\,3)$ et $B$.
+3) Quel point a pour image $E(2\,;\,2)$ ?
+'''
+indication = 'Pour la question 3, faire le déplacement en sens inverse.'
+corrige = '''
+1) $4 - 1 = 3$ et $1 - 2 = -1$ : on ajoute $3$ à l'abscisse et $-1$ à l'ordonnée.
+2) $C'(3\,;\,-1)$, $D'(-2\,;\,2)$ et $B'(7\,;\,0)$.
+3) On enlève $3$ à l'abscisse et on ajoute $1$ à l'ordonnée : $(-1\,;\,3)$.
+'''
+
+[[exercices]]
+titre = '''L'image d'un triangle'''
+resume = 'Construire et utiliser les propriétés.'
+difficulte = 2
+enonce = '''
+$ABC$ est un triangle tel que $AB = 5$ cm, $BC = 7$ cm et $AC = 4$ cm. On considère la translation qui transforme $A$ en $B$.
+1) Construire les images $B'$ et $C'$ de $B$ et de $C$.
+2) Que peut-on dire de $B$ pour le segment $[AB']$ ?
+3) Donner les longueurs $BC'$ et $B'C'$.
+4) Quelle est la nature du quadrilatère $ABC'C$ ?
+'''
+indication = '''L'image de $A$ est $B$, donc le triangle image est $BB'C'$.'''
+corrige = '''
+1) On prolonge $[AB)$ et on place $B'$ tel que $BB' = 5$ cm. On place $C'$ pour que $ABC'C$ soit un parallélogramme.
+2) $A$, $B$ et $B'$ sont alignés et $AB = BB' = 5$ cm : $B$ est le milieu de $[AB']$.
+3) La translation conserve les longueurs. $[BC']$ est l'image de $[AC]$, donc $BC' = 4$ cm. $[B'C']$ est l'image de $[BC]$, donc $B'C' = 7$ cm.
+4) $ABC'C$ est un parallélogramme, par définition de l'image de $C$.
+'''
+
+[[exercices]]
+titre = 'Reconnaître une translation'
+resume = 'Distinguer translation et symétries.'
+difficulte = 2
+enonce = '''
+Dans un repère, $A(0\,;\,0)$, $B(3\,;\,0)$ et $C(3\,;\,2)$. Pour chaque triangle, dire si c'est l'image de $ABC$ par une translation, une symétrie axiale ou une symétrie centrale.
+1) $(5\,;\,1)$, $(8\,;\,1)$ et $(8\,;\,3)$
+2) $(0\,;\,0)$, $(-3\,;\,0)$ et $(-3\,;\,-2)$
+3) $(0\,;\,0)$, $(3\,;\,0)$ et $(3\,;\,-2)$
+'''
+indication = '''Les images sont données dans l'ordre de $A$, $B$ et $C$. Regarder comment changent les coordonnées.'''
+corrige = '''
+1) On ajoute toujours $5$ à l'abscisse et $1$ à l'ordonnée : c'est une translation.
+2) Les deux coordonnées changent de signe : c'est la symétrie de centre l'origine.
+3) Seule l'ordonnée change de signe : c'est la symétrie par rapport à l'axe des abscisses.
+'''
+
+[[exercices]]
+titre = 'Deux glissements à la suite'
+resume = 'Enchaîner deux translations.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Dans un repère, on applique d'abord la translation $t_1$ : ajouter $2$ à l'abscisse et $5$ à l'ordonnée. Puis la translation $t_2$ : ajouter $4$ à l'abscisse et $-2$ à l'ordonnée.
+1) Donner l'image finale de $A(1\,;\,1)$ et de $B(-3\,;\,0)$.
+2) Montrer que les deux translations à la suite reviennent à une seule translation, et la décrire.
+3) Un cercle de centre $A$ et de rayon $3$ subit ces deux translations. Décrire le cercle obtenu.
+'''
+indication = 'Additionner les déplacements.'
+corrige = '''
+1) $A(1\,;\,1)$ devient $(3\,;\,6)$, puis $(7\,;\,4)$. $B(-3\,;\,0)$ devient $(-1\,;\,5)$, puis $(3\,;\,3)$.
+2) En tout, on ajoute $2 + 4 = 6$ à l'abscisse et $5 + (-2) = 3$ à l'ordonnée, pour n'importe quel point. C'est une translation.
+3) Le rayon est conservé : c'est le cercle de centre $(7\,;\,4)$ et de rayon $3$.
+'''
+
+[quiz]
+titre = 'Quiz : la translation'
+resume = 'Huit questions sur le glissement et ses propriétés.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quel mouvement correspond une translation ?'
+options = ['Un pliage', 'Un demi-tour', 'Un glissement', 'Un agrandissement']
+bonnes_reponses = [3]
+correction = 'La figure glisse en ligne droite, sans tourner ni se retourner.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Par la translation qui transforme $A$ en $B$, le point $M$ a pour image $M'$. Quel quadrilatère est un parallélogramme ?'''
+options = ['''$ABMM'$''', '''$ABM'M$''', '''$AMBM'$''', '''$AM'BM$''']
+bonnes_reponses = [2]
+correction = '''$[AB]$ et $[MM']$ sont parallèles, de même longueur et de même sens : on lit les sommets dans l'ordre $A$, $B$, $M'$, $M$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Une translation transforme $(2\,;\,1)$ en $(6\,;\,4)$. Quelle est l'image de $(0\,;\,0)$ ?'''
+options = ['$(8\,;\,5)$', '$(6\,;\,4)$', '$(4\,;\,3)$', '$(-4\,;\,-3)$']
+bonnes_reponses = [3]
+correction = '''On ajoute $6 - 2 = 4$ à l'abscisse et $4 - 1 = 3$ à l'ordonnée.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Une translation transforme $A$ en $B$ avec $AB = 6$ cm. Quelle est la distance, en cm, entre un point $M$ et son image ?'
+valeur_attendue = "6"
+correction = '''Tous les points glissent de la même longueur : $MM' = AB = 6$ cm.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''L'image d'une droite par une translation est…'''
+options = ['une droite parallèle', 'une droite toujours perpendiculaire', 'un segment', 'un point']
+bonnes_reponses = [1]
+correction = 'La translation conserve la direction des droites.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Un cercle de rayon $2{,}5$ cm est translaté. Quel est le rayon de l'image, en cm ?'''
+valeur_attendue = "2.5"
+correction = 'La translation conserve les longueurs.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels mouvements sont des translations ? (plusieurs réponses)'
+options = ['''Un tiroir qu'on ouvre''', 'Une porte qui tourne sur ses gonds', 'Un ascenseur qui monte', '''L'aiguille d'une montre''']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '''Le tiroir et l'ascenseur glissent en ligne droite. La porte et l'aiguille tournent.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Une translation ajoute $-3$ à l'abscisse et $2$ à l'ordonnée. Quelle est l'abscisse de l'image de $(10\,;\,4)$ ?'''
+valeur_attendue = "7"
+correction = '''$10 + (-3) = 7$. L'image est $(7\,;\,6)$.'''

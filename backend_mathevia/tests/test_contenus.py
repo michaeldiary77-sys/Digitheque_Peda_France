@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import shutil
+from collections import Counter
 from dataclasses import replace
+from itertools import groupby
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,7 +16,7 @@ from app import main
 from app.config import parametres
 from app.models import Question, Ressource, TentativeQuiz
 from scripts.charger_contenus import DOSSIER, ContenuInvalide, charger, lire_chapitres
-from tests.test_droits_administration import apprenant_actif
+from tests.test_droits_administration import apprenant_actif, creer_compte, profil_apprenant
 from tests.test_groupes import ajouter, creer_groupe, enseignant_actif
 
 COURS = "Puissances de 10 et notation scientifique"
@@ -103,7 +105,36 @@ def test_texte_corrige_mais_questions_figees_apres_une_tentative(moteur, tmp_pat
     charger_tout(moteur)
 
 
+def test_les_deux_programmes_sont_complets():
+    chapitres = lire_chapitres()
+    assert Counter(c.niveau.value for c in chapitres) == {"4E": 24, "2NDE": 14}
+    assert all(len(c.exercices) == 4 and len(c.quiz.questions) == 8 for c in chapitres)
+
+
 # ---- ce que voit l'élève
+
+
+def test_catalogue_dans_l_ordre_des_chapitres(moteur, eleve):
+    attendus = [c.cours.titre for c in lire_chapitres() if c.niveau.value == "4E"]
+    with Session(moteur) as session:
+        charger_neuf = charger(session)
+        charger_neuf.bilan["ajoutées"] = 1  # comme après l'ajout d'un chapitre
+        charger_neuf.dater()
+        session.commit()
+    filtres = {"niveau": "4E", "type_ressource": "COURS", "limite": 500}
+    page = eleve["http"].get("/ressources", params=filtres).json()
+    assert [r["titre"] for r in page["ressources"] if r["titre"] in attendus] == attendus
+    assert eleve["http"].get("/ressources", params={"limite": 501}).status_code == 422
+
+
+@pytest.mark.parametrize("niveau", ["4E", "2NDE"])
+def test_quiz_du_niveau_de_l_eleve_d_abord(nouveau_client, boite_courriel, niveau):
+    http = creer_compte(nouveau_client)["http"]
+    profil = {**profil_apprenant(16), "niveau": niveau}
+    assert http.put("/profil/apprenant", json=profil).status_code == 200
+    niveaux = [q["niveau"]["code"] for q in http.get("/quiz").json()]
+    assert niveaux[0] == niveau
+    assert len(list(groupby(niveaux))) == len(set(niveaux))  # un seul bloc par niveau
 
 
 def test_cours_et_corrige_au_catalogue(moteur, eleve, client):
@@ -179,6 +210,6 @@ def test_visiteur_informe_des_ressources_reservees(client):
     filtres = {"type_ressource": "COURS", "niveau": "4E"}
     page = client.get("/ressources", params=filtres).json()
     assert page["total"] == 0
-    assert page["message"] == "1 ressource correspond : connectez-vous pour la voir."
+    assert page["message"] == "24 ressources correspondent : connectez-vous pour les voir."
     recherche = client.get("/ressources", params={**filtres, "q": "puissances"}).json()
     assert "Aucune ressource" in recherche["message"]

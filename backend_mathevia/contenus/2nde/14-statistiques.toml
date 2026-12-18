@@ -1,0 +1,202 @@
+niveau = "2NDE"
+notions = ["LY_STATISTIQUES"]
+
+[cours]
+titre = 'Statistiques'
+resume = 'Médiane, moyenne, variance, écart-type et représentations graphiques.'
+contenu = '''
+## 1. Les types de caractères
+
+- **Qualitatif** : il ne s'exprime pas par un nombre (couleur, métier).
+- **Quantitatif discret** : il prend des valeurs isolées (nombre d'enfants).
+- **Quantitatif continu** : il peut prendre toutes les valeurs d'un intervalle (taille, durée). On regroupe alors les valeurs en **classes**.
+
+Dans la suite, les valeurs sont $x_1, \ldots, x_p$, d'effectifs $n_1, \ldots, n_p$ et l'effectif total est $N$. La fréquence est $f_i = \dfrac{n_i}{N}$.
+
+## 2. Paramètres de position
+
+**Mode** : la valeur de plus grand effectif.
+
+**Moyenne** :
+
+$$\bar{x} = \dfrac{n_1 x_1 + n_2 x_2 + \cdots + n_p x_p}{N}$$
+
+**Médiane** : c'est une valeur qui partage la série **rangée dans l'ordre croissant** en deux parties de même effectif.
+- Si $N$ est impair, c'est la valeur de rang $\dfrac{N + 1}{2}$.
+- Si $N$ est pair, on prend la demi-somme des valeurs de rangs $\dfrac{N}{2}$ et $\dfrac{N}{2} + 1$.
+
+La médiane dépend peu des valeurs extrêmes, contrairement à la moyenne.
+
+## 3. Paramètres de dispersion
+
+**Étendue** : la plus grande valeur moins la plus petite.
+
+**Variance** : la moyenne des carrés des écarts à la moyenne.
+
+$$V = \dfrac{n_1(x_1 - \bar{x})^2 + \cdots + n_p(x_p - \bar{x})^2}{N}$$
+
+On calcule souvent plus vite avec
+
+$$V = \dfrac{n_1 x_1^2 + \cdots + n_p x_p^2}{N} - \bar{x}^2$$
+
+**Écart-type** : $\sigma = \sqrt{V}$. Il a la même unité que les valeurs. Plus il est petit, plus les valeurs sont proches de la moyenne.
+
+## 4. Exemple
+
+Notes : $8$ ; $10$ ; $10$ ; $12$ ; $15$.
+
+- Médiane : la $3^e$ valeur, $10$.
+- Moyenne : $\dfrac{55}{5} = 11$.
+- Variance : $\dfrac{9 + 1 + 1 + 1 + 16}{5} = \dfrac{28}{5} = 5{,}6$.
+- Écart-type : $\sqrt{5{,}6} \approx 2{,}37$.
+
+## 5. Caractère continu
+
+On remplace chaque classe $[a\,;\,b[$ par son **centre** $\dfrac{a + b}{2}$. Les résultats sont alors approchés.
+
+La **classe médiane** est celle où l'effectif cumulé croissant atteint $\dfrac{N}{2}$. Dans cette classe, on trouve une valeur approchée de la médiane par **interpolation** (proportionnalité).
+
+## 6. Représentations graphiques
+
+- **Diagramme en bâtons** : caractère discret. Hauteur proportionnelle à l'effectif.
+- **Diagramme circulaire** : angle $= f_i \times 360°$.
+- **Histogramme** : caractère continu. C'est l'**aire** de chaque rectangle qui est proportionnelle à l'effectif. Si les classes ont des amplitudes différentes, la hauteur est proportionnelle à $\dfrac{\text{effectif}}{\text{amplitude}}$.
+'''
+
+[[exercices]]
+titre = 'Médiane, moyenne et étendue'
+resume = 'Étudier deux petites séries.'
+difficulte = 1
+enonce = '''
+Série A (durées de trajet en minutes) : 12 ; 25 ; 8 ; 15 ; 30 ; 10 ; 19
+Série B : la série A, à laquelle on ajoute la valeur 65.
+1) Ranger la série A et donner sa médiane, sa moyenne et son étendue.
+2) Faire de même pour la série B.
+3) Lequel de ces trois paramètres a le moins changé ? Expliquer.
+'''
+indication = 'La série B a un nombre pair de valeurs.'
+corrige = '''
+1) 8 ; 10 ; 12 ; 15 ; 19 ; 25 ; 30. La médiane est la $4^e$ valeur, $15$. La moyenne est $\dfrac{119}{7} = 17$. L'étendue est $30 - 8 = 22$.
+2) La médiane est la demi-somme des $4^e$ et $5^e$ valeurs : $\dfrac{15 + 19}{2} = 17$. La moyenne est $\dfrac{184}{8} = 23$. L'étendue est $65 - 8 = 57$.
+3) La médiane : elle passe de $15$ à $17$, alors que la moyenne augmente de $6$ et l'étendue de $35$. Elle dépend peu d'une valeur extrême.
+'''
+
+[[exercices]]
+titre = 'Variance et écart-type'
+resume = 'Étudier un caractère discret.'
+difficulte = 2
+enonce = '''
+Nombre d'enfants de $20$ familles :
+$0$ enfant : $2$ familles ; $1$ : $3$ ; $2$ : $6$ ; $3$ : $5$ ; $4$ : $3$ ; $6$ : $1$.
+1) Calculer la moyenne.
+2) Déterminer le mode et la médiane.
+3) Calculer la variance, puis l'écart-type arrondi au centième.
+'''
+indication = '''Calculer d'abord la moyenne des carrés des valeurs.'''
+corrige = '''
+1) $0 + 3 + 12 + 15 + 12 + 6 = 48$, donc $\bar{x} = \dfrac{48}{20} = 2{,}4$.
+2) Le mode est $2$. $N = 20$ : les $10^e$ et $11^e$ valeurs. Les effectifs cumulés sont $2$ ; $5$ ; $11$ ; $16$ ; $19$ ; $20$ : ces deux valeurs sont égales à $2$. La médiane est $2$.
+3) Moyenne des carrés : $\dfrac{0 + 3 + 24 + 45 + 48 + 36}{20} = \dfrac{156}{20} = 7{,}8$. $V = 7{,}8 - 2{,}4^2 = 7{,}8 - 5{,}76 = 2{,}04$. $\sigma = \sqrt{2{,}04} \approx 1{,}43$.
+'''
+
+[[exercices]]
+titre = 'Un caractère continu'
+resume = 'Centres de classes, médiane par interpolation et histogramme.'
+difficulte = 2
+enonce = '''
+Masse de $40$ sacs de girofle, en kg :
+$[10\,;\,12[$ : $6$ sacs ; $[12\,;\,14[$ : $10$ ; $[14\,;\,16[$ : $16$ ; $[16\,;\,20[$ : $8$.
+1) Calculer une valeur approchée de la moyenne.
+2) Donner les effectifs cumulés croissants et la classe médiane.
+3) Calculer une valeur approchée de la médiane par interpolation.
+4) Dans l'histogramme, on donne au rectangle de $[10\,;\,12[$ une hauteur de $3$ cm. Quelles sont les hauteurs des autres rectangles ?
+'''
+indication = 'Attention : la dernière classe a une amplitude de $4$ kg, deux fois plus que les autres.'
+corrige = '''
+1) Centres : $11$, $13$, $15$ et $18$. $\dfrac{66 + 130 + 240 + 144}{40} = \dfrac{580}{40} = 14{,}5$ kg.
+2) $6$ ; $16$ ; $32$ ; $40$. $\dfrac{N}{2} = 20$ est atteint dans la classe $[14\,;\,16[$.
+3) Il manque $20 - 16 = 4$ sacs sur les $16$ de la classe : $14 + \dfrac{4}{16} \times 2 = 14{,}5$ kg.
+4) La hauteur est proportionnelle à $\dfrac{\text{effectif}}{\text{amplitude}}$ : $3$ ; $5$ ; $8$ et $2$. Les hauteurs sont $5$ cm, $8$ cm et $2$ cm.
+'''
+
+[[exercices]]
+titre = 'Comparer deux classes'
+resume = 'Interpréter une moyenne et un écart-type.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Deux classes ont passé le même contrôle.
+Classe A : $\bar{x} = 11$ et $\sigma = 1{,}5$.
+Classe B : notes 4 ; 6 ; 8 ; 10 ; 11 ; 12 ; 14 ; 16 ; 18
+1) Calculer la moyenne de la classe B.
+2) Calculer son écart-type, arrondi au dixième.
+3) Comparer les deux classes.
+4) Le professeur ajoute $2$ points à chaque note de la classe B. Que deviennent la moyenne et l'écart-type ?
+5) Il multiplie plutôt chaque note de la classe B par $1{,}1$. Même question.
+'''
+indication = 'Si toutes les valeurs augmentent de $2$, les écarts à la moyenne ne changent pas.'
+corrige = '''
+1) $\dfrac{4 + 6 + 8 + 10 + 11 + 12 + 14 + 16 + 18}{9} = \dfrac{99}{9} = 11$.
+2) Carrés des écarts : $49 + 25 + 9 + 1 + 0 + 1 + 9 + 25 + 49 = 168$. $V = \dfrac{168}{9} \approx 18{,}67$ et $\sigma \approx 4{,}3$.
+3) Les moyennes sont égales, mais l'écart-type de B est bien plus grand : les notes de A sont groupées autour de $11$, celles de B sont très dispersées. La classe A est plus homogène.
+4) La moyenne devient $13$. L'écart-type ne change pas, car les écarts à la moyenne sont les mêmes.
+5) La moyenne devient $12{,}1$. Les écarts sont multipliés par $1{,}1$, donc l'écart-type aussi : $4{,}32 \times 1{,}1 \approx 4{,}8$.
+'''
+
+[quiz]
+titre = 'Quiz : statistiques'
+resume = 'Huit questions sur les paramètres et les graphiques.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel caractère est quantitatif continu ?'
+options = ['Le nombre de frères et sœurs', '''La durée d'un trajet''', 'La couleur des yeux', 'Le nombre de buts marqués']
+bonnes_reponses = [2]
+correction = '''Une durée peut prendre toutes les valeurs d'un intervalle.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Quelle est la médiane de la série $3$ ; $9$ ; $4$ ; $7$ ; $12$ ?'
+valeur_attendue = "7"
+correction = '''On range d'abord : $3$ ; $4$ ; $7$ ; $9$ ; $12$. La valeur centrale est $7$.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Quelle est la médiane de la série $2$ ; $5$ ; $8$ ; $14$ ?'
+valeur_attendue = "6.5"
+correction = '''L'effectif est pair : on prend la demi-somme des deux valeurs centrales, $\dfrac{5 + 8}{2} = 6{,}5$.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Une série a pour variance $49$. Quel est son écart-type ?'
+valeur_attendue = "7"
+correction = '$\sigma = \sqrt{V} = \sqrt{49} = 7$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Que mesure l'écart-type ?'''
+options = ['La valeur la plus fréquente', 'Le milieu de la série', 'La dispersion autour de la moyenne', '''L'effectif total''']
+bonnes_reponses = [3]
+correction = '''Plus l'écart-type est petit, plus les valeurs sont proches de la moyenne.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''On ajoute $5$ à toutes les valeurs d'une série. Quels paramètres ne changent pas ? (plusieurs réponses)'''
+options = ['La moyenne', '''L'écart-type''', 'La médiane', '''L'étendue''']
+bonnes_reponses = [2, 4]
+points = "2"
+correction = 'La moyenne et la médiane augmentent de $5$. Les écarts entre les valeurs ne changent pas.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Dans un histogramme, à quoi l'effectif d'une classe est-il proportionnel ?'''
+options = ['À la largeur du rectangle', 'À la hauteur du rectangle, dans tous les cas', 'Au centre de la classe', '''À l'aire du rectangle''']
+bonnes_reponses = [4]
+correction = 'La hauteur ne suffit que si toutes les classes ont la même amplitude.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''La moyenne d'une série est $3$ et la moyenne des carrés est $13$. Quelle est la variance ?'''
+valeur_attendue = "4"
+correction = '$V = 13 - 3^2 = 13 - 9 = 4$.'

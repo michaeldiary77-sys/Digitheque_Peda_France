@@ -1,0 +1,193 @@
+niveau = "4E"
+notions = ["C4_PRIORITES"]
+
+[cours]
+titre = 'Priorités des opérations'
+resume = 'Dans quel ordre calculer une expression avec des entiers, des décimaux ou des fractions.'
+contenu = '''
+## 1. Les règles
+
+Pour calculer une expression, on respecte cet ordre :
+
+- D'abord les calculs entre **parenthèses**, en commençant par les plus intérieures.
+- Ensuite les **puissances**.
+- Puis les **multiplications et les divisions**.
+- Enfin les **additions et les soustractions**.
+
+Quand deux opérations ont la même priorité, on calcule **de gauche à droite**.
+
+## 2. Exemples avec des entiers
+
+$$5 + 3 \times 4 = 5 + 12 = 17$$
+
+Attention : on ne commence pas par $5 + 3$.
+
+$$(5 + 3) \times 4 = 8 \times 4 = 32$$
+
+Les parenthèses changent le résultat.
+
+$$20 - 8 + 3 = 12 + 3 = 15$$
+
+On va de gauche à droite : $20 - 8 + 3$ n'est pas égal à $20 - 11$.
+
+$$2 \times 3^2 = 2 \times 9 = 18$$
+
+La puissance passe avant la multiplication.
+
+## 3. Exemple avec des décimaux
+
+$$10 - 2{,}5 \times (1{,}2 + 0{,}8) = 10 - 2{,}5 \times 2 = 10 - 5 = 5$$
+
+## 4. Exemple avec des fractions
+
+$$\dfrac{1}{2} + \dfrac{3}{4} \times \dfrac{2}{3} = \dfrac{1}{2} + \dfrac{6}{12} = \dfrac{1}{2} + \dfrac{1}{2} = 1$$
+
+Le trait d'une fraction joue le rôle de parenthèses : on calcule séparément le numérateur et le dénominateur.
+
+$$\dfrac{7 + 5}{9 - 6} = \dfrac{12}{3} = 4$$
+
+## 5. Bien rédiger
+
+- On souligne l'opération à faire en premier.
+- On recopie tout le reste à chaque ligne.
+- On écrit une seule expression par ligne, sans enchaîner des égalités fausses.
+'''
+
+[[exercices]]
+titre = 'Calculer avec des entiers'
+resume = 'Six calculs pour appliquer les priorités.'
+difficulte = 1
+enonce = '''
+Calculer :
+a) $7 + 6 \times 3$
+b) $(7 + 6) \times 3$
+c) $30 - 12 + 5$
+d) $48 \div 6 \times 2$
+e) $50 - 4 \times (3 + 7)$
+f) $3 \times 2^3 - 4$
+'''
+indication = '''Repérer d'abord les parenthèses, puis les puissances, puis les multiplications et les divisions.'''
+corrige = '''
+a) $7 + 18 = 25$
+b) $13 \times 3 = 39$
+c) De gauche à droite : $18 + 5 = 23$
+d) De gauche à droite : $8 \times 2 = 16$
+e) $50 - 4 \times 10 = 50 - 40 = 10$
+f) $3 \times 8 - 4 = 24 - 4 = 20$
+'''
+
+[[exercices]]
+titre = 'Calculer avec des décimaux et des fractions'
+resume = '''Les mêmes règles avec d'autres nombres.'''
+difficulte = 2
+enonce = '''
+Calculer :
+a) $12{,}5 - 2{,}5 \times 3$
+b) $(4{,}2 + 1{,}8) \div 0{,}5$
+c) $\dfrac{5}{6} - \dfrac{1}{2} \times \dfrac{1}{3}$
+d) $\left(\dfrac{1}{2} + \dfrac{1}{4}\right) \times \dfrac{8}{9}$
+e) $\dfrac{15 - 3}{2 + 4}$
+'''
+indication = '''Diviser par $0{,}5$ revient à multiplier par $2$. Pour e), calculer d'abord le numérateur et le dénominateur.'''
+corrige = '''
+a) $12{,}5 - 7{,}5 = 5$
+b) $6 \div 0{,}5 = 12$
+c) $\dfrac{5}{6} - \dfrac{1}{6} = \dfrac{4}{6} = \dfrac{2}{3}$
+d) $\dfrac{3}{4} \times \dfrac{8}{9} = \dfrac{24}{36} = \dfrac{2}{3}$
+e) $\dfrac{12}{6} = 2$
+'''
+
+[[exercices]]
+titre = '''Où est l'erreur ?'''
+resume = '''Retrouver et corriger les erreurs d'un élève.'''
+difficulte = 2
+raisonnement = "CONTRE_EXEMPLE"
+enonce = '''
+Un élève a écrit :
+a) $9 - 2 \times 4 = 7 \times 4 = 28$
+b) $24 \div 4 \times 2 = 24 \div 8 = 3$
+c) $(6 + 2)^2 = 6 + 4 = 10$
+Expliquer chaque erreur et donner le bon résultat.
+'''
+indication = '''Chercher quelle opération l'élève a faite en premier, et si c'était la bonne.'''
+corrige = '''
+a) Il a calculé la soustraction avant la multiplication. Il fallait écrire $9 - 8 = 1$.
+b) Il n'a pas calculé de gauche à droite. Il fallait écrire $6 \times 2 = 12$.
+c) Il fallait d'abord calculer la parenthèse : $8^2 = 64$.
+'''
+
+[[exercices]]
+titre = 'Les courses en une seule expression'
+resume = '''Écrire un calcul complet, puis l'effectuer.'''
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Lova achète $3$ cahiers à $1\,500$ ariary l'un et $4$ stylos à $800$ ariary l'un. Elle paie avec un billet de $10\,000$ ariary.
+1) Écrire une seule expression qui donne la monnaie rendue.
+2) Calculer cette expression.
+3) Placer des parenthèses pour que l'égalité soit vraie : $4 + 6 \times 5 - 2 = 22$.
+'''
+indication = '''La monnaie rendue est égale à ce qu'elle donne moins le total des achats.'''
+corrige = '''
+1) $10\,000 - (3 \times 1\,500 + 4 \times 800)$
+2) $10\,000 - (4\,500 + 3\,200) = 10\,000 - 7\,700 = 2\,300$. On lui rend $2\,300$ ariary.
+3) $4 + 6 \times (5 - 2) = 4 + 6 \times 3 = 22$.
+'''
+
+[quiz]
+titre = 'Quiz : priorités des opérations'
+resume = '''Huit calculs pour ne plus se tromper d'ordre.'''
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $8 + 2 \times 5$.'
+valeur_attendue = "18"
+correction = 'La multiplication passe en premier : $8 + 10 = 18$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Dans $15 - (4 + 3) \times 2$, quelle opération fait-on en premier ?'
+options = ['$15 - 4$', '$3 \times 2$', '$4 + 3$', '$15 - 7$']
+bonnes_reponses = [3]
+correction = 'Les calculs entre parenthèses passent avant tous les autres. On obtient ensuite $15 - 7 \times 2 = 1$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $40 - 15 + 5$.'
+valeur_attendue = "30"
+correction = '''L'addition et la soustraction ont la même priorité : on va de gauche à droite, $25 + 5 = 30$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $2 \times 5^2$ ?'
+options = ['$100$', '$50$', '$20$', '$49$']
+bonnes_reponses = [2]
+correction = 'La puissance passe avant la multiplication : $2 \times 25 = 50$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $\dfrac{20 - 2}{4 + 5}$.'
+valeur_attendue = "2"
+correction = 'On calcule le numérateur, $18$, puis le dénominateur, $9$ : $\dfrac{18}{9} = 2$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $9 - 1{,}5 \times 4$.'
+valeur_attendue = "3"
+correction = '$1{,}5 \times 4 = 6$, puis $9 - 6 = 3$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $\dfrac{1}{3} + \dfrac{2}{3} \times \dfrac{1}{2}$ ?'
+options = ['$\dfrac{1}{2}$', '$\dfrac{1}{3}$', '$1$', '$\dfrac{2}{3}$']
+bonnes_reponses = [4]
+correction = 'On commence par la multiplication : $\dfrac{2}{3} \times \dfrac{1}{2} = \dfrac{1}{3}$. Puis $\dfrac{1}{3} + \dfrac{1}{3} = \dfrac{2}{3}$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles expressions sont égales à $24$ ? (plusieurs réponses)'
+options = ['$4 \times (5 + 1)$', '$4 + 5 \times 4 + 4$', '$30 - 3 \times 2$', '$(30 - 3) \times 2$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '$4 \times 6 = 24$ et $30 - 6 = 24$. En revanche $4 + 20 + 4 = 28$ et $27 \times 2 = 54$.'

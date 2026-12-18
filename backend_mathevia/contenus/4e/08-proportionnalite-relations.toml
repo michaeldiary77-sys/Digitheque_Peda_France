@@ -1,0 +1,182 @@
+niveau = "4E"
+notions = ["C3_PROPORTIONNALITE", "C4_FONCTIONS_AFFINES"]
+
+[cours]
+titre = 'Proportionnalité et relations y = ax et y = ax + b'
+resume = '''Trois tableaux : proportionnels ou non ?, l'écrire avec une formule et compléter un tableau.'''
+contenu = '''
+## 1. Grandeurs proportionnelles
+
+Deux grandeurs sont **proportionnelles** si on passe de l'une à l'autre en multipliant toujours par le même nombre, appelé **coefficient de proportionnalité**.
+
+Si $x$ et $y$ sont les deux grandeurs et $a$ le coefficient : $y = ax$.
+
+Exemple : un kilogramme de tomates coûte $3\,000$ ariary. Pour $x$ kg, le prix est $y = 3\,000x$.
+
+## 2. Tableau de proportionnalité
+
+$$\begin{array}{|l|c|c|c|} \hline \text{Masse } x \text{ (kg)} & 2 & 5 & 7 \\ \hline \text{Prix } y \text{ (ariary)} & 6\,000 & 15\,000 & 21\,000 \\ \hline \end{array}$$
+
+**Reconnaître** un tableau de proportionnalité : tous les quotients $\dfrac{y}{x}$ sont égaux. Ici $\dfrac{6\,000}{2} = \dfrac{15\,000}{5} = \dfrac{21\,000}{7} = 3\,000$.
+
+**Compléter** un tableau : on utilise le coefficient, ou les produits en croix.
+
+## 3. Une relation qui n'est pas proportionnelle : y = ax + b
+
+Un taxi demande $2\,000$ ariary de prise en charge, puis $1\,500$ ariary par kilomètre. Pour $x$ km, le prix est
+
+$$y = 1\,500x + 2\,000$$
+
+$$\begin{array}{|l|c|c|c|} \hline \text{Distance } x \text{ (km)} & 2 & 4 & 10 \\ \hline \text{Prix } y \text{ (ariary)} & 5\,000 & 8\,000 & 17\,000 \\ \hline \end{array}$$
+
+Quand la distance double ($2$ puis $4$ km), le prix ne double pas : il n'y a **pas** proportionnalité.
+
+**À retenir**
+- $y = ax$ : proportionnalité. Quand $x = 0$, $y = 0$.
+- $y = ax + b$ avec $b \neq 0$ : pas de proportionnalité. Quand $x = 0$, $y = b$.
+
+## 4. Interpoler et extrapoler
+
+- **Interpoler**, c'est trouver une valeur **entre** deux valeurs connues du tableau.
+- **Extrapoler**, c'est trouver une valeur **au-delà** des valeurs connues, en supposant que la relation reste la même.
+
+Avec la formule du taxi : pour $7$ km (interpolation), $1\,500 \times 7 + 2\,000 = 12\,500$ ariary. Pour $15$ km (extrapolation), $24\,500$ ariary.
+'''
+
+[[exercices]]
+titre = 'Trois tableaux : proportionnels ou non ?'
+resume = 'Comparer les quotients dans trois tableaux.'
+difficulte = 1
+enonce = '''
+Dire si $y$ est proportionnel à $x$. Si oui, donner le coefficient.
+a) $x$ : $3$ ; $5$ ; $8$ et $y$ : $12$ ; $20$ ; $32$
+b) $x$ : $2$ ; $4$ ; $6$ et $y$ : $7$ ; $13$ ; $19$
+c) $x$ : $4$ ; $10$ ; $12$ et $y$ : $6$ ; $15$ ; $18$
+'''
+indication = 'Calculer $\dfrac{y}{x}$ pour chaque colonne.'
+corrige = '''
+a) $\dfrac{12}{3} = \dfrac{20}{5} = \dfrac{32}{8} = 4$ : oui, le coefficient est $4$.
+b) $\dfrac{7}{2} = 3{,}5$ et $\dfrac{13}{4} = 3{,}25$ : non.
+c) $\dfrac{6}{4} = \dfrac{15}{10} = \dfrac{18}{12} = 1{,}5$ : oui, le coefficient est $1{,}5$.
+'''
+
+[[exercices]]
+titre = 'Compléter un tableau de proportionnalité'
+resume = 'Calculer une quatrième proportionnelle.'
+difficulte = 2
+enonce = '''
+Une moto consomme $3$ L d'essence pour $120$ km. La consommation est proportionnelle à la distance.
+1) Quelle distance parcourt-elle avec $1$ L ?
+2) Combien d'essence faut-il pour $200$ km ?
+3) Quelle distance peut-elle parcourir avec $7{,}5$ L ?
+4) Écrire la distance $y$ en fonction du nombre de litres $x$.
+'''
+indication = 'Commencer par la distance parcourue avec un litre.'
+corrige = '''
+1) $120 \div 3 = 40$ km.
+2) $200 \div 40 = 5$ L.
+3) $7{,}5 \times 40 = 300$ km.
+4) $y = 40x$.
+'''
+
+[[exercices]]
+titre = 'Le prix du taxi'
+resume = 'Utiliser une relation de la forme y = ax + b.'
+difficulte = 2
+enonce = '''
+Un taxi demande $3\,000$ ariary au départ, puis $2\,000$ ariary par kilomètre.
+1) Calculer le prix pour $4$ km, puis pour $8$ km.
+2) Le prix est-il proportionnel à la distance ?
+3) Écrire le prix $y$ en fonction de la distance $x$.
+4) Un client a payé $25\,000$ ariary. Quelle distance a-t-il parcourue ?
+'''
+indication = '''Pour la question 4, enlever d'abord la somme demandée au départ.'''
+corrige = '''
+1) $2\,000 \times 4 + 3\,000 = 11\,000$ ariary, et $2\,000 \times 8 + 3\,000 = 19\,000$ ariary.
+2) Non : la distance double, mais $2 \times 11\,000 = 22\,000 \neq 19\,000$.
+3) $y = 2\,000x + 3\,000$.
+4) $25\,000 - 3\,000 = 22\,000$, puis $22\,000 \div 2\,000 = 11$ km.
+'''
+
+[[exercices]]
+titre = 'Le réservoir qui se remplit'
+resume = '''Interpoler et extrapoler à partir d'un tableau.'''
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Un réservoir se remplit régulièrement. On a relevé :
+- au bout de $5$ min : $70$ L
+- au bout de $10$ min : $120$ L
+- au bout de $20$ min : $220$ L
+1) Combien de litres arrivent chaque minute ?
+2) Combien y avait-il d'eau au départ ?
+3) Écrire le volume $y$ en fonction du temps $x$, en minutes.
+4) Trouver le volume à $14$ min (interpolation), puis à $30$ min (extrapolation).
+5) Le réservoir contient au plus $400$ L. Que se passe-t-il après $38$ min ?
+'''
+indication = '''Calculer l'augmentation du volume entre $5$ et $10$ min.'''
+corrige = '''
+1) Entre $5$ et $10$ min, le volume augmente de $50$ L : $50 \div 5 = 10$ L par minute. Entre $10$ et $20$ min, c'est aussi $100 \div 10 = 10$.
+2) En $5$ min, $50$ L sont arrivés. Au départ, il y avait $70 - 50 = 20$ L.
+3) $y = 10x + 20$.
+4) À $14$ min : $10 \times 14 + 20 = 160$ L. À $30$ min : $320$ L.
+5) À $38$ min, $y = 400$ : le réservoir est plein. Ensuite la formule n'est plus valable, car l'eau déborde. Une extrapolation a des limites.
+'''
+
+[quiz]
+titre = 'Quiz : proportionnalité et relations y = ax + b'
+resume = 'Huit questions sur les tableaux et les formules.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '$4$ cahiers coûtent $6\,000$ ariary. Combien coûtent $7$ cahiers, en ariary ?'
+valeur_attendue = "10500"
+correction = 'Un cahier coûte $6\,000 \div 4 = 1\,500$ ariary, donc $7$ cahiers coûtent $10\,500$ ariary.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle relation traduit une situation de proportionnalité ?'
+options = ['$y = 3x + 1$', '$y = x + 5$', '$y = 2{,}5x$', '$y = 4 - x$']
+bonnes_reponses = [3]
+correction = '''Une situation de proportionnalité s'écrit $y = ax$ : on multiplie toujours par le même nombre, sans rien ajouter.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '$x$ prend les valeurs $2$ et $6$ ; $y$ prend les valeurs $9$ et $27$. Quel est le coefficient de proportionnalité ?'
+valeur_attendue = "4.5"
+correction = '$\dfrac{9}{2} = \dfrac{27}{6} = 4{,}5$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'On donne $y = 5x + 8$. Combien vaut $y$ quand $x = 3$ ?'
+valeur_attendue = "23"
+correction = '$5 \times 3 + 8 = 15 + 8 = 23$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles situations sont proportionnelles ? (plusieurs réponses)'
+options = ['Le prix à payer et la masse de riz achetée, à prix fixe au kilogramme', '''L'âge d'une personne et sa taille''', '''La longueur du côté d'un carré et son périmètre''', '''Le prix d'une course de taxi avec prise en charge et la distance''']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '''Prix $=$ prix au kilogramme $\times$ masse, et périmètre $= 4 \times$ côté. La taille n'est pas un multiple fixe de l'âge, et la prise en charge s'ajoute au prix du taxi.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Un forfait coûte $y = 200x + 1\,000$ ariary pour $x$ minutes d'appel. Que représente $1\,000$ ?'''
+options = ['''Le prix d'une minute''', 'La partie fixe, payée même sans appeler', 'Le nombre de minutes', 'Le prix de $10$ minutes']
+bonnes_reponses = [2]
+correction = '''Quand $x = 0$, $y = 1\,000$ : c'est la partie fixe. Le prix d'une minute est $200$ ariary.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''On connaît les prix pour $2$ kg et pour $10$ kg. Chercher le prix pour $6$ kg à partir de ces données, c'est…'''
+options = ['une interpolation', 'une extrapolation', 'un arrondi', 'une simplification']
+bonnes_reponses = [1]
+correction = '$6$ est compris entre $2$ et $10$ : on interpole. Pour $15$ kg, on extrapolerait.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Avec $y = 4x + 10$, pour quelle valeur de $x$ a-t-on $y = 50$ ?'
+valeur_attendue = "10"
+correction = '$4x = 50 - 10 = 40$, donc $x = 10$.'

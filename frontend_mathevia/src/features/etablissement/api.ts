@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, telecharger } from '@/shared/api/client'
-import type { BilanPlaces, EquipeInvitee, EquipeVue, PageRessources, PlacesVue, RapportVue } from '@/shared/api/types'
+import type { BilanPlaces, EquipeInvitee, EquipeVue, PlacesVue, RapportVue } from '@/shared/api/types'
+import { toutLeCatalogue } from '@/shared/lib/ressources'
 
 const ETABLISSEMENT_KEY = ['etablissement'] as const
 
@@ -9,7 +10,7 @@ export const etablissementApi = {
   inviter: (emails: string[]) => api<EquipeInvitee>('/etablissement/equipe', { method: 'POST', json: { emails } }),
   retirer: (idMembre: string) => api<void>(`/etablissement/equipe/${idMembre}`, { method: 'DELETE' }),
   activites: async () =>
-    (await api<PageRessources>('/ressources?limite=100')).ressources.filter((r) => r.type_ressource === 'QUIZ' || r.type_ressource === 'EXERCICE'),
+    (await toutLeCatalogue()).filter((r) => r.type_ressource === 'QUIZ' || r.type_ressource === 'EXERCICE'),
   donner: (idGroupe: string, payload: { id_ressource: string; date_echeance: string | null; consigne: string | null }) =>
     api<void>(`/etablissement/classes/${idGroupe}/affectations`, { method: 'POST', json: payload }),
   rapport: (debut: string, fin: string) => api<RapportVue>(`/etablissement/rapport?debut=${debut}&fin=${fin}`),

@@ -1,0 +1,204 @@
+niveau = "2NDE"
+notions = ["LY_LOGIQUE"]
+
+[cours]
+titre = 'Éléments de logique'
+resume = 'Propositions, « et », « ou », implication, équivalence et quantificateurs.'
+contenu = '''
+## 1. Proposition
+
+Une **proposition** est une phrase mathématique qui est soit vraie (V), soit fausse (F).
+
+- « $7$ est un nombre premier » est une proposition vraie.
+- « $3 > 5$ » est une proposition fausse.
+- « $x > 2$ » dépend de $x$ : ce n'est une proposition que si on connaît $x$.
+
+La **négation** de $P$, notée « non $P$ », est vraie quand $P$ est fausse et fausse quand $P$ est vraie.
+
+## 2. « Et », « ou »
+
+- « $P$ **et** $Q$ » est vraie seulement si les deux sont vraies.
+- « $P$ **ou** $Q$ » est vraie dès que l'une au moins est vraie. Le « ou » mathématique permet que les deux soient vraies.
+
+$$\begin{array}{|c|c|c|c|c|c|} \hline P & Q & P \text{ et } Q & P \text{ ou } Q & P \Rightarrow Q & P \Leftrightarrow Q \\ \hline V & V & V & V & V & V \\ \hline V & F & F & V & F & F \\ \hline F & V & F & V & V & F \\ \hline F & F & F & F & V & V \\ \hline \end{array}$$
+
+**Négations** :
+- non ($P$ et $Q$) équivaut à (non $P$) ou (non $Q$) ;
+- non ($P$ ou $Q$) équivaut à (non $P$) et (non $Q$).
+
+## 3. Implication
+
+« $P \Rightarrow Q$ » se lit « si $P$, alors $Q$ ». Elle est fausse dans un seul cas : $P$ vraie et $Q$ fausse.
+
+- $P$ est une condition **suffisante** pour $Q$.
+- $Q$ est une condition **nécessaire** pour $P$.
+
+La **réciproque** de $P \Rightarrow Q$ est $Q \Rightarrow P$. Elle peut être fausse même si l'implication est vraie : si $x = 3$, alors $x^2 = 9$ ; mais si $x^2 = 9$, $x$ peut valoir $-3$.
+
+La **contraposée** de $P \Rightarrow Q$ est (non $Q$) $\Rightarrow$ (non $P$). Elle a toujours la **même valeur** que l'implication.
+
+## 4. Équivalence
+
+« $P \Leftrightarrow Q$ » signifie que $P \Rightarrow Q$ et $Q \Rightarrow P$ sont toutes les deux vraies. On lit « $P$ si et seulement si $Q$ ».
+
+Exemple : $x^2 = 9 \Leftrightarrow (x = 3 \text{ ou } x = -3)$.
+
+## 5. Quantificateurs
+
+- $\forall$ se lit « **pour tout** » : $\forall x \in \mathbb{R}, \ x^2 \geq 0$ (vraie).
+- $\exists$ se lit « **il existe** au moins un » : $\exists x \in \mathbb{R}, \ x^2 = 2$ (vraie).
+
+**Négation** : on échange les quantificateurs et on nie la propriété.
+
+- non ($\forall x, P(x)$) équivaut à $\exists x$, non $P(x)$.
+- non ($\exists x, P(x)$) équivaut à $\forall x$, non $P(x)$.
+
+**Prouver** qu'une proposition « pour tout » est fausse : un seul **contre-exemple** suffit. Pour prouver qu'elle est vraie, des exemples ne suffisent jamais.
+
+L'ordre des quantificateurs compte : $\forall x \in \mathbb{R}, \exists y \in \mathbb{R}, \ y > x$ est vraie, mais $\exists y \in \mathbb{R}, \forall x \in \mathbb{R}, \ y > x$ est fausse.
+'''
+
+[[exercices]]
+titre = 'Vrai ou faux'
+resume = '''Donner la valeur de vérité d'une proposition.'''
+difficulte = 1
+enonce = '''
+Dire si chaque proposition est vraie ou fausse, en justifiant.
+a) ($2$ est pair) et ($9$ est premier)
+b) ($2$ est pair) ou ($9$ est premier)
+c) $(3 > 5) \Rightarrow (1 = 1)$
+d) $(4 > 1) \Rightarrow (4 < 2)$
+e) $\forall n \in \mathbb{N}, \ n \geq 0$
+f) $\exists x \in \mathbb{R}, \ x^2 = -1$
+'''
+indication = 'Une implication est fausse seulement quand la première partie est vraie et la seconde fausse.'
+corrige = '''
+a) Fausse : $9 = 3 \times 3$ n'est pas premier.
+b) Vraie : $2$ est pair, et une seule proposition vraie suffit.
+c) Vraie : la première partie est fausse.
+d) Fausse : $4 > 1$ est vraie et $4 < 2$ est fausse.
+e) Vraie : tous les entiers naturels sont positifs ou nuls.
+f) Fausse : le carré d'un réel est toujours positif ou nul.
+'''
+
+[[exercices]]
+titre = 'Écrire une négation'
+resume = 'Nier des phrases avec « et », « ou » et des quantificateurs.'
+difficulte = 2
+enonce = '''
+Écrire la négation de chaque proposition.
+a) $x > 2$
+b) $x \geq 0$ et $x < 5$
+c) $n$ est pair ou $n$ est multiple de $3$
+d) $\forall x \in \mathbb{R}, \ x^2 > x$
+e) $\exists n \in \mathbb{N}, \ 2n = 7$
+f) Tous les élèves de la classe ont un cahier.
+'''
+indication = 'La négation de « pour tout » commence par « il existe ».'
+corrige = '''
+a) $x \leq 2$
+b) $x < 0$ ou $x \geq 5$
+c) $n$ est impair et $n$ n'est pas multiple de $3$
+d) $\exists x \in \mathbb{R}, \ x^2 \leq x$. Cette négation est vraie, par exemple pour $x = \dfrac{1}{2}$.
+e) $\forall n \in \mathbb{N}, \ 2n \neq 7$
+f) Au moins un élève de la classe n'a pas de cahier.
+'''
+
+[[exercices]]
+titre = 'Réciproque et contraposée'
+resume = 'Distinguer implication, réciproque et contraposée.'
+difficulte = 2
+enonce = '''
+Pour chaque implication, écrire la réciproque et la contraposée, puis dire lesquelles des trois sont vraies.
+a) Si $ABCD$ est un carré, alors $ABCD$ est un rectangle.
+b) Si $x > 3$, alors $x^2 > 9$.
+c) Si un entier est multiple de $10$, alors il est multiple de $5$.
+'''
+indication = 'Pour la réciproque, chercher un contre-exemple.'
+corrige = '''
+a) Réciproque : « Si $ABCD$ est un rectangle, alors c'est un carré » : fausse (rectangle de côtés $2$ et $3$). Contraposée : « Si $ABCD$ n'est pas un rectangle, alors ce n'est pas un carré » : vraie, comme l'implication.
+b) Réciproque : « Si $x^2 > 9$, alors $x > 3$ » : fausse ($x = -4$). Contraposée : « Si $x^2 \leq 9$, alors $x \leq 3$ » : vraie, comme l'implication.
+c) Réciproque : « S'il est multiple de $5$, alors il est multiple de $10$ » : fausse ($15$). Contraposée : « S'il n'est pas multiple de $5$, alors il n'est pas multiple de $10$ » : vraie, comme l'implication.
+'''
+
+[[exercices]]
+titre = 'Démontrer par contraposée'
+resume = 'Prouver une équivalence sur la parité.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+$n$ est un entier naturel. On veut démontrer : « $n$ est pair $\Leftrightarrow$ $n^2$ est pair ».
+1) Démontrer que si $n$ est pair, alors $n^2$ est pair.
+2) Écrire la contraposée de « si $n^2$ est pair, alors $n$ est pair ».
+3) Démontrer cette contraposée.
+4) Conclure.
+5) La proposition « $\forall n \in \mathbb{N}, \ n^2 + n + 41$ est premier » est-elle vraie ? On pourra essayer $n = 41$.
+'''
+indication = '''Un entier pair s'écrit $2k$, un entier impair $2k + 1$.'''
+corrige = '''
+1) $n = 2k$, donc $n^2 = 4k^2 = 2 \times 2k^2$ : $n^2$ est pair.
+2) « Si $n$ est impair, alors $n^2$ est impair. »
+3) $n = 2k + 1$, donc $n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$ : $n^2$ est impair.
+4) La contraposée est vraie, donc « si $n^2$ est pair, alors $n$ est pair » est vraie. Les deux implications sont vraies : l'équivalence est démontrée.
+5) Elle est fausse. Pour $n = 41$ : $41^2 + 41 + 41 = 41 \times (41 + 1 + 1) = 41 \times 43$, qui n'est pas premier. Pourtant la proposition est vraie pour tous les petits entiers : des exemples ne suffisent pas.
+'''
+
+[quiz]
+titre = 'Quiz : éléments de logique'
+resume = 'Huit questions sur les connecteurs et les quantificateurs.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '$P$ est vraie et $Q$ est fausse. Quelle proposition est vraie ?'
+options = ['$P$ et $Q$', '$P$ ou $Q$', '$P \Rightarrow Q$', '$P \Leftrightarrow Q$']
+bonnes_reponses = [2]
+correction = '''Un « ou » est vrai dès que l'une des deux propositions est vraie.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle est la négation de « $x < 4$ » ?'
+options = ['$x > 4$', '$x = 4$', '$x \geq 4$', '$x \leq 4$']
+bonnes_reponses = [3]
+correction = '''Si $x$ n'est pas plus petit que $4$, il est plus grand ou égal à $4$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quelle est la contraposée de « s'il pleut, alors le sol est mouillé » ?'''
+options = ['Si le sol est mouillé, alors il pleut.', '''S'il ne pleut pas, alors le sol n'est pas mouillé.''', '''Si le sol n'est pas mouillé, alors il ne pleut pas.''', '''Il pleut et le sol n'est pas mouillé.''']
+bonnes_reponses = [3]
+correction = 'La contraposée de $P \Rightarrow Q$ est non $Q$ $\Rightarrow$ non $P$. La première réponse est la réciproque.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle est la négation de « $\forall x \in \mathbb{R}, \ x + 1 > 0$ » ?'
+options = ['$\forall x \in \mathbb{R}, \ x + 1 \leq 0$', '$\exists x \in \mathbb{R}, \ x + 1 > 0$', '$\forall x \in \mathbb{R}, \ x + 1 < 0$', '$\exists x \in \mathbb{R}, \ x + 1 \leq 0$']
+bonnes_reponses = [4]
+correction = '« Pour tout » devient « il existe », et $>$ devient $\leq$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Combien de contre-exemples faut-il au minimum pour prouver qu'une proposition « pour tout » est fausse ?'''
+valeur_attendue = "1"
+correction = 'Un seul contre-exemple suffit.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles propositions sont vraies ? (plusieurs réponses)'
+options = ['$\exists n \in \mathbb{N}, \ n^2 = 16$', '$\forall x \in \mathbb{R}, \ x^2 > 0$', '$x = 2 \Rightarrow x^2 = 4$', '$x^2 = 4 \Rightarrow x = 2$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '''$4^2 = 16$ et $2^2 = 4$. En revanche $0^2 = 0$ n'est pas strictement positif, et $(-2)^2 = 4$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '« Être multiple de $6$ » est, pour « être pair », une condition…'
+options = ['suffisante mais pas nécessaire', 'nécessaire mais pas suffisante', 'nécessaire et suffisante', 'ni nécessaire ni suffisante']
+bonnes_reponses = [1]
+correction = '''Un multiple de $6$ est pair, mais un nombre pair comme $4$ n'est pas multiple de $6$.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Dans la table de vérité de $P \Rightarrow Q$, combien de lignes sur quatre donnent « vrai » ?'
+valeur_attendue = "3"
+correction = '''L'implication n'est fausse que si $P$ est vraie et $Q$ fausse : il reste $3$ lignes.'''

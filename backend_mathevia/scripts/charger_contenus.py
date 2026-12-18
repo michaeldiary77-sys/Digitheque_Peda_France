@@ -19,6 +19,7 @@ from __future__ import annotations
 import sys
 import tomllib
 from collections import Counter
+from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Annotated
@@ -204,6 +205,7 @@ class Chargeur:
         self.session = session
         self.bilan: Counter[str] = Counter()
         self.avertissements: list[str] = []
+        self.ressources: list[Ressource] = []
         self.discipline = par_code(session, Discipline, "MATHEMATIQUES")
 
     def ressource(self, chapitre: Chapitre, genre: TypeRessource, bloc) -> Ressource:
@@ -242,7 +244,17 @@ class Chargeur:
         self.session.flush()
         if self.session.get(DroitsAuteur, ressource.id_ressource) is None:
             self.session.add(droits_de_depart(ressource.id_ressource))
+        self.ressources.append(ressource)
         return ressource
+
+    def dater(self) -> None:
+        """Le catalogue montre d'abord le plus récent : une seconde d'écart par ressource lui
+        fait suivre l'ordre des chapitres. Sans nouveauté, les dates ne bougent pas."""
+        if self.bilan["ajoutées"]:
+            debut = maintenant()
+            for rang, ressource in enumerate(self.ressources):
+                ressource.date_publication = debut - timedelta(seconds=rang)
+            self.session.flush()
 
     def detail(self, modele, ressource: Ressource, **colonnes) -> None:
         ligne = self.session.get(modele, ressource.id_ressource)
@@ -315,6 +327,7 @@ def charger(session: Session, dossier: Path = DOSSIER) -> Chargeur:
     chargeur = Chargeur(session)
     for chapitre in chapitres:
         chargeur.chapitre(chapitre)
+    chargeur.dater()
     return chargeur
 
 
