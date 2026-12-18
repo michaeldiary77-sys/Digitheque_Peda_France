@@ -10,7 +10,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
-from app.models import TypeRessource
+from app.models import AppreciationCopie, TypeRessource
 from app.schemas.comptes import Email
 from app.schemas.conception import Alignement, Formulaire
 from app.schemas.groupes import InvitationVue, MonAffectation
@@ -116,15 +116,26 @@ class RenduCopie(Formulaire):
 class CorrectionCopie(Formulaire):
     note: Decimal | None = Field(default=None, ge=0, le=20, decimal_places=2)
     commentaire: TexteCourt | None = None
+    raisonnement: AppreciationCopie | None = None
+    redaction: AppreciationCopie | None = None
+    calculs: AppreciationCopie | None = None
 
     @model_validator(mode="after")
     def _non_vide(self) -> CorrectionCopie:
-        if self.note is None and self.commentaire is None:
-            raise ValueError("Donnez une note, un commentaire ou les deux.")
+        if not any(valeur is not None for valeur in self.model_dump().values()):
+            raise ValueError("Donnez une note, un commentaire ou une appréciation.")
         return self
 
 
-class CopieVue(BaseModel):
+class Appreciations(BaseModel):
+    """Avis de l'enseignant par critère (DG-02) ; None : pas apprécié."""
+
+    raisonnement: AppreciationCopie | None
+    redaction: AppreciationCopie | None
+    calculs: AppreciationCopie | None
+
+
+class CopieVue(Appreciations):
     texte: str
     date_rendu: datetime
     en_retard: bool
@@ -156,7 +167,7 @@ class CopieRecue(BaseModel):
     date_correction: datetime | None
 
 
-class CopieDetail(CopieRecue):
+class CopieDetail(CopieRecue, Appreciations):
     enonce: str
     pages: list[UUID]
     corrige: str | None

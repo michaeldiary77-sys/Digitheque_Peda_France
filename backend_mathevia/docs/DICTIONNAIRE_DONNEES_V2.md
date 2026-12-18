@@ -391,3 +391,9 @@ Cinq tables, 32 colonnes, aucune clé vers la progression scolaire.
 | `question_battle` | Questions jouées, dans l'ordre | Avec la Battle |
 | `participation_battle` | Équipe, dates, points, réponses justes, temps, victoire | Avec le joueur ou la Battle |
 | `reponse_battle` | Juste ou faux, points et temps par question ; la réponse elle-même n'est pas gardée | Avec la participation |
+
+## Annexe R — Appréciations d'une copie (migration `0024_criteres_copie`, ADR-34)
+
+Trois colonnes facultatives dans `copie` : `raisonnement`, `redaction` et `calculs`, de type
+`appreciation_copie` (`A_REVOIR`, `ASSEZ_BIEN`, `BIEN`). Une copie corrigée porte au moins une note, un
+commentaire ou une appréciation (`ck_copie_correction_complete`).

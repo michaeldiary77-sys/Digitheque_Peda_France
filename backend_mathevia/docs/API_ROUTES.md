@@ -1,7 +1,7 @@
 # Index des routes de l'API AutoPed
 
 Fichier généré par `python -m scripts.export_openapi` : ne pas le modifier à la main.
-Contrat complet : [`openapi.json`](openapi.json). 203 opérations.
+Contrat complet : [`openapi.json`](openapi.json). 204 opérations.
 
 ## abonnements
 
@@ -154,7 +154,7 @@ Contrat complet : [`openapi.json`](openapi.json). 203 opérations.
 | `DELETE` | `/enseignant/contenus/{id_ressource}/questions/{id_question}` | Supprimer une question |
 | `GET` | `/enseignant/copies` | Copies reçues, à corriger d'abord |
 | `GET` | `/enseignant/copies/{id_copie}` | Lire une copie |
-| `PUT` | `/enseignant/copies/{id_copie}/correction` | Corriger une copie (note sur 20, commentaire ou les deux) |
+| `PUT` | `/enseignant/copies/{id_copie}/correction` | Corriger une copie (note sur 20, commentaire, appréciation par critère) |
 | `GET` | `/enseignant/copies/{id_copie}/pages/{id_page}` | Voir une page photographiée d'une copie reçue |
 
 ## entraînement
@@ -290,6 +290,7 @@ Contrat complet : [`openapi.json`](openapi.json). 203 opérations.
 | `GET` | `/affectations/{id_affectation}/copie/pages/{id_page}` | Voir une page de ma copie |
 | `DELETE` | `/affectations/{id_affectation}/copie/pages/{id_page}` | Retirer une page de ma copie |
 | `GET` | `/progression` | Ma progression par notion |
+| `GET` | `/progression/criteres` | Raisonnement, rédaction et calculs dans mes copies corrigées (DG-02) |
 | `GET` | `/progression/erreurs` | Mes erreurs qui reviennent dans les quiz (DG-03) |
 
 ## quiz

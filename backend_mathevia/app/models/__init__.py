@@ -12,6 +12,7 @@ from .classe import Copie, InvitationClasse, MembreEtablissement, PageCopie
 from .consentement import ConsentementParental, ConsentementRGPD, RefusConsentementRGPD
 from .document import Compilation, VersionDocument
 from .enums import (
+    AppreciationCopie,
     DecisionRelecture,
     FonctionEtablissement,
     FormatBattle,
@@ -187,6 +188,7 @@ __all__ = [
     "TypeEvenementAudit",
     "Utilisateur",
     "VerificationEmail",
+    "AppreciationCopie",
     "Battle",
     "FormatBattle",
     "JoueurBattle",

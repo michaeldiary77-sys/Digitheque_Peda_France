@@ -9,6 +9,7 @@ import { Field, Input, Select } from '@/shared/ui/Field'
 import { dateCourte, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
 import { libelleNiveau } from '@/shared/lib/niveaux'
 import { parNiveau, toutLeCatalogue } from '@/shared/lib/ressources'
+import { CriteresClasse } from '@/features/suivi/Criteres'
 import { ErreursClasse } from '@/features/suivi/Erreurs'
 import { Evolution, ListeNotions } from '@/features/suivi/SuiviEleveVue'
 import type { SuiviApprenant, SuiviGroupe } from '@/shared/api/types'
@@ -179,11 +180,15 @@ export function GroupeDetailPage() {
 
 /** Erreurs, résultats et difficultés de la classe (EN-07, EN-08, DG-03). */
 function SuiviClasse({ idGroupe, suivi }: { idGroupe: string; suivi: SuiviGroupe }) {
+  const rigueur = <Card title="Rigueur des copies"><CriteresClasse criteres={suivi.criteres} /></Card>
   if (!suivi.notions.length)
     return (
-      <ResultatsEleves idGroupe={idGroupe} apprenants={suivi.apprenants}>
-        <p className="mt-3 text-sm text-muted">Les difficultés et les erreurs de la classe s’affichent après le premier quiz terminé.</p>
-      </ResultatsEleves>
+      <div className="flex flex-col gap-5">
+        <ResultatsEleves idGroupe={idGroupe} apprenants={suivi.apprenants}>
+          <p className="mt-3 text-sm text-muted">Les difficultés et les erreurs de la classe s’affichent après le premier quiz terminé.</p>
+        </ResultatsEleves>
+        {suivi.criteres.length > 0 && rigueur}
+      </div>
     )
   const fragiles = suivi.notions.filter((n) => suivi.a_renforcer.includes(n.code))
   return (
@@ -195,10 +200,13 @@ function SuiviClasse({ idGroupe, suivi }: { idGroupe: string; suivi: SuiviGroupe
           <p className="mb-3 text-muted">
             {fragiles.length ? `À retravailler avec la classe : ${fragiles.map((n) => n.notion).join(', ')}.` : 'Aucune notion sous 50 % de réussite.'}
           </p>
-          <ListeNotions notions={suivi.notions} faibles={suivi.a_renforcer} detail={(code) => elevesDe(suivi.notions.find((n) => n.code === code)?.apprenants ?? 0)} />
+          <ListeNotions notions={suivi.notions} detail={(code) => elevesDe(suivi.notions.find((n) => n.code === code)?.apprenants ?? 0)} />
           {fragiles.length > 0 && <ButtonLink to="/app/contenus" variant="secondary" size="sm" className="mt-4">Préparer un exercice ou un quiz</ButtonLink>}
         </Card>
-        <Card title="Évolution de la classe"><Evolution semaines={suivi.evolution} /></Card>
+        <div className="flex flex-col gap-5">
+          <Card title="Évolution de la classe"><Evolution semaines={suivi.evolution} /></Card>
+          {rigueur}
+        </div>
       </div>
     </div>
   )

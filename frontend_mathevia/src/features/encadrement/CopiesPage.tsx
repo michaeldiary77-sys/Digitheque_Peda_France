@@ -36,7 +36,7 @@ function Liste({ copies }: { copies: CopieRecue[] }) {
           <Link to={`/app/copies/${c.id_copie}`} className="flex flex-wrap items-center gap-2 rounded-lg border border-line p-3 no-underline">
             <span className="flex-1 font-semibold text-ink">{c.prenom} {c.nom}</span>
             {c.en_retard && <Chip tone="danger">En retard</Chip>}
-            {c.date_correction && <Chip tone="ok">{c.note === null ? 'Commentée' : noteSur20(c.note)}</Chip>}
+            {c.date_correction && <Chip tone="ok">{c.note === null ? 'Corrigée' : noteSur20(c.note)}</Chip>}
             <span className="w-full text-sm text-muted">{c.titre} · {c.classe} · rendue le {dateCourte(c.date_rendu)}</span>
           </Link>
         </li>

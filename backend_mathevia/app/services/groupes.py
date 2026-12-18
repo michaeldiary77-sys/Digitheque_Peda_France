@@ -356,6 +356,19 @@ def dernieres_tentatives(ids_apprenants: list[UUID]) -> Subquery:
     return select(classees).where(classees.c.rang == 1).subquery("dernieres")
 
 
+SEUIL_A_RENFORCER = 50  # % de réussite : en dessous, la notion est à renforcer
+SEUIL_ACQUIS = 80
+QUESTIONS_ACQUIS = 5  # une ou deux réponses justes ne suffisent pas à conclure
+
+
+class Maitrise(StrEnum):
+    """Niveau de maîtrise d'une notion (DG-01, ADR-34)."""
+
+    A_RENFORCER = "A_RENFORCER"
+    EN_COURS = "EN_COURS"
+    ACQUISE = "ACQUISE"
+
+
 @dataclass(frozen=True)
 class LigneNotion:
     code: str
@@ -363,10 +376,19 @@ class LigneNotion:
     score: Decimal
     score_max: Decimal
     quiz: int
+    questions: int = 0
 
     @property
     def pourcentage(self) -> int:
         return pourcentage(self.score, self.score_max)
+
+    @property
+    def maitrise(self) -> Maitrise:
+        if self.pourcentage < SEUIL_A_RENFORCER:
+            return Maitrise.A_RENFORCER
+        if self.pourcentage >= SEUIL_ACQUIS and self.questions >= QUESTIONS_ACQUIS:
+            return Maitrise.ACQUISE
+        return Maitrise.EN_COURS
 
 
 @dataclass(frozen=True)
@@ -388,6 +410,11 @@ def progression_par_notion(
     if not ids_apprenants:
         return resultat
     d = dernieres_tentatives(ids_apprenants)
+    tailles = (
+        select(Question.id_ressource, func.count().label("questions"))
+        .group_by(Question.id_ressource)
+        .subquery("tailles")
+    )
     lignes = session.execute(
         select(
             d.c.id_apprenant,
@@ -396,14 +423,16 @@ def progression_par_notion(
             func.sum(d.c.score),
             func.sum(d.c.score_max),
             func.count(d.c.id_ressource),
+            func.sum(tailles.c.questions),
         )
+        .join(tailles, tailles.c.id_ressource == d.c.id_ressource)
         .join(RessourceNotion, RessourceNotion.id_ressource == d.c.id_ressource)
         .join(Notion, Notion.id_notion == RessourceNotion.id_notion)
         .group_by(d.c.id_apprenant, Notion.code, Notion.libelle)
         .order_by(d.c.id_apprenant, Notion.libelle)
     )
-    for uid, code, libelle, score, score_max, nombre in lignes:
-        resultat[uid].append(LigneNotion(code, libelle, score, score_max, nombre))
+    for uid, *champs in lignes:
+        resultat[uid].append(LigneNotion(*champs))
     return resultat
 
 
@@ -434,15 +463,16 @@ def progression_du_groupe(
     cumul: dict[str, list] = {}
     for lignes in par_apprenant.values():
         for ligne in lignes:
-            total = cumul.setdefault(ligne.code, [ligne.libelle, Decimal(0), Decimal(0), 0, 0])
+            total = cumul.setdefault(ligne.code, [ligne.libelle, Decimal(0), Decimal(0), 0, 0, 0])
             total[1] += ligne.score
             total[2] += ligne.score_max
             total[3] += ligne.quiz
-            total[4] += 1
+            total[4] = max(total[4], ligne.questions)  # par élève, pas au total
+            total[5] += 1
     return sorted(
         (
-            (LigneNotion(code, libelle, score, score_max, quiz), apprenants)
-            for code, (libelle, score, score_max, quiz, apprenants) in cumul.items()
+            (LigneNotion(code, libelle, score, score_max, quiz, questions), apprenants)
+            for code, (libelle, score, score_max, quiz, questions, apprenants) in cumul.items()
         ),
         key=lambda paire: paire[0].libelle,
     )

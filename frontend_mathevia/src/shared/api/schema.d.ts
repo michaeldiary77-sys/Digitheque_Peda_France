@@ -1490,7 +1490,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Corriger une copie (note sur 20, commentaire ou les deux) */
+        /** Corriger une copie (note sur 20, commentaire, appréciation par critère) */
         put: operations["corriger_copie_enseignant_copies__id_copie__correction_put"];
         post?: never;
         delete?: never;
@@ -2564,6 +2564,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/progression/criteres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Raisonnement, rédaction et calculs dans mes copies corrigées (DG-02) */
+        get: operations["mes_criteres_progression_criteres_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/progression/erreurs": {
         parameters: {
             query?: never;
@@ -3287,6 +3304,23 @@ export interface components {
             /** Notions */
             notions: string[];
         };
+        /**
+         * AppreciationCopie
+         * @description 0024 : avis de l'enseignant sur un critère d'une copie.
+         * @enum {string}
+         */
+        AppreciationCopie: "A_REVOIR" | "ASSEZ_BIEN" | "BIEN";
+        /** AppreciationVue */
+        AppreciationVue: {
+            appreciation: components["schemas"]["AppreciationCopie"];
+            /**
+             * Date
+             * Format: date-time
+             */
+            date: string;
+            /** Titre */
+            titre: string;
+        };
         /** ApprenantSuivi */
         ApprenantSuivi: {
             /**
@@ -3799,6 +3833,7 @@ export interface components {
         };
         /** CopieDetail */
         CopieDetail: {
+            calculs: components["schemas"]["AppreciationCopie"] | null;
             /** Classe */
             classe: string;
             /** Commentaire */
@@ -3829,6 +3864,8 @@ export interface components {
             pages: string[];
             /** Prenom */
             prenom: string;
+            raisonnement: components["schemas"]["AppreciationCopie"] | null;
+            redaction: components["schemas"]["AppreciationCopie"] | null;
             /** Texte */
             texte: string;
             /** Titre */
@@ -3863,6 +3900,7 @@ export interface components {
         };
         /** CopieVue */
         CopieVue: {
+            calculs: components["schemas"]["AppreciationCopie"] | null;
             /** Commentaire */
             commentaire: string | null;
             /** Date Correction */
@@ -3876,6 +3914,8 @@ export interface components {
             en_retard: boolean;
             /** Note */
             note: string | null;
+            raisonnement: components["schemas"]["AppreciationCopie"] | null;
+            redaction: components["schemas"]["AppreciationCopie"] | null;
             /** Texte */
             texte: string;
         };
@@ -3892,10 +3932,13 @@ export interface components {
         };
         /** CorrectionCopie */
         CorrectionCopie: {
+            calculs?: components["schemas"]["AppreciationCopie"] | null;
             /** Commentaire */
             commentaire?: string | null;
             /** Note */
             note?: number | string | null;
+            raisonnement?: components["schemas"]["AppreciationCopie"] | null;
+            redaction?: components["schemas"]["AppreciationCopie"] | null;
         };
         /** CorrectionDetaillee */
         CorrectionDetaillee: {
@@ -3951,6 +3994,11 @@ export interface components {
             /** Votre Reponse */
             votre_reponse: string | null;
         };
+        /**
+         * Critere
+         * @enum {string}
+         */
+        Critere: "RAISONNEMENT" | "REDACTION" | "CALCULS";
         /** CycleVue */
         CycleVue: {
             /** Code */
@@ -4775,6 +4823,12 @@ export interface components {
             statut: components["schemas"]["StatutLitige"];
         };
         /**
+         * Maitrise
+         * @description Niveau de maîtrise d'une notion (DG-01, ADR-34).
+         * @enum {string}
+         */
+        Maitrise: "A_RENFORCER" | "EN_COURS" | "ACQUISE";
+        /**
          * MaitriseLatex
          * @enum {string}
          */
@@ -4973,6 +5027,7 @@ export interface components {
             apprenants: number;
             /** Code */
             code: string;
+            maitrise: components["schemas"]["Maitrise"];
             /** Notion */
             notion: string;
             /** Pourcentage */
@@ -5000,6 +5055,7 @@ export interface components {
         NotionProgression: {
             /** Code */
             code: string;
+            maitrise: components["schemas"]["Maitrise"];
             /** Notion */
             notion: string;
             /** Pourcentage */
@@ -5900,6 +5956,19 @@ export interface components {
             texte: string;
         };
         /**
+         * RepartitionCritereVue
+         * @description Nombre d'élèves selon leur dernière appréciation.
+         */
+        RepartitionCritereVue: {
+            /** A Revoir */
+            a_revoir: number;
+            /** Assez Bien */
+            assez_bien: number;
+            /** Bien */
+            bien: number;
+            critere: components["schemas"]["Critere"];
+        };
+        /**
          * Reponse
          * @description Une seule forme selon le type : `choix` (QCM, numéros à partir de 1), `valeur`
          *     (NUMERIQUE, texte : « 3,5 », « 3/4 »), `texte` (TEXTE_LIBRE).
@@ -6486,12 +6555,20 @@ export interface components {
             /** Quiz Termines */
             quiz_termines?: number | null;
         };
+        /** SuiviCritereVue */
+        SuiviCritereVue: {
+            /** Appreciations */
+            appreciations: components["schemas"]["AppreciationVue"][];
+            critere: components["schemas"]["Critere"];
+        };
         /** SuiviEleve */
         SuiviEleve: {
             /** A Renforcer */
             a_renforcer: string[];
             /** Activites 7 Jours */
             activites_7_jours: number;
+            /** Criteres */
+            criteres: components["schemas"]["SuiviCritereVue"][];
             /** Derniere Activite */
             derniere_activite: string | null;
             erreurs: components["schemas"]["ErreursEleveVue"];
@@ -6529,6 +6606,8 @@ export interface components {
             activites_7_jours: number;
             /** Conseils */
             conseils: components["schemas"]["OrientationVue"][];
+            /** Criteres */
+            criteres: components["schemas"]["SuiviCritereVue"][];
             /** Derniere Activite */
             derniere_activite: string | null;
             erreurs: components["schemas"]["ErreursEleveVue"];
@@ -6563,6 +6642,8 @@ export interface components {
             a_renforcer: string[];
             /** Apprenants */
             apprenants: components["schemas"]["SuiviApprenant"][];
+            /** Criteres */
+            criteres: components["schemas"]["RepartitionCritereVue"][];
             erreurs: components["schemas"]["ErreursClasseVue"];
             /** Evolution */
             evolution: components["schemas"]["SemaineSuivi"][];
@@ -6691,6 +6772,8 @@ export interface components {
              * Format: date-time
              */
             date_affectation: string;
+            /** Date Correction */
+            date_correction: string | null;
             /** Date Echeance */
             date_echeance: string | null;
             /** Date Rendu */
@@ -12298,6 +12381,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotionProgression"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mes_criteres_progression_criteres_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuiviCritereVue"][];
                 };
             };
             /** @description Validation Error */
