@@ -16,8 +16,8 @@ français. Il faut des cours, exercices et quiz des deux classes pour essayer la
 - Un cours peut être publié au catalogue et donné à une classe. Le corrigé d'un exercice s'ouvre
   à la demande, sauf si l'exercice a été donné par une classe de l'élève : il attend alors la
   correction de sa copie.
-- Chaque déploiement lance le chargeur après les migrations (`railway.json`). Un échec du
-  chargement est écrit dans le journal et ne bloque pas le déploiement.
+- En production, l'API charge les contenus à son démarrage (`app/main.py`), sans dépendre des
+  réglages de l'hébergeur. Un échec est écrit dans le journal et ne bloque rien.
 - Accès par défaut : `CONNECTE` (gratuit avec un compte).
 - Pas de relecture par un enseignant pendant les essais, sur décision du porteur du projet. La
   source de chaque ressource indique l'aide d'une IA, et les corrections de quiz restent

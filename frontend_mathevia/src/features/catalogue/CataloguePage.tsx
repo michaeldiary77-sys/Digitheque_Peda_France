@@ -79,7 +79,7 @@ export function CataloguePage() {
 
       <Card className="mt-4">
         {isLoading && <p className="text-muted" role="status">Chargement…</p>}
-        {!isLoading && total === 0 && (
+        {!isLoading && total === 0 && !data?.message && (
           <p className="text-muted">Aucun résultat. Essayez de changer les filtres.</p>
         )}
         {data?.message && <p className="mb-3 text-sm text-muted">{data.message}</p>}

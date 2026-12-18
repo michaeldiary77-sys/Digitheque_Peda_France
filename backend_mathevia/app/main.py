@@ -4,6 +4,10 @@ C'est ce fichier que Uvicorn lance : ``uvicorn app.main:app --reload``.
 La documentation interactive est disponible sur ``/docs``.
 """
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
@@ -40,7 +44,25 @@ from app.services.courriel import CourrielEchec
 
 DOCS_FERMEES = parametres.environnement == "production" and not parametres.docs_en_production
 
+journal = logging.getLogger("uvicorn.error")  # visible dans les journaux du serveur
+
+
+@asynccontextmanager
+async def demarrage(_app: FastAPI) -> AsyncIterator[None]:
+    """En production, charge les chapitres de `contenus/` (ADR-30), quel que soit le réglage de
+    l'hébergeur. Un échec est journalisé : il n'empêche jamais l'API de démarrer."""
+    if parametres.environnement == "production":
+        try:
+            from scripts.charger_contenus import charger_base
+
+            journal.info("Contenus : %s", charger_base(parametres.url_base_donnees))
+        except Exception:
+            journal.exception("Contenus non chargés")
+    yield
+
+
 app = FastAPI(
+    lifespan=demarrage,
     title=f"{parametres.nom_application} API",
     description=(
         "API de la plateforme pédagogique AutoPed. "

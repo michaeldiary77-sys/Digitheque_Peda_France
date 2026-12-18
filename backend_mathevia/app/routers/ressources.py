@@ -133,6 +133,19 @@ def resume(
     }
 
 
+def message_si_vide(session: Session, filtres: Filtres, utilisateur: Utilisateur | None) -> str:
+    """Un visiteur ne voit que le public : on lui dit combien de ressources la connexion lui
+    ouvrirait. Pas pour une recherche par mots : elle ne révèle rien des contenus réservés."""
+    reservees = 0
+    if utilisateur is None and not filtres.q:
+        reservees, _ = rechercher(session, filtres, False, limite=1, decalage=0)
+    if not reservees:
+        return AUCUN_RESULTAT
+    if reservees == 1:
+        return "1 ressource correspond : connectez-vous pour la voir."
+    return f"{reservees} ressources correspondent : connectez-vous pour les voir."
+
+
 @routeur.get(
     "/ressources",
     response_model=PageRessources,
@@ -158,7 +171,7 @@ def lister_ressources(
     return PageRessources(
         total=total,
         ressources=[RessourceResume(**resume(r, utilisateur, abonnement)) for r in ressources],
-        message=AUCUN_RESULTAT if total == 0 else None,
+        message=message_si_vide(session, filtres, utilisateur) if total == 0 else None,
     )
 
 

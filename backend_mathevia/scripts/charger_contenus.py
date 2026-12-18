@@ -35,7 +35,7 @@ from pydantic import (  # noqa: E402
     ValidationError,
     model_validator,
 )
-from sqlalchemy import create_engine, delete, exists, select  # noqa: E402
+from sqlalchemy import create_engine, delete, exists, func, select  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.config import parametres  # noqa: E402
@@ -62,6 +62,7 @@ from app.services.authentification import maintenant  # noqa: E402
 from scripts.ressources_depart import LICENCE, droits_de_depart  # noqa: E402
 
 DOSSIER = RACINE / "contenus"
+VERROU = 30  # ADR-30
 
 Texte = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Titre = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -317,25 +318,31 @@ def charger(session: Session, dossier: Path = DOSSIER) -> Chargeur:
     return chargeur
 
 
+def charger_base(url: str) -> str:
+    """Charge et valide la transaction ; renvoie le bilan. Un verrou évite que deux instances
+    de l'API qui démarrent ensemble créent les ressources deux fois."""
+    moteur = create_engine(url)
+    try:
+        with Session(moteur) as session:
+            session.execute(select(func.pg_advisory_xact_lock(VERROU)))
+            chargeur = charger(session)
+            session.commit()
+    finally:
+        moteur.dispose()
+    bilan = chargeur.bilan
+    lignes = [f"{bilan['ajoutées']} ressource(s) ajoutée(s), {bilan['déjà présentes']} à jour."]
+    return "\n".join(lignes + [f"Attention : {a}" for a in chargeur.avertissements])
+
+
 def main() -> int:
     try:
         if "--verifier" in sys.argv[1:]:
             print(f"{len(lire_chapitres())} chapitre(s) bien formé(s).")
             return 0
-        moteur = create_engine(parametres.url_base_donnees)
-        try:
-            with Session(moteur) as session:
-                chargeur = charger(session)
-                session.commit()
-        finally:
-            moteur.dispose()
+        print(charger_base(parametres.url_base_donnees))
     except ContenuInvalide as erreur:
         print(f"Rien n'a été chargé. {erreur}", file=sys.stderr)
         return 1
-    bilan = chargeur.bilan
-    print(f"{bilan['ajoutées']} ressource(s) ajoutée(s), {bilan['déjà présentes']} à jour.")
-    for avertissement in chargeur.avertissements:
-        print("Attention :", avertissement)
     return 0
 
 

@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import shutil
+from dataclasses import replace
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app import main
+from app.config import parametres
 from app.models import Question, Ressource, TentativeQuiz
 from scripts.charger_contenus import DOSSIER, ContenuInvalide, charger, lire_chapitres
 from tests.test_droits_administration import apprenant_actif
@@ -146,3 +150,35 @@ def test_corrige_cache_jusqu_a_la_correction_de_la_copie(
     assert corriger.status_code == 200, corriger.text
     detail = eleve["http"].get(page).json()["detail"]
     assert detail["corrige"] and detail["corrige_apres_copie"] is False
+
+
+# ---- mise en ligne
+
+
+def test_demarrage_en_production_charge_les_contenus(moteur, monkeypatch):
+    appels = []
+    monkeypatch.setattr("scripts.charger_contenus.charger_base", lambda url: appels.append(url))
+    with TestClient(main.app):
+        assert appels == []  # jamais hors production
+    monkeypatch.setattr(main, "parametres", replace(parametres, environnement="production"))
+    with TestClient(main.app):
+        assert appels == [parametres.url_base_donnees]
+
+
+def test_un_chargement_en_echec_n_empeche_pas_le_demarrage(monkeypatch):
+    def echec(url):
+        raise ContenuInvalide("faux")
+
+    monkeypatch.setattr("scripts.charger_contenus.charger_base", echec)
+    monkeypatch.setattr(main, "parametres", replace(parametres, environnement="production"))
+    with TestClient(main.app) as http:
+        assert http.get("/sante").status_code == 200
+
+
+def test_visiteur_informe_des_ressources_reservees(client):
+    filtres = {"type_ressource": "COURS", "niveau": "4E"}
+    page = client.get("/ressources", params=filtres).json()
+    assert page["total"] == 0
+    assert page["message"] == "1 ressource correspond : connectez-vous pour la voir."
+    recherche = client.get("/ressources", params={**filtres, "q": "puissances"}).json()
+    assert "Aucune ressource" in recherche["message"]
