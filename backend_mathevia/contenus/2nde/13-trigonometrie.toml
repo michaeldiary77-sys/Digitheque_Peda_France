@@ -29,15 +29,21 @@ $$-1 \leq \cos x \leq 1 \qquad -1 \leq \sin x \leq 1 \qquad \cos^2 x + \sin^2 x 
 
 Si $\cos x \neq 0$ : $\tan x = \dfrac{\sin x}{\cos x}$.
 
+![Le cercle trigonométrique : l’abscisse du point M est cos x et son ordonnée est sin x](cercle-trigonometrique)
+
 ## 4. Valeurs remarquables
 
 $$\begin{array}{|c|c|c|c|c|c|} \hline x & 0 & \dfrac{\pi}{6} & \dfrac{\pi}{4} & \dfrac{\pi}{3} & \dfrac{\pi}{2} \\ \hline \cos x & 1 & \dfrac{\sqrt{3}}{2} & \dfrac{\sqrt{2}}{2} & \dfrac{1}{2} & 0 \\ \hline \sin x & 0 & \dfrac{1}{2} & \dfrac{\sqrt{2}}{2} & \dfrac{\sqrt{3}}{2} & 1 \\ \hline \tan x & 0 & \dfrac{\sqrt{3}}{3} & 1 & \sqrt{3} & \text{non définie} \\ \hline \end{array}$$
+
+![Les valeurs remarquables du cosinus et du sinus, lues sur un quart de cercle](valeurs-remarquables)
 
 ## 5. Parité et périodicité
 
 **Périodicité** : pour tout $x$ et tout entier relatif $k$, $\cos(x + 2k\pi) = \cos x$ et $\sin(x + 2k\pi) = \sin x$. Cosinus et sinus sont **périodiques** de période $2\pi$.
 
 **Parité** : $\cos(-x) = \cos x$ (le cosinus est **pair**) et $\sin(-x) = -\sin x$ (le sinus est **impair**).
+
+![Les courbes du cosinus et du sinus entre −2π et 2π](courbes-sinus-cosinus)
 
 ## 6. Angles associés
 
@@ -48,6 +54,8 @@ $$\cos(\pi + x) = -\cos x \qquad \sin(\pi + x) = -\sin x$$
 $$\cos\left(\dfrac{\pi}{2} - x\right) = \sin x \qquad \sin\left(\dfrac{\pi}{2} - x\right) = \cos x$$
 
 On retrouve ces formules avec les symétries du cercle.
+
+![Les points du cercle associés à x, −x, π − x, π + x et π/2 − x](angles-associes)
 
 **Exemple** : $\cos \dfrac{5\pi}{6} = \cos\left(\pi - \dfrac{\pi}{6}\right) = -\cos \dfrac{\pi}{6} = -\dfrac{\sqrt{3}}{2}$.
 '''
@@ -122,6 +130,8 @@ corrige = '''
 2) $\sin \dfrac{\pi}{4} = \dfrac{\sqrt{2}}{2}$. Les points d'ordonnée opposée sont $\pi + \dfrac{\pi}{4} = \dfrac{5\pi}{4}$ et $2\pi - \dfrac{\pi}{4} = \dfrac{7\pi}{4}$. $S = \left\{\dfrac{5\pi}{4}\,;\,\dfrac{7\pi}{4}\right\}$.
 3) $x = \dfrac{\pi}{3} + 2k\pi$ ou $x = -\dfrac{\pi}{3} + 2k\pi$, avec $k \in \mathbb{Z}$.
 4) $\sin x (2\sin x - 1) = 0$, donc $\sin x = 0$ ou $\sin x = \dfrac{1}{2}$. $S = \left\{0\,;\,\dfrac{\pi}{6}\,;\,\dfrac{5\pi}{6}\,;\,\pi\right\}$.
+![Les deux points du cercle d’abscisse un demi : π/3 et 5π/3](solutions-cosinus)
+![Les deux points du cercle d’ordonnée −√2/2 : 5π/4 et 7π/4](solutions-sinus)
 '''
 
 [quiz]

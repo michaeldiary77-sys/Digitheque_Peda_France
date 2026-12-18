@@ -25,6 +25,8 @@ Pour les quadrilatères de ce tableau, le centre de symétrie est le point d'int
 
 **Attention** : les diagonales d'un rectangle qui n'est pas un carré ne sont **pas** des axes de symétrie. Ses axes sont les médiatrices de ses côtés. Pour le losange, au contraire, les axes sont les deux diagonales.
 
+![Les axes de symétrie, en tirets, et le centre de symétrie, en rouge, de six figures usuelles](axes-figures-usuelles)
+
 ## 4. Reconnaître une transformation entre deux figures
 
 On compare un point et son image :
@@ -90,6 +92,7 @@ indication = 'Le milieu de $[MN]$ a pour coordonnées les moyennes des coordonn�
 corrige = '''
 1) L'ordonnée est la même et l'abscisse a changé de signe : c'est la symétrie par rapport à l'axe des ordonnées.
 2) Milieu de $[AA'']$ : $\left(\dfrac{1+5}{2}\,;\,\dfrac{1+3}{2}\right) = (3\,;\,2)$. Milieu de $[BB'']$ : $(3\,;\,2)$. Milieu de $[CC'']$ : $(3\,;\,2)$. Les trois milieux sont confondus : c'est la symétrie centrale de centre $(3\,;\,2)$.
+![Le triangle ABC, la figure 1 de l’autre côté de l’axe des ordonnées et la figure 2, obtenue par un demi-tour autour du point (3 ; 2)](quelle-symetrie)
 '''
 
 [[exercices]]
@@ -102,6 +105,7 @@ Un motif carré de $6$ cases sur $6$ a pour axes de symétrie les deux médiatri
 2) Donner toutes les autres cases noires.
 3) Combien de cases sont noires en tout ?
 4) Le motif a-t-il un centre de symétrie ?
+![Le motif de 6 cases sur 6 et ses deux axes ; trois cases sont noires dans le quart en haut à gauche](motif-a-completer)
 '''
 indication = '''La symétrie d'axe vertical échange les colonnes $1$ et $6$, $2$ et $5$, $3$ et $4$.'''
 corrige = '''
@@ -109,6 +113,7 @@ corrige = '''
 2) Par la symétrie d'axe horizontal, la ligne $l$ devient $7 - l$. En bas à gauche : $(6\,;\,1)$, $(5\,;\,2)$ et $(4\,;\,1)$. En bas à droite : $(6\,;\,6)$, $(5\,;\,5)$ et $(4\,;\,6)$.
 3) $4 \times 3 = 12$ cases noires.
 4) Oui. Deux symétries d'axes perpendiculaires, l'une après l'autre, donnent un demi-tour : le centre du carré est un centre de symétrie.
+![Le motif complété, avec 12 cases noires et son centre de symétrie](motif-complet)
 '''
 
 [quiz]

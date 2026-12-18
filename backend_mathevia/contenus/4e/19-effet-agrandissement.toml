@@ -24,6 +24,8 @@ $$\begin{array}{|l|c|} \hline \text{Grandeur} & \text{Multipliée par} \\ \hline
 
 Exemple : si on double toutes les longueurs d'une caisse, son volume est multiplié par $2^3 = 8$, et non par $2$.
 
+![Un cube d’arête a, et un cube d’arête 2a découpé en petits cubes d’arête a](cube-double)
+
 ## 3. Section d'une pyramide ou d'un cône
 
 Si on coupe une pyramide ou un cône par un plan **parallèle à la base**, le petit solide du haut est une **réduction** du grand. Le rapport est
@@ -33,6 +35,8 @@ $$k = \dfrac{\text{hauteur du petit solide}}{\text{hauteur du grand solide}}$$
 Exemple : une pyramide de volume $270$ cm³ et de hauteur $9$ cm est coupée à $3$ cm du sommet. Alors $k = \dfrac{3}{9} = \dfrac{1}{3}$ et la petite pyramide a pour volume $270 \times \left(\dfrac{1}{3}\right)^3 = 10$ cm³.
 
 La partie du bas s'appelle un **tronc** de pyramide. Son volume est $270 - 10 = 260$ cm³.
+
+![Une pyramide de hauteur 9 cm, coupée à 3 cm du sommet par un plan parallèle à la base](section-pyramide)
 
 ## 4. Retrouver le rapport
 
@@ -89,6 +93,7 @@ Un cône a une hauteur de $12$ cm et un rayon de base de $6$ cm. On le coupe par
 2) Calculer le rayon du petit cône.
 3) Calculer le volume exact du grand cône, puis celui du petit.
 4) En déduire le volume du tronc de cône, arrondi à l'unité.
+![Le cône de hauteur 12 cm et de rayon 6 cm, coupé à 8 cm du sommet](section-cone)
 '''
 indication = 'Le rapport se calcule avec les hauteurs des deux cônes.'
 corrige = '''

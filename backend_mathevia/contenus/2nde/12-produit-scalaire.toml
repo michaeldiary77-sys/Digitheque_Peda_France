@@ -17,6 +17,8 @@ Si l'un des vecteurs est nul, le produit scalaire est $0$.
 - Angle droit : produit scalaire nul.
 - Angle obtus : produit scalaire négatif.
 
+![Angle aigu, angle droit et angle obtus entre les vecteurs u et v](signe-produit-scalaire)
+
 Exemple : $AB = 4$, $AC = 5$ et $\widehat{BAC} = 60°$. Alors $\overrightarrow{AB} \cdot \overrightarrow{AC} = 4 \times 5 \times \dfrac{1}{2} = 10$.
 
 ## 2. Avec un projeté orthogonal
@@ -26,6 +28,8 @@ Si $H$ est le projeté orthogonal de $C$ sur la droite $(AB)$ :
 $$\overrightarrow{AB} \cdot \overrightarrow{AC} = \overrightarrow{AB} \cdot \overrightarrow{AH}$$
 
 Il vaut $AB \times AH$ si $\overrightarrow{AB}$ et $\overrightarrow{AH}$ ont le même sens, et $-AB \times AH$ s'ils sont de sens contraires.
+
+![H est le projeté orthogonal de C sur (AB) : il est du côté de B, ou de l’autre côté de A](projete-orthogonal)
 
 ## 3. Avec les coordonnées
 
@@ -48,6 +52,8 @@ $$\vec{u} \perp \vec{v} \iff \vec{u} \cdot \vec{v} = 0$$
 Donc $(AB) \perp (CD)$ si et seulement si $\overrightarrow{AB} \cdot \overrightarrow{CD} = 0$.
 
 **Exemple** : $A(1\,;\,1)$, $B(4\,;\,2)$ et $C(0\,;\,4)$. $\overrightarrow{AB}(3\,;\,1)$ et $\overrightarrow{AC}(-1\,;\,3)$. $\overrightarrow{AB} \cdot \overrightarrow{AC} = -3 + 3 = 0$ : le triangle $ABC$ est rectangle en $A$.
+
+![Le triangle ABC, rectangle en A, dans un repère](triangle-rectangle-repere)
 
 ## 6. Calculer un angle
 
@@ -72,6 +78,7 @@ corrige = '''
 2) $6 \times 3 \times \left(-\dfrac{1}{2}\right) = -9$.
 3) $2 \times 4 + (-5) \times 3 = 8 - 15 = -7$.
 4) $\overrightarrow{AB} \cdot \overrightarrow{AC} = \overrightarrow{AB} \cdot \overrightarrow{AB} = 16$. $\overrightarrow{AB} \cdot \overrightarrow{AD} = 0$, car l'angle est droit.
+![Le carré ABCD de côté 4 : B est le projeté orthogonal de C sur (AB)](carre-projete)
 '''
 
 [[exercices]]
@@ -108,6 +115,7 @@ corrige = '''
 2) $AB = 3$ et $AC = \sqrt{8} = 2\sqrt{2}$.
 3) $\cos \widehat{BAC} = \dfrac{6}{3 \times 2\sqrt{2}} = \dfrac{1}{\sqrt{2}} = \dfrac{\sqrt{2}}{2}$, donc $\widehat{BAC} = 45°$.
 4) $\overrightarrow{CA}(-2\,;\,-2)$ et $\overrightarrow{CB}(1\,;\,-2)$ : $-2 + 4 = 2 > 0$, donc l'angle est aigu.
+![Le triangle ABC dans un repère, avec un angle de 45° en A](angle-45-repere)
 '''
 
 [[exercices]]
@@ -128,6 +136,7 @@ corrige = '''
 2) $(\vec{u} + \vec{v}) \cdot (\vec{v} - \vec{u}) = \vec{u} \cdot \vec{v} - \|\vec{u}\|^2 + \|\vec{v}\|^2 - \vec{v} \cdot \vec{u} = AD^2 - AB^2$.
 3) Les diagonales sont perpendiculaires si et seulement si $AD^2 - AB^2 = 0$, c'est-à-dire $AD = AB$, car ce sont des longueurs. Un parallélogramme qui a deux côtés consécutifs égaux est un losange.
 4) $AC^2 = \|\vec{u}\|^2 + 2\,\vec{u} \cdot \vec{v} + \|\vec{v}\|^2$ et $BD^2 = \|\vec{v}\|^2 - 2\,\vec{u} \cdot \vec{v} + \|\vec{u}\|^2$. En additionnant, on obtient $2\|\vec{u}\|^2 + 2\|\vec{v}\|^2 = 2(AB^2 + AD^2)$.
+![Un losange ABCD : ses diagonales sont perpendiculaires](diagonales-losange)
 '''
 
 [quiz]

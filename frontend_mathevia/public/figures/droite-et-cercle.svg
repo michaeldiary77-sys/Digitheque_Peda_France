@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="162" viewBox="0 0 450 162" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<circle cx="75" cy="90" r="45" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0"/>
+<polyline points="9,27 141,27" stroke="#1c6b3c" stroke-width="2"/>
+<polyline points="75,90 75,27" stroke="#d7141a" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="75,35 83,35 83,27" stroke="#4a5878" stroke-width="1.6"/>
+<circle cx="75" cy="90" r="3.5" fill="#0f1b3d"/>
+<text x="75" y="109.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">Ω</text>
+<text x="89" y="63.5" font-size="15" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">d</text>
+<text x="75" y="153.8" font-size="16" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">d &gt; r</text>
+<circle cx="225" cy="90" r="45" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0"/>
+<polyline points="159,45 291,45" stroke="#1c6b3c" stroke-width="2"/>
+<polyline points="225,90 225,45" stroke="#d7141a" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="225,53 233,53 233,45" stroke="#4a5878" stroke-width="1.6"/>
+<circle cx="225" cy="90" r="3.5" fill="#0f1b3d"/>
+<text x="225" y="109.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">Ω</text>
+<text x="239" y="72.5" font-size="15" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">d</text>
+<circle cx="225" cy="45" r="3.5" fill="#d7141a"/>
+<circle cx="225" cy="45" r="3.5" fill="#d7141a"/>
+<text x="225" y="153.8" font-size="16" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">d = r</text>
+<circle cx="375" cy="90" r="45" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0"/>
+<polyline points="309,66 441,66" stroke="#1c6b3c" stroke-width="2"/>
+<polyline points="375,90 375,66" stroke="#d7141a" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="375,74 383,74 383,66" stroke="#4a5878" stroke-width="1.6"/>
+<circle cx="375" cy="90" r="3.5" fill="#0f1b3d"/>
+<text x="375" y="109.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">Ω</text>
+<text x="389" y="83" font-size="15" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">d</text>
+<circle cx="336.9" cy="66" r="3.5" fill="#d7141a"/>
+<circle cx="413.1" cy="66" r="3.5" fill="#d7141a"/>
+<text x="375" y="153.8" font-size="16" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">d &lt; r</text>
+</svg>

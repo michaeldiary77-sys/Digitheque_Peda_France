@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="383.5" height="351" viewBox="0 0 383.5 351" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<line x1="0" y1="175.5" x2="372.5" y2="175.5" stroke="#4a5878" stroke-width="1.5"/><polygon points="383.5,175.5 372.5,180.5 372.5,170.5" fill="#4a5878"/>
+<line x1="188.5" y1="351" x2="188.5" y2="11" stroke="#4a5878" stroke-width="1.5"/><polygon points="188.5,0 193.5,11 183.5,11" fill="#4a5878"/>
+<circle cx="188.5" cy="175.5" r="130" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0"/>
+<polyline points="188.5,175.5 96.6,267.4" stroke="#4a5878" stroke-width="1.2"/>
+<polyline points="188.5,175.5 280.4,267.4" stroke="#4a5878" stroke-width="1.2"/>
+<polyline points="19.5,267.4 357.5,267.4" stroke="#d7141a" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="213.1" y="283.6" font-size="15" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">−√2/2</text>
+<circle cx="96.6" cy="267.4" r="3.5" fill="#0b3a9e"/>
+<text x="74" y="284.2" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">5π/4</text>
+<circle cx="280.4" cy="267.4" r="3.5" fill="#0b3a9e"/>
+<text x="303" y="284.2" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">7π/4</text>
+</svg>

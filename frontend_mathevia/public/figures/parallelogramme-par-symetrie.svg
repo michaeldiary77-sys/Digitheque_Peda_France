@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="168" viewBox="0 0 280 168" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polygon points="28,136 188,136 248,32" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<polygon points="28,136 248,32 88,32" stroke="#d7141a" stroke-width="2" fill="#d7141a" fill-opacity="0.06"/>
+<polyline points="188,136 88,32" stroke="#4a5878" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="83.8" y1="116.3" x2="82.2" y2="103.7" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="193.8" y1="64.3" x2="192.2" y2="51.7" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="170.4" y1="109.1" x2="159" y2="114.5" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="167" y1="105.5" x2="155.6" y2="110.9" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="120.4" y1="57.1" x2="109" y2="62.5" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="117" y1="53.5" x2="105.6" y2="58.9" stroke="#d7141a" stroke-width="1.8"/>
+<circle cx="28" cy="136" r="3.5" fill="#0f1b3d"/>
+<text x="16.8" y="152.8" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="188" cy="136" r="3.5" fill="#0f1b3d"/>
+<text x="188" y="155.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="248" cy="32" r="3.5" fill="#0f1b3d"/>
+<text x="259.2" y="26.4" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">C</text>
+<circle cx="138" cy="84" r="3.5" fill="#0f1b3d"/>
+<text x="138" y="103.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">O</text>
+<circle cx="88" cy="32" r="3.5" fill="#d7141a"/>
+<text x="76.8" y="26.4" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">D</text>
+</svg>

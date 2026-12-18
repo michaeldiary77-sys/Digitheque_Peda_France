@@ -19,11 +19,17 @@ Le centre $O$ est sa propre image.
 
 Il existe aussi des homothéties de rapport négatif : $M'$ est alors de l'autre côté de $O$. Le rapport $-1$ donne la symétrie centrale de centre $O$.
 
+![Homothétie de centre O et de rapport 2 : le triangle A′B′C′ est un agrandissement du triangle ABC](homothetie-agrandissement)
+
+![Homothétie de centre O et de rapport un demi : le triangle A′B′C′ est une réduction du triangle ABC](homothetie-reduction)
+
 ## 2. Construire une image
 
 Pour l'homothétie de centre $O$ et de rapport $3$ :
 - Tracer la demi-droite $[OM)$.
 - Reporter $3$ fois la longueur $OM$ à partir de $O$ : on obtient $M'$.
+
+![Sur la demi-droite OM, la longueur OM est reportée trois fois pour placer M′](homothetie-construction)
 
 Pour un polygone, on construit l'image de chaque sommet, puis on relie. Pour un cercle de rayon $r$, on construit l'image du centre et on prend un rayon $k \times r$.
 
@@ -76,6 +82,7 @@ Une homothétie de centre $O$ transforme $A$ en $A'$ et $B$ en $B'$. On donne $O
 2) Calculer $A'B'$.
 3) On donne $OB' = 12{,}5$ cm. Calculer $OB$.
 4) Que peut-on dire des droites $(AB)$ et $(A'B')$ ?
+![Les points O, A et A′ sont alignés, ainsi que O, B et B′ ; OA = 4 cm, OA′ = 10 cm et AB = 6 cm](homothetie-trouver-rapport)
 '''
 indication = '''Le rapport est égal à $\dfrac{OA'}{OA}$.'''
 corrige = '''
@@ -100,6 +107,7 @@ corrige = '''
 1) $A'(2\,;\,2)$, $B'(8\,;\,2)$ et $C'(2\,;\,6)$.
 2) $AB = 3$, $AC = 2$, $A'B' = 6$ et $A'C' = 4$.
 3) Aire de $ABC$ : $\dfrac{3 \times 2}{2} = 3$. Aire de $A'B'C'$ : $\dfrac{6 \times 4}{2} = 12$. L'aire est multipliée par $4 = 2^2$.
+![Dans un repère, le triangle ABC et son image A′B′C′, deux fois plus grande](homothetie-repere)
 '''
 
 [[exercices]]

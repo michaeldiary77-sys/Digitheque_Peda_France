@@ -16,6 +16,7 @@ Usage, depuis backend_mathevia, après `alembic upgrade head` :
 
 from __future__ import annotations
 
+import re
 import sys
 import tomllib
 from collections import Counter
@@ -64,6 +65,8 @@ from scripts.ressources_depart import LICENCE, droits_de_depart  # noqa: E402
 
 DOSSIER = RACINE / "contenus"
 VERROU = 30  # ADR-30
+# Une figure, seule sur sa ligne : ![description](nom), dessinée par scripts/dessiner_figures.py
+FIGURE = re.compile(r"^!\[[^\]\n$*]+\]\(([a-z0-9-]+)\)$", re.MULTILINE)
 
 Texte = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Titre = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -155,11 +158,13 @@ class Chapitre(Bloc):
     quiz: BlocQuiz
 
     @model_validator(mode="after")
-    def formules_fermees(self) -> Chapitre:
+    def formules_et_figures(self) -> Chapitre:
         """Un `$` oublié casserait tout le reste du texte à l'affichage."""
         for texte in textes(self.model_dump()):
             if texte.count("$") % 2:
                 raise ValueError(f"nombre impair de « $ » : {texte[:70]!r}")
+            if texte.count("![") != len(FIGURE.findall(texte)):
+                raise ValueError(f"figure mal écrite : {texte[texte.index('![') :][:70]!r}")
         return self
 
 

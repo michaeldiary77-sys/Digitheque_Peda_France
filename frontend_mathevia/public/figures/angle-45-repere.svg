@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="327.6" height="208" viewBox="0 0 327.6 208" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="46.8,208 46.8,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="98.8,208 98.8,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="150.8,208 150.8,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="202.8,208 202.8,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="254.8,208 254.8,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="306.8,208 306.8,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,208 327.6,208" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,156 327.6,156" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,104 327.6,104" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,52 327.6,52" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,0 327.6,0" stroke="#d5dff2" stroke-width="1"/>
+<line x1="0" y1="156" x2="316.6" y2="156" stroke="#4a5878" stroke-width="1.5"/><polygon points="327.6,156 316.6,161 316.6,151" fill="#4a5878"/>
+<line x1="46.8" y1="208" x2="46.8" y2="11" stroke="#4a5878" stroke-width="1.5"/><polygon points="46.8,0 51.8,11 41.8,11" fill="#4a5878"/>
+<text x="38.8" y="168" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">0</text>
+<text x="98.8" y="171" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">1</text>
+<text x="150.8" y="171" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">2</text>
+<text x="202.8" y="171" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">3</text>
+<text x="254.8" y="171" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">4</text>
+<text x="306.8" y="171" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">5</text>
+<text x="35.8" y="108" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">1</text>
+<text x="35.8" y="56" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">2</text>
+<polygon points="98.8,156 254.8,156 202.8,52" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<polyline points="135.2,156 135.1,153.4 134.8,150.8 134.4,148.3 133.7,145.7 132.9,143.3 131.9,140.9 130.7,138.6 129.4,136.3 127.9,134.2 126.3,132.2 124.5,130.3" stroke="#d7141a" stroke-width="2"/>
+<text x="156.8" y="146" font-size="14" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">45°</text>
+<circle cx="98.8" cy="156" r="3.5" fill="#0f1b3d"/>
+<text x="87.6" y="150.4" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="254.8" cy="156" r="3.5" fill="#0f1b3d"/>
+<text x="266" y="150.4" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="202.8" cy="52" r="3.5" fill="#0f1b3d"/>
+<text x="202.8" y="43.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">C</text>
+</svg>

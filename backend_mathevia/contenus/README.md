@@ -28,4 +28,5 @@ Une ressource est reconnue à son type, son niveau et son **titre**. Changer un 
 - Dans un cours : `## Titre`, `- élément de liste`, `**mot important**`.
 - Mettez les textes entre apostrophes (`'…'` ou `'''…'''`) : les `\` de LaTeX s'écrivent alors normalement.
 - Nombres : `4\,507` pour l'espace des milliers, `3{,}2` pour la virgule.
+- Figure, seule sur sa ligne : `![description pour qui ne voit pas l'image](nom-de-la-figure)`, sans `$`, `*` ni crochets dans la description. Les figures se dessinent dans `scripts/dessiner_figures.py` (une fonction par figure, avec les coordonnées du texte) ; relancez ce script après un changement.
 - Rédigez un texte original : aucun extrait de manuel.

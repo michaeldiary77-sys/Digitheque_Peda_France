@@ -19,6 +19,8 @@ Si $A$ est sur l'axe, il est son propre symétrique.
 - Tracer la perpendiculaire à $(d)$ passant par $A$. Elle coupe $(d)$ en $H$.
 - Reporter la distance $AH$ de l'autre côté : $HA' = AH$.
 
+![Le point A et son symétrique A′ par rapport à la droite (d), perpendiculaire au segment AA′ et passant par son milieu H](symetrie-axiale-point)
+
 ## 2. Symétrie centrale
 
 Transformer une figure par la **symétrie centrale** de centre $O$, c'est la faire tourner d'un demi-tour autour de $O$.
@@ -31,9 +33,15 @@ Le seul point qui ne bouge pas est le centre $O$.
 - Tracer la demi-droite $[AO)$ et la prolonger au-delà de $O$.
 - Avec le compas, reporter la distance $OA$ de l'autre côté : $OA' = OA$.
 
+![Le point O est le milieu du segment AA′ ; un arc de compas de centre O donne A′](symetrie-centrale-point)
+
 ## 3. Image d'une figure
 
 Pour construire l'image d'un polygone, on construit l'image de chaque sommet, puis on les relie dans le même ordre.
+
+![Le triangle ABC et son image A′B′C′ par la symétrie axiale d’axe (d)](symetrie-axiale-triangle)
+
+![Le triangle ABC et son image A′B′C′ par la symétrie centrale de centre O](symetrie-centrale-triangle)
 
 Pour un cercle, on construit l'image du centre et on garde le **même rayon**.
 
@@ -44,6 +52,8 @@ Pour un point $A(x\,;\,y)$ :
 $$\begin{array}{|l|c|} \hline \text{Symétrie} & \text{Image de } A(x\,;\,y) \\ \hline \text{par rapport à l'axe des abscisses} & (x\,;\,-y) \\ \hline \text{par rapport à l'axe des ordonnées} & (-x\,;\,y) \\ \hline \text{par rapport à l'origine } O & (-x\,;\,-y) \\ \hline \end{array}$$
 
 Exemple : pour $A(3\,;\,2)$, on obtient $(3\,;\,-2)$, $(-3\,;\,2)$ et $(-3\,;\,-2)$.
+
+![Dans un repère, le point A(3 ; 2) et ses symétriques (3 ; −2), (−3 ; 2) et (−3 ; −2)](symetries-repere)
 '''
 
 [[exercices]]
@@ -78,6 +88,7 @@ corrige = '''
 1) Pour chaque sommet, on trace la droite qui passe par ce sommet et par $O$, puis on reporte la distance de l'autre côté de $O$. $O$ est alors le milieu de $[AA']$, de $[BB']$ et de $[CC']$.
 2) Pour chaque sommet, on trace la perpendiculaire à $(d)$, puis on reporte la distance de l'autre côté. $(d)$ est la médiatrice de $[AA'']$, de $[BB'']$ et de $[CC'']$.
 3) Les symétries conservent les longueurs : les côtés mesurent encore $5$ cm, $4$ cm et $3$ cm.
+![Le triangle ABC, son symétrique A′B′C′ par rapport à O et son symétrique A″B″C″ par rapport à (d)](construire-deux-symetriques)
 '''
 
 [[exercices]]
@@ -95,6 +106,7 @@ corrige = '''
 1) $I$ est le milieu de $[AA']$ : son abscisse est $\dfrac{1 + 7}{2} = 4$ et son ordonnée est $2$. Donc $I(4\,;\,2)$.
 2) $(d)$ est la médiatrice de $[AA']$ : c'est la droite verticale qui passe par $I$. Tous ses points ont pour abscisse $4$.
 3) $I$ doit être le milieu de $[BB']$ : l'abscisse de $B'$ est $2 \times 4 - 2 = 6$ et son ordonnée est $2 \times 2 - 5 = -1$. Donc $B'(6\,;\,-1)$.
+![Le point I(4 ; 2), milieu du segment AA′ et du segment BB′, et la médiatrice (d) du segment AA′](centre-ou-axe)
 '''
 
 [[exercices]]
@@ -113,6 +125,7 @@ corrige = '''
 1) $A_1(2\,;\,-1)$, $B_1(5\,;\,-1)$ et $C_1(5\,;\,-3)$.
 2) $A_2(-2\,;\,-1)$, $B_2(-5\,;\,-1)$ et $C_2(-5\,;\,-3)$.
 3) Les deux coordonnées ont changé de signe : c'est la symétrie centrale de centre $O$.
+![Le triangle ABC, son image par rapport à l’axe des abscisses, puis l’image de celle-ci par rapport à l’axe des ordonnées](deux-symetries)
 '''
 
 [quiz]

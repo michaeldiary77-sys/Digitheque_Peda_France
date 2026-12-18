@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="343.2" height="390" viewBox="0 0 343.2 390" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="41.6,348.4 301.6,348.4" stroke="#4a5878" stroke-width="2"/>
+<polyline points="41.6,348.4 82.2,25.9" stroke="#4a5878" stroke-width="2"/>
+<polyline points="145.6,348.4 57.9,219.4" stroke="#0b3a9e" stroke-width="2.6"/>
+<polyline points="301.6,348.4 82.2,25.9" stroke="#d7141a" stroke-width="2.6"/>
+<circle cx="41.6" cy="348.4" r="3.5" fill="#0f1b3d"/>
+<text x="30.4" y="365.2" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">O</text>
+<text x="93.6" y="367" font-size="14" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">4 cm</text>
+<text x="127.5" y="288.5" font-size="14" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">6 cm</text>
+<line x1="171.6" y1="379.6" x2="290.6" y2="379.6" stroke="#4a5878" stroke-width="1.2"/><polygon points="301.6,379.6 290.6,384.6 290.6,374.6" fill="#4a5878"/>
+<line x1="171.6" y1="379.6" x2="52.6" y2="379.6" stroke="#4a5878" stroke-width="1.2"/><polygon points="41.6,379.6 52.6,374.6 52.6,384.6" fill="#4a5878"/>
+<text x="171.6" y="384.2" font-size="14" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">10 cm</text>
+<circle cx="145.6" cy="348.4" r="3.5" fill="#0b3a9e"/>
+<text x="145.6" y="368" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="57.9" cy="219.4" r="3.5" fill="#0b3a9e"/>
+<text x="43.9" y="225" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="301.6" cy="348.4" r="3.5" fill="#d7141a"/>
+<text x="316.6" y="365.2" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A′</text>
+<circle cx="82.2" cy="25.9" r="3.5" fill="#d7141a"/>
+<text x="63.5" y="31.6" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B′</text>
+</svg>

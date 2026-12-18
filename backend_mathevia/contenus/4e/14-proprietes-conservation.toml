@@ -28,7 +28,11 @@ L'image d'une droite par une symétrie centrale est une droite **parallèle** à
 
 Donc, si $A'$ et $B'$ sont les symétriques de $A$ et de $B$ par rapport à $O$ (avec $A$, $B$ et $O$ non alignés), alors $(A'B') \parallel (AB)$ et $A'B' = AB$ : $ABA'B'$ est un parallélogramme de centre $O$.
 
+![Par la symétrie de centre O, la droite (A′B′) est parallèle à la droite (AB)](image-droite-symetrie-centrale)
+
 **Attention** : ce n'est pas vrai, en général, pour une symétrie axiale. L'image d'une droite y est parallèle à la première seulement si la droite est parallèle ou perpendiculaire à l'axe.
+
+![Par la symétrie d’axe (d), les droites (AB) et (A′B′) se coupent sur l’axe](image-droite-symetrie-axiale)
 
 ## 4. Justifier avec une propriété de conservation
 
@@ -47,6 +51,7 @@ Le triangle $ABC$ est rectangle en $A$, avec $AB = 6$ cm, $AC = 8$ cm, $BC = 10$
 1) Donner $A'B'$, $B'C'$ et $\widehat{A'B'C'}$.
 2) Quelle est la nature de $A'B'C'$ ?
 3) Calculer le périmètre et l'aire de $A'B'C'$.
+![Le triangle ABC rectangle en A et son symétrique A′B′C′ par rapport à la droite (d)](triangle-rectangle-et-symetrique)
 '''
 indication = 'Chaque réponse se justifie par « la symétrie axiale conserve… ».'
 corrige = '''
@@ -65,6 +70,7 @@ $M$ est le milieu du segment $[AB]$. $A'$, $B'$ et $M'$ sont les symétriques de
 1) Démontrer que $A'$, $M'$ et $B'$ sont alignés.
 2) Calculer $A'M'$.
 3) Que représente $M'$ pour le segment $[A'B']$ ?
+![Le segment AB, son milieu M et leurs symétriques par rapport au point O](alignement-conserve)
 '''
 indication = 'Utiliser « On sait que… Or… Donc… ».'
 corrige = '''
@@ -89,6 +95,7 @@ corrige = '''
 1) $O$ est le milieu de $[BC]$, donc le symétrique de $B$ est $C$.
 2) On sait que $D$ et $C$ sont les symétriques de $A$ et de $B$ par rapport à $O$. Or l'image d'une droite par une symétrie centrale est une droite parallèle. Donc $(DC)$ est parallèle à $(AB)$.
 3) Les diagonales $[AD]$ et $[BC]$ se coupent en leur milieu $O$ : $ABDC$ est un parallélogramme.
+![Le parallélogramme ABDC et ses diagonales, qui se coupent en leur milieu O](droites-paralleles-milieu)
 '''
 
 [[exercices]]
@@ -110,6 +117,7 @@ corrige = '''
 2) Non. Elles sont distinctes et se coupent en $O$.
 3) Elle est fausse : un contre-exemple suffit.
 4) Quand la droite est parallèle à l'axe, ou perpendiculaire à l'axe (elle est alors sa propre image).
+![Les droites (OA) et (OA′) se coupent en O : elles ne sont pas parallèles](contre-exemple-parallele)
 '''
 
 [quiz]

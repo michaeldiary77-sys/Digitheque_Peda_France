@@ -15,7 +15,15 @@ from sqlalchemy.orm import Session
 from app import main
 from app.config import parametres
 from app.models import Question, Ressource, TentativeQuiz
-from scripts.charger_contenus import DOSSIER, ContenuInvalide, charger, lire_chapitres
+from scripts import dessiner_figures
+from scripts.charger_contenus import (
+    DOSSIER,
+    FIGURE,
+    ContenuInvalide,
+    charger,
+    lire_chapitres,
+    textes,
+)
 from tests.test_droits_administration import apprenant_actif, creer_compte, profil_apprenant
 from tests.test_groupes import ajouter, creer_groupe, enseignant_actif
 
@@ -78,6 +86,7 @@ def test_chargement_relance_sans_doublon(moteur):
         ("a) $10^6$", "a) $10^6", "nombre impair"),
         (f'titre = "{EXERCICE}"', 'titre = "Écrire un nombre en notation scientifique"', "déjà"),
         (NOTION, "C4_INCONNUE", "C4_INCONNUE"),
+        ("a) $10^6$", "![Un cercle](https://exemple.test/x.png)", "figure mal écrite"),
     ],
 )
 def test_fichier_faux_refuse_sans_rien_ecrire(moteur, tmp_path, ancien, nouveau, message):
@@ -109,6 +118,15 @@ def test_les_deux_programmes_sont_complets():
     chapitres = lire_chapitres()
     assert Counter(c.niveau.value for c in chapitres) == {"4E": 24, "2NDE": 14}
     assert all(len(c.exercices) == 4 and len(c.quiz.questions) == 8 for c in chapitres)
+
+
+def test_figures_dessinees_et_toutes_utilisees():
+    chapitres = [t for c in lire_chapitres() for t in textes(c.model_dump())]
+    citees = {nom for texte in chapitres for nom in FIGURE.findall(texte)}
+    assert citees == set(dessiner_figures.FIGURES)
+    fichiers = {f.stem: f.read_text("utf-8") for f in dessiner_figures.DOSSIER.glob("*.svg")}
+    # à relancer après un changement : python scripts/dessiner_figures.py
+    assert fichiers == {nom: f().svg() for nom, f in dessiner_figures.FIGURES.items()}
 
 
 # ---- ce que voit l'élève
