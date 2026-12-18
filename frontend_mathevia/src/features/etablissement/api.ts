@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api } from '@/shared/api/client'
-import type { BilanPlaces, EquipeInvitee, EquipeVue, PageRessources, PlacesVue } from '@/shared/api/types'
+import { api, telecharger } from '@/shared/api/client'
+import type { BilanPlaces, EquipeInvitee, EquipeVue, PageRessources, PlacesVue, RapportVue } from '@/shared/api/types'
 
 const ETABLISSEMENT_KEY = ['etablissement'] as const
 
@@ -12,6 +12,9 @@ export const etablissementApi = {
     (await api<PageRessources>('/ressources?limite=100')).ressources.filter((r) => r.type_ressource === 'QUIZ' || r.type_ressource === 'EXERCICE'),
   donner: (idGroupe: string, payload: { id_ressource: string; date_echeance: string | null; consigne: string | null }) =>
     api<void>(`/etablissement/classes/${idGroupe}/affectations`, { method: 'POST', json: payload }),
+  rapport: (debut: string, fin: string) => api<RapportVue>(`/etablissement/rapport?debut=${debut}&fin=${fin}`),
+  rapportPdf: (debut: string, fin: string) =>
+    telecharger(`/etablissement/rapport/pdf?debut=${debut}&fin=${fin}`, `rapport-${debut}-${fin}.pdf`),
   places: () => api<PlacesVue>('/etablissement/places'),
   attribuer: (email: string) =>
     api<PlacesVue['places'][number]>('/etablissement/places', { method: 'POST', json: { email } }),

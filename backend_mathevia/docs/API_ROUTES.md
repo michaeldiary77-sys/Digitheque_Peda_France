@@ -1,7 +1,7 @@
 # Index des routes de l'API AutoPed
 
 Fichier généré par `python -m scripts.export_openapi` : ne pas le modifier à la main.
-Contrat complet : [`openapi.json`](openapi.json). 187 opérations.
+Contrat complet : [`openapi.json`](openapi.json). 189 opérations.
 
 ## abonnements
 
@@ -334,3 +334,5 @@ Contrat complet : [`openapi.json`](openapi.json). 187 opérations.
 | `GET` | `/etablissement/equipe` | Enseignants, classes et indicateurs |
 | `POST` | `/etablissement/equipe` | Inviter des enseignants par leur adresse (avec ou sans compte) |
 | `DELETE` | `/etablissement/equipe/{id_membre}` | Retirer un enseignant ou annuler son invitation ; ses classes sont détachées |
+| `GET` | `/etablissement/rapport` | Rapport d'activité sur une période |
+| `GET` | `/etablissement/rapport/pdf` | Rapport d'activité au format PDF |

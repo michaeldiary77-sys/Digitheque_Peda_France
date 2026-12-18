@@ -969,6 +969,63 @@
         "title": "ClasseEtablissement",
         "type": "object"
       },
+      "ClasseRapport": {
+        "properties": {
+          "a_renforcer": {
+            "items": {
+              "type": "string"
+            },
+            "title": "A Renforcer",
+            "type": "array"
+          },
+          "eleves": {
+            "title": "Eleves",
+            "type": "integer"
+          },
+          "enseignant": {
+            "title": "Enseignant",
+            "type": "string"
+          },
+          "id_groupe": {
+            "format": "uuid",
+            "title": "Id Groupe",
+            "type": "string"
+          },
+          "mesures": {
+            "$ref": "#/components/schemas/MesuresRapport"
+          },
+          "niveau": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NiveauScolaire"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "travaux_donnes": {
+            "title": "Travaux Donnes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id_groupe",
+          "nom",
+          "niveau",
+          "enseignant",
+          "eleves",
+          "travaux_donnes",
+          "mesures",
+          "a_renforcer"
+        ],
+        "title": "ClasseRapport",
+        "type": "object"
+      },
       "ClotureLitige": {
         "additionalProperties": false,
         "properties": {
@@ -3749,6 +3806,87 @@
         "title": "MesLiens",
         "type": "object"
       },
+      "MesuresRapport": {
+        "description": "`null` : trop peu d'élèves concernés pour afficher la valeur.",
+        "properties": {
+          "actifs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actifs"
+          },
+          "copies_corrigees": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copies Corrigees"
+          },
+          "copies_rendues": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copies Rendues"
+          },
+          "quiz_termines": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiz Termines"
+          },
+          "reussite": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reussite"
+          },
+          "reussite_precedente": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reussite Precedente"
+          }
+        },
+        "required": [
+          "actifs",
+          "quiz_termines",
+          "copies_rendues",
+          "copies_corrigees",
+          "reussite",
+          "reussite_precedente"
+        ],
+        "title": "MesuresRapport",
+        "type": "object"
+      },
       "ModeQuiz": {
         "description": "Sprint 10 : ENTRAINEMENT (retour après chaque réponse, auto-évaluation comptée) ou\nEVALUATION (aucun retour avant la fin, auto-évaluation non comptée).",
         "enum": [
@@ -6189,6 +6327,87 @@
         ],
         "title": "Raison",
         "type": "string"
+      },
+      "RapportVue": {
+        "properties": {
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClasseRapport"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "debut": {
+            "format": "date",
+            "title": "Debut",
+            "type": "string"
+          },
+          "effectif_min": {
+            "title": "Effectif Min",
+            "type": "integer"
+          },
+          "eleves": {
+            "title": "Eleves",
+            "type": "integer"
+          },
+          "enseignants": {
+            "title": "Enseignants",
+            "type": "integer"
+          },
+          "etablissement": {
+            "title": "Etablissement",
+            "type": "string"
+          },
+          "fin": {
+            "format": "date",
+            "title": "Fin",
+            "type": "string"
+          },
+          "mesures": {
+            "$ref": "#/components/schemas/MesuresRapport"
+          },
+          "places": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places"
+          },
+          "places_attribuees": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places Attribuees"
+          },
+          "travaux_donnes": {
+            "title": "Travaux Donnes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "etablissement",
+          "debut",
+          "fin",
+          "effectif_min",
+          "enseignants",
+          "eleves",
+          "places",
+          "places_attribuees",
+          "travaux_donnes",
+          "mesures",
+          "classes"
+        ],
+        "title": "RapportVue",
+        "type": "object"
       },
       "RattachementGroupe": {
         "additionalProperties": false,
@@ -13672,6 +13891,144 @@
         "summary": "Libérer une place",
         "tags": [
           "places de l'établissement"
+        ]
+      }
+    },
+    "/etablissement/rapport": {
+      "get": {
+        "operationId": "voir_etablissement_rapport_get",
+        "parameters": [
+          {
+            "description": "Premier jour ; 30 jours avant la fin sinon.",
+            "in": "query",
+            "name": "debut",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Premier jour ; 30 jours avant la fin sinon.",
+              "title": "Debut"
+            }
+          },
+          {
+            "description": "Dernier jour compris ; aujourd'hui sinon.",
+            "in": "query",
+            "name": "fin",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Dernier jour compris ; aujourd'hui sinon.",
+              "title": "Fin"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RapportVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rapport d'activité sur une période",
+        "tags": [
+          "équipe de l'établissement"
+        ]
+      }
+    },
+    "/etablissement/rapport/pdf": {
+      "get": {
+        "operationId": "telecharger_etablissement_rapport_pdf_get",
+        "parameters": [
+          {
+            "description": "Premier jour ; 30 jours avant la fin sinon.",
+            "in": "query",
+            "name": "debut",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Premier jour ; 30 jours avant la fin sinon.",
+              "title": "Debut"
+            }
+          },
+          {
+            "description": "Dernier jour compris ; aujourd'hui sinon.",
+            "in": "query",
+            "name": "fin",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Dernier jour compris ; aujourd'hui sinon.",
+              "title": "Fin"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rapport d'activité au format PDF",
+        "tags": [
+          "équipe de l'établissement"
         ]
       }
     },

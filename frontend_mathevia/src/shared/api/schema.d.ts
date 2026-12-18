@@ -1571,6 +1571,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/etablissement/rapport": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rapport d'activité sur une période */
+        get: operations["voir_etablissement_rapport_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/etablissement/rapport/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rapport d'activité au format PDF */
+        get: operations["telecharger_etablissement_rapport_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/factures": {
         parameters: {
             query?: never;
@@ -3304,6 +3338,26 @@ export interface components {
             /** Travaux Donnes */
             travaux_donnes: number;
         };
+        /** ClasseRapport */
+        ClasseRapport: {
+            /** A Renforcer */
+            a_renforcer: string[];
+            /** Eleves */
+            eleves: number;
+            /** Enseignant */
+            enseignant: string;
+            /**
+             * Id Groupe
+             * Format: uuid
+             */
+            id_groupe: string;
+            mesures: components["schemas"]["MesuresRapport"];
+            niveau: components["schemas"]["NiveauScolaire"] | null;
+            /** Nom */
+            nom: string;
+            /** Travaux Donnes */
+            travaux_donnes: number;
+        };
         /** ClotureLitige */
         ClotureLitige: {
             issue: components["schemas"]["StatutLitige"];
@@ -4389,6 +4443,24 @@ export interface components {
             tuteurs: components["schemas"]["LienVue"][];
         };
         /**
+         * MesuresRapport
+         * @description `null` : trop peu d'élèves concernés pour afficher la valeur.
+         */
+        MesuresRapport: {
+            /** Actifs */
+            actifs: number | null;
+            /** Copies Corrigees */
+            copies_corrigees: number | null;
+            /** Copies Rendues */
+            copies_rendues: number | null;
+            /** Quiz Termines */
+            quiz_termines: number | null;
+            /** Reussite */
+            reussite: number | null;
+            /** Reussite Precedente */
+            reussite_precedente: number | null;
+        };
+        /**
          * ModeQuiz
          * @description Sprint 10 : ENTRAINEMENT (retour après chaque réponse, auto-évaluation comptée) ou
          *     EVALUATION (aucun retour avant la fin, auto-évaluation non comptée).
@@ -5218,6 +5290,36 @@ export interface components {
          * @enum {string}
          */
         Raison: "A_RENFORCER" | "OBJECTIF" | "NIVEAU" | "REVISION";
+        /** RapportVue */
+        RapportVue: {
+            /** Classes */
+            classes: components["schemas"]["ClasseRapport"][];
+            /**
+             * Debut
+             * Format: date
+             */
+            debut: string;
+            /** Effectif Min */
+            effectif_min: number;
+            /** Eleves */
+            eleves: number;
+            /** Enseignants */
+            enseignants: number;
+            /** Etablissement */
+            etablissement: string;
+            /**
+             * Fin
+             * Format: date
+             */
+            fin: string;
+            mesures: components["schemas"]["MesuresRapport"];
+            /** Places */
+            places: number | null;
+            /** Places Attribuees */
+            places_attribuees: number | null;
+            /** Travaux Donnes */
+            travaux_donnes: number;
+        };
         /** RattachementGroupe */
         RattachementGroupe: {
             /**
@@ -9603,6 +9705,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    voir_etablissement_rapport_get: {
+        parameters: {
+            query?: {
+                /** @description Premier jour ; 30 jours avant la fin sinon. */
+                debut?: string | null;
+                /** @description Dernier jour compris ; aujourd'hui sinon. */
+                fin?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RapportVue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    telecharger_etablissement_rapport_pdf_get: {
+        parameters: {
+            query?: {
+                /** @description Premier jour ; 30 jours avant la fin sinon. */
+                debut?: string | null;
+                /** @description Dernier jour compris ; aujourd'hui sinon. */
+                fin?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
