@@ -1110,3 +1110,36 @@ export interface ProfilAdministrateurEtablissementFormulaire {
   telephone?: string | null
   attestation_habilitation: boolean
 }
+
+/** Rapport d'activité d'un établissement ; `null` : trop peu d'élèves pour afficher la valeur. */
+export interface MesuresRapport {
+  actifs: number | null
+  quiz_termines: number | null
+  copies_rendues: number | null
+  copies_corrigees: number | null
+  reussite: number | null
+  reussite_precedente: number | null
+}
+export interface ClasseRapport {
+  id_groupe: string
+  nom: string
+  niveau: NiveauCode | null
+  enseignant: string
+  eleves: number
+  travaux_donnes: number
+  mesures: MesuresRapport
+  a_renforcer: string[]
+}
+export interface RapportVue {
+  etablissement: string
+  debut: string
+  fin: string
+  effectif_min: number
+  enseignants: number
+  eleves: number
+  places: number | null
+  places_attribuees: number | null
+  travaux_donnes: number
+  mesures: MesuresRapport
+  classes: ClasseRapport[]
+}

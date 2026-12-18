@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom'
 import { RequireRole } from '@/app/guards/guards'
 import { EtablissementPage } from '@/features/etablissement/EtablissementPage'
+import { RapportPage } from '@/features/etablissement/RapportPage'
 import { AdminPage } from './AdminPage'
 
 // Zone 6 : utilisateurs et rôles, journal d'audit (C36), droits d'auteur (C37, C38),
@@ -19,6 +20,14 @@ export const adminRoutes: RouteObject[] = [
     element: (
       <RequireRole roles={['ADMINISTRATEUR_ETABLISSEMENT']}>
         <EtablissementPage />
+      </RequireRole>
+    ),
+  },
+  {
+    path: 'etablissement/rapport',
+    element: (
+      <RequireRole roles={['ADMINISTRATEUR_ETABLISSEMENT']}>
+        <RapportPage />
       </RequireRole>
     ),
   },

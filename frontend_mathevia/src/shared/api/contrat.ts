@@ -173,3 +173,6 @@ export type Verifie_ProfilConcepteurFormulaire = Verifier<Conforme<T.ProfilConce
 export type Verifie_ProfilRelecteurFormulaire = Verifier<Conforme<T.ProfilRelecteurFormulaire, S['ProfilRelecteurFormulaire']>>
 export type Verifie_EtablissementFormulaire = Verifier<Conforme<T.EtablissementFormulaire, S['EtablissementFormulaire']>>
 export type Verifie_ProfilAdministrateurEtablissementFormulaire = Verifier<Conforme<T.ProfilAdministrateurEtablissementFormulaire, S['ProfilAdministrateurEtablissementFormulaire']>>
+export type Verifie_MesuresRapport = Verifier<Conforme<Complet<S['MesuresRapport']>, T.MesuresRapport>>
+export type Verifie_ClasseRapport = Verifier<Conforme<Complet<S['ClasseRapport']>, T.ClasseRapport>>
+export type Verifie_RapportVue = Verifier<Conforme<Complet<S['RapportVue']>, T.RapportVue>>

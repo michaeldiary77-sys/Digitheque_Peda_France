@@ -47,6 +47,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   ADMINISTRATEUR: [{ label: 'Administration', to: '/app/admin' }, droits],
   ADMINISTRATEUR_ETABLISSEMENT: [
     { label: 'Établissement', to: '/app/etablissement' },
+    { label: 'Rapports', to: '/app/etablissement/rapport' },
     ...abonnement,
     droits,
   ],
