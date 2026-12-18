@@ -158,11 +158,13 @@ type = "QCM"
 enonce = 'On trace un triangle $ABC$, le milieu $O$ de $[AC]$, puis $D$ symétrique de $B$ par rapport à $O$. Que peut-on toujours dire de $ABCD$ ?'
 options = ['''C'est un rectangle.''', '''C'est un losange.''', '''C'est un carré.''', '''C'est un parallélogramme.''']
 bonnes_reponses = [4]
-correction = '''Ses diagonales se coupent en leur milieu $O$ : c'est un parallélogramme. Pour un rectangle ou un losange, il faudrait une condition de plus.'''
+correction = '''Ses diagonales se coupent en leur milieu $O$ : c'est un parallélogramme. Pour un rectangle ou un losange, il faudrait une condition de plus.
+![Le quadrilatère ABCD, dont les diagonales se coupent en leur milieu O](parallelogramme-par-symetrie)'''
 
 [[quiz.questions]]
 type = "QCM"
-enonce = '$BA = BC = 4$ cm et $D$ est le symétrique de $B$ par rapport à $(AC)$. Quelle est la nature de $ABCD$ ?'
+enonce = '''$BA = BC = 4$ cm et $D$ est le symétrique de $B$ par rapport à $(AC)$. Quelle est la nature de $ABCD$ ?
+![Le triangle ABC avec BA = BC = 4 cm, et la droite (AC)](quiz-triangle-a-completer)'''
 options = ['Un losange', 'Un trapèze quelconque', 'Un triangle', 'Un rectangle, toujours']
 bonnes_reponses = [1]
 correction = '''Les quatre côtés mesurent $4$ cm, car la symétrie conserve les longueurs : c'est un losange.'''
@@ -186,7 +188,8 @@ enonce = '''On veut construire le symétrique d'un point $A$ par rapport à une 
 options = ['Tracer la perpendiculaire à $(d)$ passant par $A$.', 'Tracer la parallèle à $(d)$ passant par $A$.', '''Reporter la distance de $A$ à $(d)$ de l'autre côté.''', 'Placer le milieu de $(d)$.']
 bonnes_reponses = [1, 3]
 points = "2"
-correction = '''Le symétrique est sur la perpendiculaire, à la même distance de l'axe. Une droite n'a pas de milieu.'''
+correction = '''Le symétrique est sur la perpendiculaire, à la même distance de l'axe. Une droite n'a pas de milieu.
+![Le point A et son symétrique A′, sur la perpendiculaire à (d), à la même distance de (d)](symetrie-axiale-point)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"

@@ -138,31 +138,36 @@ type = "QCM"
 enonce = '''$A'$ est le symétrique de $A$ par rapport au point $O$. Que représente $O$ ?'''
 options = ['''Un sommet du triangle $AA'O$''', '''Le milieu de $[AA']$''', 'Un point de la médiatrice de $[OA]$', '''Le symétrique de $A'$''']
 bonnes_reponses = [2]
-correction = '''Par définition de la symétrie centrale, $O$ est le milieu du segment $[AA']$.'''
+correction = '''Par définition de la symétrie centrale, $O$ est le milieu du segment $[AA']$.
+![Le point O est le milieu du segment AA′](symetrie-centrale-point)'''
 
 [[quiz.questions]]
 type = "QCM"
 enonce = '''$A'$ est le symétrique de $A$ par rapport à la droite $(d)$. Que représente $(d)$ pour $[AA']$ ?'''
 options = ['Une parallèle', 'Une diagonale', 'La médiatrice', 'La bissectrice']
 bonnes_reponses = [3]
-correction = '''$(d)$ est perpendiculaire à $[AA']$ et passe par son milieu : c'est sa médiatrice.'''
+correction = '''$(d)$ est perpendiculaire à $[AA']$ et passe par son milieu : c'est sa médiatrice.
+![La droite (d) est perpendiculaire au segment AA′ et passe par son milieu H](symetrie-axiale-point)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = '''$O$ est le centre d'une symétrie et $OA = 3{,}5$ cm. Quelle est la longueur $AA'$, en cm ?'''
+enonce = '''$O$ est le centre d'une symétrie et $OA = 3{,}5$ cm. Quelle est la longueur $AA'$, en cm ?
+![Les points A, O et A′ sur une droite, avec OA = 3,5 cm](quiz-distance-au-centre)'''
 valeur_attendue = "7"
 correction = '''$O$ est le milieu de $[AA']$, donc $AA' = 2 \times OA = 7$ cm.'''
 
 [[quiz.questions]]
 type = "QCM"
-enonce = '''Quelle est l'image de $(5\,;\,-2)$ par la symétrie par rapport à l'origine ?'''
+enonce = '''Quelle est l'image de $(5\,;\,-2)$ par la symétrie par rapport à l'origine ?
+![Le point de coordonnées (5 ; −2) dans un repère d’origine O](quiz-point-et-origine)'''
 options = ['$(5\,;\,2)$', '$(-5\,;\,-2)$', '$(-2\,;\,5)$', '$(-5\,;\,2)$']
 bonnes_reponses = [4]
 correction = 'On change le signe des deux coordonnées.'
 
 [[quiz.questions]]
 type = "QCM"
-enonce = '''Quelle est l'image de $(-3\,;\,4)$ par la symétrie par rapport à l'axe des ordonnées ?'''
+enonce = '''Quelle est l'image de $(-3\,;\,4)$ par la symétrie par rapport à l'axe des ordonnées ?
+![Le point de coordonnées (−3 ; 4) dans un repère ; l’axe des ordonnées est en vert](quiz-point-et-axe-vertical)'''
 options = ['$(3\,;\,4)$', '$(-3\,;\,-4)$', '$(3\,;\,-4)$', '$(4\,;\,-3)$']
 bonnes_reponses = [1]
 correction = '''Par rapport à l'axe vertical, l'ordonnée ne change pas et l'abscisse change de signe.'''

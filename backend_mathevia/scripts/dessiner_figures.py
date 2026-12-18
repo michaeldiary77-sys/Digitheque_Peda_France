@@ -1236,6 +1236,349 @@ def solutions_sinus() -> Figure:
     return _solutions([(225, "5π/4", "SO"), (315, "7π/4", "SE")], "sin")
 
 
+# ---- quiz : données de la question, ou réponse montrée dans la correction
+
+
+def _point_repere(p: Point, borne: int, axe: str = "") -> Figure:
+    f = Figure(-borne - 0.6, -borne - 0.6, borne + 0.6, borne + 0.6, 130 / borne).repere()
+    if axe == "y":
+        f.droite((0, 0), (0, 1), VERT, epais=3)
+    f.seg(p, (p[0], 0), GRIS, True, 1.4).seg(p, (0, p[1]), GRIS, True, 1.4)
+    return f.pt(p, "", "N", BLEU) if axe else f.pt(p, "", "N", BLEU).pt((0, 0), "O", "SO")
+
+
+@figure
+def quiz_distance_au_centre() -> Figure:
+    a, o, a2 = (0.5, 0.8), (3, 1.3), (5.5, 1.8)
+    f = Figure(0, 0, 6, 2.6, 46).seg(a, a2, GRIS).texte(milieu(a, o), "3,5 cm", "N", BLEU, 15, True)
+    return f.pt(a, "A", "S", BLEU).pt(o, "O", "S").pt(a2, "A'", "S", ROUGE)
+
+
+@figure
+def quiz_point_et_origine() -> Figure:
+    return _point_repere((5, -2), 5)
+
+
+@figure
+def quiz_point_et_axe_vertical() -> Figure:
+    return _point_repere((-3, 4), 4, "y")
+
+
+@figure
+def quiz_triangle_a_completer() -> Figure:
+    a, c = (0.8, 1), (6, 1)
+    b = intersection(a, 4, c, 4)
+    f = Figure(0, 0, 6.8, 4.6, 42).droite(a, c, VERT).seg(a, b, BLEU).seg(b, c, BLEU)
+    f.code(a, b).code(b, c).texte(milieu(a, b), "4 cm", "NO", taille=14, droit=True)
+    f.texte(milieu(b, c), "4 cm", "NE", taille=14, droit=True)
+    return f.pts((a, "A", "S"), (b, "B", "N"), (c, "C", "S"))
+
+
+@figure
+def quiz_carre() -> Figure:
+    a, b, c, d = (0.3, 0.3), (3.3, 0.3), (3.3, 3.3), (0.3, 3.3)
+    f = Figure(0, 0, 3.6, 3.6, 44).poly([a, b, c, d]).droit(a, b, d).droit(c, b, d)
+    return f.code(a, b).code(b, c).code(c, d).code(d, a)
+
+
+@figure
+def quiz_rectangle() -> Figure:
+    a, b, c, d = (0.3, 0.3), (5.1, 0.3), (5.1, 2.9), (0.3, 2.9)
+    f = Figure(0, 0, 5.4, 3.2, 44).poly([a, b, c, d])
+    for o, p, q in ((a, b, d), (b, a, c), (c, b, d), (d, a, c)):
+        f.droit(o, p, q)
+    return f
+
+
+@figure
+def quiz_losange() -> Figure:
+    t = [(0.3, 1.5), (2.4, 0.3), (4.5, 1.5), (2.4, 2.7)]
+    f = Figure(0, 0, 4.8, 3, 46).poly(t)
+    for p, q in zip(t, t[1:] + t[:1], strict=True):
+        f.code(p, q)
+    return f
+
+
+@figure
+def quiz_triangle_equilateral() -> Figure:
+    t = [polaire(1.9, angle, (2, 1.3)) for angle in (90, 210, 330)]
+    f = Figure(0, 0, 4, 3.5, 46).poly(t)
+    return f.code(t[0], t[1]).code(t[1], t[2]).code(t[2], t[0])
+
+
+@figure
+def quiz_angle_et_axe() -> Figure:
+    o, d1, d2 = (0.7, 0.7), (4, 0), (4, 1)
+    a, b = polaire(2.6, 10, o), polaire(2.6, 45, o)
+    o2, a2, b2 = (sym_axe(p, d1, d2) for p in (o, a, b))
+    f = Figure(0, 0, 8, 3.1, 42).droite(d1, d2, VERT).seg(o, a, BLEU).seg(o, b, BLEU)
+    f.seg(o2, a2, ROUGE).seg(o2, b2, ROUGE).angle(o, a, b, 0.8, BLEU).angle(o2, b2, a2, 0.8, ROUGE)
+    f.texte(polaire(1.3, 28, o), "35°", couleur=BLEU, taille=15, droit=True)
+    f.texte(sym_axe(polaire(1.3, 28, o), d1, d2), "?", couleur=ROUGE, droit=True)
+    return f.texte((4, 2.8), "(d)", "E", VERT)
+
+
+@figure
+def quiz_points_alignes() -> Figure:
+    a, b, c = (0.4, 0.8), (3.4, 0.8), (8.4, 0.8)
+    f = Figure(0, 0, 8.8, 1.6, 40).seg(a, c, BLEU)
+    f.texte(milieu(a, b), "3 cm", "N", taille=15, droit=True)
+    f.texte(milieu(b, c), "5 cm", "N", taille=15, droit=True)
+    return f.pts((a, "A", "S"), (b, "B", "S"), (c, "C", "S"))
+
+
+@figure
+def quiz_translation_points() -> Figure:
+    a, b, m = (0.6, 2.3), (3.9, 3), (1.7, 0.7)
+    f = Figure(0, 0, 6, 3.6, 44).fleche(a, b, VERT).pt(a, "A", "NO").pt(b, "B", "NE")
+    return f.pt(m, "M", "S", BLEU).pt((m[0] + 3.3, m[1] + 0.7), "M'", "E", ROUGE)
+
+
+@figure
+def quiz_translation_repere() -> Figure:
+    f = Figure(-0.8, -0.8, 7, 5, 40).repere().fleche((2, 1), (6, 4), VERT)
+    f.texte((2, 1), "(2 ; 1)", "S", taille=14, droit=True)
+    return f.texte((6, 4), "(6 ; 4)", "N", taille=14, droit=True).pt((0, 0), "", "N", BLEU)
+
+
+@figure
+def quiz_rapport_homothetie() -> Figure:
+    o, m, m2 = (0.5, 1.2), (2.3, 1.2), (7.7, 1.2)
+    f = Figure(0, 0, 8.4, 2.1, 40).seg(o, m2, GRIS).texte(milieu(o, m), "5 cm", "N", BLEU, 15, True)
+    c = (4.1, 0.35)
+    f.fleche(c, (o[0], c[1]), GRIS, epais=1.3).fleche(c, (m2[0], c[1]), GRIS, epais=1.3)
+    f.texte(c, "20 cm", taille=15, droit=True)
+    return f.pt(o, "O", "N").pt(m, "M", "N", BLEU).pt(m2, "M'", "N", ROUGE)
+
+
+@figure
+def quiz_deux_cercles() -> Figure:
+    f = Figure(0, 0, 18, 12.8, 18)
+    for o, r, mot, couleur in (((6.4, 6.4), 6, "6 cm", BLEU), ((15.4, 6.4), 2, "2 cm", ROUGE)):
+        f.cercle(o, r, couleur, 0.06).seg(o, (o[0] + r, o[1]), couleur).pt(o, "", "N", couleur)
+        f.texte((o[0] + r / 2, o[1]), mot, "N", couleur, 14, True, 12)
+    return f
+
+
+@figure
+def quiz_point_homothetie() -> Figure:
+    f = Figure(-1.2, -5, 7.2, 1.4, 38).repere().seg((0, 0), (6, -4), GRIS, True)
+    return f.pt((0, 0), "O", "NO").pt((6, -4), "", "N", BLEU)
+
+
+@figure
+def quiz_pyramide_hexagonale() -> Figure:
+    o, s = (3, 1.2), (3, 4.5)
+    b = [(o[0] + 2.4 * cos(radians(t)), o[1] + 0.85 * sin(radians(t))) for t in range(10, 370, 60)]
+    f = Figure(0, 0, 6, 5, 46)
+    f.poly([b[3], b[4], b[5], b[0], s], BLEU, 0.1)
+    f.ligne([b[0], b[1], b[2], b[3]], BLEU, True, 1.5)
+    for i, p in enumerate(b):
+        f.seg(s, p, BLEU, i in (1, 2), 1.5 if i in (1, 2) else 2)
+    return f
+
+
+@figure
+def quiz_aire_cone() -> Figure:
+    o = (2.4, 0.9)
+    f = Figure(0, 0, 4.8, 5, 46)
+    s = _cone(f, o, 1.5, sqrt(10**2 - 4**2) * 0.375)
+    b = (o[0] + 1.5, o[1])
+    f.seg(o, b, ROUGE).seg(s, b, VERT, epais=2.6).pt(o)
+    f.texte(milieu(o, b), "4 cm", "S", ROUGE, 14, True, 10)
+    return f.texte(milieu(s, b), "10 cm", "NE", VERT, 14, True)
+
+
+@figure
+def quiz_aire_pyramide() -> Figure:
+    f = Figure(0, 0, 5.8, 4.8, 44)
+    b, s = _pyramide(f, 0.6, 0.8, 3, 3)
+    i = milieu(b[0], b[1])
+    f.seg(s, i, VERT).droit(i, s, b[1], VERT).texte(vers(i, s, 0.35), "6 cm", "E", VERT, 14, True)
+    return f.texte(i, "5 cm", "S", taille=14, droit=True)
+
+
+@figure
+def quiz_section_pyramide() -> Figure:
+    f = Figure(0, 0, 7, 5.6, 42)
+    b, s = _pyramide(f, 0.5, 0.5, 3, 4)
+    o = milieu(b[0], b[2])
+    c = milieu(s, o)
+    f.poly([milieu(s, p) for p in b], ROUGE, 0.25).seg(s, o, GRIS, True, 1.3).pt(o).pt(c)
+    for x, bas, mot, couleur in ((6.3, o, "10 cm", BLEU), (5.2, c, "5 cm", ROUGE)):
+        m = (x, (s[1] + bas[1]) / 2)
+        f.fleche(m, (x, s[1]), couleur, epais=1.3).fleche(m, (x, bas[1]), couleur, epais=1.3)
+        f.texte(m, mot, couleur=couleur, taille=14, droit=True)
+    return f
+
+
+@figure
+def quiz_carre_double() -> Figure:
+    f = Figure(0, 0, 6.2, 3.7, 46).poly([(0.4, 0.8), (1.7, 0.8), (1.7, 2.1), (0.4, 2.1)], BLEU, 0.2)
+    f.poly([(3, 0.8), (5.6, 0.8), (5.6, 3.4), (3, 3.4)], ROUGE)
+    f.seg((4.3, 0.8), (4.3, 3.4), ROUGE, True, 1.5).seg((3, 2.1), (5.6, 2.1), ROUGE, True, 1.5)
+    return f.texte((1.05, 0.8), "a", "S", BLEU).texte((4.3, 0.8), "2a", "S", ROUGE)
+
+
+@figure
+def quiz_droite_verticale() -> Figure:
+    f = Figure(-5, -1.4, 2.4, 9.4, 28).repere(2).droite((-3, 0), (-3, 1), ROUGE)
+    f.texte((-3, 2.5), "x = −3", "O", ROUGE, 15)
+    return f.pt((-3, 8), "", "N", BLEU).texte((-3, 8), "(−3 ; 8)", "E", BLEU, 14, True)
+
+
+@figure
+def quiz_points_sur_droite() -> Figure:
+    f = Figure(-4.4, -4, 4.4, 4, 34).repere().droite((1, 2), (-3, 0), VERT)
+    for p, mot, cote, couleur in (
+        ((1, 2), "(1 ; 2)", "N", VERT), ((-3, 0), "(−3 ; 0)", "N", VERT),
+        ((2, 1), "(2 ; 1)", "E", ROUGE), ((0, -3), "(0 ; −3)", "E", ROUGE),
+    ):  # fmt: skip
+        f.pt(p, "", "N", couleur).texte(p, mot, cote, couleur, 14, True)
+    return f
+
+
+@figure
+def quiz_droites_perpendiculaires() -> Figure:
+    # 3x + 2y = 0 et 2x − 3y + 1 = 0
+    p = (-2 / 13, 3 / 13)
+    f = Figure(-3.6, -3, 3.6, 3, 42).repere(unites=False).droite((0, 0), (2, -3), BLEU)
+    f.droite((1, 1), (-2, -1), ROUGE).droit(p, (1, 1), (-2, 3), ENCRE)
+    f.texte((1.5, -2.25), "3x + 2y = 0", "E", BLEU, 14)
+    return f.texte((-2, -2.2), "2x − 3y + 1 = 0", couleur=ROUGE, taille=14)
+
+
+def _cercle_repere(o: Point, r: float, bornes: tuple, u: float, nom: str = "Ω") -> Figure:
+    f = Figure(*bornes, u).repere().cercle(o, r, BLEU, 0.06)
+    return f.pt(o, nom, "N", ROUGE) if nom else f
+
+
+@figure
+def quiz_cercle_centre() -> Figure:
+    f = _cercle_repere((-3, 2), 4, (-7.6, -2.8, 2, 6.8), 28)
+    return f.seg((-3, 2), (-3, 0), GRIS, True).seg((-3, 2), (0, 2), GRIS, True)
+
+
+@figure
+def quiz_points_et_cercle() -> Figure:
+    f = _cercle_repere((0, 0), 5, (-5.8, -5.8, 7, 5.8), 24, "")
+    for p, mot, cote, couleur in (
+        ((3, -4), "(3 ; −4)", "SE", VERT), ((0, 5), "(0 ; 5)", "NE", VERT),
+        ((5, 5), "(5 ; 5)", "S", ROUGE), ((2, 3), "(2 ; 3)", "S", ROUGE),
+    ):  # fmt: skip
+        f.pt(p, "", "N", couleur).texte(p, mot, cote, couleur, 14, True)
+    return f
+
+
+@figure
+def quiz_cercle_diametre() -> Figure:
+    a, b, o = (0, 0), (6, 8), (3, 4)
+    f = Figure(-2.8, -1.8, 8.8, 9.8, 25).repere(2).cercle(o, 5, BLEU, 0.06).seg(a, b, ROUGE)
+    return f.pt(a, "A", "NO").pt(b, "B", "NE")
+
+
+@figure
+def quiz_droite_tangente() -> Figure:
+    o, h = (6.5, 6.5), (6.5, 12.5)
+    f = Figure(-1.5, 0, 14.5, 13.6, 18).cercle(o, 6).seg((0, 12.5), (13, 12.5), VERT)
+    f.seg(o, h, ROUGE).droit(h, o, (8, 12.5), GRIS).pt(o).pt(h, "", "N", ROUGE)
+    return f.texte(milieu(o, h), "d = r = 6", "E", ROUGE, 15)
+
+
+@figure
+def quiz_cercle_sur_axe() -> Figure:
+    return _cercle_repere((4, 0), 4, (-1.2, -4.8, 9.2, 4.8), 28)
+
+
+@figure
+def quiz_chasles() -> Figure:
+    a, b, c = (0.6, 0.7), (3, 2.8), (5.6, 1.3)
+    f = Figure(0, 0, 6.2, 3.4, 44).fleche(a, b, BLEU).fleche(b, c, VERT)
+    return f.pts((a, "A", "S"), (b, "B", "N"), (c, "C", "S"))
+
+
+@figure
+def quiz_coordonnees_vecteur() -> Figure:
+    a, b = (2, 5), (-1, 9)
+    f = Figure(-2.6, -0.8, 3.8, 9.8, 30).repere(2).ligne([a, (-1, 5), b], GRIS, True, 1.6)
+    f.fleche(a, b, BLEU).texte((0.8, 5), "−3", "S", ROUGE, 15, True)
+    return f.texte((-1, 7), "+4", "O", ROUGE, 15, True).pt(a, "A", "E").pt(b, "B", "E")
+
+
+@figure
+def quiz_norme_vecteur() -> Figure:
+    f = Figure(-0.8, -0.8, 4.2, 4.6, 46).grille().ligne([(3, 0), (0, 0), (0, 4)], GRIS, True, 1.6)
+    f.fleche((3, 0), (0, 4), BLEU).droit((0, 0), (1, 0), (0, 1))
+    f.texte((1.5, 0), "3", "S", GRIS, 15, True).texte((0, 2), "4", "O", GRIS, 15, True)
+    return f.texte((1.5, 2), ">u", "NE", BLEU)
+
+
+@figure
+def quiz_vecteurs_colineaires() -> Figure:
+    f = (
+        Figure(0, 0, 9, 6.8, 36)
+        .grille()
+        .fleche((1, 5), (3, 2), BLEU)
+        .fleche((8, 0.3), (4, 6.3), VERT)
+    )
+    f.fleche((7, 6), (8, 4.5), ROUGE).texte((2, 3.5), ">u", "NE", BLEU)
+    f.texte((6, 3.3), "(−4 ; 6)", "SO", VERT, 14, True)
+    return f.texte((7.5, 5.25), "(1 ; −1,5)", "SO", ROUGE, 14, True, 6)
+
+
+@figure
+def quiz_vecteur_oppose_double() -> Figure:
+    f = (
+        Figure(0, 0, 8, 3.6, 42)
+        .grille()
+        .fleche((1, 1.5), (3, 2.5), BLEU)
+        .fleche((7, 3), (3, 1), ROUGE)
+    )
+    f.texte((2, 2), ">u", "NO", BLEU).texte((5.25, 1.55), "−2", couleur=ROUGE, droit=True)
+    return f.texte((5.65, 1.55), ">u", couleur=ROUGE)
+
+
+@figure
+def quiz_angle_60() -> Figure:
+    o = (0.6, 0.8)
+    b, c = (o[0] + 8, o[1]), polaire(5, 60, o)
+    f = Figure(0, 0, 9.2, 5.8, 34).fleche(o, b, BLEU).fleche(o, c, VERT).angle(o, b, c, 1, ROUGE)
+    f.texte(polaire(1.2, 30, o), "60°", "E", ROUGE, 15, True, 8)
+    f.texte(milieu(o, b), "8", "S", BLEU, 15, True).texte(milieu(o, c), "5", "NO", VERT, 15, True)
+    return f.texte(vers(o, b, 0.9), ">v", "N", BLEU).texte(vers(o, c, 0.9), ">u", "NO", VERT)
+
+
+@figure
+def quiz_vecteurs_orthogonaux() -> Figure:
+    f = Figure(-0.8, -6.6, 7, 3.8, 32).grille().fleche((0, 0), (3, -6), BLEU)
+    f.fleche((0, 0), (6, 3), GRIS).fleche((0, 0), (2, 1), ROUGE).droit((0, 0), (2, 1), (3, -6))
+    f.texte((1.5, -3), ">u", "E", BLEU).texte((2, 1), "(2 ; 1)", "S", ROUGE, 14, True)
+    return f.texte((6, 3), "(6 ; 3)", "S", GRIS, 14, True, 18)
+
+
+def _point_trigo(angle: float, mot: str, cote: str) -> Figure:
+    p = polaire(1, angle)
+    f = _cercle_trigo(100).seg((0, 0), p, GRIS).angle((0, 0), (1, 0), p, 0.22, ROUGE)
+    f.arc((0, 0), 1, 0, angle, ENCRE, epais=3.5).pt((1, 0), "I", "SE").pt((0, 0), "O", "SE")
+    return f.pt(p, "", "N", BLEU).texte(p, mot, cote, BLEU, 17, True)
+
+
+@figure
+def quiz_trois_pi_sur_quatre() -> Figure:
+    return _point_trigo(135, "3π/4", "NO")
+
+
+@figure
+def quiz_sept_pi_sur_six() -> Figure:
+    f = _point_trigo(210, "7π/6", "SO").seg(polaire(1, 210), (0, -0.5), ROUGE, True)
+    return f.pt((0, -0.5), "", "N", ROUGE).texte((0, -0.5), "−1/2", "E", ROUGE, 15, True)
+
+
+@figure
+def quiz_pi_sur_deux() -> Figure:
+    return _point_trigo(90, "(0 ; 1)", "NE").texte(polaire(1, 45), "π/2", "NE", ENCRE, 17, True)
+
+
 def main() -> None:
     DOSSIER.mkdir(parents=True, exist_ok=True)
     for nom, dessin in FIGURES.items():

@@ -185,7 +185,8 @@ type = "QCM"
 enonce = '''Quelle est l'équation de la droite parallèle à l'axe des ordonnées passant par $(-3\,;\,8)$ ?'''
 options = ['$y = 8$', '$y = -3x$', '$x = 8$', '$x = -3$']
 bonnes_reponses = [4]
-correction = 'Tous les points de cette droite ont la même abscisse, $-3$.'
+correction = '''Tous les points de cette droite ont la même abscisse, $-3$.
+![La droite verticale d’équation x = −3 passe par le point (−3 ; 8)](quiz-droite-verticale)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"
@@ -199,11 +200,13 @@ enonce = 'Quels points sont sur la droite $x - 2y + 3 = 0$ ? (plusieurs réponse
 options = ['$(1\,;\,2)$', '$(2\,;\,1)$', '$(-3\,;\,0)$', '$(0\,;\,-3)$']
 bonnes_reponses = [1, 3]
 points = "2"
-correction = '''$1 - 4 + 3 = 0$ et $-3 - 0 + 3 = 0$. Les deux autres points ne vérifient pas l'équation.'''
+correction = '''$1 - 4 + 3 = 0$ et $-3 - 0 + 3 = 0$. Les deux autres points ne vérifient pas l'équation.
+![La droite passe par (1 ; 2) et (−3 ; 0), mais pas par (2 ; 1) ni par (0 ; −3)](quiz-points-sur-droite)'''
 
 [[quiz.questions]]
 type = "QCM"
 enonce = 'Les droites $3x + 2y = 0$ et $2x - 3y + 1 = 0$ sont…'
 options = ['perpendiculaires', 'parallèles', 'confondues', 'sécantes sans être perpendiculaires']
 bonnes_reponses = [1]
-correction = '''$aa' + bb' = 3 \times 2 + 2 \times (-3) = 0$.'''
+correction = '''$aa' + bb' = 3 \times 2 + 2 \times (-3) = 0$.
+![Les deux droites se coupent en formant un angle droit](quiz-droites-perpendiculaires)'''

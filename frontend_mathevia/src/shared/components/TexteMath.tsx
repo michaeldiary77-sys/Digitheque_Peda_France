@@ -31,6 +31,9 @@ export function EnonceQuiz({ texte }: { texte: string }) {
   return latexSeul ? <MathText latex={texte} /> : <TexteMath texte={texte} />
 }
 
+/** Énoncé dans une liste ou un résumé : le texte seul, sans la figure. */
+export const sansFigure = (texte: string) => texte.replace(/\n?!\[[^\]\n]+\]\([a-z0-9-]+\)/g, '')
+
 /** Mots importants entre `**…**`, sans couper une formule. */
 function Ligne({ texte }: { texte: string }) {
   return <>{texte.split(/\*\*([^*$]+)\*\*/).map((m, i) => (i % 2 ? <b key={i}>{m}</b> : m && <TexteMath key={i} texte={m} />))}</>

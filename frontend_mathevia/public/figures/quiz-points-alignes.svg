@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="64" viewBox="0 0 352 64" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="16,32 336,32" stroke="#0b3a9e" stroke-width="2"/>
+<text x="76" y="22.9" font-size="15" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">3 cm</text>
+<text x="236" y="22.9" font-size="15" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">5 cm</text>
+<circle cx="16" cy="32" r="3.5" fill="#0f1b3d"/>
+<text x="16" y="51.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="136" cy="32" r="3.5" fill="#0f1b3d"/>
+<text x="136" y="51.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="336" cy="32" r="3.5" fill="#0f1b3d"/>
+<text x="336" y="51.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">C</text>
+</svg>

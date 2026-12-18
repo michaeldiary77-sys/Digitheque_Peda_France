@@ -166,7 +166,8 @@ correction = '''Les vecteurs $\overrightarrow{AB}$ et $\overrightarrow{AC}$ sont
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = '''$\|\vec{u}\| = 5$, $\|\vec{v}\| = 8$ et l'angle est $60°$. Calcule $\vec{u} \cdot \vec{v}$.'''
+enonce = '''$\|\vec{u}\| = 5$, $\|\vec{v}\| = 8$ et l'angle est $60°$. Calcule $\vec{u} \cdot \vec{v}$.
+![Les vecteurs u et v, de normes 5 et 8, forment un angle de 60°](quiz-angle-60)'''
 valeur_attendue = "20"
 correction = '$5 \times 8 \times \dfrac{1}{2} = 20$.'
 
@@ -176,7 +177,8 @@ enonce = 'Quels vecteurs sont orthogonaux à $\vec{u}(3\,;\,-6)$ ? (plusieurs r�
 options = ['$(2\,;\,1)$', '$(-3\,;\,6)$', '$(6\,;\,3)$', '$(1\,;\,-2)$']
 bonnes_reponses = [1, 3]
 points = "2"
-correction = '$3 \times 2 - 6 \times 1 = 0$ et $3 \times 6 - 6 \times 3 = 0$. Les deux autres vecteurs sont colinéaires à $\vec{u}$.'
+correction = '''$3 \times 2 - 6 \times 1 = 0$ et $3 \times 6 - 6 \times 3 = 0$. Les deux autres vecteurs sont colinéaires à $\vec{u}$.
+![Les vecteurs (2 ; 1) et (6 ; 3) forment un angle droit avec u](quiz-vecteurs-orthogonaux)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"
@@ -189,7 +191,8 @@ type = "QCM"
 enonce = 'Le produit scalaire de deux vecteurs est négatif. Que peut-on dire de leur angle ?'
 options = ['Il est aigu.', 'Il est droit.', 'Il est nul.', 'Il est obtus ou plat.']
 bonnes_reponses = [4]
-correction = '''Les normes sont positives, donc le cosinus est négatif : l'angle dépasse $90°$.'''
+correction = '''Les normes sont positives, donc le cosinus est négatif : l'angle dépasse $90°$.
+![Produit scalaire positif, nul et négatif, selon que l’angle est aigu, droit ou obtus](signe-produit-scalaire)'''
 
 [[quiz.questions]]
 type = "QCM"

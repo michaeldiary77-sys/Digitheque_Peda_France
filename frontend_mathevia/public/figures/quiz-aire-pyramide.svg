@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="255.2" height="211.2" viewBox="0 0 255.2 211.2" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polygon points="26.4,176 158.4,176 122.1,17.6" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<polygon points="158.4,176 217.8,123.2 122.1,17.6" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.2"/>
+<polyline points="85.8,123.2 26.4,176" stroke="#0b3a9e" stroke-width="1.5" stroke-dasharray="6 5"/>
+<polyline points="85.8,123.2 217.8,123.2" stroke="#0b3a9e" stroke-width="1.5" stroke-dasharray="6 5"/>
+<polyline points="85.8,123.2 122.1,17.6" stroke="#0b3a9e" stroke-width="1.5" stroke-dasharray="6 5"/>
+<polyline points="122.1,17.6 92.4,176" stroke="#1c6b3c" stroke-width="2"/>
+<polyline points="94.4,165.2 105.4,165.2 103.4,176" stroke="#1c6b3c" stroke-width="1.6"/>
+<text x="128.6" y="125.2" font-size="14" fill="#1c6b3c" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">6 cm</text>
+<text x="92.4" y="194.6" font-size="14" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">5 cm</text>
+</svg>

@@ -133,7 +133,8 @@ correction = 'Une symétrie conserve les longueurs.'
 
 [[quiz.questions]]
 type = "QCM"
-enonce = '''L'image d'un angle de $35°$ par une symétrie axiale mesure…'''
+enonce = '''L'image d'un angle de $35°$ par une symétrie axiale mesure…
+![Un angle de 35° et son image par la symétrie d’axe (d)](quiz-angle-et-axe)'''
 options = ['$145°$', '$55°$', '$70°$', '$35°$']
 bonnes_reponses = [4]
 correction = '''Une symétrie conserve les mesures d'angles.'''
@@ -143,7 +144,8 @@ type = "QCM"
 enonce = '''L'image d'une droite $(d)$ par une symétrie centrale est toujours…'''
 options = ['une droite parallèle à $(d)$', 'une droite perpendiculaire à $(d)$', 'un segment', 'un cercle']
 bonnes_reponses = [1]
-correction = '''C'est la propriété propre à la symétrie centrale.'''
+correction = '''C'est la propriété propre à la symétrie centrale.
+![Par la symétrie de centre O, la droite (A′B′) est parallèle à la droite (AB)](image-droite-symetrie-centrale)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"
@@ -153,7 +155,8 @@ correction = 'Une symétrie conserve les aires.'
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = '''$A$, $B$ et $C$ sont alignés dans cet ordre, avec $AB = 3$ cm et $BC = 5$ cm. Quelle est la longueur $A'C'$, en cm, après une symétrie ?'''
+enonce = '''$A$, $B$ et $C$ sont alignés dans cet ordre, avec $AB = 3$ cm et $BC = 5$ cm. Quelle est la longueur $A'C'$, en cm, après une symétrie ?
+![Les points A, B et C alignés dans cet ordre, avec AB = 3 cm et BC = 5 cm](quiz-points-alignes)'''
 valeur_attendue = "8"
 correction = '''$AC = 3 + 5 = 8$ cm. L'alignement et les longueurs sont conservés, donc $A'C' = 8$ cm.'''
 

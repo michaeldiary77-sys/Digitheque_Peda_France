@@ -6,6 +6,7 @@ import { Chip } from '@/shared/ui/Chip'
 import { Notice } from '@/shared/ui/Notice'
 import { Field, Textarea } from '@/shared/ui/Field'
 import { dateCourte, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
+import { EnonceQuiz } from '@/shared/components/TexteMath'
 import { conceptionApi, RELECTURE_KEY, useRessourcesARelire } from './api'
 
 /** Relecture : valider ou refuser un contenu soumis (C29, C31). */
@@ -101,11 +102,11 @@ export function RelecturePage() {
                   <ol className="flex flex-col gap-2 text-sm">
                     {detail.questions.map((q) => (
                       <li key={q.id_question} className="rounded-lg border border-line p-2.5">
-                        <p className="font-semibold">{q.ordre}. {q.enonce}</p>
+                        <p className="font-semibold">{q.ordre}. <EnonceQuiz texte={q.enonce} /></p>
                         {q.options && <p className="text-muted">{q.options.join(' · ')}</p>}
                         {q.valeur_attendue !== null && <p className="text-muted">Valeur : {q.valeur_attendue} ± {q.tolerance ?? 0}</p>}
                         {q.reponse_modele && <p className="text-muted">Modèle : {q.reponse_modele}</p>}
-                        {q.explication && <p className="mt-1 text-muted">Explication : {q.explication}</p>}
+                        {q.explication && <p className="mt-1 text-muted">Explication : <EnonceQuiz texte={q.explication} /></p>}
                       </li>
                     ))}
                   </ol>

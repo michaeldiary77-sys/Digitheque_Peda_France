@@ -136,11 +136,13 @@ type = "QCM"
 enonce = '''Quelle est la forme de la base d'un cône de révolution ?'''
 options = ['Un triangle', 'Un disque', 'Un carré', 'Un secteur']
 bonnes_reponses = [2]
-correction = 'Le cône de révolution a pour base un disque.'
+correction = '''Le cône de révolution a pour base un disque.
+![Cône de révolution de sommet S, avec sa hauteur h, son rayon r et sa génératrice g](cone-revolution)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = 'Combien de faces une pyramide à base hexagonale a-t-elle, en comptant la base ?'
+enonce = '''Combien de faces une pyramide à base hexagonale a-t-elle, en comptant la base ?
+![Une pyramide à base hexagonale](quiz-pyramide-hexagonale)'''
 valeur_attendue = "7"
 correction = 'Il y a $6$ faces latérales et une base.'
 
@@ -165,14 +167,16 @@ correction = 'Le cône a un volume trois fois plus petit : $96 \div 3 = 32$.'
 
 [[quiz.questions]]
 type = "QCM"
-enonce = '''Quelle est l'aire latérale d'un cône de rayon $4$ cm et de génératrice $10$ cm ?'''
+enonce = '''Quelle est l'aire latérale d'un cône de rayon $4$ cm et de génératrice $10$ cm ?
+![Un cône de rayon 4 cm et de génératrice 10 cm](quiz-aire-cone)'''
 options = ['$40\pi$ cm²', '$80\pi$ cm²', '$160\pi$ cm²', '$14\pi$ cm²']
 bonnes_reponses = [1]
 correction = '$A_L = \pi \times r \times g = \pi \times 4 \times 10 = 40\pi$ cm².'
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = 'Une pyramide régulière a une base carrée de côté $5$ cm et un apothème de $6$ cm. Quelle est son aire latérale, en cm² ?'
+enonce = '''Une pyramide régulière a une base carrée de côté $5$ cm et un apothème de $6$ cm. Quelle est son aire latérale, en cm² ?
+![Une pyramide à base carrée de côté 5 cm et d’apothème 6 cm](quiz-aire-pyramide)'''
 valeur_attendue = "60"
 correction = 'Le périmètre de la base est $20$ cm : $\dfrac{20 \times 6}{2} = 60$ cm².'
 

@@ -148,7 +148,8 @@ correction = '''$0 < 0{,}4 < 1$ : les longueurs diminuent, c'est une réduction.
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = '''$OM = 5$ cm et $OM' = 20$ cm, avec $M$ et $M'$ du même côté de $O$. Quel est le rapport de l'homothétie de centre $O$ ?'''
+enonce = '''$OM = 5$ cm et $OM' = 20$ cm, avec $M$ et $M'$ du même côté de $O$. Quel est le rapport de l'homothétie de centre $O$ ?
+![Les points O, M et M′ sur une droite, avec OM = 5 cm et OM′ = 20 cm](quiz-rapport-homothetie)'''
 valeur_attendue = "4"
 correction = '''$k = \dfrac{OM'}{OM} = \dfrac{20}{5} = 4$.'''
 
@@ -167,7 +168,8 @@ correction = '''L'aire est multipliée par $k^2 = 3^2 = 9$.'''
 
 [[quiz.questions]]
 type = "QCM"
-enonce = 'Un cercle de rayon $6$ cm devient un cercle de rayon $2$ cm. Quel est le rapport ?'
+enonce = '''Un cercle de rayon $6$ cm devient un cercle de rayon $2$ cm. Quel est le rapport ?
+![Un cercle de rayon 6 cm et son image, un cercle de rayon 2 cm](quiz-deux-cercles)'''
 options = ['$3$', '$4$', '$\dfrac{1}{2}$', '$\dfrac{1}{3}$']
 bonnes_reponses = [4]
 correction = '''$k = \dfrac{2}{6} = \dfrac{1}{3}$ : c'est une réduction.'''
@@ -178,11 +180,13 @@ enonce = 'Que conserve une homothétie de rapport $2$ ? (plusieurs réponses)'
 options = ['Les angles', 'Les longueurs', 'Le parallélisme', 'Les aires']
 bonnes_reponses = [1, 3]
 points = "2"
-correction = 'Les longueurs sont multipliées par $2$ et les aires par $4$. Les angles et le parallélisme sont conservés.'
+correction = '''Les longueurs sont multipliées par $2$ et les aires par $4$. Les angles et le parallélisme sont conservés.
+![Homothétie de centre O et de rapport 2 : le triangle A′B′C′ a la même forme que ABC, en plus grand](homothetie-agrandissement)'''
 
 [[quiz.questions]]
 type = "QCM"
-enonce = '''Dans un repère d'origine $O$, quelle est l'image de $(6\,;\,-4)$ par l'homothétie de centre $O$ et de rapport $\dfrac{1}{2}$ ?'''
+enonce = '''Dans un repère d'origine $O$, quelle est l'image de $(6\,;\,-4)$ par l'homothétie de centre $O$ et de rapport $\dfrac{1}{2}$ ?
+![Le point de coordonnées (6 ; −4) dans un repère d’origine O](quiz-point-homothetie)'''
 options = ['$(12\,;\,-8)$', '$(3\,;\,-2)$', '$(-3\,;\,2)$', '$(5{,}5\,;\,-4{,}5)$']
 bonnes_reponses = [2]
 correction = 'On multiplie chaque coordonnée par $\dfrac{1}{2}$ : $(3\,;\,-2)$.'

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="158.4" height="158.4" viewBox="0 0 158.4 158.4" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polygon points="13.2,145.2 145.2,145.2 145.2,13.2 13.2,13.2" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<polyline points="24.2,145.2 24.2,134.2 13.2,134.2" stroke="#d7141a" stroke-width="1.6"/>
+<polyline points="145.2,24.2 134.2,24.2 134.2,13.2" stroke="#d7141a" stroke-width="1.6"/>
+<line x1="77.2" y1="151.2" x2="81.2" y2="139.2" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="151.2" y1="81.2" x2="139.2" y2="77.2" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="81.2" y1="7.2" x2="77.2" y2="19.2" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="7.2" y1="77.2" x2="19.2" y2="81.2" stroke="#d7141a" stroke-width="1.8"/>
+</svg>

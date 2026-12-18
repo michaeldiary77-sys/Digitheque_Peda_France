@@ -7,7 +7,8 @@ de rédaction : `contenus/README.md`.
 - Le script se relance sans doublon. Une ressource se reconnaît à son type, son niveau et son
   titre : le texte corrigé dans un fichier remplace celui de la base.
 - Les questions d'un quiz déjà commencé par un élève ne changent plus : elles sont gardées et
-  le script le signale.
+  le script le signale. Seule exception : l'ajout ou le retrait d'une figure, qui ne change
+  ni la question ni les réponses.
 
 Usage, depuis backend_mathevia, après `alembic upgrade head` :
     python scripts/charger_contenus.py             # base DATABASE_URL (.env)
@@ -176,6 +177,10 @@ def textes(valeur):
             yield from textes(v)
 
 
+def sans_figures(texte: str) -> str:
+    return FIGURE.sub("", texte).strip()
+
+
 def lire_chapitres(dossier: Path = DOSSIER) -> list[Chapitre]:
     chapitres, vus = [], set()
     for fichier in sorted(dossier.glob("*/*.toml")):
@@ -299,6 +304,7 @@ class Chargeur:
         )
         identiques = len(anciennes) == len(blocs) and all(
             getattr(question, nom) == valeur
+            or (nom == "enonce" and sans_figures(question.enonce) == sans_figures(valeur))
             for question, bloc in zip(anciennes, blocs, strict=True)
             for nom, valeur in bloc.colonnes().items()
         )
@@ -316,6 +322,7 @@ class Chargeur:
             ]
             self.session.add_all(anciennes)
         for question, bloc in zip(anciennes, blocs, strict=True):
+            question.enonce = bloc.enonce  # au plus une figure de différence : les réponses restent
             question.explication = bloc.correction  # montrée tout de suite en entraînement
             if question.correction is None:
                 question.correction = Correction(contenu_latex=bloc.correction)
