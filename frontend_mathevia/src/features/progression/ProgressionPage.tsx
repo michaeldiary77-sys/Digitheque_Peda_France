@@ -7,7 +7,8 @@ import { Notice } from '@/shared/ui/Notice'
 import { nombre } from '@/shared/api/types'
 import { points as pointsTexte } from '@/shared/lib/libelles'
 import { STATUT_AFFECTATION_LABELS, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
-import { useAffectations, useProgression } from './api'
+import { ErreursEleve } from '@/features/suivi/Erreurs'
+import { useAffectations, useErreurs, useProgression } from './api'
 
 const SEUIL_A_RENFORCER = 50
 
@@ -15,6 +16,7 @@ const SEUIL_A_RENFORCER = 50
 export function ProgressionPage() {
   const { data, isLoading } = useProgression()
   const { data: affectations } = useAffectations()
+  const { data: erreurs } = useErreurs()
   const faibles = data?.filter((n) => n.pourcentage < SEUIL_A_RENFORCER) ?? []
 
   return (
@@ -48,6 +50,7 @@ export function ProgressionPage() {
             <p className="mb-4 mt-3 text-muted">Moins de 50 % de réussite : des exercices sur ces notions vous attendent.</p>
             <ButtonLink to="/app/entrainement" variant="secondary" size="sm">S’entraîner</ButtonLink>
           </Card>
+          {erreurs && <Card title="Erreurs qui reviennent"><ErreursEleve erreurs={erreurs} refaire /></Card>}
           <Card title="Travail donné">
             {affectations?.length ? (
               <ul className="flex flex-col gap-2.5">

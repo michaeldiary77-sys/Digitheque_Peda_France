@@ -384,6 +384,7 @@ export interface SuiviGroupe {
   notions: NotionGroupe[]
   a_renforcer: string[]
   evolution: SemaineSuivi[]
+  erreurs: ErreursClasseVue
 }
 
 // ---- équipe d'un établissement
@@ -464,6 +465,7 @@ export interface SuiviEleve {
   evolution: SemaineSuivi[]
   notions: NotionProgression[]
   a_renforcer: string[]
+  erreurs: ErreursEleveVue
 }
 export type Raison = 'A_RENFORCER' | 'OBJECTIF' | 'NIVEAU' | 'REVISION'
 export interface SuggestionVue {
@@ -1240,4 +1242,36 @@ export interface ClassementNiveau {
   depuis: string
   joueurs: number
   lignes: LigneClassementVue[]
+}
+
+/** Erreurs qui reviennent (DG-03). */
+export type NatureErreur = 'SIGNE' | 'VIRGULE' | 'INCOMPLETE'
+export interface HabitudeErreur {
+  nature: NatureErreur
+  questions: number
+  exemples: { enonce: string; reponse: string }[]
+}
+export interface QuestionRateeVue {
+  enonce: string
+  quiz: string
+  id_ressource: string | null
+  reponse: string
+  fautes: number
+  meme_reponse: boolean
+}
+export interface ErreursEleveVue {
+  habitudes: HabitudeErreur[]
+  questions: QuestionRateeVue[]
+}
+export interface QuestionRateeClasseVue {
+  enonce: string
+  quiz: string
+  eleves: number
+  reponses: number
+  reponse_frequente: string | null
+  eleves_frequente: number
+}
+export interface ErreursClasseVue {
+  habitudes: { nature: NatureErreur; eleves: number }[]
+  questions: QuestionRateeClasseVue[]
 }

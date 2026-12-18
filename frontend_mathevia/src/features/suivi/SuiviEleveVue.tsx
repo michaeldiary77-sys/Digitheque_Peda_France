@@ -6,6 +6,7 @@ import { dateCourte, STATUT_AFFECTATION_LABELS, TYPE_RESSOURCE_LABELS } from '@/
 import type { NotionProgression, SemaineSuivi, StatutAffectation, SuiviEleve, TravailSuivi } from '@/shared/api/types'
 import { TexteMath } from '@/shared/components/TexteMath'
 import { noteSur20 } from '@/features/travail/note'
+import { ErreursEleve } from './Erreurs'
 
 export function StatutTravail({ statut }: { statut: StatutAffectation }) {
   return <Chip tone={statut === 'FAIT' ? 'ok' : statut === 'EN_RETARD' ? 'danger' : 'plain'}>{STATUT_AFFECTATION_LABELS[statut]}</Chip>
@@ -118,6 +119,7 @@ export function SuiviEleveVue({ suivi, actionTravail, children }: {
               : <p className="text-muted">Les notions s’affichent après le premier quiz terminé.</p>}
             {suivi.a_renforcer.length > 0 && <p className="mt-3 text-sm text-muted">En rouge : moins de 50 % de réussite, à renforcer.</p>}
           </Card>
+          <Card title="Erreurs qui reviennent"><ErreursEleve erreurs={suivi.erreurs} /></Card>
           <Card title="Évolution"><Evolution semaines={suivi.evolution} /></Card>
           <Card title="Derniers quiz">
             {suivi.resultats.length === 0 && <p className="text-muted">Aucun quiz terminé.</p>}

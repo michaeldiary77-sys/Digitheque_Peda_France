@@ -9,6 +9,7 @@ import { Field, Input, Select } from '@/shared/ui/Field'
 import { dateCourte, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
 import { libelleNiveau } from '@/shared/lib/niveaux'
 import { parNiveau, toutLeCatalogue } from '@/shared/lib/ressources'
+import { ErreursClasse } from '@/features/suivi/Erreurs'
 import { Evolution, ListeNotions } from '@/features/suivi/SuiviEleveVue'
 import type { SuiviApprenant } from '@/shared/api/types'
 import { CONTENUS_KEY, encadrementApi, GROUPES_KEY, useContenus, useParcours } from './api'
@@ -186,6 +187,7 @@ export function GroupeDetailPage() {
             </Card>
             <Card title="Évolution de la classe"><Evolution semaines={suivi.evolution} /></Card>
           </div>
+          <Card title="Erreurs qui reviennent dans la classe" className="mt-5"><ErreursClasse erreurs={suivi.erreurs} /></Card>
           {suivi.apprenants.length > 0 && <ResultatsEleves idGroupe={id} apprenants={suivi.apprenants} />}
         </>
       )}

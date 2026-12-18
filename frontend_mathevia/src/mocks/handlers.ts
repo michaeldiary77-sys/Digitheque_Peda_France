@@ -458,6 +458,7 @@ export const handlers = [
 
   // ---- progression et affectations
   http.get('/api/progression', () => HttpResponse.json(db.progression)),
+  http.get('/api/progression/erreurs', () => HttpResponse.json({ habitudes: [], questions: [] })),
   http.get('/api/affectations', () => HttpResponse.json(db.affectations)),
 
   // ---- assistant IA

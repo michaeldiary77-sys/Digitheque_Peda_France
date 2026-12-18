@@ -1,9 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
-import type { MonAffectation, NotionProgression } from '@/shared/api/types'
+import type { ErreursEleveVue, MonAffectation, NotionProgression } from '@/shared/api/types'
 
 export function useProgression() {
   return useQuery({ queryKey: ['progression'], queryFn: () => api<NotionProgression[]>('/progression') })
+}
+
+/** Erreurs qui reviennent dans mes quiz (DG-03). */
+export function useErreurs() {
+  return useQuery({ queryKey: ['progression', 'erreurs'], queryFn: () => api<ErreursEleveVue>('/progression/erreurs') })
 }
 
 /** Travail donné par les enseignants / tuteurs de l'apprenant. */

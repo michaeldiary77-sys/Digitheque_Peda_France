@@ -3177,6 +3177,54 @@
         "title": "EquipeVue",
         "type": "object"
       },
+      "ErreursClasseVue": {
+        "properties": {
+          "habitudes": {
+            "items": {
+              "$ref": "#/components/schemas/HabitudeClasseVue"
+            },
+            "title": "Habitudes",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionRateeClasseVue"
+            },
+            "title": "Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "habitudes",
+          "questions"
+        ],
+        "title": "ErreursClasseVue",
+        "type": "object"
+      },
+      "ErreursEleveVue": {
+        "properties": {
+          "habitudes": {
+            "items": {
+              "$ref": "#/components/schemas/HabitudeErreur"
+            },
+            "title": "Habitudes",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionRateeVue"
+            },
+            "title": "Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "habitudes",
+          "questions"
+        ],
+        "title": "ErreursEleveVue",
+        "type": "object"
+      },
       "EspaceBattles": {
         "properties": {
           "a_rejoindre": {
@@ -3540,6 +3588,24 @@
         "title": "EtatJoueur",
         "type": "string"
       },
+      "ExempleErreur": {
+        "properties": {
+          "enonce": {
+            "title": "Enonce",
+            "type": "string"
+          },
+          "reponse": {
+            "title": "Reponse",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enonce",
+          "reponse"
+        ],
+        "title": "ExempleErreur",
+        "type": "object"
+      },
       "FactureVue": {
         "properties": {
           "client": {
@@ -3780,6 +3846,48 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HabitudeClasseVue": {
+        "properties": {
+          "eleves": {
+            "title": "Eleves",
+            "type": "integer"
+          },
+          "nature": {
+            "$ref": "#/components/schemas/NatureErreur"
+          }
+        },
+        "required": [
+          "nature",
+          "eleves"
+        ],
+        "title": "HabitudeClasseVue",
+        "type": "object"
+      },
+      "HabitudeErreur": {
+        "properties": {
+          "exemples": {
+            "items": {
+              "$ref": "#/components/schemas/ExempleErreur"
+            },
+            "title": "Exemples",
+            "type": "array"
+          },
+          "nature": {
+            "$ref": "#/components/schemas/NatureErreur"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nature",
+          "questions",
+          "exemples"
+        ],
+        "title": "HabitudeErreur",
         "type": "object"
       },
       "Inscription": {
@@ -4559,6 +4667,15 @@
           "LICENCE_LIBRE"
         ],
         "title": "NatureDroits",
+        "type": "string"
+      },
+      "NatureErreur": {
+        "enum": [
+          "SIGNE",
+          "VIRGULE",
+          "INCOMPLETE"
+        ],
+        "title": "NatureErreur",
         "type": "string"
       },
       "NiveauAcces": {
@@ -6762,6 +6879,97 @@
         "title": "QuestionPosee",
         "type": "object"
       },
+      "QuestionRateeClasseVue": {
+        "properties": {
+          "eleves": {
+            "title": "Eleves",
+            "type": "integer"
+          },
+          "eleves_frequente": {
+            "title": "Eleves Frequente",
+            "type": "integer"
+          },
+          "enonce": {
+            "title": "Enonce",
+            "type": "string"
+          },
+          "quiz": {
+            "title": "Quiz",
+            "type": "string"
+          },
+          "reponse_frequente": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reponse Frequente"
+          },
+          "reponses": {
+            "title": "Reponses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enonce",
+          "quiz",
+          "eleves",
+          "reponses",
+          "reponse_frequente",
+          "eleves_frequente"
+        ],
+        "title": "QuestionRateeClasseVue",
+        "type": "object"
+      },
+      "QuestionRateeVue": {
+        "properties": {
+          "enonce": {
+            "title": "Enonce",
+            "type": "string"
+          },
+          "fautes": {
+            "title": "Fautes",
+            "type": "integer"
+          },
+          "id_ressource": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Ressource"
+          },
+          "meme_reponse": {
+            "title": "Meme Reponse",
+            "type": "boolean"
+          },
+          "quiz": {
+            "title": "Quiz",
+            "type": "string"
+          },
+          "reponse": {
+            "title": "Reponse",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enonce",
+          "quiz",
+          "id_ressource",
+          "reponse",
+          "fautes",
+          "meme_reponse"
+        ],
+        "title": "QuestionRateeVue",
+        "type": "object"
+      },
       "QuizConception": {
         "properties": {
           "acces": {
@@ -8900,6 +9108,9 @@
             ],
             "title": "Derniere Activite"
           },
+          "erreurs": {
+            "$ref": "#/components/schemas/ErreursEleveVue"
+          },
           "evolution": {
             "items": {
               "$ref": "#/components/schemas/SemaineSuivi"
@@ -8980,7 +9191,8 @@
           "resultats",
           "evolution",
           "notions",
-          "a_renforcer"
+          "a_renforcer",
+          "erreurs"
         ],
         "title": "SuiviEleve",
         "type": "object"
@@ -9017,6 +9229,9 @@
               }
             ],
             "title": "Derniere Activite"
+          },
+          "erreurs": {
+            "$ref": "#/components/schemas/ErreursEleveVue"
           },
           "evolution": {
             "items": {
@@ -9106,6 +9321,7 @@
           "evolution",
           "notions",
           "a_renforcer",
+          "erreurs",
           "conseils",
           "suggestions"
         ],
@@ -9127,6 +9343,9 @@
             },
             "title": "Apprenants",
             "type": "array"
+          },
+          "erreurs": {
+            "$ref": "#/components/schemas/ErreursClasseVue"
           },
           "evolution": {
             "items": {
@@ -9158,7 +9377,8 @@
           "apprenants",
           "notions",
           "a_renforcer",
-          "evolution"
+          "evolution",
+          "erreurs"
         ],
         "title": "SuiviGroupe",
         "type": "object"
@@ -17315,6 +17535,37 @@
           }
         },
         "summary": "Ma progression par notion",
+        "tags": [
+          "progression"
+        ]
+      }
+    },
+    "/progression/erreurs": {
+      "get": {
+        "operationId": "mes_erreurs_progression_erreurs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErreursEleveVue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mes erreurs qui reviennent dans les quiz (DG-03)",
         "tags": [
           "progression"
         ]

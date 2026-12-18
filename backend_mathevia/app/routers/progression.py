@@ -26,8 +26,9 @@ from app.models import (
 from app.routers.famille import appliquer
 from app.routers.groupes import vue_notion
 from app.schemas.classe import CopieVue, RenduCopie, TravailVue
+from app.schemas.erreurs import ErreursEleveVue
 from app.schemas.groupes import MonAffectation, NotionProgression
-from app.services import copies, pages_copie
+from app.services import copies, erreurs, pages_copie
 from app.services import groupes as service
 from app.services.acces import etat_abonnement, verifier_droits_acces
 from app.services.groupes import Cible
@@ -43,6 +44,15 @@ Apprenant = Annotated[Utilisateur, Depends(exiger_roles(RoleUtilisateur.APPRENAN
 def ma_progression(moi: Apprenant, session: SessionBD) -> list[NotionProgression]:
     lignes = service.progression_par_notion(session, [moi.id_utilisateur])[moi.id_utilisateur]
     return [NotionProgression(**vue_notion(n)) for n in lignes]
+
+
+@routeur.get(
+    "/progression/erreurs",
+    response_model=ErreursEleveVue,
+    summary="Mes erreurs qui reviennent dans les quiz (DG-03)",
+)
+def mes_erreurs(moi: Apprenant, session: SessionBD) -> ErreursEleveVue:
+    return ErreursEleveVue.model_validate(erreurs.d_un_eleve(session, moi.id_utilisateur))
 
 
 @routeur.get(
