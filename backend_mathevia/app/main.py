@@ -33,6 +33,7 @@ from app.routers import (
     profil,
     progression,
     quiz,
+    rapport,
     relecture,
     ressources,
     sante,
@@ -157,6 +158,7 @@ app.include_router(paiements.routeur_admin)
 app.include_router(gestion.routeur)
 app.include_router(gestion.routeur_etablissement)
 app.include_router(equipe.routeur)
+app.include_router(rapport.routeur)
 app.include_router(equipe.routeur_enseignant)
 app.include_router(gestion.routeur_admin)
 app.include_router(contenus.routeur)
