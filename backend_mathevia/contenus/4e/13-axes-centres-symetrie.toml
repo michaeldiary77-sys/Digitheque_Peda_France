@@ -123,7 +123,8 @@ duree_minutes = 10
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = '''Combien d'axes de symétrie un carré a-t-il ?'''
+enonce = '''Combien d'axes de symétrie un carré a-t-il ?
+![Un carré](quiz-carre)'''
 valeur_attendue = "4"
 correction = 'Les deux diagonales et les deux médiatrices des côtés.'
 
@@ -136,7 +137,8 @@ correction = 'Le parallélogramme quelconque se superpose à lui-même par un de
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = '''Combien d'axes de symétrie un rectangle qui n'est pas un carré a-t-il ?'''
+enonce = '''Combien d'axes de symétrie un rectangle qui n'est pas un carré a-t-il ?
+![Un rectangle](quiz-rectangle)'''
 valeur_attendue = "2"
 correction = 'Ce sont les médiatrices de ses côtés. Ses diagonales ne sont pas des axes.'
 
@@ -149,14 +151,16 @@ correction = '''La lettre S se superpose à elle-même après un demi-tour. Les 
 
 [[quiz.questions]]
 type = "QCM"
-enonce = '''Où se trouve le centre de symétrie d'un losange ?'''
+enonce = '''Où se trouve le centre de symétrie d'un losange ?
+![Un losange](quiz-losange)'''
 options = ['Sur un sommet', '''Au milieu d'un côté''', '''Au point d'intersection des diagonales''', '''À l'extérieur de la figure''']
 bonnes_reponses = [3]
 correction = 'Les diagonales se coupent en leur milieu : ce point est le centre de symétrie.'
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = '''Combien d'axes de symétrie un triangle équilatéral a-t-il ?'''
+enonce = '''Combien d'axes de symétrie un triangle équilatéral a-t-il ?
+![Un triangle équilatéral](quiz-triangle-equilateral)'''
 valeur_attendue = "3"
 correction = '''Ce sont les trois médiatrices de ses côtés. Il n'a pas de centre de symétrie.'''
 
@@ -173,4 +177,5 @@ enonce = 'Quelles figures ont au moins un axe de symétrie et aussi un centre de
 options = ['Le cercle', 'Le triangle équilatéral', 'Le rectangle', 'Le parallélogramme quelconque']
 bonnes_reponses = [1, 3]
 points = "2"
-correction = '''Le triangle équilatéral n'a pas de centre, et le parallélogramme quelconque n'a pas d'axe.'''
+correction = '''Le triangle équilatéral n'a pas de centre, et le parallélogramme quelconque n'a pas d'axe.
+![Les axes de symétrie, en tirets, et le centre de symétrie, en rouge, de six figures usuelles](axes-figures-usuelles)'''

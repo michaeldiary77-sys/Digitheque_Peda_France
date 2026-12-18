@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react'
-import { EnonceQuiz, TexteCours, TexteMath } from './TexteMath'
+import { EnonceQuiz, sansFigure, TexteCours, TexteMath } from './TexteMath'
 
 const formules = (c: HTMLElement) => c.querySelectorAll('.katex').length
 
@@ -41,6 +41,12 @@ describe('tableaux', () => {
 })
 
 describe('EnonceQuiz', () => {
+  it('affiche la figure d’une question, et la retire dans les listes', () => {
+    const texte = 'Que vaut $AA$ ?\n![Un segment](quiz-segment)'
+    expect(render(<EnonceQuiz texte={texte} />).getByRole('img', { name: 'Un segment' })).toBeInTheDocument()
+    expect(sansFigure(texte)).toBe('Que vaut $AA$ ?')
+  })
+
   it.each(['Quelle fraction vaut 0,5 ?', 'Combien vaut 2^3 ?'])('garde les espaces de « %s »', (texte) => {
     const { container } = render(<EnonceQuiz texte={texte} />)
     expect(formules(container)).toBe(0)

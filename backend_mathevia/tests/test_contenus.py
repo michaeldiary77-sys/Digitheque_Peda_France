@@ -115,6 +115,27 @@ def test_texte_corrige_mais_questions_figees_apres_une_tentative(moteur, tmp_pat
     charger_tout(moteur)
 
 
+def test_figure_ajoutee_a_un_quiz_commence(moteur, tmp_path, eleve):
+    quiz = identifiant(moteur, QUIZ)
+    assert eleve["http"].post(f"/quiz/{quiz}/tentatives").status_code == 201
+
+    def questions():
+        with Session(moteur) as session:
+            requete = select(Question).filter_by(id_ressource=quiz).order_by(Question.ordre)
+            return [(q.id_question, q.enonce) for q in session.scalars(requete)]
+
+    avant = questions()
+    ancien = "enonce = 'À quoi est égal $10^5$ ?'"
+    avec = "enonce = '''À quoi est égal $10^5$ ?\n![Un carré](quiz-carre)'''"
+    dossier = copie_du_dossier(tmp_path, ancien, avec)
+    assert charger_tout(moteur, dossier).avertissements == []
+    apres = questions()
+    assert [ident for ident, _ in apres] == [ident for ident, _ in avant]
+    assert sum("![Un carré](quiz-carre)" in enonce for _, enonce in apres) == 1
+    charger_tout(moteur)
+    assert questions() == avant
+
+
 def test_les_deux_programmes_sont_complets():
     chapitres = lire_chapitres()
     assert Counter(c.niveau.value for c in chapitres) == {"4E": 24, "2NDE": 14}

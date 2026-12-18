@@ -158,7 +158,8 @@ type = "QCM"
 enonce = 'Quel est le centre du cercle $(x + 3)^2 + (y - 2)^2 = 16$ ?'
 options = ['$(3\,;\,-2)$', '$(-3\,;\,2)$', '$(3\,;\,2)$', '$(-3\,;\,-2)$']
 bonnes_reponses = [2]
-correction = '''$x + 3 = x - (-3)$ : l'abscisse du centre est $-3$.'''
+correction = '''$x + 3 = x - (-3)$ : l'abscisse du centre est $-3$.
+![Le cercle de centre Ω(−3 ; 2) et de rayon 4](quiz-cercle-centre)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"
@@ -172,11 +173,13 @@ enonce = 'Quels points sont sur le cercle $x^2 + y^2 = 25$ ? (plusieurs réponse
 options = ['$(3\,;\,-4)$', '$(5\,;\,5)$', '$(0\,;\,5)$', '$(2\,;\,3)$']
 bonnes_reponses = [1, 3]
 points = "2"
-correction = '$9 + 16 = 25$ et $0 + 25 = 25$. En revanche $25 + 25 = 50$ et $4 + 9 = 13$.'
+correction = '''$9 + 16 = 25$ et $0 + 25 = 25$. En revanche $25 + 25 = 50$ et $4 + 9 = 13$.
+![Les points (3 ; −4) et (0 ; 5) sont sur le cercle ; (5 ; 5) est à l’extérieur et (2 ; 3) à l’intérieur](quiz-points-et-cercle)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = 'Quel est le rayon du cercle de diamètre $[AB]$ avec $A(0\,;\,0)$ et $B(6\,;\,8)$ ?'
+enonce = '''Quel est le rayon du cercle de diamètre $[AB]$ avec $A(0\,;\,0)$ et $B(6\,;\,8)$ ?
+![Le cercle de diamètre AB, avec A(0 ; 0) et B(6 ; 8)](quiz-cercle-diametre)'''
 valeur_attendue = "5"
 correction = '$AB = \sqrt{36 + 64} = 10$, donc le rayon est $5$.'
 
@@ -191,7 +194,8 @@ correction = '$x^2 + y^2 = -4$ est impossible, car une somme de carrés est posi
 type = "NUMERIQUE"
 enonce = '''La distance du centre d'un cercle de rayon $6$ à une droite est $6$. Combien y a-t-il de points communs ?'''
 valeur_attendue = "1"
-correction = '$d = r$ : la droite est tangente au cercle.'
+correction = '''$d = r$ : la droite est tangente au cercle.
+![La droite touche le cercle en un seul point](quiz-droite-tangente)'''
 
 [[quiz.questions]]
 type = "QCM"
@@ -204,4 +208,5 @@ correction = 'On lit directement $a = 2$, $b = -1$ et $r = 4$.'
 type = "NUMERIQUE"
 enonce = '''$x^2 + y^2 - 8x = 0$ est l'équation d'un cercle. Quelle est l'abscisse de son centre ?'''
 valeur_attendue = "4"
-correction = '$(x - 4)^2 + y^2 = 16$ : le centre est $(4\,;\,0)$ et le rayon est $4$.'
+correction = '''$(x - 4)^2 + y^2 = 16$ : le centre est $(4\,;\,0)$ et le rayon est $4$.
+![Le cercle de centre Ω(4 ; 0) et de rayon 4](quiz-cercle-sur-axe)'''

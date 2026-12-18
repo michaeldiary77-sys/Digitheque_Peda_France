@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="276" height="119.6" viewBox="0 0 276 119.6" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="23,82.8 253,36.8" stroke="#4a5878" stroke-width="2"/>
+<text x="80.5" y="62.2" font-size="15" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">3,5 cm</text>
+<circle cx="23" cy="82.8" r="3.5" fill="#0b3a9e"/>
+<text x="23" y="102.4" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="138" cy="59.8" r="3.5" fill="#0f1b3d"/>
+<text x="138" y="79.4" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">O</text>
+<circle cx="253" cy="36.8" r="3.5" fill="#d7141a"/>
+<text x="253" y="56.4" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A′</text>
+</svg>

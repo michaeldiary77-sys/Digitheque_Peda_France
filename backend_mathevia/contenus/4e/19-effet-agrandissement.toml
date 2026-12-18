@@ -139,11 +139,13 @@ type = "QCM"
 enonce = '''On double la longueur du côté d'un carré. Son aire est…'''
 options = ['doublée', 'triplée', 'multipliée par $4$', 'multipliée par $8$']
 bonnes_reponses = [3]
-correction = '''L'aire est multipliée par $k^2 = 2^2 = 4$.'''
+correction = '''L'aire est multipliée par $k^2 = 2^2 = 4$.
+![Un carré de côté a, et un carré de côté 2a formé de quatre carrés de côté a](quiz-carre-double)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"
-enonce = 'Une pyramide de hauteur $10$ cm est coupée parallèlement à la base, à $5$ cm du sommet. Quel est le rapport de réduction ?'
+enonce = '''Une pyramide de hauteur $10$ cm est coupée parallèlement à la base, à $5$ cm du sommet. Quel est le rapport de réduction ?
+![Une pyramide de hauteur 10 cm, coupée à 5 cm du sommet](quiz-section-pyramide)'''
 valeur_attendue = "0.5"
 correction = '$k = \dfrac{5}{10} = 0{,}5$.'
 

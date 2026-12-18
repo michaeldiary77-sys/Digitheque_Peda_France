@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { EnonceQuiz } from '@/shared/components/TexteMath'
+import { EnonceQuiz, sansFigure } from '@/shared/components/TexteMath'
 import type { ErreursClasseVue, ErreursEleveVue, NatureErreur } from '@/shared/api/types'
 
 const NATURES: Record<NatureErreur, { titre: string; conseil: string }> = {
@@ -22,13 +22,13 @@ export function ErreursEleve({ erreurs, refaire = false }: { erreurs: ErreursEle
           <p className="font-bold">{NATURES[h.nature].titre} <span className="font-normal text-muted">dans {h.questions} questions</span></p>
           <p className="mt-1 text-sm">{NATURES[h.nature].conseil}</p>
           <ul className="mt-2 flex flex-col gap-1 text-sm text-muted">
-            {h.exemples.map((e, i) => <li key={i}><EnonceQuiz texte={e.enonce} /> → réponse donnée : <b><EnonceQuiz texte={e.reponse} /></b></li>)}
+            {h.exemples.map((e, i) => <li key={i}><EnonceQuiz texte={sansFigure(e.enonce)} /> → réponse donnée : <b><EnonceQuiz texte={e.reponse} /></b></li>)}
           </ul>
         </li>
       ))}
       {erreurs.questions.map((q, i) => (
         <li key={i} className={ligne}>
-          <p className="font-semibold"><EnonceQuiz texte={q.enonce} /></p>
+          <p className="font-semibold"><EnonceQuiz texte={sansFigure(q.enonce)} /></p>
           <p className="mt-1 text-sm text-muted">
             Ratée {q.fautes} fois · {q.quiz}. {q.meme_reponse ? 'Toujours la même réponse' : 'Dernière réponse'} : <b><EnonceQuiz texte={q.reponse} /></b>
           </p>
@@ -54,7 +54,7 @@ export function ErreursClasse({ erreurs }: { erreurs: ErreursClasseVue }) {
         {erreurs.questions.map((q, i) => (
           <li key={i} className={ligne}>
             <p className="flex flex-wrap gap-2">
-              <span className="min-w-[160px] flex-1 font-semibold"><EnonceQuiz texte={q.enonce} /></span>
+              <span className="min-w-[160px] flex-1 font-semibold"><EnonceQuiz texte={sansFigure(q.enonce)} /></span>
               <b className="text-danger-ink">{q.eleves} élèves sur {q.reponses}</b>
             </p>
             <p className="mt-1 text-sm text-muted">

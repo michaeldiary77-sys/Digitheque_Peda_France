@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="302.4" height="252" viewBox="0 0 302.4 252" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="25.2,252 25.2,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="67.2,252 67.2,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="109.2,252 109.2,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="151.2,252 151.2,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="193.2,252 193.2,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="235.2,252 235.2,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="277.2,252 277.2,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,252 302.4,252" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,210 302.4,210" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,168 302.4,168" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,126 302.4,126" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,84 302.4,84" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,42 302.4,42" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,0 302.4,0" stroke="#d5dff2" stroke-width="1"/>
+<line x1="0" y1="126" x2="291.4" y2="126" stroke="#4a5878" stroke-width="1.5"/><polygon points="302.4,126 291.4,131 291.4,121" fill="#4a5878"/>
+<line x1="151.2" y1="252" x2="151.2" y2="11" stroke="#4a5878" stroke-width="1.5"/><polygon points="151.2,0 156.2,11 146.2,11" fill="#4a5878"/>
+<polyline points="67.2,0 235.2,252" stroke="#0b3a9e" stroke-width="2"/>
+<polyline points="302.4,11.2 0,212.8" stroke="#d7141a" stroke-width="2"/>
+<polyline points="153.9,110.2 147.8,101.1 138.6,107.2" stroke="#0f1b3d" stroke-width="1.6"/>
+<text x="267.4" y="225.1" font-size="14" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">3x + 2y = 0</text>
+<text x="67.2" y="223" font-size="14" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">2x − 3y + 1 = 0</text>
+</svg>

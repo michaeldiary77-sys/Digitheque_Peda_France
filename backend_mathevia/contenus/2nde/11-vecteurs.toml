@@ -147,7 +147,8 @@ duree_minutes = 15
 
 [[quiz.questions]]
 type = "QCM"
-enonce = 'À quoi est égal $\overrightarrow{AB} + \overrightarrow{BC}$ ?'
+enonce = '''À quoi est égal $\overrightarrow{AB} + \overrightarrow{BC}$ ?
+![Le vecteur AB, puis le vecteur BC](quiz-chasles)'''
 options = ['$\overrightarrow{CA}$', '$\overrightarrow{AC}$', '$\vec{0}$', '$\overrightarrow{BA}$']
 bonnes_reponses = [2]
 correction = '''C'est la relation de Chasles.'''
@@ -156,20 +157,23 @@ correction = '''C'est la relation de Chasles.'''
 type = "NUMERIQUE"
 enonce = '$A(2\,;\,5)$ et $B(-1\,;\,9)$. Quelle est la première coordonnée de $\overrightarrow{AB}$ ?'
 valeur_attendue = "-3"
-correction = '$x_B - x_A = -1 - 2 = -3$. Le vecteur est $(-3\,;\,4)$.'
+correction = '''$x_B - x_A = -1 - 2 = -3$. Le vecteur est $(-3\,;\,4)$.
+![De A(2 ; 5) à B(−1 ; 9), on recule de 3 et on monte de 4](quiz-coordonnees-vecteur)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"
 enonce = 'Quelle est la norme du vecteur $\vec{u}(-3\,;\,4)$ dans un repère orthonormé ?'
 valeur_attendue = "5"
-correction = '$\sqrt{(-3)^2 + 4^2} = \sqrt{25} = 5$.'
+correction = '''$\sqrt{(-3)^2 + 4^2} = \sqrt{25} = 5$.
+![Le vecteur u est l’hypoténuse d’un triangle rectangle de côtés 3 et 4](quiz-norme-vecteur)'''
 
 [[quiz.questions]]
 type = "QCM"
 enonce = '$\overrightarrow{AB} = \overrightarrow{DC}$, avec $A$, $B$, $C$ non alignés. Quel quadrilatère est un parallélogramme ?'
 options = ['$ABDC$', '$ACBD$', '$ABCD$', '$ADBC$']
 bonnes_reponses = [3]
-correction = '''On lit les sommets dans l'ordre $A$, $B$, $C$, $D$ : les vecteurs partent de $A$ et de $D$.'''
+correction = '''On lit les sommets dans l'ordre $A$, $B$, $C$, $D$ : les vecteurs partent de $A$ et de $D$.
+![Les vecteurs AB et DC sont égaux : ABCD est un parallélogramme](vecteurs-egaux)'''
 
 [[quiz.questions]]
 type = "QCM"
@@ -177,7 +181,8 @@ enonce = 'Quels vecteurs sont colinéaires à $\vec{u}(2\,;\,-3)$ ? (plusieurs r
 options = ['$(-4\,;\,6)$', '$(3\,;\,2)$', '$(1\,;\,-1{,}5)$', '$(4\,;\,6)$']
 bonnes_reponses = [1, 3]
 points = "2"
-correction = '$(-4\,;\,6) = -2\vec{u}$ et $(1\,;\,-1{,}5) = \dfrac{1}{2}\vec{u}$.'
+correction = '''$(-4\,;\,6) = -2\vec{u}$ et $(1\,;\,-1{,}5) = \dfrac{1}{2}\vec{u}$.
+![Les trois vecteurs ont la même direction](quiz-vecteurs-colineaires)'''
 
 [[quiz.questions]]
 type = "NUMERIQUE"
@@ -197,4 +202,5 @@ type = "QCM"
 enonce = 'Que peut-on dire du vecteur $-2\vec{u}$ par rapport à $\vec{u} \neq \vec{0}$ ?'
 options = ['Même direction, sens contraire, norme double', 'Même sens, norme double', 'Direction perpendiculaire', 'Même norme, sens contraire']
 bonnes_reponses = [1]
-correction = '$k = -2 < 0$ : le sens est contraire, et la norme est multipliée par $|-2| = 2$.'
+correction = '''$k = -2 < 0$ : le sens est contraire, et la norme est multipliée par $|-2| = 2$.
+![Le vecteur −2u est deux fois plus long que u et de sens contraire](quiz-vecteur-oppose-double)'''

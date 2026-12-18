@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="158.4" viewBox="0 0 264 158.4" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<line x1="26.4" y1="57.2" x2="160.8" y2="28.7" stroke="#1c6b3c" stroke-width="2.4"/><polygon points="171.6,26.4 161.9,33.6 159.8,23.8" fill="#1c6b3c"/>
+<circle cx="26.4" cy="57.2" r="3.5" fill="#0f1b3d"/>
+<text x="15.2" y="51.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="171.6" cy="26.4" r="3.5" fill="#0f1b3d"/>
+<text x="182.8" y="20.8" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="74.8" cy="127.6" r="3.5" fill="#0b3a9e"/>
+<text x="74.8" y="147.2" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">M</text>
+<circle cx="220" cy="96.8" r="3.5" fill="#d7141a"/>
+<text x="238.8" y="102.4" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">M′</text>
+</svg>
