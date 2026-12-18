@@ -33,5 +33,8 @@ français. Il faut des cours, exercices et quiz des deux classes pour essayer la
 - `GET /ressources` accepte jusqu'à 500 ressources. Les listes de choix (travail d'une classe,
   parcours, établissement) sont rangées par niveau, et la page des quiz s'ouvre sur le niveau
   de l'élève.
-- La plateforme n'affiche que du texte et des formules : les chapitres de géométrie décrivent
-  les figures ou utilisent un repère.
+- Les chapitres de géométrie ont 71 figures SVG, dessinées par `scripts/dessiner_figures.py` et
+  servies par le site (`frontend_mathevia/public/figures/`). Le texte les place par leur nom,
+  `![description](nom)` : aucune image extérieure n'est acceptée. Un test vérifie que chaque
+  figure citée existe et correspond au script. Les quiz n'en ont pas, car leurs questions sont
+  figées dès qu'un élève a commencé.

@@ -36,6 +36,8 @@ Une étape doit toujours préciser le nom des points et les mesures.
 
 **Pourquoi est-ce un losange ?** La symétrie conserve les longueurs : $DA = BA = 5$ cm et $DC = BC = 5$ cm. Les quatre côtés sont égaux.
 
+![Le losange ABCD de côté 5 cm et de diagonale AC égale à 6 cm](losange-par-symetrie)
+
 ## 5. Exemple : un parallélogramme avec une symétrie centrale
 
 - Tracer un triangle $ABC$.
@@ -44,6 +46,8 @@ Une étape doit toujours préciser le nom des points et les mesures.
 - Relier les points $A$, $B$, $C$ et $D$.
 
 Les diagonales $[AC]$ et $[BD]$ se coupent en leur milieu $O$ : $ABCD$ est un parallélogramme.
+
+![Le parallélogramme ABCD : D est le symétrique de B par rapport au milieu O du segment AC](parallelogramme-par-symetrie)
 '''
 
 [[exercices]]
@@ -63,6 +67,7 @@ indication = '''Regarder les diagonales, puis l'angle en $B$.'''
 corrige = '''
 1) On trace la figure en suivant l'ordre des étapes.
 2) $O$ est le milieu de $[AC]$ et de $[BD]$ : les diagonales se coupent en leur milieu, donc $ABCD$ est un parallélogramme. De plus, l'angle en $B$ est droit. Un parallélogramme qui a un angle droit est un rectangle : $ABCD$ est un rectangle de $4$ cm sur $3$ cm.
+![Le rectangle ABCD de 4 cm sur 3 cm et ses diagonales qui se coupent en O](rectangle-par-symetrie)
 '''
 
 [[exercices]]
@@ -83,6 +88,7 @@ indication = '''On ne peut utiliser un point que s'il a déjà été construit.'
 corrige = '''
 1) L'ordre est ③, ④, ⑤, ①, ②.
 2) La symétrie conserve les longueurs : $AD = AB = 5$ cm et $CD = CB = 5$ cm. Les quatre côtés sont égaux, donc $ABCD$ est un losange. Il a un angle droit en $B$ : c'est un carré.
+![Le carré ABCD de côté 5 cm : D est le symétrique de B par rapport à (AC)](carre-par-symetrie)
 '''
 
 [[exercices]]
@@ -103,6 +109,7 @@ c) Tracer le triangle $ABC$.
 d) Construire $A'$ et $B'$, symétriques de $A$ et de $B$ par rapport à $C$.
 e) Tracer le triangle $A'B'C$.
 2) $C$ est le milieu du segment $[BB']$.
+![Le triangle ABC isocèle en A et son symétrique A′B′C par rapport à C](isocele-et-image)
 '''
 
 [[exercices]]
@@ -124,6 +131,7 @@ c) Construire $D$, symétrique de $B$ par rapport à $(AC)$.
 d) Relier $A$, $B$, $C$ et $D$.
 2) La symétrie conserve les longueurs : $AD = AB = 5$ cm et $CD = CB = 6$ cm.
 3) $(AC)$ est la médiatrice de $[BD]$, par définition de la symétrie axiale. Les droites $(AC)$ et $(BD)$ sont donc perpendiculaires.
+![Le cerf-volant ABCD d’axe (AC), avec AB = AD = 5 cm et CB = CD = 6 cm](cerf-volant)
 '''
 
 [quiz]

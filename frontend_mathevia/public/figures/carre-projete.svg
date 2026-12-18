@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="247.8" height="243.6" viewBox="0 0 247.8 243.6" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polygon points="37.8,205.8 205.8,205.8 205.8,37.8 37.8,37.8" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<line x1="37.8" y1="205.8" x2="194.8" y2="205.8" stroke="#0b3a9e" stroke-width="2.4"/><polygon points="205.8,205.8 194.8,210.8 194.8,200.8" fill="#0b3a9e"/>
+<line x1="37.8" y1="205.8" x2="198" y2="45.6" stroke="#d7141a" stroke-width="2.4"/><polygon points="205.8,37.8 201.6,49.1 194.5,42" fill="#d7141a"/>
+<line x1="37.8" y1="205.8" x2="37.8" y2="48.8" stroke="#1c6b3c" stroke-width="2.4"/><polygon points="37.8,37.8 42.8,48.8 32.8,48.8" fill="#1c6b3c"/>
+<polyline points="205.8,194.8 194.8,194.8 194.8,205.8" stroke="#d7141a" stroke-width="1.6"/>
+<polyline points="48.8,205.8 48.8,194.8 37.8,194.8" stroke="#d7141a" stroke-width="1.6"/>
+<text x="121.8" y="224.8" font-size="15" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">4</text>
+<circle cx="37.8" cy="205.8" r="3.5" fill="#0f1b3d"/>
+<text x="26.6" y="222.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="205.8" cy="205.8" r="3.5" fill="#0f1b3d"/>
+<text x="217" y="222.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="205.8" cy="37.8" r="3.5" fill="#0f1b3d"/>
+<text x="217" y="32.2" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">C</text>
+<circle cx="37.8" cy="37.8" r="3.5" fill="#0f1b3d"/>
+<text x="26.6" y="32.2" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">D</text>
+</svg>

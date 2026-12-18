@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="168" viewBox="0 0 256 168" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="76,36 216,36" stroke="#4a5878" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="172" y1="132" x2="211.4" y2="46" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/><polygon points="216,36 216,48.1 206.9,43.9" fill="#1c6b3c"/>
+<line x1="32" y1="132" x2="161" y2="132" stroke="#0b3a9e" stroke-width="2.4"/><polygon points="172,132 161,137 161,127" fill="#0b3a9e"/>
+<line x1="32" y1="132" x2="71.4" y2="46" stroke="#1c6b3c" stroke-width="2.4"/><polygon points="76,36 76,48.1 66.9,43.9" fill="#1c6b3c"/>
+<line x1="32" y1="132" x2="206.2" y2="41.1" stroke="#d7141a" stroke-width="2.4"/><polygon points="216,36 208.6,45.5 203.9,36.7" fill="#d7141a"/>
+<circle cx="32" cy="132" r="3.5" fill="#0f1b3d"/>
+<text x="20.8" y="148.8" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="172" cy="132" r="3.5" fill="#0f1b3d"/>
+<text x="183.2" y="148.8" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="216" cy="36" r="3.5" fill="#0f1b3d"/>
+<text x="227.2" y="30.4" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">C</text>
+<circle cx="76" cy="36" r="3.5" fill="#0f1b3d"/>
+<text x="64.8" y="30.4" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">D</text>
+</svg>

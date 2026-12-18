@@ -18,6 +18,8 @@ On la donne souvent par deux points : la translation qui transforme $A$ en $B$. 
 
 Exemples : un tiroir qu'on ouvre, un téléphérique, un ascenseur.
 
+![Le triangle ABC glisse jusqu’à A′B′C′ : les trois flèches ont la même direction, le même sens et la même longueur](translation-triangle)
+
 ## 2. Image d'un point
 
 Par la translation qui transforme $A$ en $B$, l'image d'un point $M$ est le point $M'$ tel que le glissement de $M$ à $M'$ a la même direction, le même sens et la même longueur que celui de $A$ à $B$.
@@ -29,11 +31,15 @@ Quand $M$ n'est pas sur $(AB)$, le quadrilatère $ABM'M$ est un **parallélogram
 - Tracer un arc de centre $B$ et de rayon $AM$.
 - $M'$ est le point d'intersection qui forme le parallélogramme $ABM'M$.
 
+![Le parallélogramme ABM′M : le glissement de M à M′ est le même que celui de A à B](translation-point)
+
 ## 3. Sur un quadrillage
 
 On compte les carreaux. Si on va de $A$ à $B$ en avançant de $4$ carreaux vers la droite et de $2$ vers le haut, **tous** les points font le même déplacement.
 
 Dans un repère, si $A(1\,;\,1)$ devient $B(5\,;\,3)$, on ajoute $4$ à l'abscisse et $2$ à l'ordonnée. L'image de $M(2\,;\,-1)$ est $M'(6\,;\,1)$.
+
+![Sur un quadrillage, on avance de 4 carreaux vers la droite et de 2 vers le haut, de A à B comme de M à M′](translation-quadrillage)
 
 ## 4. Images de figures
 
@@ -83,6 +89,7 @@ corrige = '''
 2) $A$, $B$ et $B'$ sont alignés et $AB = BB' = 5$ cm : $B$ est le milieu de $[AB']$.
 3) La translation conserve les longueurs. $[BC']$ est l'image de $[AC]$, donc $BC' = 4$ cm. $[B'C']$ est l'image de $[BC]$, donc $B'C' = 7$ cm.
 4) $ABC'C$ est un parallélogramme, par définition de l'image de $C$.
+![Le triangle ABC et son image BB′C′ par la translation qui transforme A en B](translation-triangle-construit)
 '''
 
 [[exercices]]
@@ -100,6 +107,7 @@ corrige = '''
 1) On ajoute toujours $5$ à l'abscisse et $1$ à l'ordonnée : c'est une translation.
 2) Les deux coordonnées changent de signe : c'est la symétrie de centre l'origine.
 3) Seule l'ordonnée change de signe : c'est la symétrie par rapport à l'axe des abscisses.
+![Le triangle ABC et les trois triangles numérotés 1, 2 et 3](reconnaitre-transformations)
 '''
 
 [[exercices]]
@@ -118,6 +126,7 @@ corrige = '''
 1) $A(1\,;\,1)$ devient $(3\,;\,6)$, puis $(7\,;\,4)$. $B(-3\,;\,0)$ devient $(-1\,;\,5)$, puis $(3\,;\,3)$.
 2) En tout, on ajoute $2 + 4 = 6$ à l'abscisse et $5 + (-2) = 3$ à l'ordonnée, pour n'importe quel point. C'est une translation.
 3) Le rayon est conservé : c'est le cercle de centre $(7\,;\,4)$ et de rayon $3$.
+![Le cercle de centre A et son image : les deux glissements à la suite reviennent à un seul](deux-translations)
 '''
 
 [quiz]

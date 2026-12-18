@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="180" viewBox="0 0 264 180" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="40,148 76,60" stroke="#4a5878" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="184,120 220,32" stroke="#4a5878" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="40" y1="148" x2="173.2" y2="122.1" stroke="#0b3a9e" stroke-width="2.4"/><polygon points="184,120 174.2,127 172.2,117.2" fill="#0b3a9e"/>
+<line x1="76" y1="60" x2="209.2" y2="34.1" stroke="#0b3a9e" stroke-width="2.4"/><polygon points="220,32 210.2,39 208.2,29.2" fill="#0b3a9e"/>
+<text x="112" y="158.9" font-size="15" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">AB</text>
+<path d="M102.6 146.6H121.4M117.4 143.6L121.4 146.6L117.4 149.6" stroke="#0b3a9e" stroke-width="1.3"/>
+<text x="148" y="37" font-size="15" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">DC</text>
+<path d="M138.6 24.7H157.4M153.4 21.7L157.4 24.7L153.4 27.7" stroke="#0b3a9e" stroke-width="1.3"/>
+<circle cx="40" cy="148" r="3.5" fill="#0f1b3d"/>
+<text x="26" y="153.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="184" cy="120" r="3.5" fill="#0f1b3d"/>
+<text x="195.2" y="136.8" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="220" cy="32" r="3.5" fill="#0f1b3d"/>
+<text x="231.2" y="26.4" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">C</text>
+<circle cx="76" cy="60" r="3.5" fill="#0f1b3d"/>
+<text x="64.8" y="54.4" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">D</text>
+</svg>

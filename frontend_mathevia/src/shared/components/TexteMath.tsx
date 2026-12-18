@@ -1,14 +1,20 @@
 import { Fragment } from 'react'
 import { MathText } from './MathText'
 
-const FORMULES = /(\$\$[^$]+\$\$|\$[^$\n]+\$)/
+const FORMULES = /(\$\$[^$]+\$\$|\$[^$\n]+\$|\n?!\[[^\]\n]+\]\([a-z0-9-]+\)\n?)/
+const FIGURE = /!\[([^\]]+)\]\(([a-z0-9-]+)\)/
 
-/** Texte ordinaire (retours à la ligne gardés) avec des formules entre `$…$`, ou `$$…$$` centrées. */
+/**
+ * Texte ordinaire (retours à la ligne gardés) avec des formules entre `$…$`, ou `$$…$$` centrées.
+ * `![description](nom)` affiche la figure `public/figures/nom.svg` : jamais une adresse extérieure.
+ */
 export function TexteMath({ texte }: { texte: string }) {
   return (
     <span className="whitespace-pre-line [overflow-wrap:anywhere]">
       {texte.split(FORMULES).map((morceau, i) => {
         if (i % 2 === 0) return <Fragment key={i}>{morceau}</Fragment>
+        const figure = FIGURE.exec(morceau)
+        if (figure) return <img key={i} src={`/figures/${figure[2]}.svg`} alt={figure[1]} className="mx-auto my-3 block h-auto max-w-full" />
         const centree = morceau.startsWith('$$')
         return <MathText key={i} latex={centree ? morceau.slice(2, -2) : morceau.slice(1, -1)} display={centree} />
       })}

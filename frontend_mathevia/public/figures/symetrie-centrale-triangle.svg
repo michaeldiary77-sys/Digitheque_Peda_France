@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="296" height="168" viewBox="0 0 296 168" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="28,136 268,32" stroke="#4a5878" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polyline points="108,144 188,24" stroke="#4a5878" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polyline points="88,64 208,104" stroke="#4a5878" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polygon points="28,136 108,144 88,64" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<polygon points="268,32 188,24 208,104" stroke="#d7141a" stroke-width="2" fill="#d7141a" fill-opacity="0.1"/>
+<circle cx="148" cy="84" r="3.5" fill="#0f1b3d"/>
+<text x="148" y="103.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">O</text>
+<circle cx="28" cy="136" r="3.5" fill="#0b3a9e"/>
+<text x="14" y="141.6" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="108" cy="144" r="3.5" fill="#0b3a9e"/>
+<text x="108" y="163.6" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="88" cy="64" r="3.5" fill="#0b3a9e"/>
+<text x="88" y="55.6" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">C</text>
+<circle cx="268" cy="32" r="3.5" fill="#d7141a"/>
+<text x="286.8" y="37.6" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A′</text>
+<circle cx="188" cy="24" r="3.5" fill="#d7141a"/>
+<text x="188" y="15.6" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B′</text>
+<circle cx="208" cy="104" r="3.5" fill="#d7141a"/>
+<text x="208" y="123.6" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">C′</text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="327.6" viewBox="0 0 420 327.6" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="33.6,327.6 33.6,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="75.6,327.6 75.6,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="117.6,327.6 117.6,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="159.6,327.6 159.6,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="201.6,327.6 201.6,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="243.6,327.6 243.6,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="285.6,327.6 285.6,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="327.6,327.6 327.6,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="369.6,327.6 369.6,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="411.6,327.6 411.6,0" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,294 420,294" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,252 420,252" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,210 420,210" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,168 420,168" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,126 420,126" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,84 420,84" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,42 420,42" stroke="#d5dff2" stroke-width="1"/>
+<polyline points="0,0 420,0" stroke="#d5dff2" stroke-width="1"/>
+<line x1="0" y1="294" x2="409" y2="294" stroke="#4a5878" stroke-width="1.5"/><polygon points="420,294 409,299 409,289" fill="#4a5878"/>
+<line x1="33.6" y1="327.6" x2="33.6" y2="11" stroke="#4a5878" stroke-width="1.5"/><polygon points="33.6,0 38.6,11 28.6,11" fill="#4a5878"/>
+<text x="25.6" y="306" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">0</text>
+<text x="75.6" y="309" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">1</text>
+<text x="117.6" y="309" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">2</text>
+<text x="159.6" y="309" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">3</text>
+<text x="201.6" y="309" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">4</text>
+<text x="243.6" y="309" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">5</text>
+<text x="285.6" y="309" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">6</text>
+<text x="327.6" y="309" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">7</text>
+<text x="369.6" y="309" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">8</text>
+<text x="22.6" y="256" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">1</text>
+<text x="22.6" y="214" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">2</text>
+<text x="22.6" y="172" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">3</text>
+<text x="22.6" y="130" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">4</text>
+<text x="22.6" y="88" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">5</text>
+<text x="22.6" y="46" font-size="12" fill="#4a5878" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">6</text>
+<polyline points="33.6,294 117.6,210" stroke="#4a5878" stroke-width="1.3" stroke-dasharray="6 5"/>
+<polyline points="33.6,294 369.6,210" stroke="#4a5878" stroke-width="1.3" stroke-dasharray="6 5"/>
+<polyline points="33.6,294 117.6,42" stroke="#4a5878" stroke-width="1.3" stroke-dasharray="6 5"/>
+<polygon points="75.6,252 201.6,252 75.6,168" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<polygon points="117.6,210 369.6,210 117.6,42" stroke="#d7141a" stroke-width="2" fill="#d7141a" fill-opacity="0.1"/>
+<circle cx="75.6" cy="252" r="3.5" fill="#0b3a9e"/>
+<text x="75.6" y="271.6" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="201.6" cy="252" r="3.5" fill="#0b3a9e"/>
+<text x="201.6" y="271.6" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="75.6" cy="168" r="3.5" fill="#0b3a9e"/>
+<text x="61.6" y="173.6" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">C</text>
+<circle cx="117.6" cy="210" r="3.5" fill="#d7141a"/>
+<text x="132.6" y="226.8" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A′</text>
+<circle cx="369.6" cy="210" r="3.5" fill="#d7141a"/>
+<text x="388.4" y="215.6" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B′</text>
+<circle cx="117.6" cy="42" r="3.5" fill="#d7141a"/>
+<text x="117.6" y="33.6" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">C′</text>
+</svg>

@@ -16,6 +16,13 @@ describe('TexteMath', () => {
     expect(container.querySelector('img')).toBeNull()
     expect(container.textContent).toBe('<img src=x onerror=alert(1)> coûte 5 $')
   })
+
+  it('affiche une figure du site avec sa description, et aucune image extérieure', () => {
+    const { container, getByRole } = render(<TexteMath texte={'Soit $A$.\n![Le point A et l’axe (d)](symetrie-axiale)\nFin'} />)
+    expect(getByRole('img', { name: 'Le point A et l’axe (d)' })).toHaveAttribute('src', '/figures/symetrie-axiale.svg')
+    expect(container.textContent).not.toMatch(/[[\]\n]/)
+    expect(render(<TexteMath texte="![x](https://exemple.test/x.png)" />).container.querySelector('img')).toBeNull()
+  })
 })
 
 describe('EnonceQuiz', () => {
@@ -38,6 +45,11 @@ describe('TexteCours', () => {
     expect(container.querySelectorAll('li')).toHaveLength(2)
     expect(formules(container)).toBe(2)
     expect(container.textContent).not.toMatch(/\*\*|##/)
+  })
+
+  it('affiche une figure entre deux paragraphes', () => {
+    const { getByRole } = render(<TexteCours texte={'Un **mot**.\n\n![Un cercle](cercle)\n\nSuite'} />)
+    expect(getByRole('img', { name: 'Un cercle' })).toBeInTheDocument()
   })
 
   it('garde un texte ordinaire et ses retours à la ligne', () => {

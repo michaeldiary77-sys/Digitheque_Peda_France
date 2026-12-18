@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="160" viewBox="0 0 256 160" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="0,133.3 256,26.7" stroke="#4a5878" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="80.5" y1="106.3" x2="79.5" y2="93.7" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="176.5" y1="66.3" x2="175.5" y2="53.7" stroke="#d7141a" stroke-width="1.8"/>
+<polyline points="231.9,76.4 231.4,68.9 230.4,61.6 228.8,54.3 226.7,47.2 224.1,40.2 221,33.4 217.4,26.9 213.4,20.6 208.9,14.7 204.1,9.1" stroke="#4a5878" stroke-width="1.6"/>
+<circle cx="32" cy="120" r="3.5" fill="#0b3a9e"/>
+<text x="32" y="139.6" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="128" cy="80" r="3.5" fill="#0f1b3d"/>
+<text x="128" y="99.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">O</text>
+<circle cx="224" cy="40" r="3.5" fill="#d7141a"/>
+<text x="209" y="34.4" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A′</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="215.6" viewBox="0 0 264 215.6" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<circle cx="132" cy="114.4" r="88" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0"/>
+<polyline points="44,114.4 220,114.4" stroke="#0f1b3d" stroke-width="2"/>
+<line x1="173.3" y1="36.7" x2="53.4" y2="108.7" stroke="#4a5878" stroke-width="2.4"/><polygon points="44,114.4 50.9,104.4 56,113" fill="#4a5878"/>
+<line x1="173.3" y1="36.7" x2="214.3" y2="105" stroke="#4a5878" stroke-width="2.4"/><polygon points="220,114.4 210,107.5 218.6,102.4" fill="#4a5878"/>
+<polyline points="163.9,42.4 169.6,51.8 179,46.1" stroke="#d7141a" stroke-width="1.6"/>
+<line x1="86" y1="120.4" x2="90" y2="108.4" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="174" y1="120.4" x2="178" y2="108.4" stroke="#d7141a" stroke-width="1.8"/>
+<circle cx="44" cy="114.4" r="3.5" fill="#0f1b3d"/>
+<text x="30" y="120" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">A</text>
+<circle cx="220" cy="114.4" r="3.5" fill="#0f1b3d"/>
+<text x="234" y="120" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">B</text>
+<circle cx="132" cy="114.4" r="3.5" fill="#0f1b3d"/>
+<text x="132" y="134" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">Ω</text>
+<circle cx="173.3" cy="36.7" r="3.5" fill="#d7141a"/>
+<text x="173.3" y="28.3" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">M</text>
+</svg>

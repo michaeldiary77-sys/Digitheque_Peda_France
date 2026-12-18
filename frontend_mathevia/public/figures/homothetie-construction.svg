@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="120" viewBox="0 0 288 120" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="24,92 265.2,25" stroke="#4a5878" stroke-width="2"/>
+<line x1="59.7" y1="88.3" x2="60.3" y2="75.7" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="131.7" y1="68.3" x2="132.3" y2="55.7" stroke="#d7141a" stroke-width="1.8"/>
+<line x1="203.7" y1="48.3" x2="204.3" y2="35.7" stroke="#d7141a" stroke-width="1.8"/>
+<circle cx="24" cy="92" r="3.5" fill="#0f1b3d"/>
+<text x="24" y="111.6" font-size="17" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">O</text>
+<circle cx="96" cy="72" r="3.5" fill="#0b3a9e"/>
+<text x="96" y="91.6" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">M</text>
+<circle cx="168" cy="52" r="3.5" fill="#0f1b3d"/>
+<circle cx="240" cy="32" r="3.5" fill="#d7141a"/>
+<text x="240" y="51.6" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">M′</text>
+</svg>

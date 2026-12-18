@@ -17,6 +17,8 @@ Une pyramide est **régulière** si sa base est un polygone régulier (triangle 
 
 Une pyramide dont la base a $n$ côtés a $n + 1$ faces, $n + 1$ sommets et $2n$ arêtes.
 
+![Pyramide régulière SABCD à base carrée, avec sa hauteur h et son apothème a](pyramide-reguliere)
+
 ## 2. Le cône de révolution
 
 Un **cône de révolution** est le solide obtenu en faisant tourner un triangle rectangle autour d'un côté de l'angle droit.
@@ -24,6 +26,8 @@ Un **cône de révolution** est le solide obtenu en faisant tourner un triangle 
 - Sa **base** est un disque de rayon $r$.
 - Sa **hauteur** $h$ va du sommet au centre de la base.
 - Sa **génératrice** $g$ va du sommet à un point du cercle de base.
+
+![Cône de révolution de sommet S, avec sa hauteur h, son rayon r et sa génératrice g](cone-revolution)
 
 ## 3. Aire latérale
 
@@ -95,6 +99,7 @@ difficulte = 2
 enonce = '''
 1) Un chapeau en forme de cône a un rayon de $14$ cm et une génératrice de $30$ cm. Quelle aire de papier faut-il, sans la base ? Arrondir à l'unité.
 2) Une tente a la forme d'une pyramide régulière à base carrée de $3$ m de côté. Son apothème mesure $2{,}5$ m. Calculer l'aire de toile des quatre faces latérales, puis l'aire totale avec le tapis de sol.
+![La tente : une pyramide à base carrée de 3 m de côté et d’apothème 2,5 m](tente-pyramide)
 '''
 indication = 'Une face latérale de la tente est un triangle de base $3$ m et de hauteur $2{,}5$ m.'
 corrige = '''
@@ -112,6 +117,7 @@ Après la récolte, un tas de riz a la forme d'un cône de $3$ m de diamètre et
 1) Calculer le volume du tas, arrondi au dixième de m³.
 2) Un mètre cube de riz pèse environ $600$ kg. Estimer la masse du tas avec le volume arrondi.
 3) On range ce riz dans une caisse en forme de pyramide renversée, de base carrée de $2$ m de côté. Quelle doit être la hauteur minimale de la caisse, arrondie au dixième par excès ?
+![Le tas de riz : un cône de 3 m de diamètre et de 1,2 m de hauteur](cone-tas-de-riz)
 '''
 indication = '''Le rayon est la moitié du diamètre. Pour la question 3, l'inconnue est la hauteur.'''
 corrige = '''

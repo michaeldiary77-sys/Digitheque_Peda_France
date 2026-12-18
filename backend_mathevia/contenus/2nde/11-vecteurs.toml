@@ -20,6 +20,8 @@ Deux vecteurs sont **égaux** s'ils ont la même direction, le même sens et la 
 
 $$\overrightarrow{AB} = \overrightarrow{DC} \iff ABCD \text{ est un parallélogramme (éventuellement aplati)}$$
 
+![Les vecteurs AB et DC sont égaux : ABCD est un parallélogramme](vecteurs-egaux)
+
 $I$ est le **milieu** de $[AB]$ si et seulement si $\overrightarrow{AI} = \overrightarrow{IB}$.
 
 ## 3. Somme et produit par un réel
@@ -28,9 +30,13 @@ $I$ est le **milieu** de $[AB]$ si et seulement si $\overrightarrow{AI} = \overr
 
 **Règle du parallélogramme** : $\overrightarrow{AB} + \overrightarrow{AD} = \overrightarrow{AC}$ si $ABCD$ est un parallélogramme.
 
+![Dans le parallélogramme ABCD, la somme des vecteurs AB et AD est le vecteur AC](somme-vecteurs)
+
 **Produit par un réel** $k$ : $k\vec{u}$ a la même direction que $\vec{u}$ (si $k \neq 0$ et $\vec{u} \neq \vec{0}$), le même sens si $k > 0$, le sens contraire si $k < 0$, et sa norme est $|k| \times \|\vec{u}\|$.
 
 $$k(\vec{u} + \vec{v}) = k\vec{u} + k\vec{v} \qquad (k + k')\vec{u} = k\vec{u} + k'\vec{u}$$
+
+![Sur un quadrillage, le vecteur u, le vecteur 2u et le vecteur −u](produit-par-un-reel)
 
 ## 4. Coordonnées
 
@@ -92,6 +98,7 @@ corrige = '''
 2) $\overrightarrow{DC}(4 - x_D\,;\,0 - y_D) = (4\,;\,2)$, donc $x_D = 0$ et $y_D = -2$ : $D(0\,;\,-2)$.
 3) C'est le milieu de $[AC]$ : $\left(\dfrac{3}{2}\,;\,1\right)$. C'est aussi le milieu de $[BD]$.
 4) $2\overrightarrow{AB} - \overrightarrow{BC}$ a pour coordonnées $(8 - 1\,;\,4 + 4) = (7\,;\,8)$, donc $E(-1 + 7\,;\,2 + 8) = (6\,;\,10)$.
+![Le parallélogramme ABCD dans un repère, avec D(0 ; −2) et son centre (1,5 ; 1)](parallelogramme-repere)
 '''
 
 [[exercices]]
@@ -111,6 +118,7 @@ corrige = '''
 2) $\overrightarrow{DE}(6\,;\,4) = 2\overrightarrow{AB}$ : les vecteurs sont colinéaires, donc $(AB) \parallel (DE)$.
 3) $3m - 2 \times 6 = 0$, donc $m = 4$.
 4) $\overrightarrow{AF}(12\,;\,y - 1)$ est colinéaire à $\overrightarrow{AB}(3\,;\,2)$ : $12 \times 2 - 3(y - 1) = 0$, donc $y - 1 = 8$ et $y = 9$. $F(10\,;\,9)$.
+![Les points A, B, C et F sur une même droite, parallèle à la droite (DE)](alignement-parallelisme)
 '''
 
 [[exercices]]
@@ -123,6 +131,7 @@ $ABC$ est un triangle. Les points $M$ et $N$ sont définis par $\overrightarrow{
 1) Exprimer $\overrightarrow{MN}$ en fonction de $\overrightarrow{BC}$. Que peut-on dire des droites $(MN)$ et $(BC)$ ?
 2) Le point $I$ est le milieu de $[BC]$ et $J$ est le milieu de $[MN]$. Montrer que $\overrightarrow{AI} = \dfrac{1}{2}(\overrightarrow{AB} + \overrightarrow{AC})$.
 3) Exprimer de même $\overrightarrow{AJ}$, puis montrer que $A$, $J$ et $I$ sont alignés.
+![Le triangle ABC, les points M et N au tiers du segment AB et du segment AC, et les milieux I et J](alignement-sans-repere)
 '''
 indication = 'Écrire $\overrightarrow{MN} = \overrightarrow{MA} + \overrightarrow{AN}$.'
 corrige = '''

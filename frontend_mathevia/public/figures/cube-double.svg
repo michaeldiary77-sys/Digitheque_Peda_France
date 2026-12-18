@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="386.4" height="211.6" viewBox="0 0 386.4 211.6" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polygon points="36.8,170.2 94.3,170.2 94.3,112.7 36.8,112.7" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<polygon points="36.8,112.7 94.3,112.7 117.3,89.7 59.8,89.7" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<polygon points="94.3,170.2 117.3,147.2 117.3,89.7 94.3,112.7" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.2"/>
+<polygon points="184,170.2 299,170.2 299,55.2 184,55.2" stroke="#d7141a" stroke-width="2" fill="#d7141a" fill-opacity="0.1"/>
+<polygon points="184,55.2 299,55.2 345,9.2 230,9.2" stroke="#d7141a" stroke-width="2" fill="#d7141a" fill-opacity="0.1"/>
+<polygon points="299,170.2 345,124.2 345,9.2 299,55.2" stroke="#d7141a" stroke-width="2" fill="#d7141a" fill-opacity="0.2"/>
+<polyline points="184,112.7 299,112.7 345,66.7" stroke="#d7141a" stroke-width="1"/>
+<polyline points="241.5,170.2 241.5,55.2 287.5,9.2" stroke="#d7141a" stroke-width="1"/>
+<polyline points="207,32.2 322,32.2 322,147.2" stroke="#d7141a" stroke-width="1"/>
+<text x="64.4" y="189.8" font-size="17" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">a</text>
+<text x="241.5" y="189.8" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">2a</text>
+</svg>

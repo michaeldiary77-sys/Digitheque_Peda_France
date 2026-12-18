@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="361" viewBox="0 0 456 361" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<polyline points="76,24.7 76,157.7" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polygon points="41.8,140.6 110.2,140.6 76,41.8" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<text x="76" y="174" font-size="15" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Triangle isocèle</text>
+<polyline points="228,24.7 228,157.7" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polyline points="285.6,58 170.4,124.5" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polyline points="170.4,58 285.6,124.5" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polygon points="228,36.1 180.3,118.8 275.7,118.8" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<text x="228" y="174" font-size="15" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Triangle équilatéral</text>
+<polygon points="315.4,125.4 410.4,125.4 444.6,57 349.6,57" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<circle cx="380" cy="91.2" r="3.5" fill="#d7141a"/>
+<text x="380" y="174" font-size="15" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Parallélogramme</text>
+<polyline points="142.5,269.8 9.5,269.8" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polyline points="76,203.3 76,336.3" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polygon points="22.8,304 129.2,304 129.2,235.6 22.8,235.6" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<circle cx="76" cy="269.8" r="3.5" fill="#d7141a"/>
+<text x="76" y="352.6" font-size="15" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Rectangle</text>
+<polyline points="294.5,269.8 161.5,269.8" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polyline points="228,203.3 228,336.3" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polygon points="193.8,269.8 228,323 262.2,269.8 228,216.6" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<circle cx="228" cy="269.8" r="3.5" fill="#d7141a"/>
+<text x="228" y="352.6" font-size="15" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Losange</text>
+<polyline points="446.5,269.8 313.5,269.8" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polyline points="427,222.8 333,316.8" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polyline points="380,203.3 380,336.3" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polyline points="333,222.8 427,316.8" stroke="#1c6b3c" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polygon points="338.2,311.6 421.8,311.6 421.8,228 338.2,228" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0.1"/>
+<circle cx="380" cy="269.8" r="3.5" fill="#d7141a"/>
+<text x="380" y="352.6" font-size="15" fill="#0f1b3d" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">Carré</text>
+</svg>

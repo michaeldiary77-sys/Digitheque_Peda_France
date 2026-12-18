@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="383.5" height="351" viewBox="0 0 383.5 351" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Times New Roman',Tinos,serif">
+<line x1="0" y1="175.5" x2="372.5" y2="175.5" stroke="#4a5878" stroke-width="1.5"/><polygon points="383.5,175.5 372.5,180.5 372.5,170.5" fill="#4a5878"/>
+<line x1="188.5" y1="351" x2="188.5" y2="11" stroke="#4a5878" stroke-width="1.5"/><polygon points="188.5,0 193.5,11 183.5,11" fill="#4a5878"/>
+<circle cx="188.5" cy="175.5" r="130" stroke="#0b3a9e" stroke-width="2" fill="#0b3a9e" fill-opacity="0"/>
+<polygon points="298.7,106.6 78.3,106.6 78.3,244.4 298.7,244.4" stroke="#4a5878" stroke-width="2" stroke-dasharray="6 5" fill="#4a5878" fill-opacity="0"/>
+<polyline points="298.7,106.6 78.3,244.4" stroke="#4a5878" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polyline points="78.3,106.6 298.7,244.4" stroke="#4a5878" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polyline points="13,351 364,0" stroke="#1c6b3c" stroke-width="1.2" stroke-dasharray="6 5"/>
+<polyline points="298.7,106.6 257.4,65.3" stroke="#4a5878" stroke-width="1.2" stroke-dasharray="6 5"/>
+<circle cx="298.7" cy="106.6" r="3.5" fill="#d7141a"/>
+<text x="312.7" y="112.2" font-size="17" fill="#d7141a" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">x</text>
+<circle cx="78.3" cy="106.6" r="3.5" fill="#0b3a9e"/>
+<text x="46.3" y="111.9" font-size="16" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">π − x</text>
+<circle cx="78.3" cy="244.4" r="3.5" fill="#0b3a9e"/>
+<text x="46.3" y="249.7" font-size="16" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">π + x</text>
+<circle cx="298.7" cy="244.4" r="3.5" fill="#0b3a9e"/>
+<text x="317.2" y="249.7" font-size="16" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">−x</text>
+<circle cx="257.4" cy="65.3" r="3.5" fill="#0b3a9e"/>
+<text x="290.1" y="59.3" font-size="16" fill="#0b3a9e" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" font-style="italic">π/2 − x</text>
+</svg>
