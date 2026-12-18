@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from app.models import NiveauScolaire, TypeRessource
 from app.schemas.encadrement import EnfantVue, OrientationVue
+from app.schemas.erreurs import ErreursEleveVue
 from app.schemas.groupes import NotionProgression, SemaineSuivi
 from app.schemas.ressources import CodeLibelle
 from app.services.groupes import StatutAffectation
@@ -52,6 +53,7 @@ class SuiviEleve(BaseModel):
     evolution: list[SemaineSuivi]
     notions: list[NotionProgression]
     a_renforcer: list[str]  # codes de `notions`, la plus fragile d'abord
+    erreurs: ErreursEleveVue  # celles qui reviennent (DG-03)
 
 
 class SuggestionVue(BaseModel):

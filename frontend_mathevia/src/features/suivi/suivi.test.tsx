@@ -11,6 +11,7 @@ import { EnfantPage } from '@/features/famille/EnfantPage'
 import { ParentPage } from '@/features/famille/ParentPage'
 import { encadrementApi } from '@/features/encadrement/api'
 import { finDeJournee, jourLocal } from '@/features/encadrement/dates'
+import { ErreursClasse, ErreursEleve } from './Erreurs'
 import { TravailDonne } from '@/features/encadrement/TravailDonne'
 
 function afficher(el: ReactNode, route = '/x/:id', chemin = '/x/1') {
@@ -53,6 +54,10 @@ describe('espace parent', () => {
         date_affectation: '2026-12-01T08:00:00Z', date_echeance: null, statut: 'FAIT', id_copie: 'c1', date_rendu: '2026-12-02T08:00:00Z', note: '14.00', commentaire: 'Bon travail.',
       }],
       resultats: [], evolution: [], notions: [], a_renforcer: [], suggestions: [],
+      erreurs: {
+        habitudes: [{ nature: 'SIGNE', questions: 2, exemples: [{ enonce: '3 - 8 ?', reponse: '5' }] }],
+        questions: [{ enonce: '2 + 2 ?', quiz: 'Sommes', id_ressource: 'r1', reponse: '5', fautes: 3, meme_reponse: true }],
+      },
       conseils: [{ id_orientation: 'o1', tuteur: 'Aina Rakoto', message: 'Revoir les tables.', id_ressource: null, titre_ressource: null, date_orientation: '2026-12-02T08:00:00Z', date_lecture: null }],
     }
     vi.spyOn(familleApi, 'suiviEnfant').mockResolvedValue(suivi)
@@ -61,6 +66,35 @@ describe('espace parent', () => {
     expect(await screen.findByText('Bon travail.')).toBeInTheDocument()
     expect(screen.getByText('14/20')).toBeInTheDocument()
     expect(screen.getByText('Revoir les tables.')).toBeInTheDocument()
+    expect(screen.getByText('Signe inversé')).toBeInTheDocument()
+    expect(screen.getByText(/Ratée 3 fois · Sommes. Toujours la même réponse/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Refaire ce quiz' })).toBeNull() // réservé à l'élève
+  })
+})
+
+describe('erreurs qui reviennent', () => {
+  const VIDE = { habitudes: [], questions: [] }
+
+  it("propose à l'élève de refaire un quiz du catalogue, pas un quiz de classe", () => {
+    const q = { enonce: 'Q', quiz: 'Quiz', reponse: '1', fautes: 2, meme_reponse: false }
+    afficher(<ErreursEleve refaire erreurs={{ ...VIDE, questions: [{ ...q, id_ressource: 'r1' }, { ...q, id_ressource: null }] }} />)
+    const liens = screen.getAllByRole('link', { name: 'Refaire ce quiz' })
+    expect(liens).toHaveLength(1)
+    expect(liens[0]).toHaveAttribute('href', '/app/ressources/r1')
+  })
+
+  it('résume la classe', () => {
+    afficher(
+      <ErreursClasse
+        erreurs={{
+          habitudes: [{ nature: 'VIRGULE', eleves: 2 }],
+          questions: [{ enonce: '0,5 × 10 ?', quiz: 'Décimaux', eleves: 4, reponses: 6, reponse_frequente: '50', eleves_frequente: 3 }],
+        }}
+      />,
+    )
+    expect(screen.getByText('Erreurs répétées : virgule mal placée (2 élèves).')).toBeInTheDocument()
+    expect(screen.getByText('4 élèves sur 6')).toBeInTheDocument()
+    expect(screen.getByText(/Même réponse fausse chez 3 élèves/)).toBeInTheDocument()
   })
 })
 

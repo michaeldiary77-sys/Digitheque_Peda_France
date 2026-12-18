@@ -2564,6 +2564,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/progression/erreurs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mes erreurs qui reviennent dans les quiz (DG-03) */
+        get: operations["mes_erreurs_progression_erreurs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/quiz": {
         parameters: {
             query?: never;
@@ -4323,6 +4340,20 @@ export interface components {
             /** Etablissement */
             etablissement: string;
         };
+        /** ErreursClasseVue */
+        ErreursClasseVue: {
+            /** Habitudes */
+            habitudes: components["schemas"]["HabitudeClasseVue"][];
+            /** Questions */
+            questions: components["schemas"]["QuestionRateeClasseVue"][];
+        };
+        /** ErreursEleveVue */
+        ErreursEleveVue: {
+            /** Habitudes */
+            habitudes: components["schemas"]["HabitudeErreur"][];
+            /** Questions */
+            questions: components["schemas"]["QuestionRateeVue"][];
+        };
         /** EspaceBattles */
         EspaceBattles: {
             /** A Rejoindre */
@@ -4457,6 +4488,13 @@ export interface components {
          * @enum {string}
          */
         EtatJoueur: "A_JOUER" | "EN_COURS" | "FINI";
+        /** ExempleErreur */
+        ExempleErreur: {
+            /** Enonce */
+            enonce: string;
+            /** Reponse */
+            reponse: string;
+        };
         /** FactureVue */
         FactureVue: {
             /** Client */
@@ -4571,6 +4609,20 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HabitudeClasseVue */
+        HabitudeClasseVue: {
+            /** Eleves */
+            eleves: number;
+            nature: components["schemas"]["NatureErreur"];
+        };
+        /** HabitudeErreur */
+        HabitudeErreur: {
+            /** Exemples */
+            exemples: components["schemas"]["ExempleErreur"][];
+            nature: components["schemas"]["NatureErreur"];
+            /** Questions */
+            questions: number;
         };
         /**
          * Inscription
@@ -4893,6 +4945,11 @@ export interface components {
          * @enum {string}
          */
         NatureDroits: "CREATION_ORIGINALE" | "CESSION_DROITS" | "LICENCE_LIBRE";
+        /**
+         * NatureErreur
+         * @enum {string}
+         */
+        NatureErreur: "SIGNE" | "VIRGULE" | "INCOMPLETE";
         /**
          * NiveauAcces
          * @description T-S6-07 : PUBLIC (visiteurs), CONNECTE (compte actif), ABONNE (abonnés, Sprint 13).
@@ -5629,6 +5686,36 @@ export interface components {
             /** Points */
             points: string;
             type_question: components["schemas"]["TypeQuestion"];
+        };
+        /** QuestionRateeClasseVue */
+        QuestionRateeClasseVue: {
+            /** Eleves */
+            eleves: number;
+            /** Eleves Frequente */
+            eleves_frequente: number;
+            /** Enonce */
+            enonce: string;
+            /** Quiz */
+            quiz: string;
+            /** Reponse Frequente */
+            reponse_frequente: string | null;
+            /** Reponses */
+            reponses: number;
+        };
+        /** QuestionRateeVue */
+        QuestionRateeVue: {
+            /** Enonce */
+            enonce: string;
+            /** Fautes */
+            fautes: number;
+            /** Id Ressource */
+            id_ressource: string | null;
+            /** Meme Reponse */
+            meme_reponse: boolean;
+            /** Quiz */
+            quiz: string;
+            /** Reponse */
+            reponse: string;
         };
         /** QuizConception */
         QuizConception: {
@@ -6407,6 +6494,7 @@ export interface components {
             activites_7_jours: number;
             /** Derniere Activite */
             derniere_activite: string | null;
+            erreurs: components["schemas"]["ErreursEleveVue"];
             /** Evolution */
             evolution: components["schemas"]["SemaineSuivi"][];
             /**
@@ -6443,6 +6531,7 @@ export interface components {
             conseils: components["schemas"]["OrientationVue"][];
             /** Derniere Activite */
             derniere_activite: string | null;
+            erreurs: components["schemas"]["ErreursEleveVue"];
             /** Evolution */
             evolution: components["schemas"]["SemaineSuivi"][];
             /**
@@ -6474,6 +6563,7 @@ export interface components {
             a_renforcer: string[];
             /** Apprenants */
             apprenants: components["schemas"]["SuiviApprenant"][];
+            erreurs: components["schemas"]["ErreursClasseVue"];
             /** Evolution */
             evolution: components["schemas"]["SemaineSuivi"][];
             /**
@@ -12208,6 +12298,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotionProgression"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mes_erreurs_progression_erreurs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErreursEleveVue"];
                 };
             };
             /** @description Validation Error */

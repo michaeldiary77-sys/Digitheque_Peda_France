@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.dependances import SessionBD, exiger_roles
 from app.models import Groupe, ProfilApprenant, RoleUtilisateur, Utilisateur
 from app.routers.groupes import vue_notion, vues_semaines
+from app.schemas.erreurs import ErreursEleveVue
 from app.schemas.groupes import NotionProgression
 from app.schemas.ressources import CodeLibelle
 from app.schemas.suivi import (
@@ -18,7 +19,7 @@ from app.schemas.suivi import (
     SuiviEleve,
     TravailSuivi,
 )
-from app.services import groupes, suivi_eleve
+from app.services import erreurs, groupes, suivi_eleve
 from app.services.acces import etat_abonnement
 
 routeur = APIRouter(prefix="/entrainement", tags=["entraînement"])
@@ -72,6 +73,9 @@ def champs_suivi(session: Session, eleve: Utilisateur, groupe: Groupe | None = N
         "evolution": vues_semaines(session, [uid]),
         "notions": [NotionProgression(**vue_notion(n)) for n in notions],
         "a_renforcer": [n.code for n in suivi_eleve.a_renforcer(notions)],
+        "erreurs": ErreursEleveVue.model_validate(
+            erreurs.d_un_eleve(session, uid, groupe and groupe.id_enseignant)
+        ),
     }
 
 

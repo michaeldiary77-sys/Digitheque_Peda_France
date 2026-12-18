@@ -1,7 +1,7 @@
 # Index des routes de l'API AutoPed
 
 Fichier généré par `python -m scripts.export_openapi` : ne pas le modifier à la main.
-Contrat complet : [`openapi.json`](openapi.json). 202 opérations.
+Contrat complet : [`openapi.json`](openapi.json). 203 opérations.
 
 ## abonnements
 
@@ -290,6 +290,7 @@ Contrat complet : [`openapi.json`](openapi.json). 202 opérations.
 | `GET` | `/affectations/{id_affectation}/copie/pages/{id_page}` | Voir une page de ma copie |
 | `DELETE` | `/affectations/{id_affectation}/copie/pages/{id_page}` | Retirer une page de ma copie |
 | `GET` | `/progression` | Ma progression par notion |
+| `GET` | `/progression/erreurs` | Mes erreurs qui reviennent dans les quiz (DG-03) |
 
 ## quiz
 

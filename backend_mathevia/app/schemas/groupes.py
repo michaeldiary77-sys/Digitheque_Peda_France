@@ -9,6 +9,7 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models import NiveauScolaire, TypeRessource
+from app.schemas.erreurs import ErreursClasseVue
 from app.services.groupes import StatutAffectation
 
 
@@ -156,6 +157,7 @@ class SuiviGroupe(BaseModel):
     notions: list[NotionGroupe]
     a_renforcer: list[str]  # codes de `notions` : difficultés communes (EN-08)
     evolution: list[SemaineSuivi]
+    erreurs: ErreursClasseVue  # celles qui reviennent (DG-03)
 
 
 class MonAffectation(BaseModel):

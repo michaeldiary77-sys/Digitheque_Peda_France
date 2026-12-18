@@ -23,6 +23,7 @@ from app.models import (
     Utilisateur,
 )
 from app.schemas.classe import InvitationResultat, InvitationsEnvoyees, NouvellesInvitations
+from app.schemas.erreurs import ErreursClasseVue
 from app.schemas.groupes import (
     AffectationVue,
     EtatAffectation,
@@ -39,8 +40,8 @@ from app.schemas.groupes import (
     SuiviApprenant,
     SuiviGroupe,
 )
+from app.services import erreurs, invitations, places, suivi_eleve
 from app.services import groupes as service
-from app.services import invitations, places, suivi_eleve
 from app.services.authentification import maintenant
 from app.services.conception import ErreurConception
 
@@ -408,4 +409,7 @@ def suivi(id_groupe: UUID, moi: Enseignant, session: SessionBD) -> SuiviGroupe:
         notions=[NotionGroupe(**vue_notion(n), apprenants=nombre) for n, nombre in communes],
         a_renforcer=[n.code for n in suivi_eleve.a_renforcer([n for n, _ in communes])],
         evolution=vues_semaines(session, visibles),
+        erreurs=ErreursClasseVue.model_validate(
+            erreurs.d_une_classe(session, visibles, groupe.id_enseignant)
+        ),
     )
