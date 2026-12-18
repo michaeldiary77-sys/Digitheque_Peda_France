@@ -11,7 +11,9 @@ import { EnfantPage } from '@/features/famille/EnfantPage'
 import { ParentPage } from '@/features/famille/ParentPage'
 import { encadrementApi } from '@/features/encadrement/api'
 import { finDeJournee, jourLocal } from '@/features/encadrement/dates'
+import { CriteresClasse } from './Criteres'
 import { ErreursClasse, ErreursEleve } from './Erreurs'
+import { ListeNotions } from './SuiviEleveVue'
 import { TravailDonne } from '@/features/encadrement/TravailDonne'
 
 function afficher(el: ReactNode, route = '/x/:id', chemin = '/x/1') {
@@ -51,9 +53,10 @@ describe('espace parent', () => {
       id_apprenant: 'e1', prenom: 'Lina', nom: 'Rabe', niveau: '6E', quiz_termines: 1, pourcentage: 33, derniere_activite: null, activites_7_jours: 0,
       travaux: [{
         id_affectation: 'a1', titre: 'Partager une tarte', type_ressource: 'EXERCICE', classe: '6e B', enseignant: 'Aina Rakoto', consigne: null,
-        date_affectation: '2026-12-01T08:00:00Z', date_echeance: null, statut: 'FAIT', id_copie: 'c1', date_rendu: '2026-12-02T08:00:00Z', note: '14.00', commentaire: 'Bon travail.',
+        date_affectation: '2026-12-01T08:00:00Z', date_echeance: null, statut: 'FAIT', id_copie: 'c1', date_rendu: '2026-12-02T08:00:00Z', date_correction: '2026-12-03T08:00:00Z', note: '14.00', commentaire: 'Bon travail.',
       }],
       resultats: [], evolution: [], notions: [], a_renforcer: [], suggestions: [],
+      criteres: [{ critere: 'REDACTION', appreciations: [{ titre: 'Tarte', date: '2026-12-02T08:00:00Z', appreciation: 'A_REVOIR' }, { titre: 'Aires', date: '2026-12-09T08:00:00Z', appreciation: 'BIEN' }] }],
       erreurs: {
         habitudes: [{ nature: 'SIGNE', questions: 2, exemples: [{ enonce: '3 - 8 ?', reponse: '5' }] }],
         questions: [{ enonce: '2 + 2 ?', quiz: 'Sommes', id_ressource: 'r1', reponse: '5', fautes: 3, meme_reponse: true }],
@@ -65,10 +68,36 @@ describe('espace parent', () => {
     afficher(<EnfantPage />)
     expect(await screen.findByText('Bon travail.')).toBeInTheDocument()
     expect(screen.getByText('14/20')).toBeInTheDocument()
+    expect(screen.getByText(/copie corrigée/)).toBeInTheDocument()
     expect(screen.getByText('Revoir les tables.')).toBeInTheDocument()
     expect(screen.getByText('Signe inversé')).toBeInTheDocument()
+    const redaction = screen.getByText('Rédaction').nextElementSibling!
+    expect(redaction.textContent).toBe('À revoir02/12/2026Bien09/12/2026')
     expect(screen.getByText(/Ratée 3 fois · Sommes. Toujours la même réponse/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Refaire ce quiz' })).toBeNull() // réservé à l'élève
+  })
+})
+
+describe('diagnostic', () => {
+  it('nomme le niveau de chaque notion, la plus fragile en tête', () => {
+    const n = { score: '1', score_max: '2', quiz: 1 }
+    afficher(
+      <ListeNotions
+        notions={[
+          { ...n, code: 'A', notion: 'Aires', pourcentage: 90, maitrise: 'ACQUISE' },
+          { ...n, code: 'B', notion: 'Angles', pourcentage: 100, maitrise: 'EN_COURS' },
+          { ...n, code: 'C', notion: 'Fractions', pourcentage: 33, maitrise: 'A_RENFORCER' },
+        ]}
+      />,
+    )
+    expect(screen.getAllByText(/ %$/).map((e) => e.textContent)).toEqual(['À renforcer · 33 %', 'Acquise · 90 %', 'En cours · 100 %'])
+  })
+
+  it('compte les élèves de la classe par appréciation', () => {
+    afficher(<CriteresClasse criteres={[{ critere: 'CALCULS', a_revoir: 2, assez_bien: 0, bien: 5 }]} />)
+    expect(screen.getByText('À revoir : 2')).toBeInTheDocument()
+    expect(screen.getByText('Bien : 5')).toBeInTheDocument()
+    expect(screen.queryByText(/Assez bien/)).toBeNull()
   })
 })
 

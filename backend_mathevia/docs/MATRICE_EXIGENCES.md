@@ -98,6 +98,8 @@ traverse F1 à F6 avec un seul jeu de comptes. Couverture :
 | EN-06, NF-01 | Note et commentaire décidés par l'enseignant | `test_espace_enseignant.py::test_copie_rendue_puis_corrigee` |
 | EN-07 | Résultats individuels | `test_suivi_eleve.py::test_suivi_individuel_limite_a_sa_classe` |
 | EN-08 | Difficultés communes, évolution | `test_suivi_eleve.py::test_difficultes_communes_et_evolution_de_la_classe` |
+| DG-01 | Niveau de maîtrise de chaque notion | `test_diagnostic.py::test_niveau_de_maitrise`, `::test_maitrise_vue_par_l_eleve_et_la_classe` |
+| DG-02 (par l'enseignant) | Raisonnement, rédaction et calculs appréciés à la correction | `test_diagnostic.py::test_apprecier_une_copie`, `::test_evolution_vue_par_l_eleve_le_parent_et_l_enseignant` |
 | DG-03 | Erreurs qui reviennent : élève, parent, classe | `test_erreurs.py` |
 | ET-01, ET-03 | Équipe, classes, résultats moyens | `test_equipe.py`, `test_gestion.py::test_depart_d_un_enseignant_libere_les_places` |
 | ET-02 | Donner une activité | `test_equipe.py::test_activite_donnee_par_l_etablissement` |
@@ -109,7 +111,7 @@ traverse F1 à F6 avec un seul jeu de comptes. Couverture :
 | BT-05 | Participation volontaire, pseudonyme, pas d'aide de l'IA, temps du serveur | `test_battles.py::test_participation_volontaire_et_pseudonyme`, `::test_assistant_coupe_pendant_une_battle`, `::test_temps_ecoule_mesure_par_le_serveur` |
 | NF-05 | Copie visible du seul élève et des personnes autorisées | `test_copies_photo.py::test_photos_visibles_des_seules_personnes_autorisees`, `test_espace_enseignant.py`, `test_suivi_eleve.py::test_suivi_refuse_sans_lien_verifie` |
 
-Sans test, car non réalisés : EV-02, EN-04, EN-05 (transcription), IA-01 à IA-06, IA-08, DG-01 (en partie : réussite par notion), DG-02, ET-06, NF-06,
+Sans test, car non réalisés : EV-02, EN-04, EN-05 (transcription), IA-01 à IA-06, IA-08, DG-02 (analyse automatique), ET-06, NF-06,
 NF-07. BT-02 : la rédaction et la rigueur ne sont pas notées sans IA ni relecteur (ADR-32).
 
 ## Ce qui n'est pas couvert par un test automatique

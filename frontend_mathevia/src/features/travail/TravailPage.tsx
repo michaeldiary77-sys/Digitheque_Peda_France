@@ -11,6 +11,7 @@ import { TexteCours, TexteMath } from '@/shared/components/TexteMath'
 import { ApiError, toDecision } from '@/shared/api/client'
 import { dateCourte, STATUT_AFFECTATION_LABELS, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
 import type { TravailVue } from '@/shared/api/types'
+import { AppreciationsCopie } from '@/features/suivi/Criteres'
 import { AFFECTATIONS_KEY, travailApi } from './api'
 import { LancerQuiz } from './LancerQuiz'
 import { noteSur20 } from './note'
@@ -76,6 +77,7 @@ function Exercice({ travail }: { travail: TravailVue }) {
         <Card title="Correction de votre enseignant">
           {copie.note !== null && <p className="text-[28px] font-extrabold">{noteSur20(copie.note)}</p>}
           {copie.commentaire && <p className="mt-1"><TexteMath texte={copie.commentaire} /></p>}
+          <AppreciationsCopie copie={copie} />
         </Card>
         <Card title="Votre copie">
           {copie.texte && <p className="mb-3"><TexteMath texte={copie.texte} /></p>}

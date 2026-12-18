@@ -29,6 +29,8 @@ from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
+from .enums import AppreciationCopie
+from .profil import type_enum
 
 
 class InvitationClasse(Base):
@@ -62,12 +64,16 @@ class InvitationClasse(Base):
     date_refus: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+APPRECIATION = type_enum(AppreciationCopie, "appreciation_copie")
+
+
 class Copie(Base):
     __tablename__ = "copie"
     __table_args__ = (
         CheckConstraint("note IS NULL OR note BETWEEN 0 AND 20", name="note_sur_20"),
         CheckConstraint(
-            "(date_correction IS NOT NULL) = (note IS NOT NULL OR commentaire IS NOT NULL)",
+            "(date_correction IS NOT NULL) = "
+            "(num_nonnulls(note, commentaire, raisonnement, redaction, calculs) > 0)",
             name="correction_complete",
         ),
         ForeignKeyConstraint(
@@ -97,6 +103,10 @@ class Copie(Base):
     )
     note: Mapped[Decimal | None] = mapped_column(Numeric(4, 2), nullable=True)
     commentaire: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # 0024 : appréciations facultatives de l'enseignant (DG-02).
+    raisonnement: Mapped[AppreciationCopie | None] = mapped_column(APPRECIATION, nullable=True)
+    redaction: Mapped[AppreciationCopie | None] = mapped_column(APPRECIATION, nullable=True)
+    calculs: Mapped[AppreciationCopie | None] = mapped_column(APPRECIATION, nullable=True)
     date_correction: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 

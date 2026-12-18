@@ -9,6 +9,7 @@ from uuid import UUID
 from pydantic import BaseModel
 
 from app.models import NiveauScolaire, TypeRessource
+from app.schemas.criteres import SuiviCritereVue
 from app.schemas.encadrement import EnfantVue, OrientationVue
 from app.schemas.erreurs import ErreursEleveVue
 from app.schemas.groupes import NotionProgression, SemaineSuivi
@@ -29,6 +30,7 @@ class TravailSuivi(BaseModel):
     statut: StatutAffectation
     id_copie: UUID | None
     date_rendu: datetime | None
+    date_correction: datetime | None
     note: Decimal | None
     commentaire: str | None
 
@@ -53,6 +55,7 @@ class SuiviEleve(BaseModel):
     evolution: list[SemaineSuivi]
     notions: list[NotionProgression]
     a_renforcer: list[str]  # codes de `notions`, la plus fragile d'abord
+    criteres: list[SuiviCritereVue]  # rigueur des copies (DG-02)
     erreurs: ErreursEleveVue  # celles qui reviennent (DG-03)
 
 

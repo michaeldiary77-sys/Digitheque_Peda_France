@@ -8,7 +8,6 @@ la classe et qui partagent leurs données.
 
 from __future__ import annotations
 
-from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import exists, select
@@ -170,7 +169,10 @@ def copie_recue(session: Session, enseignant: Utilisateur, id_copie: UUID) -> Li
     return lignes[0]
 
 
-def corriger(copie: Copie, note: Decimal | None, commentaire: str | None) -> None:
-    copie.note = note
-    copie.commentaire = commentaire
+def corriger(copie: Copie, donnees) -> None:
+    copie.note = donnees.note
+    copie.commentaire = donnees.commentaire
+    copie.raisonnement = donnees.raisonnement
+    copie.redaction = donnees.redaction
+    copie.calculs = donnees.calculs
     copie.date_correction = maintenant()

@@ -298,6 +298,7 @@ export interface NotionProgression {
   score: DecimalLike
   score_max: DecimalLike
   quiz: number
+  maitrise: Maitrise
 }
 export type StatutAffectation = 'FAIT' | 'A_FAIRE' | 'EN_RETARD' | 'NON_SUIVI'
 export interface EtatAffectation {
@@ -384,6 +385,7 @@ export interface SuiviGroupe {
   notions: NotionGroupe[]
   a_renforcer: string[]
   evolution: SemaineSuivi[]
+  criteres: RepartitionCritereVue[]
   erreurs: ErreursClasseVue
 }
 
@@ -443,6 +445,7 @@ export interface TravailSuivi {
   statut: StatutAffectation
   id_copie: string | null
   date_rendu: string | null
+  date_correction: string | null
   note: DecimalLike | null
   commentaire: string | null
 }
@@ -465,6 +468,7 @@ export interface SuiviEleve {
   evolution: SemaineSuivi[]
   notions: NotionProgression[]
   a_renforcer: string[]
+  criteres: SuiviCritereVue[]
   erreurs: ErreursEleveVue
 }
 export type Raison = 'A_RENFORCER' | 'OBJECTIF' | 'NIVEAU' | 'REVISION'
@@ -530,7 +534,7 @@ export interface ContenuDetail extends ContenuResume {
   questions: QuestionConception[]
   questions_modifiables: boolean
 }
-export interface CopieVue {
+export interface CopieVue extends Appreciations {
   texte: string
   date_rendu: string
   en_retard: boolean
@@ -557,7 +561,7 @@ export interface CopieRecue {
   note: DecimalLike | null
   date_correction: string | null
 }
-export interface CopieDetail extends CopieRecue {
+export interface CopieDetail extends CopieRecue, Appreciations {
   pages: string[]
   enonce: string
   corrige: string | null
@@ -1274,4 +1278,29 @@ export interface QuestionRateeClasseVue {
 export interface ErreursClasseVue {
   habitudes: { nature: NatureErreur; eleves: number }[]
   questions: QuestionRateeClasseVue[]
+}
+
+/** Maîtrise d'une notion (DG-01) et rigueur des copies (DG-02). */
+export type Maitrise = 'A_RENFORCER' | 'EN_COURS' | 'ACQUISE'
+export type AppreciationCopie = 'A_REVOIR' | 'ASSEZ_BIEN' | 'BIEN'
+export type Critere = 'RAISONNEMENT' | 'REDACTION' | 'CALCULS'
+export interface Appreciations {
+  raisonnement: AppreciationCopie | null
+  redaction: AppreciationCopie | null
+  calculs: AppreciationCopie | null
+}
+export interface AppreciationVue {
+  titre: string
+  date: string
+  appreciation: AppreciationCopie
+}
+export interface SuiviCritereVue {
+  critere: Critere
+  appreciations: AppreciationVue[]
+}
+export interface RepartitionCritereVue {
+  critere: Critere
+  a_revoir: number
+  assez_bien: number
+  bien: number
 }

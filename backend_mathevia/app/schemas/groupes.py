@@ -9,8 +9,9 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models import NiveauScolaire, TypeRessource
+from app.schemas.criteres import RepartitionCritereVue
 from app.schemas.erreurs import ErreursClasseVue
-from app.services.groupes import StatutAffectation
+from app.services.groupes import Maitrise, StatutAffectation
 
 
 class Formulaire(BaseModel):
@@ -121,6 +122,7 @@ class NotionProgression(BaseModel):
     score: Decimal
     score_max: Decimal
     quiz: int
+    maitrise: Maitrise  # DG-01
 
 
 class NotionGroupe(NotionProgression):
@@ -157,6 +159,7 @@ class SuiviGroupe(BaseModel):
     notions: list[NotionGroupe]
     a_renforcer: list[str]  # codes de `notions` : difficultés communes (EN-08)
     evolution: list[SemaineSuivi]
+    criteres: list[RepartitionCritereVue]  # rigueur des copies (DG-02)
     erreurs: ErreursClasseVue  # celles qui reviennent (DG-03)
 
 

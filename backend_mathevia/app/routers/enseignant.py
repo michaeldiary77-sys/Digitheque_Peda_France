@@ -218,6 +218,9 @@ def vue_copie(session: Session, ligne: LigneCopie) -> CopieDetail:
         corrige=exercice.corrige,
         texte=copie.texte,
         commentaire=copie.commentaire,
+        raisonnement=copie.raisonnement,
+        redaction=copie.redaction,
+        calculs=copie.calculs,
     )
 
 
@@ -250,13 +253,13 @@ def voir_page(id_copie: UUID, id_page: UUID, moi: Enseignant, session: SessionBD
 @routeur.put(
     "/copies/{id_copie}/correction",
     response_model=CopieDetail,
-    summary="Corriger une copie (note sur 20, commentaire ou les deux)",
+    summary="Corriger une copie (note sur 20, commentaire, appréciation par critère)",
 )
 def corriger_copie(
     id_copie: UUID, donnees: CorrectionCopie, moi: Enseignant, session: SessionBD
 ) -> CopieDetail:
     ligne = appliquer(session, copies.copie_recue, moi, id_copie)
-    copies.corriger(ligne[0], donnees.note, donnees.commentaire)
+    copies.corriger(ligne[0], donnees)
     session.commit()
     return vue_copie(session, ligne)
 

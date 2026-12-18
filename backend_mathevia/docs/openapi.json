@@ -353,6 +353,39 @@
         "title": "Alignement",
         "type": "object"
       },
+      "AppreciationCopie": {
+        "description": "0024 : avis de l'enseignant sur un critère d'une copie.",
+        "enum": [
+          "A_REVOIR",
+          "ASSEZ_BIEN",
+          "BIEN"
+        ],
+        "title": "AppreciationCopie",
+        "type": "string"
+      },
+      "AppreciationVue": {
+        "properties": {
+          "appreciation": {
+            "$ref": "#/components/schemas/AppreciationCopie"
+          },
+          "date": {
+            "format": "date-time",
+            "title": "Date",
+            "type": "string"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          }
+        },
+        "required": [
+          "titre",
+          "date",
+          "appreciation"
+        ],
+        "title": "AppreciationVue",
+        "type": "object"
+      },
       "ApprenantSuivi": {
         "properties": {
           "id_apprenant": {
@@ -1667,6 +1700,16 @@
       },
       "CopieDetail": {
         "properties": {
+          "calculs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppreciationCopie"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "classe": {
             "title": "Classe",
             "type": "string"
@@ -1750,6 +1793,26 @@
             "title": "Prenom",
             "type": "string"
           },
+          "raisonnement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppreciationCopie"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redaction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppreciationCopie"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "texte": {
             "title": "Texte",
             "type": "string"
@@ -1760,6 +1823,9 @@
           }
         },
         "required": [
+          "raisonnement",
+          "redaction",
+          "calculs",
           "id_copie",
           "classe",
           "titre",
@@ -1850,6 +1916,16 @@
       },
       "CopieVue": {
         "properties": {
+          "calculs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppreciationCopie"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "commentaire": {
             "anyOf": [
               {
@@ -1893,12 +1969,35 @@
             ],
             "title": "Note"
           },
+          "raisonnement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppreciationCopie"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redaction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppreciationCopie"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "texte": {
             "title": "Texte",
             "type": "string"
           }
         },
         "required": [
+          "raisonnement",
+          "redaction",
+          "calculs",
           "texte",
           "date_rendu",
           "en_retard",
@@ -1954,6 +2053,16 @@
       "CorrectionCopie": {
         "additionalProperties": false,
         "properties": {
+          "calculs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppreciationCopie"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "commentaire": {
             "anyOf": [
               {
@@ -1982,6 +2091,26 @@
               }
             ],
             "title": "Note"
+          },
+          "raisonnement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppreciationCopie"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redaction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppreciationCopie"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "title": "CorrectionCopie",
@@ -2167,6 +2296,15 @@
         ],
         "title": "CorrectionQuestion",
         "type": "object"
+      },
+      "Critere": {
+        "enum": [
+          "RAISONNEMENT",
+          "REDACTION",
+          "CALCULS"
+        ],
+        "title": "Critere",
+        "type": "string"
       },
       "CycleVue": {
         "properties": {
@@ -4228,6 +4366,16 @@
         "title": "LitigeVue",
         "type": "object"
       },
+      "Maitrise": {
+        "description": "Niveau de maîtrise d'une notion (DG-01, ADR-34).",
+        "enum": [
+          "A_RENFORCER",
+          "EN_COURS",
+          "ACQUISE"
+        ],
+        "title": "Maitrise",
+        "type": "string"
+      },
       "MaitriseLatex": {
         "enum": [
           "DEBUTANT",
@@ -4734,6 +4882,9 @@
             "title": "Code",
             "type": "string"
           },
+          "maitrise": {
+            "$ref": "#/components/schemas/Maitrise"
+          },
           "notion": {
             "title": "Notion",
             "type": "string"
@@ -4762,6 +4913,7 @@
           "score",
           "score_max",
           "quiz",
+          "maitrise",
           "apprenants"
         ],
         "title": "NotionGroupe",
@@ -4797,6 +4949,9 @@
             "title": "Code",
             "type": "string"
           },
+          "maitrise": {
+            "$ref": "#/components/schemas/Maitrise"
+          },
           "notion": {
             "title": "Notion",
             "type": "string"
@@ -4824,7 +4979,8 @@
           "pourcentage",
           "score",
           "score_max",
-          "quiz"
+          "quiz",
+          "maitrise"
         ],
         "title": "NotionProgression",
         "type": "object"
@@ -7463,6 +7619,34 @@
         "title": "RenduCopie",
         "type": "object"
       },
+      "RepartitionCritereVue": {
+        "description": "Nombre d'élèves selon leur dernière appréciation.",
+        "properties": {
+          "a_revoir": {
+            "title": "A Revoir",
+            "type": "integer"
+          },
+          "assez_bien": {
+            "title": "Assez Bien",
+            "type": "integer"
+          },
+          "bien": {
+            "title": "Bien",
+            "type": "integer"
+          },
+          "critere": {
+            "$ref": "#/components/schemas/Critere"
+          }
+        },
+        "required": [
+          "critere",
+          "a_revoir",
+          "assez_bien",
+          "bien"
+        ],
+        "title": "RepartitionCritereVue",
+        "type": "object"
+      },
       "Reponse": {
         "additionalProperties": false,
         "description": "Une seule forme selon le type : `choix` (QCM, numéros à partir de 1), `valeur`\n(NUMERIQUE, texte : « 3,5 », « 3/4 »), `texte` (TEXTE_LIBRE).",
@@ -9083,6 +9267,26 @@
         "title": "SuiviApprenant",
         "type": "object"
       },
+      "SuiviCritereVue": {
+        "properties": {
+          "appreciations": {
+            "items": {
+              "$ref": "#/components/schemas/AppreciationVue"
+            },
+            "title": "Appreciations",
+            "type": "array"
+          },
+          "critere": {
+            "$ref": "#/components/schemas/Critere"
+          }
+        },
+        "required": [
+          "critere",
+          "appreciations"
+        ],
+        "title": "SuiviCritereVue",
+        "type": "object"
+      },
       "SuiviEleve": {
         "properties": {
           "a_renforcer": {
@@ -9095,6 +9299,13 @@
           "activites_7_jours": {
             "title": "Activites 7 Jours",
             "type": "integer"
+          },
+          "criteres": {
+            "items": {
+              "$ref": "#/components/schemas/SuiviCritereVue"
+            },
+            "title": "Criteres",
+            "type": "array"
           },
           "derniere_activite": {
             "anyOf": [
@@ -9192,6 +9403,7 @@
           "evolution",
           "notions",
           "a_renforcer",
+          "criteres",
           "erreurs"
         ],
         "title": "SuiviEleve",
@@ -9216,6 +9428,13 @@
               "$ref": "#/components/schemas/OrientationVue"
             },
             "title": "Conseils",
+            "type": "array"
+          },
+          "criteres": {
+            "items": {
+              "$ref": "#/components/schemas/SuiviCritereVue"
+            },
+            "title": "Criteres",
             "type": "array"
           },
           "derniere_activite": {
@@ -9321,6 +9540,7 @@
           "evolution",
           "notions",
           "a_renforcer",
+          "criteres",
           "erreurs",
           "conseils",
           "suggestions"
@@ -9342,6 +9562,13 @@
               "$ref": "#/components/schemas/SuiviApprenant"
             },
             "title": "Apprenants",
+            "type": "array"
+          },
+          "criteres": {
+            "items": {
+              "$ref": "#/components/schemas/RepartitionCritereVue"
+            },
+            "title": "Criteres",
             "type": "array"
           },
           "erreurs": {
@@ -9378,6 +9605,7 @@
           "notions",
           "a_renforcer",
           "evolution",
+          "criteres",
           "erreurs"
         ],
         "title": "SuiviGroupe",
@@ -9662,6 +9890,18 @@
             "title": "Date Affectation",
             "type": "string"
           },
+          "date_correction": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Correction"
+          },
           "date_echeance": {
             "anyOf": [
               {
@@ -9748,6 +9988,7 @@
           "statut",
           "id_copie",
           "date_rendu",
+          "date_correction",
           "note",
           "commentaire"
         ],
@@ -14545,7 +14786,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Corriger une copie (note sur 20, commentaire ou les deux)",
+        "summary": "Corriger une copie (note sur 20, commentaire, appréciation par critère)",
         "tags": [
           "enseignant"
         ]
@@ -17535,6 +17776,41 @@
           }
         },
         "summary": "Ma progression par notion",
+        "tags": [
+          "progression"
+        ]
+      }
+    },
+    "/progression/criteres": {
+      "get": {
+        "operationId": "mes_criteres_progression_criteres_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SuiviCritereVue"
+                  },
+                  "title": "Response Mes Criteres Progression Criteres Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Raisonnement, rédaction et calculs dans mes copies corrigées (DG-02)",
         "tags": [
           "progression"
         ]

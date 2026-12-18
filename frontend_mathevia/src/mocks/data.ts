@@ -29,10 +29,10 @@ export const QUIZ_EQUATIONS: { id: string; titre: string; niveau: typeof NIVEAU_
 }
 
 export const PROGRESSION_INITIALE: NotionProgression[] = [
-  { code: 'fractions', notion: 'Fractions', pourcentage: 72, score: '14.40', score_max: '20.00', quiz: 2 },
-  { code: 'equations', notion: 'Équations', pourcentage: 55, score: '11.00', score_max: '20.00', quiz: 2 },
-  { code: 'geometrie', notion: 'Géométrie', pourcentage: 38, score: '7.60', score_max: '20.00', quiz: 1 },
-  { code: 'statistiques', notion: 'Statistiques', pourcentage: 20, score: '4.00', score_max: '20.00', quiz: 1 },
+  { code: 'fractions', notion: 'Fractions', pourcentage: 72, score: '14.40', score_max: '20.00', quiz: 2, maitrise: 'EN_COURS' },
+  { code: 'equations', notion: 'Équations', pourcentage: 55, score: '11.00', score_max: '20.00', quiz: 2, maitrise: 'EN_COURS' },
+  { code: 'geometrie', notion: 'Géométrie', pourcentage: 38, score: '7.60', score_max: '20.00', quiz: 1, maitrise: 'A_RENFORCER' },
+  { code: 'statistiques', notion: 'Statistiques', pourcentage: 20, score: '4.00', score_max: '20.00', quiz: 1, maitrise: 'A_RENFORCER' },
 ]
 
 export const AFFECTATIONS_INITIALES: MonAffectation[] = [

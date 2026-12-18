@@ -268,7 +268,7 @@ suite('front ↔ backend réel (via le proxy Vite)', () => {
     await en('enseignant', async () => {
       const [copie] = await sans4xx('copies', () => encadrementApi.copies())
       expect((await sans4xx('lire la copie', () => encadrementApi.copie(copie.id_copie))).texte).toBe('Je trouve 2.')
-      await sans4xx('corriger', () => encadrementApi.corriger(copie.id_copie, { note: '18.5', commentaire: 'Très bien' }))
+      await sans4xx('corriger', () => encadrementApi.corriger(copie.id_copie, { note: '18.5', commentaire: 'Très bien', raisonnement: 'BIEN', redaction: 'ASSEZ_BIEN', calculs: null }))
     })
     const corrige = await en('apprenant', () => travailApi.ouvrir(ids.travail))
     expect(Number(corrige.copie?.note)).toBe(18.5)

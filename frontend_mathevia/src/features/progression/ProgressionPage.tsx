@@ -7,17 +7,19 @@ import { Notice } from '@/shared/ui/Notice'
 import { nombre } from '@/shared/api/types'
 import { points as pointsTexte } from '@/shared/lib/libelles'
 import { STATUT_AFFECTATION_LABELS, TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
+import { EvolutionCriteres } from '@/features/suivi/Criteres'
+import { MAITRISE_LABELS } from '@/features/suivi/appreciations'
 import { ErreursEleve } from '@/features/suivi/Erreurs'
-import { useAffectations, useErreurs, useProgression } from './api'
-
-const SEUIL_A_RENFORCER = 50
+import { LegendeMaitrise } from '@/features/suivi/SuiviEleveVue'
+import { useAffectations, useCriteres, useErreurs, useProgression } from './api'
 
 /** Progression de l'apprenant par notion (C22) et travail donné. */
 export function ProgressionPage() {
   const { data, isLoading } = useProgression()
   const { data: affectations } = useAffectations()
   const { data: erreurs } = useErreurs()
-  const faibles = data?.filter((n) => n.pourcentage < SEUIL_A_RENFORCER) ?? []
+  const { data: criteres } = useCriteres()
+  const faibles = data?.filter((n) => n.maitrise === 'A_RENFORCER') ?? []
 
   return (
     <>
@@ -29,16 +31,19 @@ export function ProgressionPage() {
           <div className="flex flex-col gap-3.5">
             {data?.map((n) => (
               <div key={n.code}>
-                <div className="flex justify-between text-sm font-semibold">
-                  <span>{n.notion}</span>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm font-semibold">
+                  <span className="flex flex-wrap items-center gap-2">
+                    {n.notion} <Chip tone={n.maitrise === 'ACQUISE' ? 'ok' : n.maitrise === 'A_RENFORCER' ? 'danger' : 'brand'}>{MAITRISE_LABELS[n.maitrise]}</Chip>
+                  </span>
                   <span>{n.pourcentage} % · {pointsTexte(nombre(n.score), nombre(n.score_max))} · {n.quiz} quiz</span>
                 </div>
                 <div className="mt-1.5">
-                  <ProgressBar value={n.pourcentage} label={n.notion} tone={n.pourcentage < SEUIL_A_RENFORCER ? 'danger' : 'brand'} />
+                  <ProgressBar value={n.pourcentage} label={n.notion} tone={n.maitrise === 'A_RENFORCER' ? 'danger' : 'brand'} />
                 </div>
               </div>
             ))}
           </div>
+          {!!data?.length && <LegendeMaitrise />}
         </Card>
         <div className="flex flex-col gap-5">
           <Card title="À renforcer">
@@ -50,6 +55,7 @@ export function ProgressionPage() {
             <p className="mb-4 mt-3 text-muted">Moins de 50 % de réussite : des exercices sur ces notions vous attendent.</p>
             <ButtonLink to="/app/entrainement" variant="secondary" size="sm">S’entraîner</ButtonLink>
           </Card>
+          {criteres && criteres.length > 0 && <Card title="Rigueur de mes copies"><EvolutionCriteres criteres={criteres} /></Card>}
           {erreurs && <Card title="Erreurs qui reviennent"><ErreursEleve erreurs={erreurs} refaire /></Card>}
           <Card title="Travail donné">
             {affectations?.length ? (

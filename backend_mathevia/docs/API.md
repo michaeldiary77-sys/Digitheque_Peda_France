@@ -1,7 +1,7 @@
 # API AutoPed — guide du développeur (Sprint 16, T-S16-10)
 
 Le contrat de référence est **[`openapi.json`](openapi.json)** (OpenAPI 3). L'index des
-203 opérations par thème est dans **[`API_ROUTES.md`](API_ROUTES.md)**. Ces deux fichiers
+204 opérations par thème est dans **[`API_ROUTES.md`](API_ROUTES.md)**. Ces deux fichiers
 sont générés par `python -m scripts.export_openapi` ; `tests/test_contrat_api.py` échoue
 s'ils ne suivent plus le code. Le détail des règles de chaque sprint est dans
 `README_S1.md` à `README_S16.md`.

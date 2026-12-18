@@ -28,7 +28,7 @@ export function ElevePage() {
           <p className="mb-4 text-muted">{data.niveau ? `Niveau ${libelleNiveau(data.niveau)}` : 'Niveau non renseigné'}</p>
           <SuiviEleveVue
             suivi={data}
-            actionTravail={(t) => t.id_copie && <Link className="mt-1 inline-block text-sm" to={`/app/copies/${t.id_copie}`}>{t.note === null && !t.commentaire ? 'Corriger la copie' : 'Voir la copie'}</Link>}
+            actionTravail={(t) => t.id_copie && <Link className="mt-1 inline-block text-sm" to={`/app/copies/${t.id_copie}`}>{t.date_correction ? 'Voir la copie' : 'Corriger la copie'}</Link>}
           />
         </>
       )}

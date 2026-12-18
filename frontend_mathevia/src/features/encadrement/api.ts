@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import type {
+  Appreciations,
   ApprenantSuivi,
   ContenuDetail,
   ContenuResume,
@@ -63,7 +64,7 @@ export interface QuestionPayload {
   points: string
 }
 
-export interface CorrectionPayload {
+export interface CorrectionPayload extends Appreciations {
   note: string | null
   commentaire: string | null
 }

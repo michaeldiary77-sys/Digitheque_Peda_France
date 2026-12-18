@@ -6,6 +6,8 @@ import { dateCourte, STATUT_AFFECTATION_LABELS, TYPE_RESSOURCE_LABELS } from '@/
 import type { NotionProgression, SemaineSuivi, StatutAffectation, SuiviEleve, TravailSuivi } from '@/shared/api/types'
 import { TexteMath } from '@/shared/components/TexteMath'
 import { noteSur20 } from '@/features/travail/note'
+import { EvolutionCriteres } from './Criteres'
+import { MAITRISE_LABELS } from './appreciations'
 import { ErreursEleve } from './Erreurs'
 
 export function StatutTravail({ statut }: { statut: StatutAffectation }) {
@@ -30,20 +32,23 @@ function Barre({ libelle, detail, valeur, alerte = false }: { libelle: string; d
   )
 }
 
-/** Notions, la plus fragile d'abord ; `faibles` : codes des notions à renforcer. */
-export function ListeNotions({ notions, faibles, detail }: {
+/** Notions et leur niveau de maîtrise, la plus fragile d'abord (DG-01). */
+export function ListeNotions({ notions, detail }: {
   notions: NotionProgression[]
-  faibles: string[]
   detail?: (code: string) => string
 }) {
   return (
     <div className="flex flex-col gap-3">
       {[...notions].sort((a, b) => a.pourcentage - b.pourcentage).map((n) => (
-        <Barre key={n.code} libelle={n.notion} detail={`${n.pourcentage} %${detail?.(n.code) ?? ''}`} valeur={n.pourcentage} alerte={faibles.includes(n.code)} />
+        <Barre key={n.code} libelle={n.notion} detail={`${MAITRISE_LABELS[n.maitrise]} · ${n.pourcentage} %${detail?.(n.code) ?? ''}`} valeur={n.pourcentage} alerte={n.maitrise === 'A_RENFORCER'} />
       ))}
     </div>
   )
 }
+
+export const LegendeMaitrise = () => (
+  <p className="mt-3 text-sm text-muted">{'À renforcer\u00a0: moins de 50 % de réussite. Acquise\u00a0: 80\u00a0% ou plus, sur au moins 5 questions.'}</p>
+)
 
 export function Evolution({ semaines }: { semaines: SemaineSuivi[] }) {
   if (!semaines.length) return <p className="text-muted">Aucun quiz terminé ces six dernières semaines.</p>
@@ -71,7 +76,7 @@ function Travail({ travail: t, action }: { travail: TravailSuivi; action?: React
           : t.date_echeance
             ? ` · pour le ${dateCourte(t.date_echeance)}`
             : ''}
-        {t.id_copie && t.note === null && !t.commentaire ? ' · en attente de correction' : ''}
+        {t.id_copie && (t.date_correction ? ' · copie corrigée' : ' · en attente de correction')}
       </p>
       {t.consigne && <p className="mt-1 text-sm">Consigne : {t.consigne}</p>}
       {t.commentaire && <p className="mt-2 rounded-lg bg-tint px-3 py-2 text-sm"><TexteMath texte={t.commentaire} /></p>}
@@ -115,10 +120,10 @@ export function SuiviEleveVue({ suivi, actionTravail, children }: {
         <div className="flex flex-col gap-5">
           <Card title="Notions travaillées">
             {suivi.notions.length
-              ? <ListeNotions notions={suivi.notions} faibles={suivi.a_renforcer} />
+              ? <><ListeNotions notions={suivi.notions} /><LegendeMaitrise /></>
               : <p className="text-muted">Les notions s’affichent après le premier quiz terminé.</p>}
-            {suivi.a_renforcer.length > 0 && <p className="mt-3 text-sm text-muted">En rouge : moins de 50 % de réussite, à renforcer.</p>}
           </Card>
+          <Card title="Rigueur des copies"><EvolutionCriteres criteres={suivi.criteres} /></Card>
           <Card title="Erreurs qui reviennent"><ErreursEleve erreurs={suivi.erreurs} /></Card>
           <Card title="Évolution"><Evolution semaines={suivi.evolution} /></Card>
           <Card title="Derniers quiz">
