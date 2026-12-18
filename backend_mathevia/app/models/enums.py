@@ -216,6 +216,14 @@ class StatutTentative(str, Enum):
     TERMINEE = "TERMINEE"
 
 
+class FormatBattle(str, Enum):
+    """0023 : duel entre deux élèves, ou Battle d'une classe (chacun pour soi, ou deux équipes)."""
+
+    DUEL = "DUEL"
+    CLASSE = "CLASSE"
+    EQUIPES = "EQUIPES"
+
+
 class ModeQuiz(str, Enum):
     """Sprint 10 : ENTRAINEMENT (retour après chaque réponse, auto-évaluation comptée) ou
     EVALUATION (aucun retour avant la fin, auto-évaluation non comptée)."""

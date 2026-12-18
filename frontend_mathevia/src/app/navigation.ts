@@ -11,6 +11,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { label: 'Accueil', to: '/app/apprenant' },
     { label: 'S’entraîner', to: '/app/entrainement' },
     { label: 'Mes quiz', to: '/app/quiz' },
+    { label: 'Battles', to: '/app/battles' },
     { label: 'Assistant IA', to: '/app/assistant' },
     { label: 'Ma progression', to: '/app/progression' },
     { label: 'Mes liens', to: '/app/liens' },

@@ -102,10 +102,14 @@ traverse F1 à F6 avec un seul jeu de comptes. Couverture :
 | ET-02 | Donner une activité | `test_equipe.py::test_activite_donnee_par_l_etablissement` |
 | ET-04 | Rapport d'activité sur une période, à l'écran et en PDF | `test_rapport_etablissement.py` |
 | ET-05 | Abonnement et places | `test_gestion.py`, `test_paiements.py` |
+| BT-01, BT-02 | Duel, Battle de classe et équipes, au niveau de l'élève | `test_battles.py::test_duel_public_du_debut_a_la_fin`, `::test_battle_de_classe_en_equipes` |
+| BT-03 | Battle lancée, suivie et terminée par l'enseignant | `test_battles.py::test_battle_de_classe_en_equipes` |
+| BT-04 | Justesse d'abord, bonus de rapidité, badges, classement du mois | `test_battles.py::test_points_et_rangs`, `::test_vainqueurs` |
+| BT-05 | Participation volontaire, pseudonyme, pas d'aide de l'IA, temps du serveur | `test_battles.py::test_participation_volontaire_et_pseudonyme`, `::test_assistant_coupe_pendant_une_battle`, `::test_temps_ecoule_mesure_par_le_serveur` |
 | NF-05 | Copie visible du seul élève et des personnes autorisées | `test_copies_photo.py::test_photos_visibles_des_seules_personnes_autorisees`, `test_espace_enseignant.py`, `test_suivi_eleve.py::test_suivi_refuse_sans_lien_verifie` |
 
-Sans test, car non réalisés : EV-02, EN-04, EN-05 (transcription), IA-01 à IA-06, IA-08, DG-01 à DG-03, BT-01 à
-BT-05, ET-06, NF-06, NF-07.
+Sans test, car non réalisés : EV-02, EN-04, EN-05 (transcription), IA-01 à IA-06, IA-08, DG-01 à DG-03, ET-06, NF-06,
+NF-07. BT-04 : la rigueur de la rédaction n'est pas notée sans IA ni relecteur (ADR-32).
 
 ## Ce qui n'est pas couvert par un test automatique
 

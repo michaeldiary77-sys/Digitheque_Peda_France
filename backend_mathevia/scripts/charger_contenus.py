@@ -37,7 +37,7 @@ from pydantic import (  # noqa: E402
     ValidationError,
     model_validator,
 )
-from sqlalchemy import create_engine, delete, exists, func, select  # noqa: E402
+from sqlalchemy import create_engine, delete, func, select  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.config import parametres  # noqa: E402
@@ -55,12 +55,12 @@ from app.models import (  # noqa: E402
     Quiz,
     Ressource,
     StatutRessource,
-    TentativeQuiz,
     TypeQuestion,
     TypeRaisonnement,
     TypeRessource,
 )
 from app.services.authentification import maintenant  # noqa: E402
+from app.services.quiz import deja_joue  # noqa: E402
 from scripts.ressources_depart import LICENCE, droits_de_depart  # noqa: E402
 
 DOSSIER = RACINE / "contenus"
@@ -303,9 +303,9 @@ class Chargeur:
             for nom, valeur in bloc.colonnes().items()
         )
         if not identiques:
-            if self.session.scalar(select(exists().where(TentativeQuiz.id_ressource == ident))):
+            if deja_joue(self.session, ident):
                 self.avertissements.append(
-                    f"« {quiz.titre} » : des élèves l'ont commencé, ses questions sont gardées."
+                    f"« {quiz.titre} » : des élèves l'ont joué, ses questions sont gardées."
                 )
                 return
             self.session.execute(delete(Question).where(Question.id_ressource == ident))

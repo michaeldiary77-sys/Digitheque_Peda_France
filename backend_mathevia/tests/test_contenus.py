@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+import threading
 from collections import Counter
 from dataclasses import replace
 from itertools import groupby
@@ -204,24 +205,45 @@ def test_corrige_cache_jusqu_a_la_correction_de_la_copie(
 # ---- mise en ligne
 
 
-def test_demarrage_en_production_charge_les_contenus(moteur, monkeypatch):
-    appels = []
-    monkeypatch.setattr("scripts.charger_contenus.charger_base", lambda url: appels.append(url))
+def attendre_le_chargement() -> None:
+    for fil in threading.enumerate():
+        if fil.name == "contenus":
+            fil.join(timeout=10)
+            assert not fil.is_alive()
+
+
+def test_demarrage_en_production_charge_les_contenus_sans_bloquer(moteur, monkeypatch):
+    appels, suite = [], threading.Event()
+
+    def chargement(url):
+        suite.wait(timeout=10)
+        appels.append(url)
+
+    monkeypatch.setattr("scripts.charger_contenus.charger_base", chargement)
     with TestClient(main.app):
+        attendre_le_chargement()
         assert appels == []  # jamais hors production
     monkeypatch.setattr(main, "parametres", replace(parametres, environnement="production"))
-    with TestClient(main.app):
+    with TestClient(main.app) as http:
+        assert http.get("/sante").status_code == 200 and appels == []  # déjà ouverte
+        suite.set()
+        attendre_le_chargement()
         assert appels == [parametres.url_base_donnees]
 
 
-def test_un_chargement_en_echec_n_empeche_pas_le_demarrage(monkeypatch):
+def test_un_chargement_en_echec_n_arrete_pas_l_api(monkeypatch):
+    journal = []
+
     def echec(url):
         raise ContenuInvalide("faux")
 
     monkeypatch.setattr("scripts.charger_contenus.charger_base", echec)
     monkeypatch.setattr(main, "parametres", replace(parametres, environnement="production"))
+    monkeypatch.setattr(main.journal, "exception", journal.append)
     with TestClient(main.app) as http:
+        attendre_le_chargement()
         assert http.get("/sante").status_code == 200
+    assert journal == ["Contenus non chargés"]
 
 
 def test_visiteur_informe_des_ressources_reservees(client):

@@ -31,8 +31,10 @@ def faux_utilisateur(role: RoleUtilisateur) -> Utilisateur:
 
 
 @pytest.fixture(autouse=True)
-def apprenant_connecte():
-    """Ces tests portent sur l'IA : la connexion est testée dans test_connexion.py."""
+def apprenant_connecte(monkeypatch):
+    """Ces tests portent sur l'IA : la connexion est testée dans test_connexion.py, et
+    l'assistant coupé pendant une Battle dans test_battles.py."""
+    monkeypatch.setattr("app.routers.assistant.battles.en_jeu", lambda *_: False)
     app.dependency_overrides[utilisateur_courant] = lambda: faux_utilisateur(
         RoleUtilisateur.APPRENANT
     )

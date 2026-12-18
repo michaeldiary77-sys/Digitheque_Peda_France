@@ -7,6 +7,8 @@ La documentation interactive est disponible sur ``/docs``.
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from threading import Thread
+from time import monotonic
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
@@ -17,6 +19,7 @@ from app.routers import (
     administration,
     assistant,
     auth,
+    battles,
     conception,
     conception_quiz,
     consentements,
@@ -48,17 +51,25 @@ DOCS_FERMEES = parametres.environnement == "production" and not parametres.docs_
 journal = logging.getLogger("uvicorn.error")  # visible dans les journaux du serveur
 
 
+def charger_contenus() -> None:
+    """Charge les chapitres de `contenus/` (ADR-30). Un échec est journalisé, sans arrêter l'API."""
+    try:
+        from scripts.charger_contenus import charger_base
+
+        debut = monotonic()
+        bilan = charger_base(parametres.url_base_donnees)
+        journal.info("Contenus : %s (%d s)", bilan, monotonic() - debut)
+    except Exception:
+        journal.exception("Contenus non chargés")
+
+
 @asynccontextmanager
 async def demarrage(_app: FastAPI) -> AsyncIterator[None]:
-    """En production, charge les chapitres de `contenus/` (ADR-30), quel que soit le réglage de
-    l'hébergeur. Un échec est journalisé : il n'empêche jamais l'API de démarrer."""
+    """En production, charge les contenus quel que soit le réglage de l'hébergeur, en arrière-plan :
+    des centaines de ressources à comparer retiendraient l'API plusieurs minutes. Le chargement
+    tient dans une transaction : d'ici là, les élèves voient les contenus précédents."""
     if parametres.environnement == "production":
-        try:
-            from scripts.charger_contenus import charger_base
-
-            journal.info("Contenus : %s", charger_base(parametres.url_base_donnees))
-        except Exception:
-            journal.exception("Contenus non chargés")
+        Thread(target=charger_contenus, name="contenus", daemon=True).start()
     yield
 
 
@@ -159,6 +170,8 @@ app.include_router(gestion.routeur)
 app.include_router(gestion.routeur_etablissement)
 app.include_router(equipe.routeur)
 app.include_router(rapport.routeur)
+app.include_router(battles.routeur)
+app.include_router(battles.routeur_classe)
 app.include_router(equipe.routeur_enseignant)
 app.include_router(gestion.routeur_admin)
 app.include_router(contenus.routeur)
