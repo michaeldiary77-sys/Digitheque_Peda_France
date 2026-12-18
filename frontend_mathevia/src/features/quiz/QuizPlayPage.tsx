@@ -10,6 +10,7 @@ import { ProgressBar } from '@/shared/ui/ProgressBar'
 import { EnonceQuiz } from '@/shared/components/TexteMath'
 import { Wordmark } from '@/shared/components/Wordmark'
 import type { ReponsePayload, Retour, TentativeEtat } from '@/shared/api/types'
+import { ChoixQcm } from './ChoixQcm'
 import { CURRENT_ATTEMPT_KEY, quizApi, useCurrentAttempt } from './api'
 
 const TYPE_LABELS = { QCM: 'Choix multiple', NUMERIQUE: 'Réponse numérique', TEXTE_LIBRE: 'Réponse rédigée' } as const
@@ -54,15 +55,6 @@ export function QuizPlayPage() {
   const evaluation = attempt.mode === 'EVALUATION'
   const mode = evaluation ? 'Évaluation' : 'Entraînement'
   const avancement = attempt.total > 0 ? (attempt.repondues / attempt.total) * 100 : 0
-
-  function basculer(k: number) {
-    if (!question) return
-    if (question.plusieurs_reponses) {
-      setChoix((c) => (c.includes(k) ? c.filter((x) => x !== k) : [...c, k]))
-    } else {
-      setChoix([k])
-    }
-  }
 
   function valider(e: React.FormEvent) {
     e.preventDefault()
@@ -133,20 +125,7 @@ export function QuizPlayPage() {
                 </p>
 
                 {question.type_question === 'QCM' && question.options ? (
-                  <div className="flex flex-col gap-3">
-                    {question.options.map((o, k) => (
-                      <label key={k} className="flex cursor-pointer items-center gap-3.5 rounded-xl border-2 border-line bg-surface px-[18px] py-4 text-lg font-semibold has-[:checked]:border-brand has-[:checked]:bg-tint">
-                        <input
-                          type={question.plusieurs_reponses ? 'checkbox' : 'radio'}
-                          name="reponse"
-                          className="h-5 w-5 accent-brand"
-                          checked={choix.includes(k)}
-                          onChange={() => basculer(k)}
-                        />
-                        <span className="text-brand">{'ABCDEFGH'[k]}.</span> <EnonceQuiz texte={o} />
-                      </label>
-                    ))}
-                  </div>
+                  <ChoixQcm question={question} choix={choix} onChange={setChoix} />
                 ) : question.type_question === 'NUMERIQUE' ? (
                   <Input
                     aria-label="Votre réponse numérique"

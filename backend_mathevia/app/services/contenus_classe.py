@@ -25,13 +25,13 @@ from app.models import (
     Quiz,
     Ressource,
     StatutRessource,
-    TentativeQuiz,
     TypeQuestion,
     TypeRessource,
     Utilisateur,
 )
 from app.services import conception
 from app.services.conception import ErreurConception
+from app.services.quiz import deja_joue
 
 LICENCE = "Contenu de l'enseignant, réservé à ses classes"
 DIFFICULTE = 3  # colonne obligatoire du catalogue, sans objet pour une classe
@@ -72,14 +72,8 @@ def classes(session: Session, ressource: Ressource) -> list[str]:
     )
 
 
-def a_des_reponses(session: Session, ressource: Ressource) -> bool:
-    return session.scalar(
-        select(exists().where(TentativeQuiz.id_ressource == ressource.id_ressource))
-    )
-
-
 def questions_modifiables(session: Session, ressource: Ressource) -> bool:
-    return not classes(session, ressource) and not a_des_reponses(session, ressource)
+    return not classes(session, ressource) and not deja_joue(session, ressource.id_ressource)
 
 
 def creer(session: Session, enseignant: Utilisateur, donnees) -> Ressource:
@@ -137,7 +131,7 @@ def modifier(session: Session, ressource: Ressource, donnees) -> None:
 def supprimer(session: Session, ressource: Ressource) -> None:
     if classes(session, ressource):
         raise ErreurConception("Retirez d'abord ce contenu des classes à qui il est donné.", 409)
-    if a_des_reponses(session, ressource):
+    if deja_joue(session, ressource.id_ressource):
         raise ErreurConception(
             "Des élèves ont répondu à ce quiz : le supprimer effacerait leurs résultats.", 409
         )

@@ -12,6 +12,7 @@ import { libelleNiveau } from '@/shared/lib/niveaux'
 import { Evolution, ListeNotions } from '@/features/suivi/SuiviEleveVue'
 import type { PageRessources, SuiviApprenant } from '@/shared/api/types'
 import { CONTENUS_KEY, encadrementApi, GROUPES_KEY, useContenus, useParcours } from './api'
+import { BattlesCard } from './BattlesCard'
 import { ModifierClasse } from './ModifierClasse'
 import { InvitationsCard } from './InvitationsCard'
 import { finDeJournee } from './dates'
@@ -163,6 +164,12 @@ export function GroupeDetailPage() {
           </div>
         </Card>
       </div>
+
+      <BattlesCard
+        idGroupe={id}
+        mesQuiz={(contenus ?? []).filter((c) => c.type_ressource === 'QUIZ').map((c) => ({ id: c.id_ressource, titre: c.titre }))}
+        catalogue={affectables.filter((r) => r.type_ressource === 'QUIZ' && r.acces !== 'ABONNE').map((r) => ({ id: r.id_ressource, titre: r.titre }))}
+      />
 
       {suivi && (
         <>

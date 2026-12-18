@@ -536,6 +536,12 @@ export const handlers = [
     HttpResponse.json({ etablissement: 'Collège de démonstration', effectif_min: 3, enseignants: 0, eleves: 0, equipe: [], classes: [] }),
   ),
   http.get('/api/groupes', () => HttpResponse.json([])),
+  http.get('/api/battles', () =>
+    HttpResponse.json({
+      pseudonyme: null, niveau: '4E', duel_possible: false, bilan: { jouees: 0, victoires: 0, reussite: null },
+      badges: [], a_rejoindre: [], en_cours: [], terminees: [],
+    }),
+  ),
   http.get('/api/enseignant/contenus', () => HttpResponse.json([])),
   http.get('/api/enseignant/copies', () => HttpResponse.json([])),
   http.get('/api/parcours', () => HttpResponse.json([])),

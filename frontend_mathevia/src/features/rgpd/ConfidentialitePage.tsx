@@ -12,6 +12,7 @@ export function ConfidentialitePage() {
             <li>Votre compte : adresse e-mail, nom, prénom, rôle et mot de passe (conservé chiffré, jamais en clair).</li>
             <li>Votre profil et vos consentements, dont l'accord parental pour les mineurs.</li>
             <li>Votre activité pédagogique : ressources consultées, quiz, résultats, progression et copies rendues à votre enseignant, y compris les photos de vos feuilles (leur position GPS est retirée).</li>
+            <li>Si vous choisissez de participer aux Battles : un pseudonyme tiré au hasard, vos réponses justes ou fausses, vos temps et vos points. Les autres joueurs ne voient jamais votre nom ; l'enseignant de votre classe le voit.</li>
             <li>Si vous êtes enseignant : vos classes, les contenus que vous écrivez et les adresses e-mail des élèves que vous invitez.</li>
             <li>Si vous rejoignez l'équipe d'un établissement : il voit vos classes et leurs résultats moyens, jamais ceux d'un élève.</li>
             <li>Les informations d'abonnement et de facturation, si vous souscrivez une offre.</li>
@@ -36,7 +37,7 @@ export function ConfidentialitePage() {
           <p className="text-muted">
             Les codes de vérification expirent après 15 minutes et sont supprimés automatiquement.
             Une invitation dans une classe ou un établissement, avec l'adresse invitée, est effacée au plus tard après 30 jours.
-            Une photo de copie jamais rendue est effacée après 30 jours. Les sessions expirées sont effacées après 30 jours. Les données du compte sont conservées
+            Une photo de copie jamais rendue est effacée après 30 jours. Une Battle est effacée au bout d'un an, ou dès que vous cessez d'y participer pour vos résultats. Les sessions expirées sont effacées après 30 jours. Les données du compte sont conservées
             tant que le compte existe.
           </p>
         </Card>

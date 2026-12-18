@@ -1,4 +1,4 @@
-"""T-S1-17 (mis à jour en S2, S6–S15, 0018 à 0021) — 61 tables, aucun secret, une tête."""
+"""T-S1-17 (mis à jour en S2, S6–S15, 0018 à 0023) — 66 tables, aucun secret, une tête."""
 
 from __future__ import annotations
 
@@ -90,8 +90,17 @@ TABLES_PHOTOS = {"page_copie"}
 # Équipe d'un établissement, migration 0021.
 TABLES_EQUIPE = {"membre_etablissement"}
 
+# Battles, migration 0023.
+TABLES_BATTLES = {
+    "joueur_battle",
+    "battle",
+    "question_battle",
+    "participation_battle",
+    "reponse_battle",
+}
 
-def test_soixante_et_une_tables_existent(moteur):
+
+def test_soixante_six_tables_existent(moteur):
     tables = set(inspect(moteur).get_table_names()) - {"alembic_version"}
     assert (
         tables
@@ -111,6 +120,7 @@ def test_soixante_et_une_tables_existent(moteur):
         | TABLES_ENSEIGNANT
         | TABLES_PHOTOS
         | TABLES_EQUIPE
+        | TABLES_BATTLES
     )
 
 
@@ -134,8 +144,10 @@ def test_colonnes_au_total():
     # + 17 de l'espace enseignant (exercice.corrige, 2 de cours, 6 d'invitation_classe,
     #   8 de copie, 0019)
     # + 5 de page_copie (0020)
-    # + 8 de membre_etablissement (0021).
-    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 449
+    # + 8 de membre_etablissement (0021)
+    # + 32 des Battles (3 de joueur, 9 de battle, 3 de question, 12 de participation,
+    #   5 de reponse, 0023).
+    assert sum(len(table.columns) for table in Base.metadata.tables.values()) == 481
 
 
 def test_modeles_conformes_aux_migrations(moteur):
@@ -159,4 +171,4 @@ def test_aucune_colonne_de_secret_en_clair():
 
 def test_une_seule_tete_alembic():
     tetes = ScriptDirectory.from_config(config_alembic()).get_heads()
-    assert tetes == ["0022_notions_madagascar"]
+    assert tetes == ["0023_battles"]

@@ -1,7 +1,7 @@
 # Index des routes de l'API AutoPed
 
 Fichier généré par `python -m scripts.export_openapi` : ne pas le modifier à la main.
-Contrat complet : [`openapi.json`](openapi.json). 189 opérations.
+Contrat complet : [`openapi.json`](openapi.json). 202 opérations.
 
 ## abonnements
 
@@ -73,6 +73,24 @@ Contrat complet : [`openapi.json`](openapi.json). 189 opérations.
 | `POST` | `/auth/mot-de-passe/reinitialiser` | Choisir un nouveau mot de passe avec le code reçu |
 | `POST` | `/auth/verification-email` | Recevoir un code à 6 chiffres pour prouver son adresse e-mail |
 | `POST` | `/auth/verification-email/confirmer` | Confirmer le code reçu : donne le jeton qui autorise l'inscription |
+
+## battles
+
+| Méthode | Route | Résumé |
+|---|---|---|
+| `GET` | `/battles` | Mes Battles, mon bilan et mes badges |
+| `GET` | `/battles/classement` | Classement du mois de mon niveau |
+| `POST` | `/battles/code` | Rejoindre le duel d'un camarade |
+| `POST` | `/battles/duels` | Lancer un duel : adversaire de mon niveau, ou code pour un camarade |
+| `POST` | `/battles/joueur` | Participer aux Battles, ou changer de pseudonyme (tiré au hasard) |
+| `DELETE` | `/battles/joueur` | Ne plus participer : pseudonyme, participations et points effacés |
+| `GET` | `/battles/{id_battle}` | Une de mes Battles |
+| `POST` | `/battles/{id_battle}/participation` | Rejoindre une Battle de ma classe |
+| `POST` | `/battles/{id_battle}/question` | Afficher la question en cours (le temps part au premier affichage) |
+| `POST` | `/battles/{id_battle}/reponses` | Répondre, ou passer la question |
+| `GET` | `/groupes/{id_groupe}/battles` | Battles de ma classe |
+| `POST` | `/groupes/{id_groupe}/battles` | Lancer une Battle dans ma classe, sur un quiz |
+| `POST` | `/groupes/{id_groupe}/battles/{id_battle}/cloture` | Terminer la Battle maintenant |
 
 ## conception
 

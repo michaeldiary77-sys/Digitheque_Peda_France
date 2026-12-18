@@ -7,12 +7,14 @@ remboursements, avoirs et litiges (S15)."""
 from .abonnement import CGV, Abonnement, AcceptationCGV, Offre, Place
 from .audit import EvenementAudit
 from .base import Base
+from .battle import Battle, JoueurBattle, ParticipationBattle, QuestionBattle, ReponseBattle
 from .classe import Copie, InvitationClasse, MembreEtablissement, PageCopie
 from .consentement import ConsentementParental, ConsentementRGPD, RefusConsentementRGPD
 from .document import Compilation, VersionDocument
 from .enums import (
     DecisionRelecture,
     FonctionEtablissement,
+    FormatBattle,
     LienParente,
     MaitriseLatex,
     ModeQuiz,
@@ -185,4 +187,10 @@ __all__ = [
     "TypeEvenementAudit",
     "Utilisateur",
     "VerificationEmail",
+    "Battle",
+    "FormatBattle",
+    "JoueurBattle",
+    "ParticipationBattle",
+    "QuestionBattle",
+    "ReponseBattle",
 ]

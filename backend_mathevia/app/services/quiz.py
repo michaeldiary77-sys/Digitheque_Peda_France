@@ -19,11 +19,12 @@ Sprint 10 (ADR-19) :
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session
 
 from app.config import parametres
@@ -31,6 +32,7 @@ from app.models import (
     Correction,
     ModeQuiz,
     Question,
+    QuestionBattle,
     Quiz,
     ReponseApprenant,
     Ressource,
@@ -42,10 +44,21 @@ from app.models import (
 )
 from app.services.authentification import maintenant
 from app.services.conception import ErreurConception, appliquer
+from app.services.correction import Correction as ResultatCorrection
 from app.services.correction import ReponseIllisible, corriger, lire_nombre, score
 from app.services.cycle_ressource import Evenement
 
 QUESTIONS_MAX = 50
+
+
+def deja_joue(session: Session, id_ressource: UUID) -> bool:
+    """Quiz commencé par un élève, ou repris dans une Battle : ses questions ne changent plus."""
+    tentative = exists().where(TentativeQuiz.id_ressource == id_ressource)
+    battle = exists().where(
+        QuestionBattle.id_question == Question.id_question,
+        Question.id_ressource == id_ressource,
+    )
+    return session.scalar(select(tentative | battle))
 
 
 def questions(session: Session, ressource: Ressource) -> list[Question]:
@@ -223,6 +236,49 @@ def question_courante(session: Session, tentative: TentativeQuiz) -> Question | 
     return next((q for q in questions(session, ressource) if q.id_question not in deja), None)
 
 
+@dataclass(frozen=True)
+class ReponseLue:
+    choix: list[int] | None
+    valeur: Decimal | None
+    texte: str | None
+    correction: ResultatCorrection
+
+
+def lire_reponse(question: Question, donnees) -> ReponseLue:
+    """Vérifie la forme de la réponse et la corrige (aussi pour les Battles)."""
+    attendu = {
+        TypeQuestion.QCM: "choix",
+        TypeQuestion.NUMERIQUE: "valeur",
+        TypeQuestion.TEXTE_LIBRE: "texte",
+    }[question.type_question]
+    if getattr(donnees, attendu) is None:
+        raise ErreurConception(f"Cette question attend une réponse de type « {attendu} ».", 422)
+    choix = valeur = texte = None
+    if question.type_question is TypeQuestion.QCM:
+        if not all(1 <= c <= len(question.options) for c in donnees.choix):
+            raise ErreurConception("Ce choix ne fait pas partie des réponses proposées.", 422)
+        if len(question.bonnes_reponses) == 1 and len(donnees.choix) != 1:
+            raise ErreurConception("Cette question n'attend qu'une seule réponse.", 422)
+        choix = sorted(set(donnees.choix))
+    elif question.type_question is TypeQuestion.NUMERIQUE:
+        try:
+            valeur = lire_nombre(donnees.valeur)
+        except ReponseIllisible as erreur:
+            raise ErreurConception(str(erreur), 422) from None
+    else:
+        texte = donnees.texte.strip()
+    correction = corriger(
+        question.type_question,
+        question.points,
+        bonnes_reponses=question.bonnes_reponses,
+        valeur_attendue=question.valeur_attendue,
+        tolerance=question.tolerance,
+        choix=choix,
+        valeur=valeur,
+    )
+    return ReponseLue(choix, valeur, texte, correction)
+
+
 def repondre(session: Session, tentative: TentativeQuiz, donnees) -> ReponseApprenant:
     expirer_si_besoin(session, tentative)
     if tentative.statut is not StatutTentative.EN_COURS:
@@ -232,42 +288,16 @@ def repondre(session: Session, tentative: TentativeQuiz, donnees) -> ReponseAppr
         raise ErreurConception(
             "Répondez à la question affichée : les questions se suivent dans l'ordre.", 409
         )
+    lue = lire_reponse(courante, donnees)
     reponse = ReponseApprenant(
-        id_tentative=tentative.id_tentative, id_question=courante.id_question
+        id_tentative=tentative.id_tentative,
+        id_question=courante.id_question,
+        choix=lue.choix,
+        valeur_numerique=lue.valeur,
+        texte=lue.texte,
+        est_correcte=lue.correction.est_correcte,
+        points_obtenus=lue.correction.points_obtenus,
     )
-    attendu = {
-        TypeQuestion.QCM: "choix",
-        TypeQuestion.NUMERIQUE: "valeur",
-        TypeQuestion.TEXTE_LIBRE: "texte",
-    }[courante.type_question]
-    if getattr(donnees, attendu) is None:
-        raise ErreurConception(f"Cette question attend une réponse de type « {attendu} ».", 422)
-    valeur = None
-    if courante.type_question is TypeQuestion.QCM:
-        if not all(1 <= c <= len(courante.options) for c in donnees.choix):
-            raise ErreurConception("Ce choix ne fait pas partie des réponses proposées.", 422)
-        if len(courante.bonnes_reponses) == 1 and len(donnees.choix) != 1:
-            raise ErreurConception("Cette question n'attend qu'une seule réponse.", 422)
-        reponse.choix = sorted(set(donnees.choix))
-    elif courante.type_question is TypeQuestion.NUMERIQUE:
-        try:
-            valeur = lire_nombre(donnees.valeur)
-        except ReponseIllisible as erreur:
-            raise ErreurConception(str(erreur), 422) from None
-        reponse.valeur_numerique = valeur
-    else:
-        reponse.texte = donnees.texte.strip()
-    correction = corriger(
-        courante.type_question,
-        courante.points,
-        bonnes_reponses=courante.bonnes_reponses,
-        valeur_attendue=courante.valeur_attendue,
-        tolerance=courante.tolerance,
-        choix=reponse.choix,
-        valeur=valeur,
-    )
-    reponse.est_correcte = correction.est_correcte
-    reponse.points_obtenus = correction.points_obtenus
     session.add(reponse)
     session.flush()
     if question_courante(session, tentative) is None:

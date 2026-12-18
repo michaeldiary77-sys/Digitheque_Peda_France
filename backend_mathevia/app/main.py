@@ -17,6 +17,7 @@ from app.routers import (
     administration,
     assistant,
     auth,
+    battles,
     conception,
     conception_quiz,
     consentements,
@@ -159,6 +160,8 @@ app.include_router(gestion.routeur)
 app.include_router(gestion.routeur_etablissement)
 app.include_router(equipe.routeur)
 app.include_router(rapport.routeur)
+app.include_router(battles.routeur)
+app.include_router(battles.routeur_classe)
 app.include_router(equipe.routeur_enseignant)
 app.include_router(gestion.routeur_admin)
 app.include_router(contenus.routeur)
