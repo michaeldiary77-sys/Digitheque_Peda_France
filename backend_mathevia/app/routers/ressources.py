@@ -161,7 +161,7 @@ def lister_ressources(
     notion: Code = None,
     discipline: Code = None,
     mention_acces: Annotated[Mention | None, Query(alias="mention")] = None,
-    limite: Annotated[int, Query(ge=1, le=100)] = 20,
+    limite: Annotated[int, Query(ge=1, le=500)] = 20,
     decalage: Annotated[int, Query(ge=0)] = 0,
 ) -> PageRessources:
     """Visiteur : ressources `PUBLIC` seulement. Sans résultat : liste vide et message."""

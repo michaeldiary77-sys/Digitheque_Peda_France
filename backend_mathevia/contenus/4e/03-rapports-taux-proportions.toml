@@ -1,0 +1,178 @@
+niveau = "4E"
+notions = ["C4_RAPPORTS_TAUX", "C3_PROPORTIONNALITE"]
+
+[cours]
+titre = 'Rapports, taux et proportions'
+resume = 'Comparer deux quantités par un rapport ou un taux, et reconnaître une proportion.'
+contenu = '''
+## 1. Rapport de deux quantités
+
+Le **rapport** de deux quantités de **même nature**, exprimées dans la même unité, est leur quotient.
+
+Exemple : dans une classe, il y a $18$ filles et $12$ garçons. Le rapport du nombre de filles au nombre de garçons est $\dfrac{18}{12}$. On l'écrit aussi $18 : 12$.
+
+Un rapport n'a pas d'unité. Il faut d'abord mettre les quantités dans la même unité : le rapport de $50$ cm à $2$ m est $\dfrac{50}{200}$.
+
+L'ordre compte : le rapport des garçons aux filles est $\dfrac{12}{18}$.
+
+## 2. Simplifier un rapport
+
+On multiplie ou on divise les deux nombres par un même nombre non nul : on obtient un rapport **équivalent**.
+
+$$\dfrac{18}{12} = \dfrac{18 \div 6}{12 \div 6} = \dfrac{3}{2}$$
+
+Cela signifie : il y a $3$ filles pour $2$ garçons.
+
+## 3. Taux
+
+Un **taux** compare deux quantités de **natures différentes**. Il a une unité.
+
+- Une voiture parcourt $180$ km en $3$ h : $180 \div 3 = 60$ km par heure.
+- $5$ kg de riz coûtent $14\,000$ ariary : $14\,000 \div 5 = 2\,800$ ariary par kilogramme.
+
+Ramener à **une** unité permet de comparer deux offres.
+
+Un **pourcentage** est un rapport écrit sur $100$ : $\dfrac{3}{5} = \dfrac{60}{100} = 60\,\%$.
+
+## 4. Proportion
+
+Une **proportion** est l'égalité de deux rapports : $\dfrac{a}{b} = \dfrac{c}{d}$, avec $b$ et $d$ non nuls.
+
+**Produits en croix** : $\dfrac{a}{b} = \dfrac{c}{d}$ équivaut à $a \times d = b \times c$.
+
+- $\dfrac{6}{8}$ et $\dfrac{9}{12}$ forment une proportion, car $6 \times 12 = 72$ et $8 \times 9 = 72$.
+- $\dfrac{4}{5}$ et $\dfrac{7}{9}$ n'en forment pas une, car $4 \times 9 = 36$ et $5 \times 7 = 35$.
+
+**Trouver un nombre manquant** : si $\dfrac{x}{15} = \dfrac{4}{6}$, alors $x \times 6 = 15 \times 4$, donc $x = \dfrac{60}{6} = 10$.
+'''
+
+[[exercices]]
+titre = 'Écrire et simplifier des rapports'
+resume = 'Trois rapports à écrire puis à simplifier.'
+difficulte = 1
+enonce = '''
+1) Un panier contient $24$ mangues et $16$ oranges. Écrire le rapport du nombre de mangues au nombre d'oranges, puis le simplifier.
+2) Écrire et simplifier le rapport de $75$ cm à $3$ m.
+3) Écrire et simplifier le rapport de $40$ min à $2$ h.
+'''
+indication = '''Mettre d'abord les deux quantités dans la même unité.'''
+corrige = '''
+1) $\dfrac{24}{16} = \dfrac{24 \div 8}{16 \div 8} = \dfrac{3}{2}$ : il y a $3$ mangues pour $2$ oranges.
+2) $3$ m $= 300$ cm. Le rapport est $\dfrac{75}{300} = \dfrac{1}{4}$.
+3) $2$ h $= 120$ min. Le rapport est $\dfrac{40}{120} = \dfrac{1}{3}$.
+'''
+
+[[exercices]]
+titre = 'Quelle est la meilleure offre ?'
+resume = '''Comparer deux prix à l'aide d'un taux unitaire.'''
+difficulte = 2
+enonce = '''
+Au marché, un vendeur propose deux sacs de riz :
+- sac A : $5$ kg pour $13\,500$ ariary ;
+- sac B : $8$ kg pour $20\,800$ ariary.
+1) Calculer le prix d'un kilogramme dans chaque sac.
+2) Quelle offre est la plus avantageuse ?
+3) Au prix du sac B, combien coûteraient $15$ kg ?
+'''
+indication = '''Diviser le prix par la masse pour obtenir le prix d'un kilogramme.'''
+corrige = '''
+1) Sac A : $13\,500 \div 5 = 2\,700$ ariary par kg. Sac B : $20\,800 \div 8 = 2\,600$ ariary par kg.
+2) Le sac B est le plus avantageux : le kilogramme y coûte $100$ ariary de moins.
+3) $15 \times 2\,600 = 39\,000$ ariary.
+'''
+
+[[exercices]]
+titre = 'Proportion ou non ?'
+resume = 'Utiliser les produits en croix et trouver un nombre manquant.'
+difficulte = 2
+enonce = '''
+1) Les rapports suivants forment-ils une proportion ?
+a) $\dfrac{5}{8}$ et $\dfrac{15}{24}$
+b) $\dfrac{7}{10}$ et $\dfrac{10}{14}$
+2) Trouver le nombre $x$ dans chaque proportion :
+a) $\dfrac{x}{12} = \dfrac{5}{4}$
+b) $\dfrac{9}{x} = \dfrac{6}{14}$
+'''
+indication = 'Deux rapports forment une proportion si les produits en croix sont égaux.'
+corrige = '''
+1) a) $5 \times 24 = 120$ et $8 \times 15 = 120$ : oui, c'est une proportion.
+b) $7 \times 14 = 98$ et $10 \times 10 = 100$ : non.
+2) a) $4x = 12 \times 5 = 60$, donc $x = 60 \div 4 = 15$.
+b) $6x = 9 \times 14 = 126$, donc $x = 126 \div 6 = 21$.
+'''
+
+[[exercices]]
+titre = 'Le mélange de béton'
+resume = 'Partager une quantité selon un rapport donné.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Pour faire du béton, un maçon mélange du ciment et du sable dans le rapport $2 : 5$ (deux seaux de ciment pour cinq seaux de sable).
+1) Il utilise $8$ seaux de ciment. Combien de seaux de sable faut-il ?
+2) Un autre jour, il prépare $42$ seaux de mélange en tout. Combien de seaux de chaque matière ?
+3) Quel pourcentage du mélange le sable représente-t-il ? Arrondir à l'unité.
+'''
+indication = 'Pour la question 2, le mélange compte $2 + 5 = 7$ parts égales.'
+corrige = '''
+1) $\dfrac{2}{5} = \dfrac{8}{x}$, donc $2x = 40$ et $x = 20$. Il faut $20$ seaux de sable.
+2) Le mélange compte $7$ parts, et $42 \div 7 = 6$ seaux par part. Il faut $2 \times 6 = 12$ seaux de ciment et $5 \times 6 = 30$ seaux de sable.
+3) Le sable représente $\dfrac{5}{7} \approx 0{,}714$, soit environ $71\,\%$ du mélange.
+'''
+
+[quiz]
+titre = 'Quiz : rapports, taux et proportions'
+resume = 'Huit questions pour distinguer rapport et taux, et utiliser les proportions.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel est le rapport simplifié de $20$ à $35$ ?'
+options = ['$\dfrac{2}{3}$', '$\dfrac{4}{7}$', '$\dfrac{7}{4}$', '$\dfrac{5}{7}$']
+bonnes_reponses = [2]
+correction = 'On divise les deux nombres par $5$ : $\dfrac{20}{35} = \dfrac{4}{7}$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Une pirogue parcourt $24$ km en $4$ h. Quelle distance parcourt-elle en une heure, en km ?'
+valeur_attendue = "6"
+correction = '$24 \div 4 = 6$ : son taux est de $6$ km par heure.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Laquelle de ces comparaisons est un taux, et non un rapport ?'
+options = ['$12$ filles pour $15$ garçons', '$3$ m de tissu rouge pour $5$ m de tissu bleu', '$6\,000$ ariary pour $2$ kg de haricots', '$4$ seaux de sable pour $1$ seau de ciment']
+bonnes_reponses = [3]
+correction = 'Un taux compare deux quantités de natures différentes : ici des ariary et des kilogrammes. Les autres comparent des quantités de même nature.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel est le rapport simplifié de $30$ cm à $1{,}5$ m ?'
+options = ['$\dfrac{20}{1}$', '$\dfrac{1}{50}$', '$\dfrac{3}{10}$', '$\dfrac{1}{5}$']
+bonnes_reponses = [4]
+correction = '$1{,}5$ m $= 150$ cm, donc le rapport est $\dfrac{30}{150} = \dfrac{1}{5}$. Il faut la même unité avant de calculer.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Trouve $x$ : $\dfrac{x}{9} = \dfrac{8}{12}$.'
+valeur_attendue = "6"
+correction = 'Produits en croix : $12x = 9 \times 8 = 72$, donc $x = 6$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels rapports sont égaux à $\dfrac{3}{4}$ ? (plusieurs réponses)'
+options = ['$\dfrac{15}{20}$', '$\dfrac{4}{3}$', '$\dfrac{75}{100}$', '$\dfrac{6}{9}$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '$\dfrac{15}{20} = \dfrac{3}{4}$ et $\dfrac{75}{100} = \dfrac{3}{4}$. Mais $\dfrac{6}{9} = \dfrac{2}{3}$, et $\dfrac{4}{3}$ est le rapport inverse.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Écris $\dfrac{7}{20}$ sous la forme d'un pourcentage. Quel nombre place-t-on devant le signe $\%$ ?'''
+valeur_attendue = "35"
+correction = '$\dfrac{7}{20} = \dfrac{35}{100}$, donc $35\,\%$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'On partage $60$ bonbons entre Naina et Fara dans le rapport $2 : 3$. Combien Fara en reçoit-elle ?'
+valeur_attendue = "36"
+correction = 'Il y a $2 + 3 = 5$ parts de $60 \div 5 = 12$ bonbons. Fara en reçoit $3 \times 12 = 36$.'

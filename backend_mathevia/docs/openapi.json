@@ -16128,6 +16128,7 @@
     },
     "/quiz": {
       "get": {
+        "description": "Les quiz du niveau de l'élève d'abord, puis les autres niveaux, dans l'ordre du catalogue.",
         "operationId": "lister_quiz_get",
         "responses": {
           "200": {
@@ -16918,7 +16919,7 @@
             "required": false,
             "schema": {
               "default": 20,
-              "maximum": 100,
+              "maximum": 500,
               "minimum": 1,
               "title": "Limite",
               "type": "integer"

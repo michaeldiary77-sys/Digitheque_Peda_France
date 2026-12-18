@@ -1,0 +1,195 @@
+niveau = "2NDE"
+notions = ["LY_ENSEMBLES_NOMBRES"]
+
+[cours]
+titre = 'Ensembles de nombres et calcul dans ℝ'
+resume = '''Reconnaître la nature d'un nombre et calculer avec des fractions, des puissances et des racines.'''
+contenu = '''
+## 1. Les ensembles de nombres
+
+- $\mathbb{N}$ : les **entiers naturels** $0, 1, 2, 3, \ldots$
+- $\mathbb{Z}$ : les **entiers relatifs** $\ldots, -2, -1, 0, 1, 2, \ldots$
+- $\mathbb{D}$ : les **décimaux**, qui s'écrivent $\dfrac{a}{10^n}$ avec $a \in \mathbb{Z}$ et $n \in \mathbb{N}$. Exemple : $-3{,}17 = \dfrac{-317}{100}$.
+- $\mathbb{Q}$ : les **rationnels**, qui s'écrivent $\dfrac{a}{b}$ avec $a \in \mathbb{Z}$ et $b \in \mathbb{Z}$, $b \neq 0$.
+- $\mathbb{R}$ : les **réels**, tous les nombres qui repèrent un point de la droite numérique.
+
+$$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{D} \subset \mathbb{Q} \subset \mathbb{R}$$
+
+Un réel qui n'est pas rationnel est **irrationnel** : $\sqrt{2}$, $\sqrt{3}$, $\pi$.
+
+**Reconnaître un décimal** : une fraction **irréductible** est un nombre décimal si et seulement si son dénominateur n'a pas d'autres facteurs premiers que $2$ et $5$. Ainsi $\dfrac{7}{40}$ est décimal ($40 = 2^3 \times 5$), mais $\dfrac{1}{3}$ ne l'est pas.
+
+## 2. Fractions
+
+Pour $b$, $c$, $d$ non nuls (selon les cas) :
+
+$$\dfrac{a}{b} + \dfrac{c}{d} = \dfrac{ad + bc}{bd} \qquad \dfrac{a}{b} \times \dfrac{c}{d} = \dfrac{ac}{bd} \qquad \dfrac{a}{b} \div \dfrac{c}{d} = \dfrac{a}{b} \times \dfrac{d}{c}$$
+
+## 3. Puissances
+
+Pour $a$ et $b$ non nuls et $m$, $n$ entiers relatifs :
+
+$$a^{-n} = \dfrac{1}{a^n} \qquad a^m a^n = a^{m+n} \qquad \dfrac{a^m}{a^n} = a^{m-n} \qquad (a^m)^n = a^{mn} \qquad (ab)^n = a^n b^n$$
+
+Exemple : $\dfrac{2^5 \times 2^{-2}}{2^4} = 2^{5 - 2 - 4} = 2^{-1} = \dfrac{1}{2}$.
+
+## 4. Racines carrées
+
+Pour $a \geq 0$, $\sqrt{a}$ est le nombre **positif** dont le carré est $a$.
+
+Pour $a \geq 0$ et $b \geq 0$ :
+
+$$\sqrt{ab} = \sqrt{a} \sqrt{b} \qquad \sqrt{\dfrac{a}{b}} = \dfrac{\sqrt{a}}{\sqrt{b}} \ (b > 0) \qquad \left(\sqrt{a}\right)^2 = a$$
+
+Pour **tout** réel $x$, $\sqrt{x^2} = |x|$ : ainsi $\sqrt{(-5)^2} = 5$.
+
+**Attention** : en général, $\sqrt{a + b} \neq \sqrt{a} + \sqrt{b}$. Par exemple, $\sqrt{9 + 16} = 5$ alors que $3 + 4 = 7$.
+
+**Simplifier** : $\sqrt{50} = \sqrt{25 \times 2} = 5\sqrt{2}$.
+
+**Supprimer une racine au dénominateur** :
+
+$$\dfrac{6}{\sqrt{3}} = \dfrac{6\sqrt{3}}{3} = 2\sqrt{3} \qquad \dfrac{1}{\sqrt{5} - 2} = \dfrac{\sqrt{5} + 2}{(\sqrt{5})^2 - 2^2} = \sqrt{5} + 2$$
+
+Dans le second cas, on a multiplié par l'expression **conjuguée**.
+'''
+
+[[exercices]]
+titre = '''Nature d'un nombre'''
+resume = 'Donner le plus petit ensemble auquel appartient un nombre.'
+difficulte = 1
+enonce = '''
+Pour chaque nombre, donner le plus petit ensemble parmi $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{D}$, $\mathbb{Q}$ et $\mathbb{R}$ auquel il appartient.
+a) $-\dfrac{18}{3}$
+b) $\dfrac{21}{12}$
+c) $\dfrac{5}{6}$
+d) $\sqrt{49}$
+e) $\sqrt{8}$
+f) $2{,}5 \times 10^3$
+'''
+indication = '''Simplifier d'abord le nombre.'''
+corrige = '''
+a) $-6$, donc $\mathbb{Z}$.
+b) $\dfrac{21}{12} = \dfrac{7}{4} = 1{,}75$, donc $\mathbb{D}$.
+c) $\dfrac{5}{6}$ est irréductible et $6 = 2 \times 3$ : il n'est pas décimal, donc $\mathbb{Q}$.
+d) $7$, donc $\mathbb{N}$.
+e) $2\sqrt{2}$ est irrationnel, donc $\mathbb{R}$.
+f) $2\,500$, donc $\mathbb{N}$.
+'''
+
+[[exercices]]
+titre = 'Calculs avec des fractions et des puissances'
+resume = 'Simplifier des expressions numériques.'
+difficulte = 2
+enonce = '''
+Calculer et donner le résultat sous la forme la plus simple.
+a) $A = \dfrac{3}{4} - \dfrac{5}{6} + \dfrac{1}{3}$
+b) $B = \dfrac{\dfrac{2}{3} + 1}{2 - \dfrac{1}{6}}$
+c) $C = \dfrac{3^4 \times 9^{-1}}{27}$
+d) $D = \dfrac{6 \times 10^{-3} \times 35 \times 10^5}{14 \times 10^{-1}}$ (écriture scientifique)
+'''
+indication = 'Pour $C$, écrire tous les nombres comme des puissances de $3$.'
+corrige = '''
+a) $A = \dfrac{9 - 10 + 4}{12} = \dfrac{3}{12} = \dfrac{1}{4}$
+b) Numérateur : $\dfrac{5}{3}$. Dénominateur : $\dfrac{11}{6}$. $B = \dfrac{5}{3} \times \dfrac{6}{11} = \dfrac{10}{11}$
+c) $C = \dfrac{3^4 \times 3^{-2}}{3^3} = 3^{4 - 2 - 3} = 3^{-1} = \dfrac{1}{3}$
+d) $D = \dfrac{6 \times 35}{14} \times 10^{-3 + 5 + 1} = 15 \times 10^3 = 1{,}5 \times 10^4$
+'''
+
+[[exercices]]
+titre = 'Calculs avec des racines carrées'
+resume = 'Simplifier, développer et rendre un dénominateur rationnel.'
+difficulte = 2
+enonce = '''
+1) Écrire sous la forme $a\sqrt{b}$ avec $b$ entier le plus petit possible : $\sqrt{72}$ et $\sqrt{12} - 4\sqrt{27} + \sqrt{75}$.
+2) Développer $(\sqrt{5} + 2)^2$ et $(3 - \sqrt{2})(3 + \sqrt{2})$.
+3) Écrire sans racine au dénominateur : $\dfrac{10}{\sqrt{5}}$ et $\dfrac{4}{3 - \sqrt{7}}$.
+'''
+indication = '''Pour la dernière question, multiplier par l'expression conjuguée $3 + \sqrt{7}$.'''
+corrige = '''
+1) $\sqrt{72} = \sqrt{36 \times 2} = 6\sqrt{2}$.
+$\sqrt{12} - 4\sqrt{27} + \sqrt{75} = 2\sqrt{3} - 12\sqrt{3} + 5\sqrt{3} = -5\sqrt{3}$.
+2) $(\sqrt{5} + 2)^2 = 5 + 4\sqrt{5} + 4 = 9 + 4\sqrt{5}$.
+$(3 - \sqrt{2})(3 + \sqrt{2}) = 9 - 2 = 7$.
+3) $\dfrac{10}{\sqrt{5}} = \dfrac{10\sqrt{5}}{5} = 2\sqrt{5}$.
+$\dfrac{4}{3 - \sqrt{7}} = \dfrac{4(3 + \sqrt{7})}{9 - 7} = 2(3 + \sqrt{7}) = 6 + 2\sqrt{7}$.
+'''
+
+[[exercices]]
+titre = 'La racine de 2 est irrationnelle'
+resume = '''Démontrer par l'absurde que √2 n'est pas une fraction.'''
+difficulte = 3
+raisonnement = "ABSURDE"
+enonce = '''
+On suppose que $\sqrt{2}$ est rationnel. On l'écrit donc $\sqrt{2} = \dfrac{p}{q}$, avec $p$ et $q$ entiers naturels non nuls et $\dfrac{p}{q}$ irréductible.
+1) Montrer que $p^2 = 2q^2$. Qu'en déduit-on sur la parité de $p^2$ ?
+2) Montrer que le carré d'un nombre impair est impair. En déduire que $p$ est pair.
+3) On pose $p = 2k$. Montrer que $q$ est pair aussi.
+4) Conclure.
+'''
+indication = '''Un nombre impair s'écrit $2n + 1$. Chercher la contradiction avec le mot « irréductible ».'''
+corrige = '''
+1) En élevant au carré : $2 = \dfrac{p^2}{q^2}$, donc $p^2 = 2q^2$. Le nombre $p^2$ est pair.
+2) $(2n + 1)^2 = 4n^2 + 4n + 1 = 2(2n^2 + 2n) + 1$ est impair. Si $p$ était impair, $p^2$ serait impair, ce qui est faux. Donc $p$ est pair.
+3) $(2k)^2 = 2q^2$ donne $4k^2 = 2q^2$, soit $q^2 = 2k^2$. Donc $q^2$ est pair, et $q$ est pair pour la même raison qu'à la question 2.
+4) $p$ et $q$ sont tous les deux pairs : on peut simplifier $\dfrac{p}{q}$ par $2$. C'est impossible, car la fraction est irréductible. L'hypothèse de départ est donc fausse : $\sqrt{2}$ est irrationnel.
+'''
+
+[quiz]
+titre = 'Quiz : ensembles de nombres et calcul'
+resume = 'Huit questions sur la nature des nombres et les règles de calcul.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel nombre est rationnel mais pas décimal ?'
+options = ['$\dfrac{3}{8}$', '$\dfrac{4}{11}$', '$\sqrt{5}$', '$0{,}25$']
+bonnes_reponses = [2]
+correction = '''Le dénominateur $11$ a un facteur premier autre que $2$ et $5$ : $\dfrac{4}{11}$ n'est pas décimal. $\dfrac{3}{8} = 0{,}375$ et $\sqrt{5}$ est irrationnel.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles affirmations sont vraies ? (plusieurs réponses)'
+options = ['$-7 \in \mathbb{Q}$', '$\dfrac{1}{3} \in \mathbb{D}$', '$\sqrt{16} \in \mathbb{N}$', '$\pi \in \mathbb{Q}$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '''$-7 = \dfrac{-7}{1}$ et $\sqrt{16} = 4$. $\dfrac{1}{3}$ n'est pas décimal et $\pi$ est irrationnel.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $\dfrac{2^7 \times 2^{-3}}{2^2}$.'
+valeur_attendue = "4"
+correction = '$2^{7 - 3 - 2} = 2^2 = 4$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $\sqrt{98}$ ?'
+options = ['$49\sqrt{2}$', '$2\sqrt{7}$', '$7\sqrt{2}$', '$14$']
+bonnes_reponses = [3]
+correction = '$98 = 49 \times 2$, donc $\sqrt{98} = 7\sqrt{2}$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'À quoi est égal $\sqrt{(-9)^2}$ ?'
+valeur_attendue = "9"
+correction = '$\sqrt{x^2} = |x|$ : $\sqrt{81} = 9$. Une racine carrée est toujours positive ou nulle.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel est le résultat de $(\sqrt{3} + 1)^2$ ?'
+options = ['$4$', '$4 + \sqrt{3}$', '$10$', '$4 + 2\sqrt{3}$']
+bonnes_reponses = [4]
+correction = '$(\sqrt{3})^2 + 2 \times \sqrt{3} \times 1 + 1^2 = 4 + 2\sqrt{3}$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $\left(\dfrac{1}{2}\right)^{-3}$.'
+valeur_attendue = "8"
+correction = '''$\left(\dfrac{1}{2}\right)^{-3} = 2^3 = 8$ : l'exposant négatif donne l'inverse.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $\dfrac{1}{\sqrt{3} - \sqrt{2}}$ ?'
+options = ['$\sqrt{3} + \sqrt{2}$', '$\dfrac{1}{\sqrt{3}} - \dfrac{1}{\sqrt{2}}$', '$1$', '$\sqrt{3} - \sqrt{2}$']
+bonnes_reponses = [1]
+correction = 'On multiplie en haut et en bas par $\sqrt{3} + \sqrt{2}$. Le dénominateur devient $3 - 2 = 1$.'

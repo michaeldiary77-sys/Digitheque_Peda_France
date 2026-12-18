@@ -1,0 +1,190 @@
+niveau = "4E"
+notions = ["C4_RELATIFS"]
+
+[cours]
+titre = 'Nombres entiers relatifs'
+resume = 'Lire, placer et comparer des entiers positifs et négatifs, et trouver leur opposé.'
+contenu = '''
+## 1. Qu'est-ce qu'un entier relatif ?
+
+Un entier relatif est un nombre entier précédé d'un signe : $+$ ou $-$.
+
+- Les entiers **positifs** : $+1$, $+2$, $+3$… On écrit souvent $3$ au lieu de $+3$.
+- Les entiers **négatifs** : $-1$, $-2$, $-3$…
+- Zéro est à la fois positif et négatif.
+
+On les rencontre dans la vie courante : une température de $-4$ °C, une plongée à $-12$ m, une dette de $5\,000$ ariary notée $-5\,000$.
+
+L'ensemble des entiers relatifs se note $\mathbb{Z}$.
+
+## 2. La droite numérique
+
+Sur une droite graduée, les positifs sont à droite de $0$ et les négatifs à gauche.
+
+$$\cdots \quad -4 \quad -3 \quad -2 \quad -1 \quad 0 \quad +1 \quad +2 \quad +3 \quad +4 \quad \cdots$$
+
+Le nombre qui repère un point est son **abscisse**. La **distance à zéro** d'un nombre est le nombre sans son signe : la distance à zéro de $-4$ est $4$, celle de $+3$ est $3$.
+
+## 3. Opposé d'un nombre
+
+Deux nombres sont **opposés** s'ils ont la même distance à zéro et des signes contraires.
+
+- L'opposé de $+7$ est $-7$.
+- L'opposé de $-12$ est $+12$, donc $-(-12) = 12$.
+- L'opposé de $0$ est $0$.
+
+La somme de deux nombres opposés est nulle : $7 + (-7) = 0$.
+
+## 4. Comparer deux entiers relatifs
+
+**Avec la droite** : le plus grand nombre est celui qui est le plus à droite.
+
+**Sans la droite** :
+- Si les deux nombres sont positifs, le plus grand a la plus grande distance à zéro : $9 > 5$.
+- Si les signes sont différents, le positif est le plus grand : $2 > -15$.
+- Si les deux nombres sont négatifs, le plus grand a la plus **petite** distance à zéro : $-3 > -8$.
+
+Attention : $8$ est plus grand que $3$, mais $-8$ est plus petit que $-3$. Il fait plus froid à $-8$ °C qu'à $-3$ °C.
+
+**Ranger dans l'ordre croissant**, c'est aller du plus petit au plus grand : $-8 < -3 < 0 < 2 < 9$.
+'''
+
+[[exercices]]
+titre = 'Opposés et distances à zéro'
+resume = '''Trouver l'opposé d'un nombre et sa distance à zéro.'''
+difficulte = 1
+enonce = '''
+1) Donner l'opposé de chaque nombre : $+15$ ; $-9$ ; $0$ ; $-100$.
+2) Donner la distance à zéro de $-27$ et de $+6$.
+3) Deux nombres ont une distance à zéro égale à $11$. Lesquels ?
+4) Simplifier $-(-20)$.
+'''
+indication = '''Pour trouver l'opposé, on garde la distance à zéro et on change le signe.'''
+corrige = '''
+1) Les opposés sont, dans l'ordre : $-15$ ; $+9$ ; $0$ ; $+100$.
+2) La distance à zéro de $-27$ est $27$. Celle de $+6$ est $6$.
+3) Ce sont $+11$ et $-11$, deux nombres opposés.
+4) $-(-20)$ est l'opposé de $-20$, donc $-(-20) = 20$.
+'''
+
+[[exercices]]
+titre = 'Comparer et ranger des entiers relatifs'
+resume = '''Utiliser les signes < et >, puis ranger dans l'ordre croissant.'''
+difficulte = 1
+enonce = '''
+1) Recopier et compléter avec $<$ ou $>$ :
+a) $-5 \ldots 3$
+b) $-14 \ldots -9$
+c) $0 \ldots -2$
+d) $-101 \ldots -110$
+2) Ranger dans l'ordre croissant : $4$ ; $-7$ ; $0$ ; $-12$ ; $9$ ; $-1$.
+'''
+indication = 'Entre deux nombres négatifs, le plus grand est celui qui est le plus proche de zéro.'
+corrige = '''
+1) a) $-5 < 3$, car un négatif est plus petit qu'un positif.
+b) $-14 < -9$, car $14 > 9$.
+c) $0 > -2$.
+d) $-101 > -110$, car $101 < 110$.
+2) $-12 < -7 < -1 < 0 < 4 < 9$.
+'''
+
+[[exercices]]
+titre = 'Températures dans les Hautes Terres'
+resume = 'Comparer des températures relevées sur une semaine.'
+difficulte = 2
+enonce = '''
+Au lever du jour, un élève a relevé ces températures, en °C, près d'Antsirabe :
+lundi $3$ ; mardi $-1$ ; mercredi $-2$ ; jeudi $0$ ; vendredi $5$ ; samedi $-4$ ; dimanche $2$.
+1) Quel jour a-t-il fait le plus froid ? Le plus chaud ?
+2) Quels jours la température était-elle négative ?
+3) Ranger les températures de la plus basse à la plus haute.
+4) Quels sont les entiers compris strictement entre la température de samedi et celle de jeudi ?
+'''
+indication = 'Placer les températures sur une droite graduée de $-5$ à $5$.'
+corrige = '''
+1) La plus basse est $-4$ °C, samedi. La plus haute est $5$ °C, vendredi.
+2) Mardi ($-1$), mercredi ($-2$) et samedi ($-4$).
+3) $-4 < -2 < -1 < 0 < 2 < 3 < 5$.
+4) Entre $-4$ et $0$, il y a $-3$, $-2$ et $-1$.
+'''
+
+[[exercices]]
+titre = 'Le nombre mystère'
+resume = 'Trouver un entier relatif à partir de plusieurs indices.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Je suis un entier relatif.
+- Je suis négatif.
+- Ma distance à zéro est plus petite que $10$.
+- Je suis plus petit que $-6$.
+- Mon opposé est un nombre pair.
+1) Quels entiers vérifient les trois premiers indices ?
+2) Qui suis-je ?
+3) Vrai ou faux : « Si un nombre est plus petit qu'un autre, son opposé est plus petit aussi. » Justifier par un exemple.
+'''
+indication = 'Commencer par écrire tous les entiers négatifs plus petits que $-6$, puis garder ceux dont la distance à zéro convient.'
+corrige = '''
+1) Les entiers négatifs plus petits que $-6$ sont $-7$, $-8$, $-9$, $-10$… La distance à zéro est plus petite que $10$ : il reste $-7$, $-8$ et $-9$.
+2) Les opposés sont $7$, $8$ et $9$. Seul $8$ est pair : je suis $-8$.
+3) Faux. Contre-exemple : $2 < 5$, mais $-2 > -5$. En prenant les opposés, l'ordre change.
+'''
+
+[quiz]
+titre = 'Quiz : nombres entiers relatifs'
+resume = 'Huit questions sur les signes, les opposés et la comparaison.'
+duree_minutes = 10
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Quel est l'opposé de $-18$ ?'''
+valeur_attendue = "18"
+correction = '''L'opposé a la même distance à zéro et le signe contraire : c'est $+18$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel est le plus petit de ces nombres ?'
+options = ['$-3$', '$0$', '$-21$', '$-20$']
+bonnes_reponses = [3]
+correction = 'Parmi des nombres négatifs, le plus petit est le plus éloigné de zéro : $-21 < -20 < -3 < 0$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle comparaison est vraie ?'
+options = ['$-6 > -2$', '$-7 < -4$', '$-9 > 1$', '$0 < -5$']
+bonnes_reponses = [2]
+correction = '''$-7$ est plus loin de zéro que $-4$, du côté des négatifs : $-7 < -4$. Les trois autres comparaisons sont à l'envers.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Quelle est la distance à zéro de $-35$ ?'
+valeur_attendue = "35"
+correction = '''La distance à zéro est le nombre sans son signe : $35$. Une distance n'est jamais négative.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels nombres sont compris entre $-5$ et $2$ ? (plusieurs réponses)'
+options = ['$-6$', '$-4$', '$0$', '$3$']
+bonnes_reponses = [2, 3]
+points = "2"
+correction = '$-5 < -4 < 2$ et $-5 < 0 < 2$. En revanche $-6$ est plus petit que $-5$, et $3$ est plus grand que $2$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Combien y a-t-il d'entiers relatifs strictement compris entre $-3$ et $3$ ?'''
+valeur_attendue = "5"
+correction = 'Ce sont $-2$, $-1$, $0$, $1$ et $2$ : il y en a $5$. Il ne faut pas oublier zéro.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quel rangement est dans l'ordre croissant ?'''
+options = ['$0$ ; $-1$ ; $-5$ ; $4$', '$-1$ ; $-5$ ; $0$ ; $4$', '$4$ ; $0$ ; $-1$ ; $-5$', '$-5$ ; $-1$ ; $0$ ; $4$']
+bonnes_reponses = [4]
+correction = '''L'ordre croissant va du plus petit au plus grand : $-5 < -1 < 0 < 4$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Un plongeur est à $-14$ m et un poisson à $-9$ m. Que peut-on dire ?'
+options = ['Le poisson est plus près de la surface.', 'Le plongeur est plus près de la surface.', 'Ils sont à la même profondeur.', '''Le poisson est au-dessus de l'eau.''']
+bonnes_reponses = [1]
+correction = '''$-9 > -14$ : le poisson est plus haut, donc plus près de la surface, dont l'altitude est $0$.'''

@@ -1,0 +1,195 @@
+niveau = "2NDE"
+notions = ["LY_VALEUR_ABSOLUE", "LY_ENCADREMENTS"]
+
+[cours]
+titre = 'Intervalles, valeur absolue et distance'
+resume = 'Décrire une partie de ℝ et traduire une distance par une valeur absolue.'
+contenu = '''
+## 1. Les intervalles
+
+Pour $a < b$ :
+
+$$\begin{array}{|c|c|} \hline \text{Intervalle} & \text{Ensemble des réels } x \text{ tels que} \\ \hline [a\,;\,b] & a \leq x \leq b \\ \hline ]a\,;\,b[ & a < x < b \\ \hline [a\,;\,b[ & a \leq x < b \\ \hline [a\,;\,+\infty[ & x \geq a \\ \hline ]-\infty\,;\,b[ & x < b \\ \hline \end{array}$$
+
+Le crochet tourné **vers l'intérieur** signifie que la borne est comprise. Du côté de $-\infty$ et $+\infty$, le crochet est toujours ouvert.
+
+- Le **centre** de $[a\,;\,b]$ est $\dfrac{a + b}{2}$.
+- Son **rayon** est $\dfrac{b - a}{2}$.
+
+## 2. Intersection et réunion
+
+- $I \cap J$ est l'ensemble des réels qui sont dans $I$ **et** dans $J$.
+- $I \cup J$ est l'ensemble des réels qui sont dans $I$ **ou** dans $J$ (ou dans les deux).
+
+Exemple : si $I = [-2\,;\,3]$ et $J = ]1\,;\,5[$, alors $I \cap J = ]1\,;\,3]$ et $I \cup J = [-2\,;\,5[$.
+
+Si deux intervalles n'ont aucun point commun, leur intersection est l'ensemble vide $\varnothing$.
+
+## 3. Valeur absolue
+
+$$|x| = x \text{ si } x \geq 0 \qquad |x| = -x \text{ si } x < 0$$
+
+Ainsi $|5| = 5$, $|-5| = 5$ et $|1 - \sqrt{2}| = \sqrt{2} - 1$, car $1 - \sqrt{2} < 0$.
+
+**Propriétés** : pour tous réels $x$ et $y$,
+
+$$|x| \geq 0 \qquad |-x| = |x| \qquad |xy| = |x| \, |y| \qquad |x + y| \leq |x| + |y|$$
+
+## 4. Valeur absolue et distance
+
+La **distance** entre deux réels $x$ et $a$ sur la droite numérique est $|x - a|$.
+
+Pour $r > 0$ :
+- $|x - a| = r$ équivaut à $x = a - r$ ou $x = a + r$ ;
+- $|x - a| \leq r$ équivaut à $a - r \leq x \leq a + r$, soit $x \in [a - r\,;\,a + r]$ ;
+- $|x - a| > r$ équivaut à $x < a - r$ ou $x > a + r$.
+
+**Exemple** : $|x - 3| \leq 2$ signifie « la distance de $x$ à $3$ est au plus $2$ ». Donc $x \in [1\,;\,5]$.
+
+**Attention** : $|x + 4| = |x - (-4)|$ est la distance de $x$ à $-4$.
+
+**Cas particuliers** : $|x - a| = 0$ a pour seule solution $a$. Si $r < 0$, $|x - a| = r$ n'a aucune solution.
+'''
+
+[[exercices]]
+titre = 'Intervalles'
+resume = 'Écrire, réunir et couper des intervalles.'
+difficulte = 1
+enonce = '''
+1) Traduire par un intervalle : a) $-1 \leq x < 4$ ; b) $x > 7$ ; c) $x \leq -2$.
+2) On donne $I = ]-3\,;\,2]$ et $J = [0\,;\,6[$. Déterminer $I \cap J$ et $I \cup J$.
+3) Donner le centre et le rayon de l'intervalle $[-4\,;\,10]$.
+'''
+indication = '''Représenter les deux intervalles l'un au-dessus de l'autre sur la droite numérique.'''
+corrige = '''
+1) a) $[-1\,;\,4[$ ; b) $]7\,;\,+\infty[$ ; c) $]-\infty\,;\,-2]$.
+2) $I \cap J = [0\,;\,2]$ et $I \cup J = ]-3\,;\,6[$.
+3) Centre : $\dfrac{-4 + 10}{2} = 3$. Rayon : $\dfrac{10 - (-4)}{2} = 7$.
+'''
+
+[[exercices]]
+titre = 'Calculer des valeurs absolues'
+resume = 'Supprimer les barres de valeur absolue.'
+difficulte = 1
+enonce = '''
+Calculer ou écrire sans valeur absolue :
+a) $|-8 + 3|$
+b) $|-8| + |3|$
+c) $|3 - \pi|$
+d) $|2 - \sqrt{3}|$
+e) $|x - 5|$ quand $x < 5$
+'''
+indication = '''Chercher d'abord le signe du nombre qui est entre les barres.'''
+corrige = '''
+a) $|-5| = 5$
+b) $8 + 3 = 11$
+c) $3 - \pi < 0$, donc $|3 - \pi| = \pi - 3$
+d) $2 - \sqrt{3} > 0$, donc $|2 - \sqrt{3}| = 2 - \sqrt{3}$
+e) $x - 5 < 0$, donc $|x - 5| = 5 - x$
+'''
+
+[[exercices]]
+titre = 'Équations et inéquations'
+resume = 'Utiliser la distance pour résoudre.'
+difficulte = 2
+enonce = '''
+Résoudre dans $\mathbb{R}$ :
+a) $|x - 4| = 3$
+b) $|x + 2| = 5$
+c) $|x - 1| \leq 6$
+d) $|x + 3| > 2$
+e) $|2x - 6| < 4$
+f) $|x - 7| = -1$
+'''
+indication = 'Pour e), écrire $|2x - 6| = 2 \, |x - 3|$.'
+corrige = '''
+a) $x = 1$ ou $x = 7$. $S = \{1\,;\,7\}$
+b) Distance de $x$ à $-2$ égale à $5$ : $S = \{-7\,;\,3\}$
+c) $S = [-5\,;\,7]$
+d) Distance de $x$ à $-3$ plus grande que $2$ : $S = ]-\infty\,;\,-5[ \, \cup \, ]-1\,;\,+\infty[$
+e) $2 \, |x - 3| < 4$, donc $|x - 3| < 2$ : $S = ]1\,;\,5[$
+f) Une valeur absolue n'est jamais négative : $S = \varnothing$
+'''
+
+[[exercices]]
+titre = 'Une équation avec deux valeurs absolues'
+resume = 'Raisonner sur plusieurs intervalles.'
+difficulte = 3
+raisonnement = "DISJONCTION_DES_CAS"
+enonce = '''
+On veut résoudre $|x - 1| + |x - 5| = 6$.
+1) Écrire $|x - 1| + |x - 5|$ sans valeur absolue dans chacun des cas : $x < 1$ ; $1 \leq x \leq 5$ ; $x > 5$.
+2) Résoudre l'équation dans chaque cas.
+3) Donner l'ensemble des solutions.
+4) Sans calcul, combien l'équation $|x - 1| + |x - 5| = 3$ a-t-elle de solutions ?
+'''
+indication = 'La somme est la distance de $x$ à $1$ plus la distance de $x$ à $5$.'
+corrige = '''
+1) Si $x < 1$ : $(1 - x) + (5 - x) = 6 - 2x$.
+Si $1 \leq x \leq 5$ : $(x - 1) + (5 - x) = 4$.
+Si $x > 5$ : $(x - 1) + (x - 5) = 2x - 6$.
+2) Si $x < 1$ : $6 - 2x = 6$ donne $x = 0$, qui convient.
+Si $1 \leq x \leq 5$ : $4 = 6$ est impossible.
+Si $x > 5$ : $2x - 6 = 6$ donne $x = 6$, qui convient.
+3) $S = \{0\,;\,6\}$.
+4) Aucune : la somme des distances à $1$ et à $5$ est toujours au moins égale à $4$, la distance de $1$ à $5$.
+'''
+
+[quiz]
+titre = 'Quiz : intervalles et valeur absolue'
+resume = 'Huit questions sur les crochets, les distances et les inéquations.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel intervalle correspond à $-2 < x \leq 5$ ?'
+options = ['$[-2\,;\,5]$', '$]-2\,;\,5]$', '$[-2\,;\,5[$', '$]-2\,;\,5[$']
+bonnes_reponses = [2]
+correction = '$-2$ est exclu et $5$ est compris.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $[1\,;\,6] \cap [4\,;\,9]$ ?'
+options = ['$[1\,;\,9]$', '$[1\,;\,4]$', '$[4\,;\,6]$', '$\varnothing$']
+bonnes_reponses = [3]
+correction = 'Les réels qui sont dans les deux intervalles vont de $4$ à $6$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $|-3| - |4 - 10|$.'
+valeur_attendue = "-3"
+correction = '$|-3| = 3$ et $|-6| = 6$, donc $3 - 6 = -3$. Une différence de valeurs absolues peut être négative.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Quelle est la distance entre $-7$ et $5$ sur la droite numérique ?'
+valeur_attendue = "12"
+correction = '$|-7 - 5| = |-12| = 12$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quel est l'ensemble des solutions de $|x - 2| = 8$ ?'''
+options = ['$\{10\}$', '$\{-6\,;\,10\}$', '$\{-10\,;\,10\}$', '$\{6\,;\,10\}$']
+bonnes_reponses = [2]
+correction = '$x = 2 - 8 = -6$ ou $x = 2 + 8 = 10$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quelle inégalité correspond $x \in [3\,;\,11]$ ?'
+options = ['$|x - 4| \leq 7$', '$|x - 3| \leq 11$', '$|x + 7| \leq 4$', '$|x - 7| \leq 4$']
+bonnes_reponses = [4]
+correction = '''Le centre de l'intervalle est $\dfrac{3 + 11}{2} = 7$ et son rayon est $4$.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Quelle est la plus grande solution de $|x + 1| \leq 4$ ?'
+valeur_attendue = "3"
+correction = '$x \in [-1 - 4\,;\,-1 + 4] = [-5\,;\,3]$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles égalités sont vraies pour tous les réels $x$ et $y$ ? (plusieurs réponses)'
+options = ['$|xy| = |x| \, |y|$', '$|x + y| = |x| + |y|$', '$|x - y| = |y - x|$', '$|-x| = -|x|$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = 'Avec $x = 1$ et $y = -1$, $|x + y| = 0$ mais $|x| + |y| = 2$. De plus $|-x| = |x|$.'

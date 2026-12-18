@@ -1,0 +1,181 @@
+niveau = "4E"
+notions = ["C4_PROBABILITES"]
+
+[cours]
+titre = 'Évènement contraire'
+resume = 'Calculer plus vite une probabilité en passant par le contraire.'
+contenu = '''
+## 1. Définition
+
+L'**évènement contraire** de $A$ est l'évènement qui se réalise exactement quand $A$ ne se réalise pas. On le note $\overline{A}$ et on lit « $A$ barre » ou « non $A$ ».
+
+Exemples avec un dé :
+- Le contraire de « obtenir un nombre pair » est « obtenir un nombre impair ».
+- Le contraire de « obtenir $6$ » est « ne pas obtenir $6$ », c'est-à-dire obtenir $1$, $2$, $3$, $4$ ou $5$.
+
+Chaque issue est soit dans $A$, soit dans $\overline{A}$, jamais dans les deux.
+
+## 2. La formule
+
+$$P(A) + P(\overline{A}) = 1 \qquad \text{donc} \qquad P(\overline{A}) = 1 - P(A)$$
+
+Exemple : $P(\text{obtenir } 6) = \dfrac{1}{6}$, donc $P(\text{ne pas obtenir } 6) = 1 - \dfrac{1}{6} = \dfrac{5}{6}$.
+
+Avec un pourcentage, on soustrait à $100\,\%$ : s'il y a $30\,\%$ de risque de pluie, il y a $70\,\%$ de chances qu'il ne pleuve pas.
+
+## 3. Trouver le bon contraire
+
+Attention aux mots « au moins », « au plus », « tous » :
+
+- Le contraire de « au moins un » est « **aucun** ».
+- Le contraire de « tous » est « **au moins un ne… pas** », et non « aucun ».
+- Le contraire de « plus grand que $4$ » est « plus petit **ou égal** à $4$ ».
+
+## 4. Quand utiliser le contraire ?
+
+Quand l'évènement contient beaucoup d'issues, son contraire en contient peu : il est plus rapide à compter.
+
+Exemple : on lance deux pièces. Quelle est la probabilité d'obtenir **au moins une** fois pile ?
+
+Le contraire est « aucun pile », c'est-à-dire FF, de probabilité $\dfrac{1}{4}$. Donc la probabilité cherchée est $1 - \dfrac{1}{4} = \dfrac{3}{4}$.
+
+## 5. À ne pas confondre
+
+Deux évènements **incompatibles** ne peuvent pas se réaliser en même temps. Deux évènements contraires sont incompatibles, mais l'inverse est faux : « obtenir $1$ » et « obtenir $2$ » sont incompatibles sans être contraires, car on peut aussi obtenir $3$.
+'''
+
+[[exercices]]
+titre = '''Trouver l'évènement contraire'''
+resume = 'Énoncer le contraire de plusieurs évènements.'
+difficulte = 1
+enonce = '''
+Énoncer l'évènement contraire.
+a) « Tirer une boule rouge »
+b) On lance un dé : « obtenir un nombre plus petit que $3$ »
+c) « Il pleut demain »
+d) On lance trois pièces : « obtenir au moins une fois face »
+e) « Tous les élèves de la classe sont présents »
+'''
+indication = '''Se demander : que se passe-t-il exactement quand l'évènement ne se réalise pas ?'''
+corrige = '''
+a) « Tirer une boule qui n'est pas rouge ».
+b) « Obtenir un nombre plus grand ou égal à $3$ ».
+c) « Il ne pleut pas demain ».
+d) « N'obtenir aucune face », c'est-à-dire trois fois pile.
+e) « Au moins un élève est absent ».
+'''
+
+[[exercices]]
+titre = 'Calculer avec le contraire'
+resume = 'Utiliser la formule 1 − P(A).'
+difficulte = 1
+enonce = '''
+1) $P(A) = 0{,}35$. Calculer $P(\overline{A})$.
+2) $P(B) = \dfrac{4}{9}$. Calculer $P(\overline{B})$.
+3) La probabilité qu'une graine germe est $82\,\%$. Quelle est la probabilité qu'elle ne germe pas ?
+4) Un évènement a la même probabilité que son contraire. Quelle est cette probabilité ?
+'''
+indication = 'La somme des deux probabilités est $1$, ou $100\,\%$.'
+corrige = '''
+1) $1 - 0{,}35 = 0{,}65$.
+2) $1 - \dfrac{4}{9} = \dfrac{5}{9}$.
+3) $100 - 82 = 18\,\%$.
+4) $2 \times P(A) = 1$, donc $P(A) = \dfrac{1}{2}$.
+'''
+
+[[exercices]]
+titre = 'Le paquet de cartes'
+resume = 'Choisir entre calcul direct et évènement contraire.'
+difficulte = 2
+enonce = '''
+On tire au hasard une carte dans un jeu de $32$ cartes : $4$ couleurs (pique, cœur, carreau, trèfle), avec $8$ cartes chacune : 7, 8, 9, 10, valet, dame, roi, as.
+1) Quelle est la probabilité de tirer un as ? De ne pas tirer un as ?
+2) Quelle est la probabilité de ne pas tirer un cœur ?
+3) Quelle est la probabilité de ne tirer ni un roi, ni une dame ?
+'''
+indication = '''Compter d'abord les cartes du contraire.'''
+corrige = '''
+1) Il y a $4$ as : $\dfrac{4}{32} = \dfrac{1}{8}$. Ne pas tirer un as : $1 - \dfrac{1}{8} = \dfrac{7}{8}$.
+2) $P(\text{cœur}) = \dfrac{8}{32} = \dfrac{1}{4}$, donc $1 - \dfrac{1}{4} = \dfrac{3}{4}$.
+3) Le contraire est « tirer un roi ou une dame » : $\dfrac{8}{32} = \dfrac{1}{4}$. La probabilité cherchée est $\dfrac{3}{4}$.
+'''
+
+[[exercices]]
+titre = 'Au moins un six'
+resume = 'Utiliser le contraire avec deux dés.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+On lance deux dés équilibrés, un rouge et un bleu.
+1) Combien y a-t-il d'issues (résultat du rouge ; résultat du bleu) ?
+2) Quel est le contraire de « obtenir au moins un $6$ » ?
+3) Combien d'issues ne contiennent aucun $6$ ?
+4) En déduire la probabilité d'obtenir au moins un $6$.
+5) Un élève répond $\dfrac{1}{6} + \dfrac{1}{6} = \dfrac{1}{3}$. Pourquoi est-ce faux ?
+'''
+indication = '''Pour n'avoir aucun $6$, chaque dé a $5$ résultats possibles.'''
+corrige = '''
+1) $6 \times 6 = 36$ issues.
+2) « N'obtenir aucun $6$ ».
+3) $5 \times 5 = 25$ issues.
+4) $1 - \dfrac{25}{36} = \dfrac{11}{36}$.
+5) Il a compté deux fois l'issue $(6\,;\,6)$ : $\dfrac{6}{36} + \dfrac{6}{36} = \dfrac{12}{36}$, soit une issue de trop.
+'''
+
+[quiz]
+titre = 'Quiz : évènement contraire'
+resume = 'Huit questions pour trouver et utiliser le contraire.'
+duree_minutes = 10
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '$P(A) = 0{,}7$. Combien vaut $P(\overline{A})$ ?'
+valeur_attendue = "0.3"
+correction = '$1 - 0{,}7 = 0{,}3$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'On lance un dé. Quel est le contraire de « obtenir un nombre plus grand que $2$ » ?'
+options = ['« Obtenir un nombre plus petit que $2$ »', '« Obtenir $1$ ou $2$ »', '« Obtenir $2$ »', '« Obtenir un nombre plus petit que $3$ ou égal à $3$ »']
+bonnes_reponses = [2]
+correction = 'Les issues favorables sont $3$, $4$, $5$, $6$. Il reste $1$ et $2$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel est le contraire de « au moins une ampoule est grillée » ?'
+options = ['« Toutes les ampoules sont grillées »', '« Une seule ampoule est grillée »', '''« Aucune ampoule n'est grillée »''', '« Au plus une ampoule est grillée »']
+bonnes_reponses = [3]
+correction = 'Le contraire de « au moins une » est « aucune ».'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''La météo annonce $45\,\%$ de risque de pluie. Quelle est la probabilité, en $\%$, qu'il ne pleuve pas ?'''
+valeur_attendue = "55"
+correction = '$100 - 45 = 55$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Un sac contient $5$ jetons verts et $11$ jetons d'autres couleurs. Quelle est la probabilité de ne pas tirer un vert ?'''
+options = ['$\dfrac{5}{16}$', '$\dfrac{5}{11}$', '$\dfrac{6}{11}$', '$\dfrac{11}{16}$']
+bonnes_reponses = [4]
+correction = '$1 - \dfrac{5}{16} = \dfrac{11}{16}$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''On lance deux pièces équilibrées. Quelle est la probabilité d'obtenir au moins une face, en écriture décimale ?'''
+valeur_attendue = "0.75"
+correction = 'Le contraire est « deux piles », de probabilité $0{,}25$ : $1 - 0{,}25 = 0{,}75$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels évènements sont contraires quand on lance un dé ? (plusieurs réponses)'
+options = ['« Pair » et « impair »', '« Obtenir $1$ » et « obtenir $6$ »', '« Obtenir $4$ » et « ne pas obtenir $4$ »', '« Plus petit que $3$ » et « plus grand que $3$ »']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = 'Pour être contraires, deux évènements doivent se partager toutes les issues. Dans les deux autres cas, il reste des issues, par exemple $3$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'À quoi est toujours égale la somme $P(A) + P(\overline{A})$ ?'
+valeur_attendue = "1"
+correction = '''L'un des deux se réalise toujours, et jamais les deux ensemble : la somme est $1$.'''

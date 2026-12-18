@@ -1,0 +1,188 @@
+niveau = "4E"
+notions = ["C3_FRACTIONS"]
+
+[cours]
+titre = 'Opérations avec les fractions et les décimaux'
+resume = 'Additionner, multiplier et diviser des rationnels positifs, estimer et arrondir un résultat.'
+contenu = '''
+## 1. Additionner et soustraire des fractions
+
+On met les fractions au **même dénominateur**, puis on ajoute ou on soustrait les numérateurs.
+
+$$\dfrac{2}{3} + \dfrac{3}{4} = \dfrac{8}{12} + \dfrac{9}{12} = \dfrac{17}{12}$$
+
+Pour mélanger une fraction et un décimal, on écrit tout sous la même forme : $0{,}5 + \dfrac{1}{4} = 0{,}5 + 0{,}25 = 0{,}75$.
+
+## 2. Multiplier deux fractions
+
+On multiplie les numérateurs entre eux et les dénominateurs entre eux :
+
+$$\dfrac{a}{b} \times \dfrac{c}{d} = \dfrac{a \times c}{b \times d}$$
+
+On simplifie si possible **avant** de calculer :
+
+$$\dfrac{4}{9} \times \dfrac{3}{8} = \dfrac{4 \times 3}{9 \times 8} = \dfrac{1}{6}$$
+
+Prendre les $\dfrac{3}{5}$ d'une quantité, c'est la multiplier par $\dfrac{3}{5}$.
+
+## 3. Diviser par une fraction
+
+L'**inverse** de $\dfrac{c}{d}$ est $\dfrac{d}{c}$. Diviser par une fraction, c'est multiplier par son inverse :
+
+$$\dfrac{a}{b} \div \dfrac{c}{d} = \dfrac{a}{b} \times \dfrac{d}{c}$$
+
+Exemple : $\dfrac{3}{4} \div \dfrac{2}{5} = \dfrac{3}{4} \times \dfrac{5}{2} = \dfrac{15}{8}$.
+
+## 4. Estimer un résultat
+
+Avant de calculer, on remplace les nombres par des nombres simples et proches. Cela permet de repérer une erreur.
+
+- $4{,}9 \times 20{,}3$ est proche de $5 \times 20 = 100$. Le résultat exact est $99{,}47$.
+- $61{,}2 \div 5{,}9$ est proche de $60 \div 6 = 10$.
+
+## 5. Arrondir
+
+Pour arrondir, on regarde le chiffre **juste après** le rang demandé :
+- $0$, $1$, $2$, $3$ ou $4$ : on garde le chiffre du rang.
+- $5$, $6$, $7$, $8$ ou $9$ : on ajoute $1$ au chiffre du rang.
+
+Exemple : $7{,}846$ arrondi au dixième donne $7{,}8$ ; au centième, $7{,}85$ ; à l'unité, $8$.
+
+Dans un problème, on choisit selon la situation : s'il faut $3{,}2$ pots de peinture, on en achète $4$.
+'''
+
+[[exercices]]
+titre = 'Additions, produits et quotients de fractions'
+resume = 'Six calculs à effectuer et à simplifier.'
+difficulte = 1
+enonce = '''
+Calculer et donner le résultat sous la forme d'une fraction simplifiée :
+a) $\dfrac{5}{6} + \dfrac{3}{8}$
+b) $\dfrac{7}{10} - \dfrac{1}{4}$
+c) $\dfrac{5}{12} \times \dfrac{9}{10}$
+d) $\dfrac{7}{9} \div \dfrac{14}{3}$
+e) $3 \div \dfrac{6}{5}$
+f) $0{,}75 + \dfrac{1}{8}$
+'''
+indication = 'Pour f), écrire $0{,}75$ sous la forme $\dfrac{3}{4}$.'
+corrige = '''
+a) $\dfrac{20}{24} + \dfrac{9}{24} = \dfrac{29}{24}$
+b) $\dfrac{14}{20} - \dfrac{5}{20} = \dfrac{9}{20}$
+c) $\dfrac{45}{120} = \dfrac{3}{8}$
+d) $\dfrac{7}{9} \times \dfrac{3}{14} = \dfrac{21}{126} = \dfrac{1}{6}$
+e) $3 \times \dfrac{5}{6} = \dfrac{15}{6} = \dfrac{5}{2}$
+f) $\dfrac{6}{8} + \dfrac{1}{8} = \dfrac{7}{8}$
+'''
+
+[[exercices]]
+titre = 'Estimer puis calculer'
+resume = '''Prévoir l'ordre de grandeur d'un résultat et arrondir.'''
+difficulte = 2
+enonce = '''
+1) Donner une estimation de $19{,}8 \times 3{,}1$, puis le résultat exact.
+2) Sans calculer, dire lequel est le bon résultat de $8{,}2 \times 0{,}49$ : $40{,}18$ ; $4{,}018$ ; $0{,}4018$.
+3) Calculer $47 \div 6$ et arrondir au centième.
+4) Un bus transporte $22$ passagers. Combien de bus faut-il pour $150$ passagers ?
+'''
+indication = '''Pour la question 2, $0{,}49$ est proche d'un demi.'''
+corrige = '''
+1) Estimation : $20 \times 3 = 60$. Résultat exact : $61{,}38$.
+2) La moitié de $8$ est $4$ : le bon résultat est $4{,}018$.
+3) $47 \div 6 = 7{,}8333\ldots$, soit $7{,}83$ au centième.
+4) $150 \div 22 \approx 6{,}8$. Six bus ne suffisent pas ($6 \times 22 = 132$) : il faut $7$ bus.
+'''
+
+[[exercices]]
+titre = 'Le champ partagé'
+resume = 'Enchaîner plusieurs opérations sur des fractions.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Un agriculteur plante du manioc sur $\dfrac{2}{5}$ de son champ et du maïs sur $\dfrac{1}{3}$ du champ.
+1) Quelle fraction du champ est plantée ?
+2) Quelle fraction reste-t-il ?
+3) Il plante des légumes sur les $\dfrac{3}{4}$ de ce reste. Quelle fraction du champ cela représente-t-il ?
+4) Le champ mesure $6\,000$ m². Quelle est l'aire plantée en légumes ?
+'''
+indication = 'Le champ entier est représenté par $1 = \dfrac{15}{15}$.'
+corrige = '''
+1) $\dfrac{2}{5} + \dfrac{1}{3} = \dfrac{6}{15} + \dfrac{5}{15} = \dfrac{11}{15}$
+2) $1 - \dfrac{11}{15} = \dfrac{4}{15}$
+3) $\dfrac{3}{4} \times \dfrac{4}{15} = \dfrac{12}{60} = \dfrac{1}{5}$
+4) $\dfrac{1}{5} \times 6\,000 = 1\,200$ m².
+'''
+
+[[exercices]]
+titre = '''Des bouteilles d'huile'''
+resume = 'Diviser par une fraction dans une situation concrète.'
+difficulte = 3
+enonce = '''
+Un bidon contient $13{,}5$ L d'huile. On remplit des bouteilles de $\dfrac{3}{4}$ L.
+1) Combien de bouteilles peut-on remplir ?
+2) Chaque bouteille est vendue $7\,200$ ariary. Combien rapporte le bidon ?
+3) Quel est le prix d'un litre d'huile ?
+'''
+indication = 'Chercher combien de fois $\dfrac{3}{4}$ est contenu dans $13{,}5$.'
+corrige = '''
+1) $13{,}5 \div \dfrac{3}{4} = 13{,}5 \times \dfrac{4}{3} = \dfrac{54}{3} = 18$ bouteilles.
+2) $18 \times 7\,200 = 129\,600$ ariary.
+3) $7\,200 \div \dfrac{3}{4} = 7\,200 \times \dfrac{4}{3} = 9\,600$ ariary le litre.
+'''
+
+[quiz]
+titre = 'Quiz : opérations avec les fractions et les décimaux'
+resume = '''Huit questions de calcul, d'estimation et d'arrondi.'''
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $\dfrac{1}{4} + \dfrac{2}{3}$ ?'
+options = ['$\dfrac{3}{7}$', '$\dfrac{11}{12}$', '$\dfrac{3}{12}$', '$\dfrac{2}{12}$']
+bonnes_reponses = [2]
+correction = '''On réduit au dénominateur $12$ : $\dfrac{3}{12} + \dfrac{8}{12} = \dfrac{11}{12}$. On n'ajoute jamais les dénominateurs.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $\dfrac{2}{7} \times \dfrac{7}{8}$ ?'
+options = ['$\dfrac{1}{4}$', '$\dfrac{9}{15}$', '$\dfrac{16}{49}$', '$\dfrac{14}{15}$']
+bonnes_reponses = [1]
+correction = '$\dfrac{2 \times 7}{7 \times 8} = \dfrac{2}{8} = \dfrac{1}{4}$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Calcule $\dfrac{3}{5} \div \dfrac{1}{10}$.'
+valeur_attendue = "6"
+correction = '''On multiplie par l'inverse : $\dfrac{3}{5} \times 10 = \dfrac{30}{5} = 6$.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Combien valent les $\dfrac{5}{8}$ de $400$ ?'
+valeur_attendue = "250"
+correction = '$400 \div 8 = 50$, puis $50 \times 5 = 250$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle est la meilleure estimation de $39{,}7 \times 5{,}1$ ?'
+options = ['$20$', '$150$', '$200$', '$2\,000$']
+bonnes_reponses = [3]
+correction = 'On arrondit : $40 \times 5 = 200$. Le résultat exact est $202{,}47$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Arrondis $12{,}678$ au dixième.'
+valeur_attendue = "12.7"
+correction = 'Le chiffre des centièmes est $7$ : on ajoute $1$ au chiffre des dixièmes, donc $12{,}7$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels nombres sont égaux à $\dfrac{3}{4}$ ? (plusieurs réponses)'
+options = ['$0{,}75$', '$3{,}4$', '$0{,}34$', '$\dfrac{9}{12}$']
+bonnes_reponses = [1, 4]
+points = "2"
+correction = '$3 \div 4 = 0{,}75$ et $\dfrac{9}{12} = \dfrac{3}{4}$, en divisant par $3$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Il faut $2{,}3$ sacs de ciment pour un mur. Combien de sacs entiers faut-il acheter ?'
+valeur_attendue = "3"
+correction = '''Avec $2$ sacs, il en manquerait. On achète $3$ sacs, même si l'arrondi de $2{,}3$ est $2$.'''

@@ -1,0 +1,179 @@
+niveau = "4E"
+notions = ["C4_PYRAMIDE_CONE"]
+
+[cours]
+titre = 'Pyramide et cône de révolution'
+resume = 'Décrire ces deux solides, calculer leur aire latérale et leur volume.'
+contenu = '''
+## 1. La pyramide
+
+Une **pyramide** est un solide formé :
+- d'une **base**, qui est un polygone ;
+- de **faces latérales**, qui sont des triangles ayant un sommet commun, le **sommet** $S$ de la pyramide.
+
+La **hauteur** est la distance de $S$ au plan de la base, mesurée perpendiculairement à la base.
+
+Une pyramide est **régulière** si sa base est un polygone régulier (triangle équilatéral, carré…) et si sa hauteur passe par le centre de la base. Ses faces latérales sont alors des triangles isocèles superposables. La hauteur de ces triangles s'appelle l'**apothème**.
+
+Une pyramide dont la base a $n$ côtés a $n + 1$ faces, $n + 1$ sommets et $2n$ arêtes.
+
+## 2. Le cône de révolution
+
+Un **cône de révolution** est le solide obtenu en faisant tourner un triangle rectangle autour d'un côté de l'angle droit.
+
+- Sa **base** est un disque de rayon $r$.
+- Sa **hauteur** $h$ va du sommet au centre de la base.
+- Sa **génératrice** $g$ va du sommet à un point du cercle de base.
+
+## 3. Aire latérale
+
+L'aire latérale est l'aire de la surface sans la base.
+
+- Pyramide régulière : $A_L = \dfrac{\text{périmètre de la base} \times \text{apothème}}{2}$.
+- Cône de révolution : $A_L = \pi \times r \times g$.
+
+Pour l'aire totale, on ajoute l'aire de la base.
+
+## 4. Volume
+
+Pour la pyramide **et** pour le cône :
+
+$$V = \dfrac{1}{3} \times \text{aire de la base} \times \text{hauteur}$$
+
+Pour le cône, la base est un disque, donc $V = \dfrac{1}{3} \pi r^2 h$.
+
+C'est le tiers du volume du prisme ou du cylindre de même base et de même hauteur.
+
+## 5. Exemples
+
+**Pyramide** à base carrée de côté $6$ cm et de hauteur $4$ cm, d'apothème $5$ cm :
+- volume : $\dfrac{1}{3} \times 6^2 \times 4 = 48$ cm³ ;
+- aire latérale : $\dfrac{24 \times 5}{2} = 60$ cm².
+
+**Cône** de rayon $3$ cm, de hauteur $4$ cm et de génératrice $5$ cm :
+- volume : $\dfrac{1}{3} \pi \times 9 \times 4 = 12\pi \approx 37{,}7$ cm³ ;
+- aire latérale : $\pi \times 3 \times 5 = 15\pi \approx 47{,}1$ cm².
+'''
+
+[[exercices]]
+titre = 'Décrire une pyramide'
+resume = 'Compter les faces, les arêtes et les sommets.'
+difficulte = 1
+enonce = '''
+1) Une pyramide a pour base un pentagone. Combien a-t-elle de faces, de sommets et d'arêtes ?
+2) Une pyramide a $8$ arêtes. Combien de côtés sa base a-t-elle ?
+3) Vrai ou faux : « Les faces latérales d'une pyramide sont toujours des triangles. »
+'''
+indication = '''Il y a autant d'arêtes latérales que de côtés à la base.'''
+corrige = '''
+1) La base a $5$ côtés : il y a $5 + 1 = 6$ faces, $5 + 1 = 6$ sommets et $5 + 5 = 10$ arêtes.
+2) Le nombre d'arêtes est le double du nombre de côtés : la base a $4$ côtés.
+3) Vrai, par définition.
+'''
+
+[[exercices]]
+titre = 'Volumes de pyramides et de cônes'
+resume = 'Appliquer la formule du volume.'
+difficulte = 2
+enonce = '''
+Calculer le volume de chaque solide. Arrondir à l'unité si besoin.
+1) Une pyramide de hauteur $10$ cm dont la base est un rectangle de $6$ cm sur $7$ cm.
+2) Une pyramide de hauteur $9$ cm dont la base est un triangle rectangle de côtés de l'angle droit $4$ cm et $5$ cm.
+3) Un cône de rayon $5$ cm et de hauteur $12$ cm.
+'''
+indication = '''Calculer d'abord l'aire de la base.'''
+corrige = '''
+1) Aire de la base : $42$ cm². $V = \dfrac{42 \times 10}{3} = 140$ cm³.
+2) Aire de la base : $\dfrac{4 \times 5}{2} = 10$ cm². $V = \dfrac{10 \times 9}{3} = 30$ cm³.
+3) $V = \dfrac{\pi \times 5^2 \times 12}{3} = 100\pi \approx 314$ cm³.
+'''
+
+[[exercices]]
+titre = 'Aires latérales'
+resume = 'Calculer la surface de tissu ou de carton nécessaire.'
+difficulte = 2
+enonce = '''
+1) Un chapeau en forme de cône a un rayon de $14$ cm et une génératrice de $30$ cm. Quelle aire de papier faut-il, sans la base ? Arrondir à l'unité.
+2) Une tente a la forme d'une pyramide régulière à base carrée de $3$ m de côté. Son apothème mesure $2{,}5$ m. Calculer l'aire de toile des quatre faces latérales, puis l'aire totale avec le tapis de sol.
+'''
+indication = 'Une face latérale de la tente est un triangle de base $3$ m et de hauteur $2{,}5$ m.'
+corrige = '''
+1) $A_L = \pi \times 14 \times 30 = 420\pi \approx 1\,319$ cm².
+2) Aire latérale : $\dfrac{12 \times 2{,}5}{2} = 15$ m². Avec le sol : $15 + 3^2 = 24$ m².
+'''
+
+[[exercices]]
+titre = 'Le tas de riz'
+resume = 'Un problème concret avec un cône et une pyramide.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Après la récolte, un tas de riz a la forme d'un cône de $3$ m de diamètre et de $1{,}2$ m de hauteur.
+1) Calculer le volume du tas, arrondi au dixième de m³.
+2) Un mètre cube de riz pèse environ $600$ kg. Estimer la masse du tas avec le volume arrondi.
+3) On range ce riz dans une caisse en forme de pyramide renversée, de base carrée de $2$ m de côté. Quelle doit être la hauteur minimale de la caisse, arrondie au dixième par excès ?
+'''
+indication = '''Le rayon est la moitié du diamètre. Pour la question 3, l'inconnue est la hauteur.'''
+corrige = '''
+1) Le rayon est $1{,}5$ m. $V = \dfrac{\pi \times 1{,}5^2 \times 1{,}2}{3} = 0{,}9\pi \approx 2{,}8$ m³.
+2) $2{,}8 \times 600 = 1\,680$ kg environ.
+3) $\dfrac{1}{3} \times 4 \times h = 2{,}83$ environ, donc $h \approx \dfrac{3 \times 2{,}83}{4} \approx 2{,}12$ m. Il faut au moins $2{,}2$ m, en arrondissant par excès.
+'''
+
+[quiz]
+titre = 'Quiz : pyramide et cône de révolution'
+resume = 'Huit questions sur la description et les mesures de ces solides.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quelle est la forme de la base d'un cône de révolution ?'''
+options = ['Un triangle', 'Un disque', 'Un carré', 'Un secteur']
+bonnes_reponses = [2]
+correction = 'Le cône de révolution a pour base un disque.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Combien de faces une pyramide à base hexagonale a-t-elle, en comptant la base ?'
+valeur_attendue = "7"
+correction = 'Il y a $6$ faces latérales et une base.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Une pyramide a une base d'aire $30$ cm² et une hauteur de $8$ cm. Quel est son volume, en cm³ ?'''
+valeur_attendue = "80"
+correction = '$V = \dfrac{30 \times 8}{3} = 80$ cm³.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quelle est la formule du volume d'un cône de rayon $r$ et de hauteur $h$ ?'''
+options = ['$\pi r^2 h$', '$2\pi r h$', '$\dfrac{1}{3} \pi r^2 h$', '$\dfrac{1}{2} \pi r^2 h$']
+bonnes_reponses = [3]
+correction = '''C'est le tiers du volume $\pi r^2 h$ du cylindre de même base et de même hauteur.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Un cylindre a un volume de $96$ cm³. Quel est le volume, en cm³, du cône de même base et de même hauteur ?'
+valeur_attendue = "32"
+correction = 'Le cône a un volume trois fois plus petit : $96 \div 3 = 32$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quelle est l'aire latérale d'un cône de rayon $4$ cm et de génératrice $10$ cm ?'''
+options = ['$40\pi$ cm²', '$80\pi$ cm²', '$160\pi$ cm²', '$14\pi$ cm²']
+bonnes_reponses = [1]
+correction = '$A_L = \pi \times r \times g = \pi \times 4 \times 10 = 40\pi$ cm².'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Une pyramide régulière a une base carrée de côté $5$ cm et un apothème de $6$ cm. Quelle est son aire latérale, en cm² ?'
+valeur_attendue = "60"
+correction = 'Le périmètre de la base est $20$ cm : $\dfrac{20 \times 6}{2} = 60$ cm².'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles affirmations sont vraies ? (plusieurs réponses)'
+options = ['''On obtient un cône en faisant tourner un triangle rectangle autour d'un côté de l'angle droit.''', '''La génératrice d'un cône est plus courte que sa hauteur.''', '''Les faces latérales d'une pyramide régulière sont des triangles isocèles.''', 'Une pyramide a toujours une base carrée.']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '''La génératrice est l'hypoténuse du triangle rectangle, donc elle est plus longue que la hauteur. La base d'une pyramide est un polygone quelconque.'''

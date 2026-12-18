@@ -1,0 +1,201 @@
+niveau = "2NDE"
+notions = ["LY_DROITES_CERCLES"]
+
+[cours]
+titre = 'Équations de droites'
+resume = 'Équations cartésienne, réduite et paramétrique, parallélisme et orthogonalité.'
+contenu = '''
+Le plan est muni d'un repère orthonormé $(O\,;\,\vec{i}, \vec{j})$.
+
+## 1. Équation cartésienne
+
+Toute droite a une équation de la forme
+
+$$ax + by + c = 0 \quad \text{avec } (a\,;\,b) \neq (0\,;\,0)$$
+
+- $\vec{u}(-b\,;\,a)$ est un **vecteur directeur** : il donne la direction de la droite.
+- $\vec{n}(a\,;\,b)$ est un **vecteur normal** : il est orthogonal à la droite.
+
+Un point est sur la droite si et seulement si ses coordonnées vérifient l'équation.
+
+## 2. Équation réduite
+
+Si la droite n'est pas parallèle à l'axe des ordonnées, on peut écrire
+
+$$y = mx + p$$
+
+- $m$ est le **coefficient directeur** (la pente) ;
+- $p$ est l'**ordonnée à l'origine** : la droite passe par $(0\,;\,p)$.
+
+Pour deux points $A$ et $B$ d'abscisses différentes : $m = \dfrac{y_B - y_A}{x_B - x_A}$.
+
+Une droite parallèle à l'axe des ordonnées a pour équation $x = k$. Elle n'a pas de coefficient directeur.
+
+## 3. Représentation paramétrique
+
+La droite qui passe par $A(x_A\,;\,y_A)$ et de vecteur directeur $\vec{u}(\alpha\,;\,\beta)$ est l'ensemble des points $M(x\,;\,y)$ tels que
+
+$$\left\{ \begin{array}{l} x = x_A + \alpha t \\ y = y_A + \beta t \end{array} \right. \quad t \in \mathbb{R}$$
+
+Chaque valeur du paramètre $t$ donne un point de la droite.
+
+## 4. Exemple complet
+
+Droite $(AB)$ avec $A(1\,;\,2)$ et $B(3\,;\,6)$.
+
+- $m = \dfrac{6 - 2}{3 - 1} = 2$. Avec $A$ : $2 = 2 \times 1 + p$, donc $p = 0$. Équation réduite : $y = 2x$.
+- Équation cartésienne : $2x - y = 0$.
+- Vecteur directeur $\overrightarrow{AB}(2\,;\,4)$, ou plus simplement $\vec{u}(1\,;\,2)$ : $x = 1 + t$ et $y = 2 + 2t$.
+
+## 5. Construire une droite
+
+On place deux points, ou bien un point et un vecteur directeur. Avec $y = mx + p$ : on part de $(0\,;\,p)$, puis on avance de $1$ vers la droite et de $m$ verticalement.
+
+## 6. Parallélisme et orthogonalité
+
+Pour $D : y = mx + p$ et $D' : y = m'x + p'$ :
+- $D \parallel D'$ si et seulement si $m = m'$ ;
+- $D \perp D'$ si et seulement si $m \times m' = -1$.
+
+Pour $D : ax + by + c = 0$ et $D' : a'x + b'y + c' = 0$ :
+- $D \parallel D'$ si et seulement si $ab' - a'b = 0$ ;
+- $D \perp D'$ si et seulement si $aa' + bb' = 0$.
+
+Si les droites ne sont pas parallèles, leur **point d'intersection** s'obtient en résolvant le système formé par les deux équations.
+'''
+
+[[exercices]]
+titre = '''Trouver l'équation d'une droite'''
+resume = '''À partir de deux points ou d'une pente.'''
+difficulte = 1
+enonce = '''
+Déterminer l'équation réduite de chaque droite.
+a) La droite qui passe par $A(0\,;\,3)$ et de coefficient directeur $-2$.
+b) La droite $(BC)$ avec $B(1\,;\,1)$ et $C(4\,;\,7)$.
+c) La droite $(DE)$ avec $D(2\,;\,-1)$ et $E(2\,;\,5)$.
+d) Le point $F(10\,;\,19)$ est-il sur $(BC)$ ?
+'''
+indication = 'Regarder les abscisses de $D$ et de $E$ avant de calculer.'
+corrige = '''
+a) $y = -2x + 3$.
+b) $m = \dfrac{7 - 1}{4 - 1} = 2$, puis $1 = 2 \times 1 + p$, donc $p = -1$ : $y = 2x - 1$.
+c) Les abscisses sont égales : la droite est parallèle à l'axe des ordonnées. Son équation est $x = 2$, et il n'y a pas d'équation réduite de la forme $y = mx + p$.
+d) $2 \times 10 - 1 = 19$ : oui.
+'''
+
+[[exercices]]
+titre = '''D'une écriture à l'autre'''
+resume = '''Passer d'une équation cartésienne à une représentation paramétrique.'''
+difficulte = 2
+enonce = '''
+Soit $D$ la droite d'équation $3x - 2y + 4 = 0$.
+1) Donner un vecteur directeur et un vecteur normal.
+2) Écrire l'équation réduite.
+3) Trouver le point de $D$ d'abscisse $0$, puis écrire une représentation paramétrique.
+4) La droite $\Delta$ est donnée par $x = 1 + 2t$ et $y = -3 + t$, avec $t \in \mathbb{R}$. Trouver son équation cartésienne.
+'''
+indication = 'Pour $\Delta$, exprimer $t$ en fonction de $y$, puis remplacer.'
+corrige = '''
+1) $a = 3$ et $b = -2$ : $\vec{u}(2\,;\,3)$ dirige $D$ et $\vec{n}(3\,;\,-2)$ est normal à $D$.
+2) $2y = 3x + 4$, donc $y = \dfrac{3}{2}x + 2$.
+3) Le point est $(0\,;\,2)$ : $x = 2t$ et $y = 2 + 3t$, avec $t \in \mathbb{R}$.
+4) $t = y + 3$, donc $x = 1 + 2(y + 3) = 2y + 7$ : $x - 2y - 7 = 0$.
+'''
+
+[[exercices]]
+titre = 'Parallèles et perpendiculaires'
+resume = 'Utiliser les coefficients directeurs.'
+difficulte = 2
+enonce = '''
+Soit $D : y = 3x - 5$ et $A(6\,;\,2)$.
+1) Trouver l'équation de la parallèle à $D$ passant par $A$.
+2) Trouver l'équation de la perpendiculaire à $D$ passant par $A$.
+3) Calculer les coordonnées du point $H$, intersection de $D$ et de cette perpendiculaire.
+4) Calculer la distance $AH$. Que représente-t-elle ?
+'''
+indication = 'Deux droites perpendiculaires ont des coefficients directeurs dont le produit est $-1$.'
+corrige = '''
+1) $m = 3$ et $2 = 18 + p$, donc $p = -16$ : $y = 3x - 16$.
+2) $m' = -\dfrac{1}{3}$ et $2 = -2 + p$, donc $p = 4$ : $y = -\dfrac{1}{3}x + 4$.
+3) $3x - 5 = -\dfrac{1}{3}x + 4$, donc $\dfrac{10}{3}x = 9$, $x = \dfrac{27}{10} = 2{,}7$ et $y = 3 \times 2{,}7 - 5 = 3{,}1$. $H(2{,}7\,;\,3{,}1)$.
+4) $AH = \sqrt{3{,}3^2 + 1{,}1^2} = \sqrt{10{,}89 + 1{,}21} = \sqrt{12{,}1} \approx 3{,}48$. C'est la distance du point $A$ à la droite $D$.
+'''
+
+[[exercices]]
+titre = '''Les médiatrices d'un triangle'''
+resume = 'Trouver le centre du cercle circonscrit.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+On donne $A(0\,;\,0)$, $B(6\,;\,0)$ et $C(2\,;\,4)$.
+1) Déterminer l'équation de la médiatrice de $[AB]$.
+2) Déterminer l'équation de la médiatrice de $[AC]$.
+3) Calculer les coordonnées de leur point d'intersection $\Omega$.
+4) Vérifier que $\Omega A = \Omega B = \Omega C$. Conclure.
+'''
+indication = 'La médiatrice de $[AC]$ passe par le milieu de $[AC]$ et a pour vecteur normal $\overrightarrow{AC}$.'
+corrige = '''
+1) Le milieu de $[AB]$ est $(3\,;\,0)$ et $(AB)$ est horizontale : la médiatrice est $x = 3$.
+2) Le milieu de $[AC]$ est $(1\,;\,2)$ et $\overrightarrow{AC}(2\,;\,4)$ : l'équation est $2(x - 1) + 4(y - 2) = 0$, soit $x + 2y - 5 = 0$.
+3) $x = 3$ donne $2y = 2$, donc $y = 1$ : $\Omega(3\,;\,1)$.
+4) $\Omega A = \sqrt{9 + 1} = \sqrt{10}$, $\Omega B = \sqrt{9 + 1} = \sqrt{10}$ et $\Omega C = \sqrt{1 + 9} = \sqrt{10}$. $\Omega$ est le centre du cercle circonscrit au triangle $ABC$, de rayon $\sqrt{10}$.
+'''
+
+[quiz]
+titre = 'Quiz : équations de droites'
+resume = 'Huit questions sur les équations, les vecteurs et les pentes.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Quel est le coefficient directeur de la droite passant par $(1\,;\,3)$ et $(3\,;\,11)$ ?'
+valeur_attendue = "4"
+correction = '$m = \dfrac{11 - 3}{3 - 1} = \dfrac{8}{2} = 4$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel vecteur dirige la droite $2x + 5y - 1 = 0$ ?'
+options = ['$(2\,;\,5)$', '$(-5\,;\,2)$', '$(5\,;\,2)$', '$(2\,;\,-1)$']
+bonnes_reponses = [2]
+correction = 'Un vecteur directeur est $(-b\,;\,a) = (-5\,;\,2)$. Le vecteur $(2\,;\,5)$ est normal à la droite.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle droite est parallèle à $y = -x + 4$ ?'
+options = ['$y = x + 4$', '$y = 4x - 1$', '$x + y - 7 = 0$', '$x - y = 0$']
+bonnes_reponses = [3]
+correction = '''$x + y - 7 = 0$ s'écrit $y = -x + 7$ : même coefficient directeur $-1$.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Une droite a pour pente $\dfrac{2}{5}$. Quelle est la pente d'une droite perpendiculaire ?'''
+valeur_attendue = "-2.5"
+correction = '''$m' = -\dfrac{1}{m} = -\dfrac{5}{2} = -2{,}5$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quelle est l'équation de la droite parallèle à l'axe des ordonnées passant par $(-3\,;\,8)$ ?'''
+options = ['$y = 8$', '$y = -3x$', '$x = 8$', '$x = -3$']
+bonnes_reponses = [4]
+correction = 'Tous les points de cette droite ont la même abscisse, $-3$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Une droite est donnée par $x = 2 - t$ et $y = 1 + 3t$. Quelle est l'ordonnée du point obtenu pour $t = 2$ ?'''
+valeur_attendue = "7"
+correction = '$y = 1 + 3 \times 2 = 7$. Le point est $(0\,;\,7)$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels points sont sur la droite $x - 2y + 3 = 0$ ? (plusieurs réponses)'
+options = ['$(1\,;\,2)$', '$(2\,;\,1)$', '$(-3\,;\,0)$', '$(0\,;\,-3)$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '''$1 - 4 + 3 = 0$ et $-3 - 0 + 3 = 0$. Les deux autres points ne vérifient pas l'équation.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Les droites $3x + 2y = 0$ et $2x - 3y + 1 = 0$ sont…'
+options = ['perpendiculaires', 'parallèles', 'confondues', 'sécantes sans être perpendiculaires']
+bonnes_reponses = [1]
+correction = '''$aa' + bb' = 3 \times 2 + 2 \times (-3) = 0$.'''

@@ -1,0 +1,176 @@
+niveau = "4E"
+notions = ["C4_SYMETRIE_CENTRALE", "C3_SYMETRIE_AXIALE"]
+
+[cours]
+titre = 'Symétrie centrale et symétrie axiale'
+resume = '''Construire l'image d'un point ou d'une figure par une symétrie.'''
+contenu = '''
+## 1. Symétrie axiale
+
+Transformer une figure par la **symétrie axiale** d'axe $(d)$, c'est la plier le long de la droite $(d)$.
+
+Le symétrique du point $A$ par rapport à $(d)$ est le point $A'$ tel que $(d)$ est la **médiatrice** du segment $[AA']$ :
+- $(AA')$ est perpendiculaire à $(d)$ ;
+- $(d)$ coupe $[AA']$ en son milieu.
+
+Si $A$ est sur l'axe, il est son propre symétrique.
+
+**Construction à l'équerre**
+- Tracer la perpendiculaire à $(d)$ passant par $A$. Elle coupe $(d)$ en $H$.
+- Reporter la distance $AH$ de l'autre côté : $HA' = AH$.
+
+## 2. Symétrie centrale
+
+Transformer une figure par la **symétrie centrale** de centre $O$, c'est la faire tourner d'un demi-tour autour de $O$.
+
+Le symétrique du point $A$ par rapport à $O$ est le point $A'$ tel que $O$ est le **milieu** du segment $[AA']$.
+
+Le seul point qui ne bouge pas est le centre $O$.
+
+**Construction au compas**
+- Tracer la demi-droite $[AO)$ et la prolonger au-delà de $O$.
+- Avec le compas, reporter la distance $OA$ de l'autre côté : $OA' = OA$.
+
+## 3. Image d'une figure
+
+Pour construire l'image d'un polygone, on construit l'image de chaque sommet, puis on les relie dans le même ordre.
+
+Pour un cercle, on construit l'image du centre et on garde le **même rayon**.
+
+## 4. Dans un repère
+
+Pour un point $A(x\,;\,y)$ :
+
+$$\begin{array}{|l|c|} \hline \text{Symétrie} & \text{Image de } A(x\,;\,y) \\ \hline \text{par rapport à l'axe des abscisses} & (x\,;\,-y) \\ \hline \text{par rapport à l'axe des ordonnées} & (-x\,;\,y) \\ \hline \text{par rapport à l'origine } O & (-x\,;\,-y) \\ \hline \end{array}$$
+
+Exemple : pour $A(3\,;\,2)$, on obtient $(3\,;\,-2)$, $(-3\,;\,2)$ et $(-3\,;\,-2)$.
+'''
+
+[[exercices]]
+titre = 'Symétriques dans un repère'
+resume = 'Donner les coordonnées des images de plusieurs points.'
+difficulte = 1
+enonce = '''
+Dans un repère d'origine $O$, on donne $A(4\,;\,1)$, $B(-2\,;\,3)$ et $C(0\,;\,-5)$.
+1) Donner les coordonnées de leurs symétriques par rapport à l'axe des abscisses.
+2) Donner les coordonnées de leurs symétriques par rapport à $O$.
+3) Quel point est son propre symétrique par rapport à l'axe des ordonnées ?
+'''
+indication = 'Faire un dessin sur papier quadrillé pour contrôler.'
+corrige = '''
+1) On change le signe de l'ordonnée : $(4\,;\,-1)$, $(-2\,;\,-3)$ et $(0\,;\,5)$.
+2) On change les deux signes : $(-4\,;\,-1)$, $(2\,;\,-3)$ et $(0\,;\,5)$.
+3) Le point $C$, car il est sur l'axe des ordonnées.
+'''
+
+[[exercices]]
+titre = '''Construire l'image d'un triangle'''
+resume = 'Deux constructions à faire sur une feuille.'
+difficulte = 2
+enonce = '''
+Tracer un triangle $ABC$ tel que $AB = 5$ cm, $AC = 4$ cm et $BC = 3$ cm.
+1) Placer un point $O$ à l'extérieur du triangle. Construire son symétrique $A'B'C'$ par rapport à $O$.
+2) Tracer une droite $(d)$ qui ne coupe pas le triangle. Construire son symétrique $A''B''C''$ par rapport à $(d)$.
+3) Quelles sont les longueurs des côtés de ces deux triangles ?
+'''
+indication = '''Construire l'image de chaque sommet, l'un après l'autre.'''
+corrige = '''
+1) Pour chaque sommet, on trace la droite qui passe par ce sommet et par $O$, puis on reporte la distance de l'autre côté de $O$. $O$ est alors le milieu de $[AA']$, de $[BB']$ et de $[CC']$.
+2) Pour chaque sommet, on trace la perpendiculaire à $(d)$, puis on reporte la distance de l'autre côté. $(d)$ est la médiatrice de $[AA'']$, de $[BB'']$ et de $[CC'']$.
+3) Les symétries conservent les longueurs : les côtés mesurent encore $5$ cm, $4$ cm et $3$ cm.
+'''
+
+[[exercices]]
+titre = '''Retrouver le centre ou l'axe'''
+resume = '''À partir d'un point et de son image.'''
+difficulte = 2
+enonce = '''
+Dans un repère, on donne $A(1\,;\,2)$ et $A'(7\,;\,2)$.
+1) $A'$ est le symétrique de $A$ par rapport à un point $I$. Trouver les coordonnées de $I$.
+2) $A'$ est aussi le symétrique de $A$ par rapport à une droite $(d)$. Décrire cette droite.
+3) Quelle est l'image du point $B(2\,;\,5)$ par la symétrie de centre $I$ ?
+'''
+indication = 'Le centre est le milieu du segment qui joint un point et son image.'
+corrige = '''
+1) $I$ est le milieu de $[AA']$ : son abscisse est $\dfrac{1 + 7}{2} = 4$ et son ordonnée est $2$. Donc $I(4\,;\,2)$.
+2) $(d)$ est la médiatrice de $[AA']$ : c'est la droite verticale qui passe par $I$. Tous ses points ont pour abscisse $4$.
+3) $I$ doit être le milieu de $[BB']$ : l'abscisse de $B'$ est $2 \times 4 - 2 = 6$ et son ordonnée est $2 \times 2 - 5 = -1$. Donc $B'(6\,;\,-1)$.
+'''
+
+[[exercices]]
+titre = 'Deux symétries à la suite'
+resume = '''Observer l'effet de deux symétries axiales.'''
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Dans un repère d'origine $O$, on donne $A(2\,;\,1)$, $B(5\,;\,1)$ et $C(5\,;\,3)$.
+1) Donner les images $A_1$, $B_1$, $C_1$ par la symétrie par rapport à l'axe des abscisses.
+2) Donner les images $A_2$, $B_2$, $C_2$ de $A_1$, $B_1$, $C_1$ par la symétrie par rapport à l'axe des ordonnées.
+3) Quelle symétrie unique transforme directement $ABC$ en $A_2B_2C_2$ ?
+'''
+indication = 'Comparer les coordonnées de $A$ et de $A_2$.'
+corrige = '''
+1) $A_1(2\,;\,-1)$, $B_1(5\,;\,-1)$ et $C_1(5\,;\,-3)$.
+2) $A_2(-2\,;\,-1)$, $B_2(-5\,;\,-1)$ et $C_2(-5\,;\,-3)$.
+3) Les deux coordonnées ont changé de signe : c'est la symétrie centrale de centre $O$.
+'''
+
+[quiz]
+titre = 'Quiz : symétrie centrale et symétrie axiale'
+resume = 'Huit questions sur les définitions et les constructions.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''$A'$ est le symétrique de $A$ par rapport au point $O$. Que représente $O$ ?'''
+options = ['''Un sommet du triangle $AA'O$''', '''Le milieu de $[AA']$''', 'Un point de la médiatrice de $[OA]$', '''Le symétrique de $A'$''']
+bonnes_reponses = [2]
+correction = '''Par définition de la symétrie centrale, $O$ est le milieu du segment $[AA']$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''$A'$ est le symétrique de $A$ par rapport à la droite $(d)$. Que représente $(d)$ pour $[AA']$ ?'''
+options = ['Une parallèle', 'Une diagonale', 'La médiatrice', 'La bissectrice']
+bonnes_reponses = [3]
+correction = '''$(d)$ est perpendiculaire à $[AA']$ et passe par son milieu : c'est sa médiatrice.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''$O$ est le centre d'une symétrie et $OA = 3{,}5$ cm. Quelle est la longueur $AA'$, en cm ?'''
+valeur_attendue = "7"
+correction = '''$O$ est le milieu de $[AA']$, donc $AA' = 2 \times OA = 7$ cm.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quelle est l'image de $(5\,;\,-2)$ par la symétrie par rapport à l'origine ?'''
+options = ['$(5\,;\,2)$', '$(-5\,;\,-2)$', '$(-2\,;\,5)$', '$(-5\,;\,2)$']
+bonnes_reponses = [4]
+correction = 'On change le signe des deux coordonnées.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quelle est l'image de $(-3\,;\,4)$ par la symétrie par rapport à l'axe des ordonnées ?'''
+options = ['$(3\,;\,4)$', '$(-3\,;\,-4)$', '$(3\,;\,-4)$', '$(4\,;\,-3)$']
+bonnes_reponses = [1]
+correction = '''Par rapport à l'axe vertical, l'ordonnée ne change pas et l'abscisse change de signe.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Un cercle a un rayon de $6$ cm. Quel est le rayon, en cm, de son image par une symétrie centrale ?'
+valeur_attendue = "6"
+correction = 'Une symétrie conserve les longueurs : le rayon reste $6$ cm.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quel mouvement correspond une symétrie centrale ?'
+options = ['Un pliage', 'Un glissement', 'Un demi-tour', 'Un quart de tour']
+bonnes_reponses = [3]
+correction = 'La symétrie centrale est un demi-tour autour du centre. Le pliage correspond à la symétrie axiale.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles affirmations sont vraies ? (plusieurs réponses)'
+options = ['''Un point situé sur l'axe est son propre symétrique.''', 'Toute symétrie centrale laisse une droite entière de points immobiles.', '''Le symétrique d'un segment est toujours un segment plus long.''', 'Dans une symétrie centrale, seul le centre ne bouge pas.']
+bonnes_reponses = [1, 4]
+points = "2"
+correction = '''Un point de l'axe ne bouge pas lors du pliage. Dans un demi-tour, seul le centre reste en place.'''

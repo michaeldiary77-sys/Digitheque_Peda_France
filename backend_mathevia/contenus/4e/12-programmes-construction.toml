@@ -1,0 +1,187 @@
+niveau = "4E"
+notions = ["C4_SYMETRIE_CENTRALE", "C3_SYMETRIE_AXIALE"]
+
+[cours]
+titre = 'Programmes de construction avec les symétries'
+resume = '''Suivre et rédiger, étape par étape, la construction d'une figure.'''
+contenu = '''
+## 1. Qu'est-ce qu'un programme de construction ?
+
+C'est une liste d'**étapes** dans l'ordre, assez précises pour qu'une autre personne trace exactement la même figure sans la voir.
+
+Chaque étape commence par un verbe à l'infinitif : **tracer**, **placer**, **construire**, **relier**, **coder**.
+
+## 2. Le vocabulaire à utiliser
+
+- Un **segment** $[AB]$, une **droite** $(AB)$, une **demi-droite** $[AB)$, une **longueur** $AB$.
+- Le **milieu**, la **médiatrice**, une droite **perpendiculaire** ou **parallèle**.
+- Le **cercle** de centre $O$ et de rayon $r$.
+- Le **symétrique** d'un point par rapport à une droite ou par rapport à un point.
+
+Une étape doit toujours préciser le nom des points et les mesures.
+
+## 3. Méthode pour rédiger
+
+- Faire une figure à main levée et y noter les mesures.
+- Chercher par quoi commencer : souvent un segment dont on connaît la longueur.
+- Écrire une seule action par étape.
+- Relire en refaisant la figure : s'il manque une information, la compléter.
+
+## 4. Exemple : un losange avec une symétrie axiale
+
+- Tracer un segment $[AC]$ de longueur $6$ cm.
+- Placer un point $B$ tel que $BA = BC = 5$ cm.
+- Construire le point $D$, symétrique de $B$ par rapport à la droite $(AC)$.
+- Relier les points $A$, $B$, $C$ et $D$.
+
+**Pourquoi est-ce un losange ?** La symétrie conserve les longueurs : $DA = BA = 5$ cm et $DC = BC = 5$ cm. Les quatre côtés sont égaux.
+
+## 5. Exemple : un parallélogramme avec une symétrie centrale
+
+- Tracer un triangle $ABC$.
+- Placer le milieu $O$ de $[AC]$.
+- Construire le point $D$, symétrique de $B$ par rapport à $O$.
+- Relier les points $A$, $B$, $C$ et $D$.
+
+Les diagonales $[AC]$ et $[BD]$ se coupent en leur milieu $O$ : $ABCD$ est un parallélogramme.
+'''
+
+[[exercices]]
+titre = 'Suivre un programme de construction'
+resume = 'Tracer la figure et reconnaître le quadrilatère.'
+difficulte = 1
+enonce = '''
+1) Suivre ce programme :
+a) Tracer un segment $[AB]$ de longueur $4$ cm.
+b) Tracer la droite perpendiculaire à $(AB)$ passant par $B$ et y placer un point $C$ tel que $BC = 3$ cm.
+c) Placer le milieu $O$ de $[AC]$.
+d) Construire $D$, symétrique de $B$ par rapport à $O$.
+e) Relier $A$, $B$, $C$ et $D$.
+2) Quelle est la nature du quadrilatère $ABCD$ ? Justifier.
+'''
+indication = '''Regarder les diagonales, puis l'angle en $B$.'''
+corrige = '''
+1) On trace la figure en suivant l'ordre des étapes.
+2) $O$ est le milieu de $[AC]$ et de $[BD]$ : les diagonales se coupent en leur milieu, donc $ABCD$ est un parallélogramme. De plus, l'angle en $B$ est droit. Un parallélogramme qui a un angle droit est un rectangle : $ABCD$ est un rectangle de $4$ cm sur $3$ cm.
+'''
+
+[[exercices]]
+titre = '''Remettre les étapes dans l'ordre'''
+resume = 'Reconstituer un programme de construction.'
+difficulte = 2
+enonce = '''
+Les étapes de construction d'un carré $ABCD$ de côté $5$ cm ont été mélangées :
+① Construire $D$, symétrique de $B$ par rapport à $(AC)$.
+② Relier $A$, $B$, $C$ et $D$.
+③ Tracer un segment $[AB]$ de $5$ cm.
+④ Tracer la perpendiculaire à $(AB)$ passant par $B$ et y placer $C$ tel que $BC = 5$ cm.
+⑤ Tracer la droite $(AC)$.
+1) Remettre les étapes dans l'ordre.
+2) Pourquoi obtient-on un carré ?
+'''
+indication = '''On ne peut utiliser un point que s'il a déjà été construit.'''
+corrige = '''
+1) L'ordre est ③, ④, ⑤, ①, ②.
+2) La symétrie conserve les longueurs : $AD = AB = 5$ cm et $CD = CB = 5$ cm. Les quatre côtés sont égaux, donc $ABCD$ est un losange. Il a un angle droit en $B$ : c'est un carré.
+'''
+
+[[exercices]]
+titre = 'Rédiger un programme'
+resume = '''Décrire la construction d'un triangle isocèle et de son image.'''
+difficulte = 2
+enonce = '''
+On veut construire un triangle $ABC$ isocèle en $A$, avec $BC = 4$ cm et $AB = 6$ cm, puis son symétrique par rapport au point $C$.
+1) Rédiger le programme de construction.
+2) Quelle est la position du point $C$ par rapport aux points $B$ et $B'$ ?
+'''
+indication = 'Le symétrique du point $C$ par rapport à $C$ est $C$ lui-même.'
+corrige = '''
+1) Un programme possible :
+a) Tracer un segment $[BC]$ de longueur $4$ cm.
+b) Tracer un arc de cercle de centre $B$ et de rayon $6$ cm, puis un arc de centre $C$ et de rayon $6$ cm. Ils se coupent en $A$.
+c) Tracer le triangle $ABC$.
+d) Construire $A'$ et $B'$, symétriques de $A$ et de $B$ par rapport à $C$.
+e) Tracer le triangle $A'B'C$.
+2) $C$ est le milieu du segment $[BB']$.
+'''
+
+[[exercices]]
+titre = 'Le cerf-volant'
+resume = '''Écrire un programme à partir d'une description, puis justifier.'''
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Un cerf-volant est un quadrilatère $ABCD$ dont la droite $(AC)$ est un axe de symétrie. On veut $AC = 8$ cm, $AB = 5$ cm et $CB = 6$ cm.
+1) Écrire un programme de construction qui utilise une symétrie axiale.
+2) Donner les longueurs $AD$ et $CD$.
+3) Que peut-on dire des droites $(AC)$ et $(BD)$ ? Justifier.
+'''
+indication = 'Le point $D$ est le symétrique du point $B$ par rapport à $(AC)$.'
+corrige = '''
+1) a) Tracer un segment $[AC]$ de $8$ cm.
+b) Tracer un arc de centre $A$ et de rayon $5$ cm et un arc de centre $C$ et de rayon $6$ cm. Ils se coupent en $B$.
+c) Construire $D$, symétrique de $B$ par rapport à $(AC)$.
+d) Relier $A$, $B$, $C$ et $D$.
+2) La symétrie conserve les longueurs : $AD = AB = 5$ cm et $CD = CB = 6$ cm.
+3) $(AC)$ est la médiatrice de $[BD]$, par définition de la symétrie axiale. Les droites $(AC)$ et $(BD)$ sont donc perpendiculaires.
+'''
+
+[quiz]
+titre = 'Quiz : programmes de construction'
+resume = '''Huit questions sur le vocabulaire et l'ordre des étapes.'''
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle étape est assez précise ?'
+options = ['Tracer un trait.', 'Placer un point $C$ quelque part au-dessus.', 'Tracer un segment $[AB]$ de longueur $5$ cm.', 'Faire un cercle.']
+bonnes_reponses = [3]
+correction = 'Une étape doit nommer les points et donner les mesures.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Que désigne l'écriture $[AB)$ ?'''
+options = ['Un segment', 'Une demi-droite', 'Une droite', 'Une longueur']
+bonnes_reponses = [2]
+correction = '''$[AB)$ est la demi-droite d'origine $A$ qui passe par $B$. Le segment se note $[AB]$ et la droite $(AB)$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'On trace un triangle $ABC$, le milieu $O$ de $[AC]$, puis $D$ symétrique de $B$ par rapport à $O$. Que peut-on toujours dire de $ABCD$ ?'
+options = ['''C'est un rectangle.''', '''C'est un losange.''', '''C'est un carré.''', '''C'est un parallélogramme.''']
+bonnes_reponses = [4]
+correction = '''Ses diagonales se coupent en leur milieu $O$ : c'est un parallélogramme. Pour un rectangle ou un losange, il faudrait une condition de plus.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '$BA = BC = 4$ cm et $D$ est le symétrique de $B$ par rapport à $(AC)$. Quelle est la nature de $ABCD$ ?'
+options = ['Un losange', 'Un trapèze quelconque', 'Un triangle', 'Un rectangle, toujours']
+bonnes_reponses = [1]
+correction = '''Les quatre côtés mesurent $4$ cm, car la symétrie conserve les longueurs : c'est un losange.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Dans cette construction, quel est le périmètre de $ABCD$, en cm, si $BA = BC = 4$ cm ?'
+valeur_attendue = "16"
+correction = 'Les quatre côtés sont égaux : $4 \times 4 = 16$ cm.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel outil permet de reporter exactement une longueur ?'
+options = ['Le rapporteur', '''L'équerre''', 'Le compas', 'La gomme']
+bonnes_reponses = [3]
+correction = 'On ouvre le compas à la longueur voulue, puis on la reporte sans la changer.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''On veut construire le symétrique d'un point $A$ par rapport à une droite $(d)$. Quelles actions sont utiles ? (plusieurs réponses)'''
+options = ['Tracer la perpendiculaire à $(d)$ passant par $A$.', 'Tracer la parallèle à $(d)$ passant par $A$.', '''Reporter la distance de $A$ à $(d)$ de l'autre côté.''', 'Placer le milieu de $(d)$.']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '''Le symétrique est sur la perpendiculaire, à la même distance de l'axe. Une droite n'a pas de milieu.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '$ABC$ est un triangle de périmètre $15$ cm. Quel est le périmètre, en cm, de son symétrique par rapport à $C$ ?'
+valeur_attendue = "15"
+correction = 'La symétrie centrale conserve les longueurs, donc le périmètre ne change pas.'

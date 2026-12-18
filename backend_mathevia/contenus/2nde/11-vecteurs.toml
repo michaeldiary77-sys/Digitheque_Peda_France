@@ -1,0 +1,191 @@
+niveau = "2NDE"
+notions = ["LY_VECTEURS"]
+
+[cours]
+titre = 'Vecteurs du plan'
+resume = '''Égalité, opérations, colinéarité, et applications à l'alignement et au parallélisme.'''
+contenu = '''
+## 1. Caractéristiques d'un vecteur
+
+Pour deux points distincts $A$ et $B$, le vecteur $\overrightarrow{AB}$ est défini par :
+- sa **direction** : celle de la droite $(AB)$ ;
+- son **sens** : de $A$ vers $B$ ;
+- sa **norme** : la longueur $AB$, notée $\|\overrightarrow{AB}\|$.
+
+Le **vecteur nul** est $\vec{0} = \overrightarrow{AA}$. L'**opposé** de $\overrightarrow{AB}$ est $\overrightarrow{BA} = -\overrightarrow{AB}$.
+
+## 2. Égalité
+
+Deux vecteurs sont **égaux** s'ils ont la même direction, le même sens et la même norme.
+
+$$\overrightarrow{AB} = \overrightarrow{DC} \iff ABCD \text{ est un parallélogramme (éventuellement aplati)}$$
+
+$I$ est le **milieu** de $[AB]$ si et seulement si $\overrightarrow{AI} = \overrightarrow{IB}$.
+
+## 3. Somme et produit par un réel
+
+**Relation de Chasles** : $\overrightarrow{AB} + \overrightarrow{BC} = \overrightarrow{AC}$.
+
+**Règle du parallélogramme** : $\overrightarrow{AB} + \overrightarrow{AD} = \overrightarrow{AC}$ si $ABCD$ est un parallélogramme.
+
+**Produit par un réel** $k$ : $k\vec{u}$ a la même direction que $\vec{u}$ (si $k \neq 0$ et $\vec{u} \neq \vec{0}$), le même sens si $k > 0$, le sens contraire si $k < 0$, et sa norme est $|k| \times \|\vec{u}\|$.
+
+$$k(\vec{u} + \vec{v}) = k\vec{u} + k\vec{v} \qquad (k + k')\vec{u} = k\vec{u} + k'\vec{u}$$
+
+## 4. Coordonnées
+
+Pour $A(x_A\,;\,y_A)$ et $B(x_B\,;\,y_B)$ : $\overrightarrow{AB}(x_B - x_A\,;\,y_B - y_A)$.
+
+Si $\vec{u}(x\,;\,y)$ et $\vec{v}(x'\,;\,y')$ :
+- $\vec{u} + \vec{v}$ a pour coordonnées $(x + x'\,;\,y + y')$ ;
+- $k\vec{u}$ a pour coordonnées $(kx\,;\,ky)$ ;
+- dans un repère orthonormé, $\|\vec{u}\| = \sqrt{x^2 + y^2}$.
+
+Le milieu de $[AB]$ est $\left(\dfrac{x_A + x_B}{2}\,;\,\dfrac{y_A + y_B}{2}\right)$.
+
+## 5. Colinéarité
+
+$\vec{u}$ et $\vec{v}$ sont **colinéaires** si l'un est le produit de l'autre par un réel. Avec les coordonnées :
+
+$$\vec{u}(x\,;\,y) \text{ et } \vec{v}(x'\,;\,y') \text{ colinéaires} \iff xy' - x'y = 0$$
+
+**Applications**
+- $A$, $B$ et $C$ sont **alignés** si et seulement si $\overrightarrow{AB}$ et $\overrightarrow{AC}$ sont colinéaires.
+- $(AB) \parallel (CD)$ si et seulement si $\overrightarrow{AB}$ et $\overrightarrow{CD}$ sont colinéaires.
+
+**Exemple** : $A(1\,;\,2)$, $B(3\,;\,5)$ et $C(7\,;\,11)$. $\overrightarrow{AB}(2\,;\,3)$ et $\overrightarrow{AC}(6\,;\,9)$. Comme $2 \times 9 - 6 \times 3 = 0$, les points sont alignés. On voit aussi que $\overrightarrow{AC} = 3\overrightarrow{AB}$.
+'''
+
+[[exercices]]
+titre = 'Simplifier avec la relation de Chasles'
+resume = 'Réduire des sommes de vecteurs.'
+difficulte = 1
+enonce = '''
+Simplifier :
+a) $\overrightarrow{AB} + \overrightarrow{BD}$
+b) $\overrightarrow{MN} - \overrightarrow{PN}$
+c) $\overrightarrow{AB} + \overrightarrow{CA} + \overrightarrow{BC}$
+d) $\overrightarrow{AC} - \overrightarrow{AB} + \overrightarrow{CD}$
+'''
+indication = '$-\overrightarrow{PN} = \overrightarrow{NP}$.'
+corrige = '''
+a) $\overrightarrow{AD}$
+b) $\overrightarrow{MN} + \overrightarrow{NP} = \overrightarrow{MP}$
+c) $\overrightarrow{CA} + \overrightarrow{AB} + \overrightarrow{BC} = \overrightarrow{CC} = \vec{0}$
+d) $\overrightarrow{BA} + \overrightarrow{AC} + \overrightarrow{CD} = \overrightarrow{BD}$
+'''
+
+[[exercices]]
+titre = 'Vecteurs et parallélogramme dans un repère'
+resume = 'Calculer des coordonnées, des normes et un quatrième sommet.'
+difficulte = 2
+enonce = '''
+Dans un repère orthonormé, $A(-1\,;\,2)$, $B(3\,;\,4)$ et $C(4\,;\,0)$.
+1) Calculer les coordonnées de $\overrightarrow{AB}$ et de $\overrightarrow{BC}$, puis leurs normes.
+2) Trouver le point $D$ tel que $ABCD$ soit un parallélogramme.
+3) Calculer les coordonnées du centre de ce parallélogramme.
+4) Trouver le point $E$ tel que $\overrightarrow{AE} = 2\overrightarrow{AB} - \overrightarrow{BC}$.
+'''
+indication = '$ABCD$ est un parallélogramme si et seulement si $\overrightarrow{AB} = \overrightarrow{DC}$.'
+corrige = '''
+1) $\overrightarrow{AB}(4\,;\,2)$ et $\overrightarrow{BC}(1\,;\,-4)$. $AB = \sqrt{16 + 4} = 2\sqrt{5}$ et $BC = \sqrt{1 + 16} = \sqrt{17}$.
+2) $\overrightarrow{DC}(4 - x_D\,;\,0 - y_D) = (4\,;\,2)$, donc $x_D = 0$ et $y_D = -2$ : $D(0\,;\,-2)$.
+3) C'est le milieu de $[AC]$ : $\left(\dfrac{3}{2}\,;\,1\right)$. C'est aussi le milieu de $[BD]$.
+4) $2\overrightarrow{AB} - \overrightarrow{BC}$ a pour coordonnées $(8 - 1\,;\,4 + 4) = (7\,;\,8)$, donc $E(-1 + 7\,;\,2 + 8) = (6\,;\,10)$.
+'''
+
+[[exercices]]
+titre = 'Alignement et parallélisme'
+resume = 'Utiliser la colinéarité.'
+difficulte = 2
+enonce = '''
+Dans un repère, $A(-2\,;\,1)$, $B(1\,;\,3)$, $C(7\,;\,7)$, $D(0\,;\,-4)$ et $E(6\,;\,0)$.
+1) Les points $A$, $B$ et $C$ sont-ils alignés ?
+2) Les droites $(AB)$ et $(DE)$ sont-elles parallèles ?
+3) Trouver le réel $m$ pour que les vecteurs $\vec{u}(m\,;\,6)$ et $\vec{v}(2\,;\,3)$ soient colinéaires.
+4) Trouver le point $F$ de la droite $(AB)$ d'abscisse $10$.
+'''
+indication = '''Calculer $xy' - x'y$.'''
+corrige = '''
+1) $\overrightarrow{AB}(3\,;\,2)$ et $\overrightarrow{AC}(9\,;\,6)$. $3 \times 6 - 9 \times 2 = 0$ : les points sont alignés.
+2) $\overrightarrow{DE}(6\,;\,4) = 2\overrightarrow{AB}$ : les vecteurs sont colinéaires, donc $(AB) \parallel (DE)$.
+3) $3m - 2 \times 6 = 0$, donc $m = 4$.
+4) $\overrightarrow{AF}(12\,;\,y - 1)$ est colinéaire à $\overrightarrow{AB}(3\,;\,2)$ : $12 \times 2 - 3(y - 1) = 0$, donc $y - 1 = 8$ et $y = 9$. $F(10\,;\,9)$.
+'''
+
+[[exercices]]
+titre = 'Un alignement sans repère'
+resume = 'Utiliser la relation de Chasles pour démontrer.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+$ABC$ est un triangle. Les points $M$ et $N$ sont définis par $\overrightarrow{AM} = \dfrac{1}{3}\overrightarrow{AB}$ et $\overrightarrow{AN} = \dfrac{1}{3}\overrightarrow{AC}$.
+1) Exprimer $\overrightarrow{MN}$ en fonction de $\overrightarrow{BC}$. Que peut-on dire des droites $(MN)$ et $(BC)$ ?
+2) Le point $I$ est le milieu de $[BC]$ et $J$ est le milieu de $[MN]$. Montrer que $\overrightarrow{AI} = \dfrac{1}{2}(\overrightarrow{AB} + \overrightarrow{AC})$.
+3) Exprimer de même $\overrightarrow{AJ}$, puis montrer que $A$, $J$ et $I$ sont alignés.
+'''
+indication = 'Écrire $\overrightarrow{MN} = \overrightarrow{MA} + \overrightarrow{AN}$.'
+corrige = '''
+1) $\overrightarrow{MN} = -\dfrac{1}{3}\overrightarrow{AB} + \dfrac{1}{3}\overrightarrow{AC} = \dfrac{1}{3}(\overrightarrow{BA} + \overrightarrow{AC}) = \dfrac{1}{3}\overrightarrow{BC}$. Les vecteurs sont colinéaires : $(MN) \parallel (BC)$.
+2) $\overrightarrow{AI} = \overrightarrow{AB} + \overrightarrow{BI}$ et $\overrightarrow{AI} = \overrightarrow{AC} + \overrightarrow{CI}$. On additionne : $2\overrightarrow{AI} = \overrightarrow{AB} + \overrightarrow{AC} + \overrightarrow{BI} + \overrightarrow{CI}$. Or $\overrightarrow{BI} + \overrightarrow{CI} = \vec{0}$, car $I$ est le milieu de $[BC]$. Donc $\overrightarrow{AI} = \dfrac{1}{2}(\overrightarrow{AB} + \overrightarrow{AC})$.
+3) De même, $\overrightarrow{AJ} = \dfrac{1}{2}(\overrightarrow{AM} + \overrightarrow{AN}) = \dfrac{1}{2} \times \dfrac{1}{3}(\overrightarrow{AB} + \overrightarrow{AC}) = \dfrac{1}{3}\overrightarrow{AI}$. Les vecteurs sont colinéaires : $A$, $J$ et $I$ sont alignés.
+'''
+
+[quiz]
+titre = 'Quiz : vecteurs du plan'
+resume = 'Huit questions sur les opérations et la colinéarité.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À quoi est égal $\overrightarrow{AB} + \overrightarrow{BC}$ ?'
+options = ['$\overrightarrow{CA}$', '$\overrightarrow{AC}$', '$\vec{0}$', '$\overrightarrow{BA}$']
+bonnes_reponses = [2]
+correction = '''C'est la relation de Chasles.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '$A(2\,;\,5)$ et $B(-1\,;\,9)$. Quelle est la première coordonnée de $\overrightarrow{AB}$ ?'
+valeur_attendue = "-3"
+correction = '$x_B - x_A = -1 - 2 = -3$. Le vecteur est $(-3\,;\,4)$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Quelle est la norme du vecteur $\vec{u}(-3\,;\,4)$ dans un repère orthonormé ?'
+valeur_attendue = "5"
+correction = '$\sqrt{(-3)^2 + 4^2} = \sqrt{25} = 5$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '$\overrightarrow{AB} = \overrightarrow{DC}$, avec $A$, $B$, $C$ non alignés. Quel quadrilatère est un parallélogramme ?'
+options = ['$ABDC$', '$ACBD$', '$ABCD$', '$ADBC$']
+bonnes_reponses = [3]
+correction = '''On lit les sommets dans l'ordre $A$, $B$, $C$, $D$ : les vecteurs partent de $A$ et de $D$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quels vecteurs sont colinéaires à $\vec{u}(2\,;\,-3)$ ? (plusieurs réponses)'
+options = ['$(-4\,;\,6)$', '$(3\,;\,2)$', '$(1\,;\,-1{,}5)$', '$(4\,;\,6)$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '$(-4\,;\,6) = -2\vec{u}$ et $(1\,;\,-1{,}5) = \dfrac{1}{2}\vec{u}$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Pour quelle valeur de $k$ les vecteurs $(k\,;\,10)$ et $(3\,;\,5)$ sont-ils colinéaires ?'
+valeur_attendue = "6"
+correction = '$5k - 3 \times 10 = 0$, donc $k = 6$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Comment montrer que $A$, $B$ et $C$ sont alignés ?'
+options = ['Montrer que $AB = AC$', 'Montrer que $\overrightarrow{AB} + \overrightarrow{AC} = \overrightarrow{BC}$', 'Montrer que $\overrightarrow{AB}$ et $\overrightarrow{AC}$ ont la même norme', 'Montrer que $\overrightarrow{AB}$ et $\overrightarrow{AC}$ sont colinéaires']
+bonnes_reponses = [4]
+correction = 'Les vecteurs colinéaires ont la même direction et ils ont ici un point commun, $A$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Que peut-on dire du vecteur $-2\vec{u}$ par rapport à $\vec{u} \neq \vec{0}$ ?'
+options = ['Même direction, sens contraire, norme double', 'Même sens, norme double', 'Direction perpendiculaire', 'Même norme, sens contraire']
+bonnes_reponses = [1]
+correction = '$k = -2 < 0$ : le sens est contraire, et la norme est multipliée par $|-2| = 2$.'

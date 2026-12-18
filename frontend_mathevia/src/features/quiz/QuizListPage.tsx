@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { Button, ButtonLink } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { Chip } from '@/shared/ui/Chip'
+import { Field, Select } from '@/shared/ui/Field'
 import { ApiError } from '@/shared/api/client'
 import { nombre } from '@/shared/api/types'
 import type { ModeQuiz } from '@/shared/api/types'
@@ -31,6 +33,12 @@ export function QuizListPage() {
     },
   })
 
+  // L'API range d'abord les quiz du niveau de l'élève : c'est celui qu'on ouvre.
+  const [niveau, setNiveau] = useState<string>()
+  const niveaux = [...new Map(quizzes?.map((q) => [q.niveau.code, q.niveau.libelle]))]
+  const choisi = niveau ?? niveaux[0]?.[0] ?? ''
+  const visibles = quizzes?.filter((q) => !choisi || q.niveau.code === choisi)
+
   const terminees = tentatives?.filter((t) => t.statut === 'TERMINEE') ?? []
 
   return (
@@ -39,7 +47,17 @@ export function QuizListPage() {
       <Card>
         {isLoading && <p className="text-muted" role="status">Chargement…</p>}
         {quizzes?.length === 0 && <p className="text-muted">Aucun quiz publié pour le moment.</p>}
-        {quizzes?.map((q, i) => (
+        {niveaux.length > 1 && (
+          <div className="mb-2 max-w-[220px]">
+            <Field label="Niveau" htmlFor="quiz-niveau">
+              <Select id="quiz-niveau" value={choisi} onChange={(e) => setNiveau(e.target.value)}>
+                {niveaux.map(([code, libelle]) => <option key={code} value={code}>{libelle}</option>)}
+                <option value="">Tous</option>
+              </Select>
+            </Field>
+          </div>
+        )}
+        {visibles?.map((q, i) => (
           <div key={q.id_ressource} className={`flex flex-wrap items-center gap-3 py-3 ${i > 0 ? 'border-t border-line' : ''}`}>
             <div className="min-w-[160px] flex-1">
               <b>{q.titre}</b>

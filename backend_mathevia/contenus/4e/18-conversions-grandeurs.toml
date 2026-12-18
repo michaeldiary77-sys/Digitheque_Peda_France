@@ -1,0 +1,188 @@
+niveau = "4E"
+notions = ["C4_CONVERSIONS"]
+
+[cours]
+titre = 'Volumes, capacités et grandeurs composées'
+resume = 'Convertir des unités et utiliser les vitesses, débits, masses volumiques et énergies.'
+contenu = '''
+## 1. Unités de volume
+
+Pour passer d'une unité de volume à l'unité juste plus petite, on multiplie par $1\,000$ :
+
+$$1 \text{ m}^3 = 1\,000 \text{ dm}^3 \qquad 1 \text{ dm}^3 = 1\,000 \text{ cm}^3 \qquad 1 \text{ cm}^3 = 1\,000 \text{ mm}^3$$
+
+Attention : $1$ m $= 10$ dm, mais $1$ m³ $= 10 \times 10 \times 10 = 1\,000$ dm³.
+
+## 2. Unités de capacité
+
+$$1 \text{ hL} = 100 \text{ L} \qquad 1 \text{ L} = 10 \text{ dL} = 100 \text{ cL} = 1\,000 \text{ mL}$$
+
+## 3. Lien entre volume et capacité
+
+$$1 \text{ dm}^3 = 1 \text{ L} \qquad 1 \text{ cm}^3 = 1 \text{ mL} \qquad 1 \text{ m}^3 = 1\,000 \text{ L}$$
+
+Exemple : un fût de $0{,}25$ m³ contient $250$ L.
+
+## 4. Grandeurs quotients
+
+Une **grandeur quotient** s'obtient en divisant deux grandeurs. Son unité est un quotient d'unités.
+
+- **Vitesse** : $v = \dfrac{d}{t}$, en km/h ou en m/s.
+- **Débit** : volume écoulé par unité de temps, en L/min ou en m³/h.
+- **Masse volumique** : $\rho = \dfrac{m}{V}$, en g/cm³ ou en kg/m³.
+
+**Convertir** : on change les deux unités. Comme $1$ km $= 1\,000$ m et $1$ h $= 3\,600$ s :
+
+$$72 \text{ km/h} = \dfrac{72\,000 \text{ m}}{3\,600 \text{ s}} = 20 \text{ m/s}$$
+
+Pour passer de km/h à m/s, on divise par $3{,}6$.
+
+## 5. Grandeurs produits
+
+Une **grandeur produit** s'obtient en multipliant deux grandeurs.
+
+- **Aire** : m $\times$ m $=$ m².
+- **Énergie électrique** : $E = P \times t$. Si la puissance est en kW et le temps en h, l'énergie est en kWh.
+
+Exemple : une ampoule de $60$ W allumée $5$ h consomme $0{,}06 \times 5 = 0{,}3$ kWh.
+
+## 6. Durées
+
+$1$ h $= 60$ min. Attention : $1{,}5$ h ne vaut pas $1$ h $5$ min, mais $1$ h $30$ min, car $0{,}5 \times 60 = 30$.
+'''
+
+[[exercices]]
+titre = 'Convertir des volumes et des capacités'
+resume = '''Passer d'une unité à l'autre.'''
+difficulte = 1
+enonce = '''
+Convertir :
+a) $3{,}2$ m³ en dm³
+b) $4\,500$ cm³ en dm³
+c) $0{,}75$ L en mL
+d) $2$ m³ en L
+e) $350$ cm³ en L
+f) $15$ hL en m³
+'''
+indication = 'Utiliser $1$ dm³ $= 1$ L.'
+corrige = '''
+a) $3{,}2 \times 1\,000 = 3\,200$ dm³
+b) $4\,500 \div 1\,000 = 4{,}5$ dm³
+c) $0{,}75 \times 1\,000 = 750$ mL
+d) $2\,000$ L
+e) $350$ mL $= 0{,}35$ L
+f) $1\,500$ L $= 1{,}5$ m³
+'''
+
+[[exercices]]
+titre = 'Vitesses et durées'
+resume = 'Calculer et convertir une vitesse.'
+difficulte = 2
+enonce = '''
+1) Un taxi-brousse parcourt $165$ km en $2$ h $45$ min. Calculer sa vitesse moyenne en km/h.
+2) À cette vitesse, combien de temps faut-il pour parcourir $90$ km ?
+3) Convertir $54$ km/h en m/s.
+4) Un coureur avance à $5$ m/s. Quelle est sa vitesse en km/h ?
+'''
+indication = '$45$ min est égal à $0{,}75$ h.'
+corrige = '''
+1) $2$ h $45$ min $= 2{,}75$ h. $v = 165 \div 2{,}75 = 60$ km/h.
+2) $90 \div 60 = 1{,}5$ h, soit $1$ h $30$ min.
+3) $54 \div 3{,}6 = 15$ m/s.
+4) $5 \times 3{,}6 = 18$ km/h.
+'''
+
+[[exercices]]
+titre = 'La citerne'
+resume = 'Utiliser un volume, une capacité et un débit.'
+difficulte = 2
+enonce = '''
+Une citerne a la forme d'un pavé droit de $2$ m de long, $1{,}5$ m de large et $1{,}2$ m de haut.
+1) Calculer son volume en m³, puis sa capacité en litres.
+2) Un robinet a un débit de $12$ L/min. En combien de temps la citerne vide est-elle remplie ? Donner la réponse en heures et minutes.
+3) Une famille utilise $150$ L d'eau par jour. Combien de jours la citerne pleine suffit-elle ?
+'''
+indication = 'Diviser la capacité par le débit.'
+corrige = '''
+1) $V = 2 \times 1{,}5 \times 1{,}2 = 3{,}6$ m³, soit $3\,600$ L.
+2) $3\,600 \div 12 = 300$ min, soit $5$ h.
+3) $3\,600 \div 150 = 24$ jours.
+'''
+
+[[exercices]]
+titre = '''Facture d'électricité et masse volumique'''
+resume = 'Combiner des grandeurs composées.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+1) Une famille utilise chaque jour une télévision de $100$ W pendant $4$ h et cinq ampoules de $12$ W pendant $5$ h.
+a) Calculer l'énergie consommée en un jour, en kWh.
+b) Quelle est la consommation en $30$ jours ?
+c) Le kWh coûte $500$ ariary. Quel est le montant à payer ?
+2) Un morceau de métal pèse $1\,350$ g et occupe $500$ cm³. Calculer sa masse volumique en g/cm³. Est-ce du fer ($7{,}8$ g/cm³) ou de l'aluminium ($2{,}7$ g/cm³) ?
+'''
+indication = '$1$ kW $= 1\,000$ W.'
+corrige = '''
+1) a) Télévision : $0{,}1 \times 4 = 0{,}4$ kWh. Ampoules : $5 \times 0{,}012 \times 5 = 0{,}3$ kWh. Total : $0{,}7$ kWh par jour.
+b) $0{,}7 \times 30 = 21$ kWh.
+c) $21 \times 500 = 10\,500$ ariary.
+2) $1\,350 \div 500 = 2{,}7$ g/cm³ : c'est de l'aluminium.
+'''
+
+[quiz]
+titre = 'Quiz : conversions et grandeurs composées'
+resume = 'Huit questions sur les unités, les vitesses et les débits.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Combien de dm³ y a-t-il dans $5$ m³ ?'
+valeur_attendue = "5000"
+correction = '$1$ m³ $= 1\,000$ dm³, donc $5$ m³ $= 5\,000$ dm³.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quelle est la capacité d'un récipient de $1$ dm³ ?'''
+options = ['$10$ L', '$1$ L', '$100$ mL', '$1$ mL']
+bonnes_reponses = [2]
+correction = 'Par définition, $1$ dm³ $= 1$ L.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Convertis $250$ mL en litres.'
+valeur_attendue = "0.25"
+correction = '$1$ L $= 1\,000$ mL, donc $250$ mL $= 0{,}25$ L.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Une voiture roule à $90$ km/h. Quelle est sa vitesse en m/s ?'
+valeur_attendue = "25"
+correction = '$90\,000$ m en $3\,600$ s : $90 \div 3{,}6 = 25$ m/s.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'À combien est égale une durée de $2{,}25$ h ?'
+options = ['$2$ h $25$ min', '$2$ h $2$ min', '$2$ h $15$ min', '$2$ h $45$ min']
+bonnes_reponses = [3]
+correction = '''$0{,}25$ h est un quart d'heure, soit $15$ min.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles grandeurs sont des grandeurs quotients ? (plusieurs réponses)'
+options = ['Une vitesse en km/h', 'Une aire en m²', 'Une énergie en kWh', 'Un débit en L/min']
+bonnes_reponses = [1, 4]
+points = "2"
+correction = '''La vitesse et le débit s'obtiennent par division. L'aire et l'énergie s'obtiennent par multiplication.'''
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Un robinet coule à $8$ L/min. Combien de minutes faut-il pour remplir un seau de $20$ L ?'
+valeur_attendue = "2.5"
+correction = '$20 \div 8 = 2{,}5$ min, soit $2$ min $30$ s.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Un appareil de $2$ kW fonctionne pendant $30$ minutes. Quelle énergie consomme-t-il ?'
+options = ['$60$ kWh', '$2$ kWh', '$15$ kWh', '$1$ kWh']
+bonnes_reponses = [4]
+correction = '$30$ min $= 0{,}5$ h, donc $E = 2 \times 0{,}5 = 1$ kWh.'

@@ -1,0 +1,188 @@
+niveau = "2NDE"
+notions = ["LY_TROISIEME_DEGRE", "LY_SECOND_DEGRE"]
+
+[cours]
+titre = 'Troisième degré et équations rationnelles'
+resume = 'Factoriser un polynôme quand on connaît une racine, puis résoudre des équations avec des fractions.'
+contenu = '''
+## 1. Racine d'un polynôme du troisième degré
+
+Un polynôme du troisième degré s'écrit $P(x) = ax^3 + bx^2 + cx + d$, avec $a \neq 0$.
+
+Un réel $\alpha$ est une **racine** de $P$ si $P(\alpha) = 0$.
+
+**Racine évidente** : on essaie $1$, $-1$, $2$, $-2$… Si la somme des coefficients est nulle, alors $1$ est racine.
+
+## 2. Factoriser avec une racine connue
+
+Si $\alpha$ est racine de $P$, alors on peut écrire
+
+$$P(x) = (x - \alpha)(ax^2 + mx + n)$$
+
+On trouve $m$ et $n$ en développant, puis en comparant les coefficients (**identification**).
+
+**Exemple** : $P(x) = x^3 - 4x^2 + x + 6$. On a $P(2) = 8 - 16 + 2 + 6 = 0$, donc $2$ est racine.
+
+On cherche $P(x) = (x - 2)(x^2 + mx + n) = x^3 + (m - 2)x^2 + (n - 2m)x - 2n$.
+
+- $m - 2 = -4$, donc $m = -2$.
+- $-2n = 6$, donc $n = -3$.
+- Vérification : $n - 2m = -3 + 4 = 1$.
+
+Donc $P(x) = (x - 2)(x^2 - 2x - 3) = (x - 2)(x + 1)(x - 3)$.
+
+## 3. Résoudre une équation et une inéquation
+
+Un produit est nul si et seulement si l'un de ses facteurs est nul : $P(x) = 0$ pour $x = -1$, $x = 2$ ou $x = 3$.
+
+Pour $P(x) > 0$, on dresse un **tableau de signes** :
+
+$$\begin{array}{|c|ccccccc|} \hline x & -\infty & -1 & & 2 & & 3 & +\infty \\ \hline x + 1 & - & 0 & + & & + & & + \\ \hline x - 2 & - & & - & 0 & + & & + \\ \hline x - 3 & - & & - & & - & 0 & + \\ \hline P(x) & - & 0 & + & 0 & - & 0 & + \\ \hline \end{array}$$
+
+Donc $P(x) > 0$ pour $x \in ]-1\,;\,2[ \, \cup \, ]3\,;\,+\infty[$.
+
+## 4. Équations rationnelles
+
+Une équation rationnelle contient l'inconnue au dénominateur.
+
+**Méthode**
+- Chercher les **valeurs interdites** : celles qui annulent un dénominateur.
+- Réduire au même dénominateur, ou faire un produit en croix.
+- Résoudre l'équation obtenue.
+- **Éliminer** les solutions interdites.
+
+**Exemple** : $\dfrac{2}{x - 1} = \dfrac{x}{3}$, avec $x \neq 1$. Le produit en croix donne $x(x - 1) = 6$, soit $x^2 - x - 6 = 0$. Les solutions sont $-2$ et $3$, toutes deux autorisées : $S = \{-2\,;\,3\}$.
+
+Pour une **inéquation** avec un quotient, on ne fait **pas** de produit en croix : on met tout dans un seul membre, puis on dresse un tableau de signes.
+'''
+
+[[exercices]]
+titre = 'Vérifier une racine et factoriser'
+resume = '''Première factorisation d'un polynôme de degré 3.'''
+difficulte = 1
+enonce = '''
+On donne $P(x) = x^3 - 7x + 6$.
+1) Vérifier que $1$ est une racine de $P$.
+2) Trouver les réels $m$ et $n$ tels que $P(x) = (x - 1)(x^2 + mx + n)$.
+3) Résoudre $P(x) = 0$.
+'''
+indication = 'Le coefficient de $x^2$ dans $P$ est $0$.'
+corrige = '''
+1) $P(1) = 1 - 7 + 6 = 0$.
+2) $(x - 1)(x^2 + mx + n) = x^3 + (m - 1)x^2 + (n - m)x - n$. Donc $m - 1 = 0$ et $-n = 6$ : $m = 1$ et $n = -6$. Vérification : $n - m = -7$.
+3) $x^2 + x - 6 = 0$ a pour discriminant $\Delta = 1 + 24 = 25$, donc $x = 2$ ou $x = -3$. $S = \{-3\,;\,1\,;\,2\}$.
+'''
+
+[[exercices]]
+titre = 'Résoudre une inéquation du troisième degré'
+resume = 'Factoriser, puis dresser un tableau de signes.'
+difficulte = 2
+enonce = '''
+On donne $Q(x) = 2x^3 + x^2 - 5x + 2$.
+1) Calculer $Q(1)$.
+2) Factoriser $Q(x)$ en produit de trois facteurs du premier degré.
+3) Résoudre $Q(x) \leq 0$.
+'''
+indication = 'Écrire $Q(x) = (x - 1)(2x^2 + mx + n)$.'
+corrige = '''
+1) $Q(1) = 2 + 1 - 5 + 2 = 0$ : $1$ est racine.
+2) $(x - 1)(2x^2 + mx + n) = 2x^3 + (m - 2)x^2 + (n - m)x - n$. Donc $m = 3$ et $n = -2$. Pour $2x^2 + 3x - 2$ : $\Delta = 9 + 16 = 25$, les racines sont $-2$ et $\dfrac{1}{2}$. Donc $Q(x) = (x - 1)(x + 2)(2x - 1)$.
+3) Les racines, dans l'ordre, sont $-2$, $\dfrac{1}{2}$ et $1$. Le signe de $Q$ est : $-$ avant $-2$, $+$ entre $-2$ et $\dfrac{1}{2}$, $-$ entre $\dfrac{1}{2}$ et $1$, $+$ après $1$.
+$S = ]-\infty\,;\,-2] \, \cup \, \left[\dfrac{1}{2}\,;\,1\right]$.
+'''
+
+[[exercices]]
+titre = 'Équations rationnelles'
+resume = 'Attention aux valeurs interdites.'
+difficulte = 2
+enonce = '''
+Résoudre dans $\mathbb{R}$ :
+a) $\dfrac{3}{x + 2} = \dfrac{1}{x - 4}$
+b) $\dfrac{x^2 - 9}{x - 3} = 0$
+c) $x + \dfrac{6}{x} = 5$
+'''
+indication = 'Écrire les valeurs interdites avant de commencer.'
+corrige = '''
+a) Valeurs interdites : $-2$ et $4$. $3(x - 4) = x + 2$ donne $2x = 14$, donc $x = 7$. $S = \{7\}$.
+b) Valeur interdite : $3$. $x^2 - 9 = 0$ donne $x = 3$ ou $x = -3$. La valeur $3$ est interdite : $S = \{-3\}$.
+c) Valeur interdite : $0$. On multiplie par $x$ : $x^2 - 5x + 6 = 0$, donc $x = 2$ ou $x = 3$. $S = \{2\,;\,3\}$.
+'''
+
+[[exercices]]
+titre = 'La boîte sans couvercle'
+resume = 'Un volume qui mène à une équation du troisième degré.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+Dans une plaque carrée de $12$ cm de côté, on découpe à chaque coin un carré de côté $x$ cm, puis on plie pour obtenir une boîte sans couvercle.
+1) À quel intervalle $x$ appartient-il ?
+2) Montrer que le volume de la boîte est $V(x) = 4x^3 - 48x^2 + 144x$.
+3) On veut un volume de $100$ cm³. Montrer que l'équation s'écrit $x^3 - 12x^2 + 36x - 25 = 0$ et que $1$ est solution.
+4) Trouver toutes les valeurs de $x$ possibles, arrondies au dixième.
+'''
+indication = 'Le fond de la boîte est un carré de côté $12 - 2x$.'
+corrige = '''
+1) Il faut $x > 0$ et $12 - 2x > 0$ : $x \in ]0\,;\,6[$.
+2) $V(x) = x(12 - 2x)^2 = x(144 - 48x + 4x^2) = 4x^3 - 48x^2 + 144x$.
+3) $4x^3 - 48x^2 + 144x = 100$. On divise par $4$ : $x^3 - 12x^2 + 36x - 25 = 0$. Et $1 - 12 + 36 - 25 = 0$.
+4) $x^3 - 12x^2 + 36x - 25 = (x - 1)(x^2 - 11x + 25)$. $\Delta = 121 - 100 = 21$, donc $x = \dfrac{11 - \sqrt{21}}{2} \approx 3{,}2$ ou $x = \dfrac{11 + \sqrt{21}}{2} \approx 7{,}8$. Cette dernière valeur n'est pas dans $]0\,;\,6[$. Les valeurs possibles sont $1$ cm et environ $3{,}2$ cm.
+'''
+
+[quiz]
+titre = 'Quiz : troisième degré et équations rationnelles'
+resume = 'Huit questions pour factoriser et éviter les valeurs interdites.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel nombre est une racine de $x^3 - 2x^2 + 3x - 2$ ?'
+options = ['$0$', '$-1$', '$1$', '$2$']
+bonnes_reponses = [3]
+correction = '$1 - 2 + 3 - 2 = 0$ : la somme des coefficients est nulle, donc $1$ est racine.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '$P(x) = x^3 + 2x^2 - x + 4$. Calcule $P(-3)$.'
+valeur_attendue = "-2"
+correction = '''$P(-3) = -27 + 18 + 3 + 4 = -2$. Donc $-3$ n'est pas une racine.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''$2$ est racine d'un polynôme $P$ de degré $3$. Par quel facteur peut-on factoriser $P(x)$ ?'''
+options = ['$x - 2$', '$x + 2$', '$2x$', '$x^2 - 2$']
+bonnes_reponses = [1]
+correction = 'Si $\alpha$ est racine, on factorise par $x - \alpha$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Combien de solutions l'équation $(x - 1)(x + 4)(x^2 + 1) = 0$ a-t-elle dans $\mathbb{R}$ ?'''
+valeur_attendue = "2"
+correction = '''$x = 1$ et $x = -4$. Le facteur $x^2 + 1$ n'est jamais nul, car $x^2 \geq 0$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelles sont les valeurs interdites de $\dfrac{5}{x^2 - 4}$ ? (plusieurs réponses)'
+options = ['$2$', '$4$', '$-2$', '$0$']
+bonnes_reponses = [1, 3]
+points = "2"
+correction = '''$x^2 - 4 = (x - 2)(x + 2)$ s'annule pour $2$ et $-2$.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''Quel est l'ensemble des solutions de $\dfrac{x^2 - x}{x - 1} = 0$ ?'''
+options = ['$\{0\,;\,1\}$', '$\{1\}$', '$\varnothing$', '$\{0\}$']
+bonnes_reponses = [4]
+correction = '$x(x - 1) = 0$ donne $0$ ou $1$, mais $1$ est une valeur interdite.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Résous $\dfrac{6}{x + 1} = 2$. Combien vaut $x$ ?'
+valeur_attendue = "2"
+correction = '$6 = 2(x + 1)$, donc $x + 1 = 3$ et $x = 2$, qui est autorisé.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quel est le signe de $(x + 1)(x - 2)(x - 5)$ pour $x = 3$ ?'
+options = ['Positif', 'Négatif', 'Nul', '''Il n'est pas défini.''']
+bonnes_reponses = [2]
+correction = '$4 \times 1 \times (-2) = -8$ : le produit est négatif sur $]2\,;\,5[$.'

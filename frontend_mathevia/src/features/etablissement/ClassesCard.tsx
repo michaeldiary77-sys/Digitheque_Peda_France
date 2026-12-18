@@ -6,6 +6,7 @@ import { Chip } from '@/shared/ui/Chip'
 import { Field, Input, Select } from '@/shared/ui/Field'
 import { Notice } from '@/shared/ui/Notice'
 import { TYPE_RESSOURCE_LABELS } from '@/shared/lib/libelles'
+import { parNiveau } from '@/shared/lib/ressources'
 import { libelleNiveau } from '@/shared/lib/niveaux'
 import type { ClasseEtablissement } from '@/shared/api/types'
 import { finDeJournee } from '@/features/encadrement/dates'
@@ -106,7 +107,11 @@ function DonnerActivite({ classes }: { classes: ClasseEtablissement[] }) {
         <Field label="Quiz ou exercice du catalogue" htmlFor="activite-ressource">
           <Select id="activite-ressource" value={ressource} onChange={(e) => setRessource(e.target.value)}>
             <option value="">Choisir…</option>
-            {activites?.map((r) => <option key={r.id_ressource} value={r.id_ressource}>{r.niveau.libelle}, {TYPE_RESSOURCE_LABELS[r.type_ressource]} : {r.titre}</option>)}
+            {parNiveau(activites ?? []).map((n) => (
+              <optgroup key={n.code} label={n.libelle}>
+                {n.ressources.map((r) => <option key={r.id_ressource} value={r.id_ressource}>{TYPE_RESSOURCE_LABELS[r.type_ressource]} : {r.titre}</option>)}
+              </optgroup>
+            ))}
           </Select>
         </Field>
         <Field label="Consigne (facultatif)" htmlFor="activite-consigne">

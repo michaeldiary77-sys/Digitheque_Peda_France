@@ -1,0 +1,187 @@
+niveau = "2NDE"
+notions = ["LY_ENCADREMENTS"]
+
+[cours]
+titre = '''Encadrements et écritures d'un réel'''
+resume = 'Comparer, encadrer et approcher un nombre réel, et choisir la bonne écriture.'
+contenu = '''
+## 1. Comparer deux réels
+
+Pour comparer $a$ et $b$, on étudie le signe de leur **différence** :
+- si $a - b > 0$, alors $a > b$ ;
+- si $a - b < 0$, alors $a < b$.
+
+Deux réels **positifs** sont rangés dans le même ordre que leurs carrés. Pour comparer $2\sqrt{3}$ et $3\sqrt{2}$, on calcule $(2\sqrt{3})^2 = 12$ et $(3\sqrt{2})^2 = 18$, donc $2\sqrt{3} < 3\sqrt{2}$.
+
+## 2. Règles sur les inégalités
+
+- **Ajouter** un même nombre aux deux membres garde le sens.
+- **Multiplier** par un nombre strictement **positif** garde le sens.
+- Multiplier par un nombre strictement **négatif change** le sens.
+- On peut **additionner** membre à membre deux inégalités de même sens.
+- On peut **multiplier** membre à membre deux inégalités de même sens si tous les nombres sont **positifs**.
+- Si $0 < a < b$, alors $\dfrac{1}{a} > \dfrac{1}{b}$ : passer à l'inverse change le sens.
+
+## 3. Encadrer un résultat
+
+Si $2 \leq x \leq 3$ et $1 \leq y \leq 5$ :
+- **Somme** : $3 \leq x + y \leq 8$.
+- **Différence** : on encadre d'abord $-y$. Comme $-5 \leq -y \leq -1$, on a $-3 \leq x - y \leq 2$.
+- **Produit** : $2 \leq xy \leq 15$.
+- **Quotient** : $\dfrac{1}{5} \leq \dfrac{1}{y} \leq 1$, donc $\dfrac{2}{5} \leq \dfrac{x}{y} \leq 3$.
+
+On ne soustrait **jamais** et on ne divise **jamais** deux encadrements directement.
+
+## 4. Valeurs approchées
+
+L'encadrement $1{,}41 \leq \sqrt{2} < 1{,}42$ a pour **amplitude** $1{,}42 - 1{,}41 = 0{,}01 = 10^{-2}$.
+
+- $1{,}41$ est la valeur approchée de $\sqrt{2}$ à $10^{-2}$ près **par défaut**.
+- $1{,}42$ est la valeur approchée à $10^{-2}$ près **par excès**.
+- L'**arrondi** est celle des deux qui est la plus proche : ici $1{,}41$, car $\sqrt{2} \approx 1{,}4142$.
+
+Dire que $a$ est une valeur approchée de $x$ à $\varepsilon$ près signifie $|x - a| \leq \varepsilon$.
+
+## 5. Différentes écritures d'un réel
+
+- **Écriture décimale** : $0{,}000\,45$.
+- **Écriture fractionnaire** : $\dfrac{9}{20\,000}$.
+- **Notation scientifique** : $4{,}5 \times 10^{-4}$, de la forme $a \times 10^n$ avec $1 \leq a < 10$.
+- **Ordre de grandeur** : le produit d'un entier d'un chiffre par une puissance de $10$, par exemple $5 \times 10^{-4}$.
+
+**Écriture périodique vers fraction** : soit $x = 0{,}272\,727\ldots$ Alors $100x = 27{,}272\,727\ldots$, donc $100x - x = 27$, $99x = 27$ et $x = \dfrac{27}{99} = \dfrac{3}{11}$.
+'''
+
+[[exercices]]
+titre = 'Comparer des réels'
+resume = 'Utiliser la différence ou les carrés.'
+difficulte = 1
+enonce = '''
+Comparer :
+a) $\dfrac{7}{9}$ et $\dfrac{8}{11}$
+b) $5$ et $2\sqrt{6}$
+c) $\sqrt{3} + \sqrt{5}$ et $4$
+d) $a^2 + 9$ et $6a$, pour tout réel $a$
+'''
+indication = 'Pour b) et c), comparer les carrés. Pour d), étudier la différence.'
+corrige = '''
+a) $\dfrac{7}{9} - \dfrac{8}{11} = \dfrac{77 - 72}{99} = \dfrac{5}{99} > 0$, donc $\dfrac{7}{9} > \dfrac{8}{11}$.
+b) $5^2 = 25$ et $(2\sqrt{6})^2 = 24$, donc $5 > 2\sqrt{6}$.
+c) $(\sqrt{3} + \sqrt{5})^2 = 8 + 2\sqrt{15}$ et $4^2 = 16 = 8 + 8$. Or $2\sqrt{15} = \sqrt{60} < \sqrt{64} = 8$, donc $\sqrt{3} + \sqrt{5} < 4$.
+d) $a^2 + 9 - 6a = (a - 3)^2 \geq 0$, donc $a^2 + 9 \geq 6a$, avec égalité seulement pour $a = 3$.
+'''
+
+[[exercices]]
+titre = 'Encadrer une somme, une différence, un produit, un quotient'
+resume = 'Appliquer les règles sur les inégalités.'
+difficulte = 2
+enonce = '''
+On donne $4 \leq x \leq 5$ et $2 \leq y \leq 2{,}5$.
+Encadrer : a) $x + y$ ; b) $x - y$ ; c) $xy$ ; d) $\dfrac{x}{y}$ ; e) $3 - 2x$.
+'''
+indication = '''Pour $x - y$, encadrer d'abord $-y$. Pour $\dfrac{x}{y}$, encadrer d'abord $\dfrac{1}{y}$.'''
+corrige = '''
+a) $6 \leq x + y \leq 7{,}5$
+b) $-2{,}5 \leq -y \leq -2$, donc $1{,}5 \leq x - y \leq 3$
+c) Tous les nombres sont positifs : $8 \leq xy \leq 12{,}5$
+d) $0{,}4 \leq \dfrac{1}{y} \leq 0{,}5$, donc $1{,}6 \leq \dfrac{x}{y} \leq 2{,}5$
+e) $-10 \leq -2x \leq -8$, donc $-7 \leq 3 - 2x \leq -5$
+'''
+
+[[exercices]]
+titre = '''L'aire d'un champ mesuré'''
+resume = 'Encadrer un résultat de mesure.'
+difficulte = 2
+enonce = '''
+On mesure un champ rectangulaire. Sa longueur $L$ vérifie $84 \leq L \leq 85$ et sa largeur $l$ vérifie $47 \leq l \leq 48$, en mètres.
+1) Encadrer le périmètre. Quelle est l'amplitude de l'encadrement ?
+2) Encadrer l'aire.
+3) La récolte est comprise entre $0{,}25$ et $0{,}3$ kg de riz par m². Encadrer la masse récoltée.
+4) Écrire l'aire maximale en notation scientifique.
+'''
+indication = 'Le périmètre est $2(L + l)$.'
+corrige = '''
+1) $131 \leq L + l \leq 133$, donc $262 \leq P \leq 266$. L'amplitude est $4$ m.
+2) $84 \times 47 \leq A \leq 85 \times 48$, donc $3\,948 \leq A \leq 4\,080$ en m².
+3) $3\,948 \times 0{,}25 \leq m \leq 4\,080 \times 0{,}3$, donc $987 \leq m \leq 1\,224$ en kg.
+4) $4\,080 = 4{,}08 \times 10^3$ m².
+'''
+
+[[exercices]]
+titre = 'Écritures périodiques et approximation'
+resume = 'Transformer une écriture décimale illimitée en fraction.'
+difficulte = 3
+raisonnement = "DEDUCTIF"
+enonce = '''
+1) Écrire sous la forme d'une fraction irréductible $x = 0{,}454\,545\ldots$ et $y = 1{,}333\ldots$
+2) Écrire sous la forme d'une fraction $z = 0{,}1666\ldots$
+3) On note $t = 0{,}999\ldots$ Calculer $10t - t$. Que trouve-t-on ?
+4) On prend $\dfrac{22}{7}$ comme valeur approchée de $\pi$. En utilisant $3{,}1415 < \pi < 3{,}1416$, montrer que l'erreur est inférieure à $2 \times 10^{-3}$.
+'''
+indication = 'Multiplier par une puissance de $10$ pour décaler la partie qui se répète.'
+corrige = '''
+1) $100x - x = 45$, donc $x = \dfrac{45}{99} = \dfrac{5}{11}$. $10y - y = 13{,}333\ldots - 1{,}333\ldots = 12$, donc $y = \dfrac{12}{9} = \dfrac{4}{3}$.
+2) $10z = 1{,}666\ldots$ et $100z = 16{,}666\ldots$, donc $90z = 15$ et $z = \dfrac{15}{90} = \dfrac{1}{6}$.
+3) $9t = 9$, donc $t = 1$ : $0{,}999\ldots$ et $1$ sont deux écritures du même nombre.
+4) $\dfrac{22}{7} < 3{,}1429$ et $\pi > 3{,}1415$, donc $0 < \dfrac{22}{7} - \pi < 3{,}1429 - 3{,}1415 = 0{,}0014 < 2 \times 10^{-3}$.
+'''
+
+[quiz]
+titre = '''Quiz : encadrements et écritures d'un réel'''
+resume = 'Huit questions sur les inégalités, les arrondis et les écritures.'
+duree_minutes = 15
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Si $x < 4$, quelle inégalité est toujours vraie ?'
+options = ['$-x < -4$', '$-x > -4$', '$x^2 < 16$', '$-2x < -8$']
+bonnes_reponses = [2]
+correction = '''Multiplier par $-1$ change le sens. Avec $x = -5$, $x^2 = 25$ : la troisième inégalité n'est pas toujours vraie.'''
+
+[[quiz.questions]]
+type = "QCM"
+enonce = '''$1 \leq x \leq 3$ et $2 \leq y \leq 5$. Quel est l'encadrement de $x - y$ ?'''
+options = ['$-1 \leq x - y \leq -2$', '$-2 \leq x - y \leq -1$', '$-4 \leq x - y \leq 1$', '$3 \leq x - y \leq 8$']
+bonnes_reponses = [3]
+correction = '$-5 \leq -y \leq -2$, puis on additionne : $1 - 5 \leq x - y \leq 3 - 2$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = '''Quelle est l'amplitude de l'encadrement $2{,}23 < \sqrt{5} < 2{,}24$ ?'''
+valeur_attendue = "0.01"
+correction = '$2{,}24 - 2{,}23 = 0{,}01$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle est la notation scientifique de $0{,}0072$ ?'
+options = ['$7{,}2 \times 10^{-3}$', '$72 \times 10^{-4}$', '$0{,}72 \times 10^{-2}$', '$7{,}2 \times 10^{3}$']
+bonnes_reponses = [1]
+correction = 'Le premier facteur doit être compris entre $1$ et $10$ ($10$ exclu), et $0{,}0072 = 7{,}2 \times 0{,}001$.'
+
+[[quiz.questions]]
+type = "NUMERIQUE"
+enonce = 'Arrondis $\sqrt{7} \approx 2{,}64575$ au centième.'
+valeur_attendue = "2.65"
+correction = 'Le chiffre des millièmes est $5$ : on arrondit par excès, $2{,}65$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Si $0 < a < b$, que peut-on dire des inverses ?'
+options = ['$\dfrac{1}{a} < \dfrac{1}{b}$', '$\dfrac{1}{a} = \dfrac{1}{b}$', 'On ne peut rien dire.', '$\dfrac{1}{a} > \dfrac{1}{b}$']
+bonnes_reponses = [4]
+correction = 'Par exemple, $2 < 5$ et $\dfrac{1}{2} > \dfrac{1}{5}$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Quelle fraction est égale à $0{,}777\ldots$ ?'
+options = ['$\dfrac{7}{10}$', '$\dfrac{77}{100}$', '$\dfrac{7}{9}$', '$\dfrac{9}{7}$']
+bonnes_reponses = [3]
+correction = '$10x - x = 7$, donc $9x = 7$ et $x = \dfrac{7}{9}$.'
+
+[[quiz.questions]]
+type = "QCM"
+enonce = 'Avec $a \leq b$ et $c \leq d$ (réels quelconques), quelles règles sont toujours vraies ? (plusieurs réponses)'
+options = ['$a + c \leq b + d$', '$a - c \leq b - d$', '$ac \leq bd$', '$a - d \leq b - c$']
+bonnes_reponses = [1, 4]
+points = "2"
+correction = 'On additionne des inégalités de même sens, et $-d \leq -c$. Le produit exige des nombres positifs, et on ne soustrait pas membre à membre.'

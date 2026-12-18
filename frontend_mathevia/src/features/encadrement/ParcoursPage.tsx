@@ -1,22 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { Notice } from '@/shared/ui/Notice'
-import { Field, Input, MultiChoice, Textarea } from '@/shared/ui/Field'
+import { Field, Input, Textarea } from '@/shared/ui/Field'
 import { dateCourte } from '@/shared/lib/libelles'
-import { api } from '@/shared/api/client'
-import type { PageRessources } from '@/shared/api/types'
 import { encadrementApi, PARCOURS_KEY, useParcours } from './api'
+import { ChoixRessources } from './ChoixRessources'
 
 /** Parcours ordonnés de ressources, à donner aux classes (C27, C28). */
 export function ParcoursPage() {
   const { data, isLoading } = useParcours()
-  const { data: ressources } = useQuery({
-    queryKey: ['ressources-parcours'],
-    queryFn: () => api<PageRessources>('/ressources?limite=100'),
-  })
   const qc = useQueryClient()
   const creer = useMutation({
     mutationFn: encadrementApi.creerParcours,
@@ -26,8 +21,6 @@ export function ParcoursPage() {
   const [description, setDescription] = useState('')
   const [choisies, setChoisies] = useState<string[]>([])
   const [erreur, setErreur] = useState<string>()
-
-  const options = (ressources?.ressources ?? []).map((r) => `${r.id_ressource}|${r.titre}`)
 
   async function ajouter() {
     setErreur(undefined)
@@ -76,7 +69,7 @@ export function ParcoursPage() {
             <Field label="Description (facultatif)" htmlFor="parcours-description">
               <Textarea id="parcours-description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
             </Field>
-            <MultiChoice legend="Ressources (dans l’ordre choisi)" options={options} value={choisies} onChange={setChoisies} hint="Les étapes suivront l’ordre de sélection." />
+            <ChoixRessources legend="Ressources (dans l’ordre choisi)" value={choisies} onChange={setChoisies} hint="Les étapes suivront l’ordre de sélection." />
             {erreur && <p role="alert" className="text-sm font-semibold text-danger-ink">{erreur}</p>}
             <Button disabled={creer.isPending} onClick={ajouter}>Créer le parcours</Button>
           </div>
